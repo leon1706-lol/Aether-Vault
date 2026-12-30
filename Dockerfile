@@ -39,6 +39,7 @@ WORKDIR /build
 RUN apt-get install -y --no-install-recommends libxml2-dev libxmlsec1-dev pkg-config \
     && pip install --no-cache-dir --require-hashes -r requirements/ci/build.txt \
     && pip wheel --require-hashes --no-deps -r requirements/ci/engine.txt -w /wheels \
+    && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault-plugin-sdk -w /wheels \
     && pip wheel --no-deps --no-build-isolation . -w /wheels \
     && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault -w /wheels \
     && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault-driver -w /wheels
@@ -75,12 +76,13 @@ LABEL org.opencontainers.image.title="aether-vault-engine" \
 # procps (pkill/ps/etc.) is NOT in python:3.12-slim by default — needed both for
 # `docker exec <container> pkill ...` in e2e-engine-smoke's CI check and for real
 # operational debugging.
+# git and git-lfs are what the migration worker reads Git sources with.
 # `apt-get upgrade` picks up Debian security-repo patches to packages already baked into
 # the base image (e.g. libpcre2-8-0's CVE-2026-86145/89161, HIGH — the base tag itself
 # isn't rebuilt often enough to always carry these) — every apt-get RUN in this file that
 # produces a shipped image does this, not just at initial install time.
 RUN apt-get update && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends curl ca-certificates procps libxml2 libxmlsec1-openssl \
+    && apt-get install -y --no-install-recommends curl ca-certificates procps libxml2 libxmlsec1-openssl git git-lfs \
     && rm -rf /var/lib/apt/lists/*
 
 # The Node runtime comes from the digest-pinned node image, not a piped install script: only the

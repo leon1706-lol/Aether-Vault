@@ -1,6 +1,7 @@
 """The cache under many threads and under a killed process."""
 from __future__ import annotations
 
+import pytest
 import os
 import subprocess
 import sys
@@ -10,6 +11,8 @@ from pathlib import Path
 
 from av_driver.cache.store import Cache
 from tests.driver.cache.test_store import make_file
+
+pytestmark = pytest.mark.usefixtures("traced")
 
 
 def test_threads_adopting_opening_and_evicting_never_serve_wrong_bytes(tmp_path):

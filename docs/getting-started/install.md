@@ -80,3 +80,8 @@ av doctor --resources
 
 `pip install aether-vault` also installs AV Driver, inactive until `av driver enable`. On Lite use
 `pip install "aether-vault-lite[driver]"`. See [Driver installation](../driver/installation.md).
+
+## Coming from another tool
+
+`pip install "aether-vault-lite[migration]"` adds every migration source's library. A single one can be installed with its own
+extra, such as `[migrate-huggingface]`. Then run `av migrate .` in your project ([guide](../integrations/migrate.md)).

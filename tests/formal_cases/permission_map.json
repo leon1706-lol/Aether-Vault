@@ -1,0 +1,4017 @@
+{
+ "target": "permission_map",
+ "spec_files": [
+  "AetherVaultFormal/PermissionMap.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     3
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     4,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     3
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     3
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     3
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": []
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     3
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     3
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     3
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     5,
+     3
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     4
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 1,
+    "grantable": [
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     3
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 0,
+    "grantable": [
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": null
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "trainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4,
+     3
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 5,
+    "grantable": [
+     5,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 6,
+    "grantable": [
+     5,
+     4,
+     2,
+     1
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 4,
+    "grantable": [
+     4,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "admin"
+   }
+  },
+  {
+   "input": {
+    "level": 2,
+    "grantable": [
+     5,
+     4,
+     1
+    ]
+   },
+   "expected": {
+    "role": "reader"
+   }
+  },
+  {
+   "input": {
+    "level": 3,
+    "grantable": [
+     5,
+     3,
+     2
+    ]
+   },
+   "expected": {
+    "role": "maintainer"
+   }
+  }
+ ],
+ "spec_sha256": "a4ef476d3f05f979812cbd453c00772bcaeae07801d7a42450731e6028a94dfa"
+}

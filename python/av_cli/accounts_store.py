@@ -14,6 +14,9 @@ import json
 import os
 import re
 import secrets
+import shlex
+import subprocess
+from urllib.parse import urlsplit
 import time
 from pathlib import Path
 
@@ -414,3 +417,105 @@ def describe() -> list[dict]:
              "active": name == data.get("active"), "pin": bool(e["pin"]), "stay_signed_in": e["stay_signed_in"],
              "locked": is_locked(name, e), "signed_in": bool(e.get("tokens"))}
             for name, e in sorted(data["accounts"].items())]
+
+
+# ---------------------------------------------------------------------------
+# Connections: named sign-ins to other systems (`av connection`), in the same file and under the same device key
+# ---------------------------------------------------------------------------
+
+_KIND = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
+REFERENCES = ("env:", "file:", "command:", "login:")
+
+
+def connections() -> dict[str, dict]:
+    """Name -> record. The records hold no readable secret."""
+    return dict(load().get("connections") or {})
+
+
+def connection(name: str) -> dict:
+    record = connections().get(name)
+    if record is None:
+        raise AccountError(f"no connection named '{name}'; `av connection list` shows them")
+    return record
+
+
+def add_connection(name: str, kind: str, url: str = "", *, secret: str = "", reference: str = "",
+                   options: dict[str, str] | None = None, allow_private: bool = False, replace: bool = False) -> dict:
+    """`secret` is sealed here; `reference` (env:, file:, command:) is stored as written and read at the moment of use."""
+    if not _NAME.match(name):
+        raise AccountError("a connection name is 1 to 64 letters, digits, '.', '_', '@' or '-'")
+    if not _KIND.match(kind):
+        raise AccountError("a kind is lowercase letters, digits and '-', such as s3 or mlflow")
+    if secret and reference:
+        raise AccountError("give a secret or a reference to one, not both")
+    if reference and not reference.startswith(REFERENCES):
+        raise AccountError(f"a reference starts with {', '.join(REFERENCES)}")
+    if reference.startswith("login:"):
+        _login_host(name, reference, urlsplit(url).hostname or "")
+    record = {"kind": kind, "url": url, "options": dict(options or {}), "allow_private": allow_private,
+              "reference": reference, "sealed": _seal(_stay_key(), secret.encode(), name) if secret else ""}
+    with _locked_file():
+        data = load()
+        known = data.setdefault("connections", {})
+        if name in known and not replace:
+            raise AccountError(f"a connection named '{name}' exists; add --replace to change it")
+        known[name] = record
+        save(data)
+    return record
+
+
+def remove_connection(name: str) -> None:
+    with _locked_file():
+        data = load()
+        if (data.get("connections") or {}).pop(name, None) is None:
+            raise AccountError(f"no connection named '{name}'")
+        save(data)
+
+
+def _login_host(name: str, reference: str, host: str) -> None:
+    from . import logins
+
+    try:
+        if not logins.allowed(reference, host):
+            raise AccountError(f"connection '{name}': this sign-in is only used for its own tool's address, not {host or 'this one'}")
+    except logins.LoginError as exc:
+        raise AccountError(f"connection '{name}': {exc}") from exc
+
+
+def connection_secret(name: str, environ: dict[str, str] | None = None, *, host: str = "") -> str:
+    """The secret, or "" when the connection has none. Never log what this returns. `host` is where it will be sent:
+    another tool's sign-in is refused for any address but that tool's own."""
+    record = connection(name)
+    if record.get("sealed"):
+        return _open(_stay_key(), record["sealed"], name).decode()
+    reference = record.get("reference") or ""
+    if not reference:
+        return ""
+    scheme, _, rest = reference.partition(":")
+    if scheme == "login":
+        from . import logins
+
+        _login_host(name, reference, host or urlsplit(record.get("url") or "").hostname or "")
+        try:
+            return logins.read(reference)
+        except logins.LoginError as exc:
+            raise AccountError(f"connection '{name}': {exc}") from exc
+    if scheme == "env":
+        value = (os.environ if environ is None else environ).get(rest)
+        if value is None:
+            raise AccountError(f"connection '{name}': the environment variable {rest} is not set")
+        return value
+    if scheme == "file":
+        try:
+            return Path(rest).expanduser().read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeError) as exc:
+            raise AccountError(f"connection '{name}': cannot read {rest} ({exc})") from exc
+    # no shell: the text is one program and its arguments
+    command = rest if os.name == "nt" else shlex.split(rest)
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, timeout=30, check=False)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        raise AccountError(f"connection '{name}': the secret command did not run ({type(exc).__name__})") from exc
+    if done.returncode != 0:
+        raise AccountError(f"connection '{name}': the secret command ended with status {done.returncode}")
+    return done.stdout.strip()

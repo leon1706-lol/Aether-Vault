@@ -1,6 +1,7 @@
 import base64
 import csv
 import hashlib
+import importlib.util
 import io
 import os
 import shutil
@@ -29,13 +30,28 @@ except ImportError:  # setuptools < 70.1 -- bdist_wheel was still the separate `
 
 _IS_MSVC = sys.platform == "win32"  # this project only ever builds Windows wheels with MSVC
 
+
+def _parallel_compile():
+    """`scripts/native_parallel.py`; absent from an sdist, where the files are compiled one after the other."""
+    path = Path(__file__).resolve().parent / "scripts" / "native_parallel.py"
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("av_native_parallel", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.compile_in_parallel
+
+
+_PARALLEL = _parallel_compile()
+
 # AV_SANITIZE=address,undefined (or thread) builds the extension with those sanitizers (Linux/macOS, never MSVC).
 _SANITIZE = os.environ.get("AV_SANITIZE", "").strip()
 _SAN_ARGS = [f"-fsanitize={_SANITIZE}", "-fno-omit-frame-pointer", "-g", "-O1"] if _SANITIZE and not _IS_MSVC else []
 # AV_COVERAGE=1 builds with gcov instrumentation for the C++ coverage report (Linux, GCC); unoptimized so lines map 1:1.
 _COVERAGE = os.environ.get("AV_COVERAGE", "") == "1" and not _IS_MSVC
 if _COVERAGE:
-    _SAN_ARGS = ["--coverage", "-O0", "-g"]
+    # atomic: threads sharing a counter can otherwise leave it negative, which gcovr refuses
+    _SAN_ARGS = ["--coverage", "-fprofile-update=atomic", "-O0", "-g"]
 
 # TLS for the native transfers comes from the system: WinHTTP, Network.framework or OpenSSL. A Linux build without
 # the OpenSSL headers still works; its https transfers go through Python.
@@ -141,6 +157,11 @@ class BuildExtWithLauncher(_pybind11_build_ext):
     missing toolchain there must still leave a working `av-py`.
     """
 
+    def build_extensions(self):
+        if _PARALLEL:
+            _PARALLEL(self.compiler)
+        super().build_extensions()
+
     def run(self):
         super().run()
         try:
@@ -190,7 +211,7 @@ class BuildExtWithLauncher(_pybind11_build_ext):
             else (["-static-libstdc++", "-static-libgcc"] if sys.platform.startswith("linux") else [])
         )
         if _COVERAGE:
-            compile_args = ["-O0", "-g", "--coverage", "-DAV_GCOV=1", "-std=c++17"]
+            compile_args = ["-O0", "-g", "--coverage", "-fprofile-update=atomic", "-DAV_GCOV=1", "-std=c++17"]
             link_args = [*link_args, "--coverage"]
         compile_args = [*compile_args, *_NET_COMPILE]
         link_args = [*link_args, *_NET_LINK]
@@ -445,7 +466,10 @@ setup(
     # sweep them in as package data worked for sandbox/ but silently dropped a new sci/ whenever
     # egg-info's SOURCES.txt was stale.
     packages=["av_cli", "av_cli.sandbox", "av_cli.sandbox.drivers", "av_cli.sci", "av_cli.domains", "av_server", "av_server.billing",
-              "av_server.migrations", "av_server.migrations.versions", "av_plugins", "av_sdk"],
+              "av_server.migrations", "av_server.migrations.versions", "av_plugins", "av_sdk", "av_integrations",
+              "av_integrations.core", "av_integrations.rules",
+              "av_integrations.adapters", "av_integrations.migration",
+              "av_integrations.bridges", "av_integrations.plugins"],
     package_dir={"": "python"},
     package_data={
         "av_server.migrations": ["script.py.mako"],

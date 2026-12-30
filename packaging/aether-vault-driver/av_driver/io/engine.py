@@ -17,10 +17,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from av_driver.core import faults, trace
 from av_driver.errors import DriverError
 from av_driver.io.limiter import Limiter
 from av_driver.io.stats import Stats
-from av_driver.rules import admission, coalesce, connections, retry
+from av_driver.rules import admission, coalesce, connections, handover, retry, window
 from av_sdk.storage import CancelToken, ObjectSource, StorageError
 
 RETRY_ATTEMPTS, RETRY_BASE_MS, RETRY_CAP_MS, RETRY_TOTAL_MS = 5, 250, 8000, 60000
@@ -79,8 +80,10 @@ class Engine:
         self._busy: set[str] = set()  # digests a worker is writing: a cancelled transfer keeps its `.part` until it has stopped
         self._running = 0
         self._inflight = 0
+        self._trace_id = trace.name("engine")
         self._seq = 0
         self._closed = False
+        self._hashed: set[Path] = set()  # files hashed here as they arrived, not yet taken over
         self._threads: list[threading.Thread] = []
 
     # -- public ---------------------------------------------------------------------------------------------------
@@ -102,6 +105,7 @@ class Engine:
             future._av_job = job  # type: ignore[attr-defined]
             if effect == "start":
                 self._queue.append(job)
+                self._queued("wait", job)
                 self._spawn()
             else:
                 self.stats.add("joined")
@@ -142,6 +146,7 @@ class Engine:
                 job.token.cancel()
                 if job in self._queue:
                     self._queue.remove(job)
+                    self._queued("drop", job)
                 self._jobs.pop(job.digest, None)
             self._cond.notify_all()
 
@@ -171,10 +176,16 @@ class Engine:
                     if not future.done():
                         future.set_exception(CancelledError())
                 job.waiters.clear()
+            for job in self._queue:
+                self._queued("drop", job)
             self._queue.clear()
             self._cond.notify_all()
         for thread in self._threads:
             thread.join(timeout=5)
+
+    def _queued(self, event: str, job: Job, **more: int) -> None:
+        if trace.active():
+            trace.emit(event, job.digest, by=self._trace_id, size=job.size, **more)
 
     # -- workers --------------------------------------------------------------------------------------------------
 
@@ -200,6 +211,7 @@ class Engine:
                         job.waited = time.monotonic() - job.asked
                         self._running += 1
                         self._inflight += job.size
+                        self._queued("start", job, w=self.workers, l=self.inflight_limit)
                         return job
                 self._cond.wait(1.0)
         return None
@@ -224,6 +236,7 @@ class Engine:
                 self._busy.discard(job.digest)
                 self._running -= 1
                 self._inflight -= job.size
+                self._queued("done", job)
                 if self._jobs.get(job.digest) is job:
                     del self._jobs[job.digest]
                 waiters, job.waiters = job.waiters, []
@@ -317,6 +330,17 @@ class Engine:
         else:
             path.unlink(missing_ok=True)
 
+    def take_hash(self, path: Path) -> bool:
+        """Whether this engine verified the bytes of `path` as it wrote them, asked once by whoever stores the file."""
+        with self._cond:
+            return handover.take(self._hashed, path)
+
+    def _verified(self, job: Job, dest: Path, got: str) -> Path:
+        with self._cond:
+            handover.arrived(self._hashed, dest, job.digest, got)
+        trace.emit("verify", job.digest)
+        return dest
+
     def _part(self, job: Job) -> Path:
         return self.dest_dir / (job.digest + ".part")
 
@@ -339,6 +363,7 @@ class Engine:
             self.stats.add("resumed_bytes", have)
         else:
             part.unlink(missing_ok=True)
+        trace.emit("download", job.digest)
         with self._requests, open(part, "ab" if have else "wb") as out:
             for block in self.source.read(job.digest, have, None, job.token):
                 if not self.limiter.acquire(len(block), lambda: job.token.cancelled):
@@ -347,15 +372,18 @@ class Engine:
                 h.update(block)
                 job.checking += time.perf_counter() - before
                 out.write(block)
+                faults.point("io.mid-download")
                 self.stats.add("bytes", len(block))
             out.flush()
             if self.durable:
                 os.fsync(out.fileno())
+        faults.point("io.before-verify")
         if h.hexdigest() != job.digest:
             self._reject(job, part)
             raise StorageError("integrity_failed", f"object {job.digest[:12]} does not match its hash", "hash_mismatch")
+        faults.point("io.after-verify")
         part.replace(dest)
-        return dest
+        return self._verified(job, dest, h.hexdigest())
 
     # -- large objects in parallel ranges -------------------------------------------------------------------------
 
@@ -370,21 +398,43 @@ class Engine:
                 if not self.limiter.acquire(len(block), lambda: job.token.cancelled):
                     job.token.check()
                 out.write(block)
+                faults.point("io.mid-download")
                 got += len(block)
                 self.stats.add("bytes", len(block))
         if got != high - low:
             raise StorageError("validation", f"object {job.digest[:12]}: a range arrived incomplete", "remote_error")
 
+    def _hash_up_to(self, path: Path, hasher: Any, done: set[tuple[int, int]], at: list[int], job: Job) -> None:
+        """Hashes what has arrived from the start on, while later ranges are still under way (`rules.window`)."""
+        end = window.reach(tuple(done), at[0])
+        if end <= at[0]:
+            return
+        started = time.perf_counter()
+        with open(path, "rb") as arrived:
+            arrived.seek(at[0])
+            while at[0] < end:
+                block = arrived.read(min(BLOCK, end - at[0]))
+                if not block:
+                    break  # pragma: no cover - the file is as long as the object from the start
+                hasher.update(block)
+                at[0] += len(block)
+        job.checking += time.perf_counter() - started
+
     def _in_ranges(self, job: Job, dest: Path) -> Path:
-        """Ranges in rounds; how many per round follows `rules.connections`. The whole file is hashed before it is published."""
+        """Ranges in rounds; how many per round follows `rules.connections`. The whole file is hashed, in order and while it
+        arrives, before it is published."""
         whole = self._ranges(job)
+        trace.emit("download", job.digest)
         if not whole.is_file() or not job.done:
             job.done = set()
-            with open(whole, "wb") as out:
-                out.truncate(job.size)
+            # empty, not stretched to its size first: Windows writes every byte of a stretch, and ranges arrive about in order
+            whole.write_bytes(b"")
         todo = [r for r in connections.ranges(job.size, RANGE_BYTES) if r not in job.done]
+        hashing: list[Future[None]] = []
         before = 0
-        with ThreadPoolExecutor(self.workers, thread_name_prefix="av-driver-range") as pool:
+        h, at = hashlib.sha256(), [0]
+        with ThreadPoolExecutor(1, thread_name_prefix="av-driver-hash") as hasher, \
+                ThreadPoolExecutor(self.workers, thread_name_prefix="av-driver-range") as pool:
             while todo:
                 round_, todo = todo[:self.connections], todo[self.connections:]
                 began = self._clock()
@@ -396,6 +446,7 @@ class Engine:
                         future.result()
                         job.done.add(r)
                         arrived += r[1] - r[0]
+                        hashing.append(hasher.submit(self._hash_up_to, whole, h, set(job.done), at, job))
                     except (StorageError, OSError) as exc:
                         error = exc
                 rate = int(arrived / max(self._clock() - began, 1e-6))
@@ -403,17 +454,17 @@ class Engine:
                 before = rate
                 if error is not None:
                     raise error
-        h = hashlib.sha256()
-        started = time.perf_counter()
-        with open(whole, "r+b") as written:
-            while block := written.read(BLOCK):
-                h.update(block)
-            if self.durable:
+        for each in hashing:
+            each.result()  # a disk that cannot be read says so here
+        self._hash_up_to(whole, h, job.done, at, job)  # what an earlier attempt had fetched
+        if self.durable:
+            with open(whole, "r+b") as written:
                 os.fsync(written.fileno())
-        job.checking += time.perf_counter() - started
+        faults.point("io.before-verify")
         if h.hexdigest() != job.digest:
             job.done = set()
             self._reject(job, whole)
             raise StorageError("integrity_failed", f"object {job.digest[:12]} does not match its hash", "hash_mismatch")
+        faults.point("io.after-verify")
         whole.replace(dest)
-        return dest
+        return self._verified(job, dest, h.hexdigest())

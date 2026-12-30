@@ -1,0 +1,173 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 11,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/dev": [
+   {
+    "files": [
+     [
+      "data/00000-0-*.parquet",
+      "*"
+     ],
+     [
+      "metadata/*-m0.avro",
+      "*"
+     ],
+     [
+      "metadata/00004-*.metadata.json",
+      "*"
+     ],
+     [
+      "metadata/snap-*-0-*.avro",
+      "*"
+     ]
+    ],
+    "message": "Snapshot *: append"
+   }
+  ],
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      "data/00000-0-*.parquet",
+      "*"
+     ],
+     [
+      "data/00000-0-*.parquet",
+      "*"
+     ],
+     [
+      "metadata/*-m0.avro",
+      "*"
+     ],
+     [
+      "metadata/*-m0.avro",
+      "*"
+     ],
+     [
+      "metadata/*-m1.avro",
+      "*"
+     ],
+     [
+      "metadata/00004-*.metadata.json",
+      "*"
+     ],
+     [
+      "metadata/snap-*-0-*.avro",
+      "*"
+     ]
+    ],
+    "message": "Snapshot *: overwrite"
+   },
+   {
+    "files": [
+     [
+      "data/00000-0-*.parquet",
+      "*"
+     ],
+     [
+      "data/00000-0-*.parquet",
+      "*"
+     ],
+     [
+      "metadata/*-m0.avro",
+      "*"
+     ],
+     [
+      "metadata/*-m0.avro",
+      "*"
+     ],
+     [
+      "metadata/00004-*.metadata.json",
+      "*"
+     ],
+     [
+      "metadata/snap-*-0-*.avro",
+      "*"
+     ]
+    ],
+    "message": "Snapshot *: append"
+   },
+   {
+    "files": [
+     [
+      "data/00000-0-*.parquet",
+      "*"
+     ],
+     [
+      "metadata/*-m0.avro",
+      "*"
+     ],
+     [
+      "metadata/00004-*.metadata.json",
+      "*"
+     ],
+     [
+      "metadata/snap-*-0-*.avro",
+      "*"
+     ]
+    ],
+    "message": "Snapshot *: append"
+   }
+  ],
+  "refs/tags/v1": [
+   {
+    "files": [
+     [
+      "data/00000-0-*.parquet",
+      "*"
+     ],
+     [
+      "data/00000-0-*.parquet",
+      "*"
+     ],
+     [
+      "metadata/*-m0.avro",
+      "*"
+     ],
+     [
+      "metadata/*-m0.avro",
+      "*"
+     ],
+     [
+      "metadata/00004-*.metadata.json",
+      "*"
+     ],
+     [
+      "metadata/snap-*-0-*.avro",
+      "*"
+     ]
+    ],
+    "message": "Snapshot *: append"
+   },
+   {
+    "files": [
+     [
+      "data/00000-0-*.parquet",
+      "*"
+     ],
+     [
+      "metadata/*-m0.avro",
+      "*"
+     ],
+     [
+      "metadata/00004-*.metadata.json",
+      "*"
+     ],
+     [
+      "metadata/snap-*-0-*.avro",
+      "*"
+     ]
+    ],
+    "message": "Snapshot *: append"
+   }
+  ]
+ },
+ "state": "finalised"
+}

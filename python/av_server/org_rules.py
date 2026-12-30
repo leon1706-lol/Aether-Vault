@@ -8,7 +8,7 @@ import re
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from sqlalchemy import select
 
-from . import authz, plan_state
+from . import authz, migration_policy, plan_state
 from .database import get_session
 from .models import DBAuditLog, DBCommit, DBOrgRules, DEFAULT_TENANT_ID, utcnow_naive
 
@@ -24,8 +24,8 @@ def _audit(db, who: str, action: str, tenant_id: str, details: dict | None = Non
 
 
 def validate(rules) -> dict:
-    if not isinstance(rules, dict) or set(rules) - {*FLAGS, "promotion", "branches", "driver"}:
-        raise ValueError(f"rules may hold {', '.join(FLAGS)}, promotion, branches and driver")
+    if not isinstance(rules, dict) or set(rules) - {*FLAGS, "promotion", "branches", "driver", "migration"}:
+        raise ValueError(f"rules may hold {', '.join(FLAGS)}, promotion, branches, driver and migration")
     out = {flag: bool(rules[flag]) for flag in FLAGS if flag in rules}
     branches = rules.get("branches", ["main"])
     if not isinstance(branches, list) or not branches or not all(isinstance(b, str) and _BRANCH.match(b)
@@ -44,6 +44,8 @@ def validate(rules) -> dict:
     out["promotion"] = [{k: c[k] for k in ("metric", "operator", "baseline")} for c in checks]
     if "driver" in rules:
         out["driver"] = validate_driver(rules["driver"])
+    if "migration" in rules:
+        out["migration"] = migration_policy.validate(rules["migration"])
     return out
 
 
@@ -130,6 +132,21 @@ async def _manage(db, request: Request) -> tuple[str, str]:
 async def show(request: Request, db=Depends(get_session)):
     _, tenant_id, _ = _caller(request)
     return {"rules": await of(db, tenant_id)}
+
+
+@router.post("/api/org-rules/test")
+async def test_rules(request: Request, body: dict = Body(...), db=Depends(get_session)):
+    """What the given rules would say to one migration plan. Nothing is saved."""
+    await _manage(db, request)
+    try:
+        rules = validate(body.get("rules"))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    plan = body.get("plan")
+    if not isinstance(plan, dict):
+        raise HTTPException(status_code=422, detail="plan must be an object")
+    return {"refusals": migration_policy.refusals(rules.get("migration"), str(body.get("source", "")),
+                                                  str(body.get("target", "")), plan)}
 
 
 @router.put("/api/org-rules")

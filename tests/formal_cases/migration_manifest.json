@@ -1,0 +1,3861 @@
+{
+ "target": "migration_manifest",
+ "spec_files": [
+  "AetherVaultFormal/MigrationManifest.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "0a",
+     "9f",
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,9f),(9f,b)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "1b",
+     "b",
+     "b",
+     "ff",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,a0),(ab,b)),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "1b",
+     "9f",
+     "9f",
+     "b",
+     "1b",
+     "a0",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(1b,2c)),((9f,9f),(a0,b)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "b"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "a0",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((9f,a0),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "ff",
+     "2c",
+     "2c",
+     "2c",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,2c),(2c,2c)),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "2c"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "2c",
+     "a0",
+     "0a",
+     "9f",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(2c,9f)),(a0,ab))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(b,ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "2c",
+     "ab",
+     "b",
+     "b",
+     "1b",
+     "ff",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(ab,ab)),((b,b),(b,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "0a",
+     "1b",
+     "a0",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(1b,a0)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "2c",
+     "0a",
+     "1b",
+     "0a",
+     "ab",
+     "ff",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,1b)),((2c,ab),(ff,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ff",
+     "b",
+     "0a",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,a0),(a0,b)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(1b,1b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "0a",
+     "9f",
+     "0a",
+     "0a",
+     "0a",
+     "0a",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(0a,0a)),((0a,0a),(1b,9f)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "9f",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((2c,9f),a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "a0",
+     "a0",
+     "b",
+     "ab",
+     "ab",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((9f,a0),(a0,ab)),((ab,b),b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ab",
+     "0a",
+     "9f",
+     "1b",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,9f)),(a0,ab))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "ab",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "((1b,1b),ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "b",
+     "9f",
+     "0a",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(2c,9f)),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "2c",
+     "a0",
+     "2c",
+     "b",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(2c,a0)),(b,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "a0",
+     "9f",
+     "ff",
+     "0a",
+     "0a",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(2c,9f)),((9f,a0),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(0a,b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "a0",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "((a0,ab),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "b",
+     "0a",
+     "ab",
+     "ff",
+     "0a",
+     "a0",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(2c,a0)),((ab,b),(b,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "a0",
+     "0a",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((0a,a0),(a0,a0))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "2c",
+     "ff",
+     "2c",
+     "1b",
+     "ff",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,2c)),((ff,ff),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "2c",
+     "1b",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "((1b,1b),(2c,2c))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "1b",
+     "9f",
+     "1b",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(9f,9f)),a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "b",
+     "a0",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "((2c,a0),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(2c,ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "1b",
+     "b",
+     "ab",
+     "ab",
+     "9f",
+     "2c",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(9f,a0)),((ab,ab),(ab,b)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(0a,a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "a0",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "((9f,a0),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "b",
+     "ab",
+     "2c",
+     "ff",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,9f),(9f,ab)),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "b",
+     "1b",
+     "1b",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(a0,b)),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "ff",
+     "ab",
+     "0a",
+     "9f",
+     "1b",
+     "a0",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(1b,9f)),((a0,ab),(ff,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "a0",
+     "b",
+     "2c",
+     "0a",
+     "ab",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(2c,a0)),((ab,b),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "a0"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "b",
+     "a0",
+     "1b",
+     "ff",
+     "2c",
+     "ab",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(a0,a0)),((ab,b),(ff,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "b"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(1b,1b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "9f",
+     "a0",
+     "9f",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,9f),(9f,a0)),a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "2c",
+     "2c",
+     "b",
+     "b",
+     "9f",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,2c)),((9f,b),b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(9f,b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "ab",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "((1b,ab),ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "a0",
+     "ff",
+     "1b",
+     "b",
+     "2c",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,a0)),((b,b),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "a0"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "9f",
+     "ab",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "((9f,ab),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "2c",
+     "0a",
+     "ab",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(9f,ab)),ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(a0,b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "ab",
+     "9f",
+     "0a",
+     "ff",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,9f),(a0,ab)),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "ff",
+     "b",
+     "0a",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(b,ff)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "9f",
+     "ab",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "((2c,9f),(ab,ab))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "2c",
+     "1b",
+     "9f",
+     "1b",
+     "1b",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(1b,1b)),((2c,9f),9f))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "1b",
+     "ff",
+     "1b",
+     "1b",
+     "ab",
+     "0a",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(1b,1b)),((a0,ab),(ab,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ab",
+     "ff",
+     "ab",
+     "a0",
+     "b",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((9f,a0),(a0,ab)),((ab,b),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "2c",
+     "ff",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "((2c,2c),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(a0,b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "a0",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((a0,a0),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(9f,b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ff",
+     "a0",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "((0a,a0),(a0,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "9f",
+     "9f",
+     "b",
+     "ab",
+     "9f",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,9f),(9f,9f)),((ab,ab),b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "9f",
+     "ff",
+     "a0",
+     "ff",
+     "a0",
+     "2c",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,9f)),((a0,a0),(ff,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "9f"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ab",
+     "ab",
+     "2c",
+     "0a",
+     "1b",
+     "a0",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,9f)),((a0,a0),(ab,ab)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(1b,ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "1b",
+     "b",
+     "1b",
+     "a0",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(a0,a0)),(ab,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "0a",
+     "2c",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((0a,2c),(ab,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "0a",
+     "1b",
+     "ab",
+     "ab",
+     "b",
+     "9f",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(9f,a0)),((ab,ab),(b,b)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "ff"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "9f",
+     "a0",
+     "1b",
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,9f),(a0,ab)),(b,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ff",
+     "ff",
+     "0a",
+     "2c",
+     "9f",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(9f,9f)),((ab,ff),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(2c,9f)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "a0",
+     "a0",
+     "ff",
+     "ff",
+     "0a",
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,a0),(a0,ab)),((b,ff),(ff,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "a0"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ff",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "((9f,ab),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "0a",
+     "ff",
+     "2c",
+     "b",
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(b,b)),((b,ff),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "b",
+     "a0",
+     "ff",
+     "a0",
+     "1b",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,a0)),((a0,b),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "9f",
+     "b",
+     "0a",
+     "b",
+     "2c",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(2c,9f)),((b,b),b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "ab",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "((2c,ab),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "ab",
+     "ab",
+     "ff",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(ab,ab)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "1b",
+     "ff",
+     "0a",
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(ab,b)),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(1b,ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "ab",
+     "9f",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "((1b,9f),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "a0",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((0a,a0),a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "ff",
+     "1b",
+     "b",
+     "1b",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(b,b)),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "9f",
+     "1b",
+     "0a",
+     "ab",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(1b,9f)),(a0,ab))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ff",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "((2c,9f),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "0a",
+     "b",
+     "9f",
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(9f,b)),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "1b",
+     "ff",
+     "a0",
+     "ab",
+     "b",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(9f,a0)),((ab,b),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "a0",
+     "ab",
+     "a0",
+     "b",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(a0,a0)),(ab,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "b",
+     "ab",
+     "ff",
+     "ab",
+     "1b",
+     "1b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(9f,ab)),((ab,ab),(b,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "1b",
+     "9f",
+     "b",
+     "0a",
+     "a0",
+     "1b",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,1b)),((9f,a0),(b,b)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "ff",
+     "b",
+     "ab",
+     "ff",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,ab),(b,ff)),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "1b",
+     "ab",
+     "ab",
+     "2c",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(2c,ab)),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "ab",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "((0a,ab),ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(2c,a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "ff",
+     "2c",
+     "1b",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,b)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "b",
+     "a0",
+     "0a",
+     "2c",
+     "2c",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(2c,2c)),((a0,a0),b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "1b"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "a0",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "((9f,a0),ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "9f",
+     "ab",
+     "0a",
+     "2c",
+     "9f",
+     "2c",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(2c,9f)),((9f,ab),(ff,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(9f,ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "ab",
+     "0a",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((0a,1b),(ab,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "1b",
+     "2c",
+     "0a",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(1b,2c)),2c)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "9f",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "((1b,9f),ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "((b,ff),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(a0,ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "b",
+     "b",
+     "a0",
+     "2c",
+     "a0",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,2c),(a0,a0)),((a0,b),b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "2c",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "((0a,0a),2c)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "b",
+     "1b",
+     "a0",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(9f,a0)),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "ff",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((a0,b),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "0a"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "ab",
+     "2c",
+     "1b",
+     "2c",
+     "ab",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(2c,2c)),((ab,ab),ab))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(ab,b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "1b",
+     "9f",
+     "9f",
+     "ab",
+     "9f",
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,9f),(9f,9f)),((ab,ab),(b,b)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "2c",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "((2c,2c),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "0a"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "0a",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((0a,9f),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "1b",
+     "a0",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "((1b,2c),(9f,a0))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "a0",
+     "9f",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((1b,9f),(a0,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "ab"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "2c",
+     "0a",
+     "a0",
+     "ff",
+     "ff",
+     "a0",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(2c,a0)),((a0,b),(ff,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "0a"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "a0",
+     "2c",
+     "2c",
+     "1b",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(2c,9f)),(a0,a0))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "1b",
+     "ff",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((1b,a0),(a0,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "ff",
+     "ab",
+     "ff",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,ab),(ab,ff)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(a0,a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "9f",
+     "ff",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((9f,a0),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "0a",
+     "b",
+     "a0",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,a0)),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "ff",
+     "1b",
+     "ff",
+     "ab",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,9f),(ab,ab)),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(9f,b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "9f",
+     "a0",
+     "9f",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(9f,9f)),a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(0a,1b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(a0,a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ab",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((a0,ab),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "9f"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(1b,1b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "ab"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "ab",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "((0a,ab),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "2c",
+     "b",
+     "ff",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(9f,b)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "a0",
+     "0a",
+     "ff",
+     "ab",
+     "2c",
+     "ab",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(2c,2c)),((a0,ab),(ab,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "ab",
+     "0a",
+     "9f",
+     "9f",
+     "9f",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,9f),(9f,9f)),((a0,ab),ab))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "1b",
+     "1b",
+     "2c",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(1b,2c)),2c)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "b",
+     "2c",
+     "0a",
+     "0a",
+     "ff",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,2c)),((a0,b),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "1b",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "((0a,1b),a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(ab,ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "a0",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "((1b,9f),a0)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "b",
+     "a0",
+     "ff",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((a0,a0),(b,ff)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(0a,0a)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "9f",
+     "b",
+     "ab",
+     "9f",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(9f,9f)),(ab,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "0a"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "9f",
+     "b",
+     "a0",
+     "ab",
+     "a0",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,9f),(9f,a0)),((a0,ab),b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "b",
+     "a0",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "((0a,9f),(a0,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "b",
+     "ab",
+     "9f",
+     "9f",
+     "ff",
+     "0a",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(2c,9f)),((9f,ab),(b,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "2c"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "0a",
+     "0a",
+     "ff",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,9f)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "b",
+     "0a",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "((0a,9f),(ab,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "b",
+     "ab",
+     "2c",
+     "2c",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,2c),(9f,ab)),(ab,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "9f",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "((1b,9f),9f)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "a0",
+     "b",
+     "0a",
+     "b",
+     "9f",
+     "9f",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(9f,9f)),((9f,a0),(b,b)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "0a",
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "((0a,9f),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "ff"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "9f",
+     "1b",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "((1b,1b),(9f,9f))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "a0"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "ab",
+     "b",
+     "b",
+     "ff",
+     "a0",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,a0),(ab,b)),((b,b),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(a0,ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "0a",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "((0a,2c),ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "2c"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "b"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "ff",
+     "2c",
+     "ab",
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,ab),(ab,ab)),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "1b",
+     "a0",
+     "ff",
+     "0a",
+     "a0",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,a0)),((a0,ab),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "b",
+     "a0",
+     "a0",
+     "a0",
+     "9f",
+     "9f",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,9f),(9f,a0)),((a0,a0),(ab,b)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "b",
+     "ab",
+     "a0",
+     "0a",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,a0),(ab,b)),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ab",
+     "1b",
+     "ab",
+     "1b",
+     "b",
+     "ab",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(9f,a0)),((ab,ab),(ab,b)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "9f",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "((0a,2c),9f)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "2c",
+     "ff",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "((2c,a0),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "0a",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "((0a,1b),9f)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ab",
+     "ab",
+     "1b",
+     "2c",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(a0,ab)),(ab,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "ab"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "9f",
+     "b",
+     "2c",
+     "ab",
+     "0a",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,9f)),((ab,b),b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(9f,b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "2c",
+     "0a",
+     "ff",
+     "0a",
+     "ab",
+     "ff",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,2c)),((9f,ab),(ff,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(9f,ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "9f",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((0a,9f),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "0a",
+     "b",
+     "b",
+     "ff",
+     "b",
+     "a0",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,a0),(ab,ab)),((b,b),(b,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "a0",
+     "b",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((a0,b),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "0a",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "((0a,ab),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "b",
+     "b",
+     "2c",
+     "1b",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(2c,ab)),(b,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "ab",
+     "1b",
+     "9f",
+     "9f",
+     "2c",
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(2c,9f)),((9f,ab),(b,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "a0",
+     "ff",
+     "2c",
+     "0a",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,2c)),(a0,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ff",
+     "ff",
+     "1b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,a0),(ab,ff)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ff",
+     "9f",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((9f,9f),(a0,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "1b",
+     "ff",
+     "a0",
+     "1b",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(9f,a0)),(a0,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "9f",
+     "9f",
+     "b",
+     "2c",
+     "2c",
+     "b",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,2c),(2c,9f)),((9f,ab),(b,b)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ff",
+     "a0",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((a0,a0),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "1b",
+     "2c",
+     "a0",
+     "0a",
+     "ff",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,a0)),((a0,a0),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "a0",
+     "a0",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((a0,a0),(a0,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "ab",
+     "a0",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "((0a,a0),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(0a,ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "ff"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "2c"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "9f",
+     "0a",
+     "a0",
+     "ab",
+     "2c",
+     "1b",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,2c)),((9f,9f),(a0,ab)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "ff",
+     "ab",
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((ab,b),(b,ff)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "9f",
+     "0a",
+     "ff",
+     "ab",
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,9f),(a0,ab)),((ab,b),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "b",
+     "ab",
+     "1b",
+     "2c",
+     "b",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(2c,ab)),((b,b),b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "1b",
+     "9f",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((1b,9f),(ab,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "1b",
+     "1b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "((1b,1b),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "0a",
+     "ff",
+     "0a",
+     "2c",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(2c,9f)),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ab",
+     "0a",
+     "b",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,9f),(ab,b)),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(2c,ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "a0",
+     "a0",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "((a0,a0),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "b",
+     "0a",
+     "ff",
+     "9f",
+     "1b",
+     "1b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(1b,9f)),((ab,ab),(b,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "a0"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "0a",
+     "1b",
+     "ff",
+     "ff",
+     "0a",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(1b,9f)),((b,ff),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ab",
+     "ab",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "((0a,a0),(ab,ab))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "a0",
+     "ab",
+     "0a",
+     "9f",
+     "1b",
+     "9f",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(9f,9f)),((a0,a0),(ab,b)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "2c",
+     "0a",
+     "ff",
+     "1b",
+     "ff",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(1b,2c)),((2c,ff),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "2c",
+     "0a",
+     "a0",
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(a0,ab)),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "1b",
+     "ff",
+     "ab",
+     "9f",
+     "9f",
+     "2c",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,9f)),((9f,a0),(ab,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "ff"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(2c,9f)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "1b",
+     "ab",
+     "ff",
+     "2c",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,9f)),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "1b",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "((0a,1b),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "2c",
+     "b",
+     "ab",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,a0),(ab,b)),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "a0",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "((9f,a0),ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "b",
+     "a0",
+     "1b",
+     "ab",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(9f,a0)),(ab,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "b",
+     "2c",
+     "0a",
+     "a0",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(a0,ab)),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "9f"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "9f",
+     "ab",
+     "a0",
+     "b",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((9f,a0),(a0,ab)),(b,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "ff",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((b,ff),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "ff",
+     "9f",
+     "b",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,9f),(a0,b)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "2c"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "a0",
+     "ff",
+     "2c",
+     "a0",
+     "0a",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(a0,a0)),((a0,ff),ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "1b",
+     "ab",
+     "2c",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(ab,ab)),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "9f",
+     "0a",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((0a,1b),(9f,a0))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "0a",
+     "a0",
+     "ab",
+     "0a",
+     "9f",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,0a),(0a,1b)),((9f,a0),ab))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "b",
+     "2c",
+     "0a",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((0a,2c),(b,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "2c",
+     "b",
+     "0a",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,1b),(2c,b)),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "b",
+     "0a",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((0a,a0),(a0,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ff",
+     "a0",
+     "a0",
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "root": "(((a0,a0),(a0,ab)),(b,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "ff",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "((9f,ff),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "a0"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(2c,9f)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "0a"
+    ]
+   },
+   "expected": {
+    "root": "(0a,ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(a0,ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ab",
+     "a0",
+     "b",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "(((9f,a0),(a0,ab)),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "ff",
+     "b",
+     "b",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,b),(b,ff)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "9f",
+     "9f",
+     "ff",
+     "b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,9f),(9f,b)),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "2c",
+     "b",
+     "ff",
+     "b",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,2c),(b,b)),ff)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "ff"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ff",
+     "ab",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "((1b,a0),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ab",
+     "b"
+    ]
+   },
+   "expected": {
+    "root": "((9f,ab),b)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "ff",
+     "ff",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "((2c,ab),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": []
+   },
+   "expected": {
+    "root": "-"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "ab",
+     "2c",
+     "ff",
+     "a0",
+     "9f",
+     "0a",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((0a,2c),(2c,9f)),((a0,ab),(ff,ff)))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "2c",
+     "1b",
+     "9f"
+    ]
+   },
+   "expected": {
+    "root": "((1b,2c),(9f,a0))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "b",
+     "9f",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "((1b,9f),(a0,b))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ab",
+     "1b"
+    ]
+   },
+   "expected": {
+    "root": "(1b,ab)"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "ff",
+     "ff",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "((1b,ff),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "9f",
+     "ab",
+     "ff",
+     "2c",
+     "ab",
+     "2c"
+    ]
+   },
+   "expected": {
+    "root": "(((2c,2c),(9f,ab)),(ab,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "ff",
+     "ff",
+     "0a",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "((0a,a0),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "a0",
+     "ff",
+     "ab",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "((a0,ab),(ff,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "1b",
+     "2c",
+     "ff",
+     "a0",
+     "1b",
+     "a0"
+    ]
+   },
+   "expected": {
+    "root": "(((1b,1b),(2c,a0)),(a0,ff))"
+   }
+  },
+  {
+   "input": {
+    "leaves": [
+     "0a",
+     "1b",
+     "ff"
+    ]
+   },
+   "expected": {
+    "root": "((0a,1b),ff)"
+   }
+  }
+ ],
+ "spec_sha256": "6ebd32438992b5ba54ac72b7868672d7d94a634d4c0185631c8748482f3f2fae"
+}

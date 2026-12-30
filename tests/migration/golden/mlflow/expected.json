@@ -1,0 +1,24 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 3,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "platform": "mlflow",
+ "refs": {
+  "heads/imported-mlflow-vision": [
+   {
+    "files": {
+     "runs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/artifacts/model.bin": "2c68f21a6e2c7fab9ec496809b43ef8b613e586b0ebb0b90e69aba3748f51812",
+     "runs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/metrics.jsonl": "be5817ddbbc2765c0391d40a118b36a44905eef15ac17d2e90336cf3e0bfd005",
+     "runs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/run.json": "e1d9dd5a044203a3efaaa3b741b1e7dea48315238851d3b7e8230552aa4598b1"
+    },
+    "message": "Run first of vision"
+   }
+  ]
+ },
+ "state": "finalised"
+}

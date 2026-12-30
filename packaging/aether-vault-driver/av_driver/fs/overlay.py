@@ -90,6 +90,8 @@ class Overlay(MountHost):
         self._frozen: set[int] = set()  # upper files being committed: a writer gets its own copy
         self.points_dir = self.root / "points"
         self.points_dir.mkdir(exist_ok=True)
+        for unfinished in self.points_dir.glob("*.partial"):  # a point a stopped process never completed
+            unfinished.unlink(missing_ok=True)
         self._pinned: set[int] = self._pinned_files()
         self.last_point = time.time()
         self._next_fid = 1 + max([int(p.name) for p in self.files_dir.iterdir() if p.name.isdigit()] + [0])
@@ -99,24 +101,35 @@ class Overlay(MountHost):
 
     # -- the namespace -----------------------------------------------------------------------------------------
 
+    _restored = 0.0  # when a restore point last replaced the whole view
+
     def _reset_view(self, snapshot: Snapshot) -> None:
         self.view: dict[str, Ref] = {p: ("b", p) for p in snapshot.files}
+        self._uppers: set[str] = set()  # the paths whose content is in the folder, so that few changes cost little
         self.dirs: set[str] = {""}
         for path in snapshot.files:
             parts = path.split("/")
             self.dirs.update("/".join(parts[:i]) for i in range(1, len(parts)))
         self.modes: dict[str, int] = {}
         self._children: dict[str, set[str]] = {}
+        # folder -> when its entries last changed. A client that keeps names (FUSE-T is NFS underneath) looks again only when
+        # this moves, so a name that came back would stay "no such file" without it.
+        self._changed: dict[str, float] = {}
         for path in list(self.view) + [d for d in self.dirs if d]:
             self._link(path)
+        self._changed.clear()
 
     def _link(self, path: str) -> None:
         parent, name = _parent(path)
-        self._children.setdefault(parent, set()).add(name)
+        names = self._children.setdefault(parent, set())
+        if name not in names:  # writing into a file that is there moves no folder's time
+            names.add(name)
+            self._changed[parent] = time.time()
 
     def _unlink_name(self, path: str) -> None:
         parent, name = _parent(path)
         self._children.get(parent, set()).discard(name)
+        self._changed[parent] = time.time()
 
     def _kind(self, path: str) -> str | None:
         if path in self.view:
@@ -192,10 +205,12 @@ class Overlay(MountHost):
         if kind in ("delete", "rename") and not self._there(op["path"] if kind == "delete" else op["src"]):
             return
         if kind == "write":
-            self.view[op["path"]] = ("u", op["fid"])
+            rule.apply_step(self.view, (rule.WRITE, op["path"], ("u", op["fid"])))
+            self._uppers.add(op["path"])
             self._link(op["path"])
         elif kind == "delete":
-            self.view = rule.step(self.view, (rule.DELETE, op["path"], None))
+            rule.apply_step(self.view, (rule.DELETE, op["path"], None))
+            self._uppers.discard(op["path"])
             self.modes.pop(op["path"], None)
             self._unlink_name(op["path"])
         elif kind == "rename":
@@ -217,6 +232,7 @@ class Overlay(MountHost):
 
     def _load_state(self, state: dict[str, Any]) -> None:
         self.view = {p: (r[0], r[1]) for p, r in state["view"].items() if r[0] == "u" or r[1] in self.snapshot.files}
+        self._uppers = {p for p, r in self.view.items() if r[0] == "u"}
         self.dirs = set(state["dirs"])
         self.modes = dict(state["modes"])
         self._children = {}
@@ -227,21 +243,23 @@ class Overlay(MountHost):
         if src in self.view:
             if dst in self.view:
                 self._unlink_name(dst)
-            self.view = rule.step(self.view, (rule.RENAME, src, dst))
+            rule.apply_step(self.view, (rule.RENAME, src, dst))
+            self._renamed(src, dst)
             if src in self.modes:
                 self.modes[dst] = self.modes.pop(src)
             self._unlink_name(src)
             self._link(dst)
             self._move_ino(src, dst)
             return
-        prefix = src + "/"
-        moved = {p: dst + p[len(src):] for p in list(self.view) if p.startswith(prefix)}
-        for old, new in moved.items():
-            self.view = rule.step(self.view, (rule.RENAME, old, new))
+        files, folders = self._under(src)
+        for old in files:
+            new = dst + old[len(src):]
+            rule.apply_step(self.view, (rule.RENAME, old, new))
+            self._renamed(old, new)
             if old in self.modes:
                 self.modes[new] = self.modes.pop(old)
             self._link(new)
-        dirs = {d: dst + d[len(src):] for d in list(self.dirs) if d == src or d.startswith(prefix)}
+        dirs = {d: dst + d[len(src):] for d in folders}
         for old, new in dirs.items():
             self.dirs.discard(old)
             self.dirs.add(new)
@@ -250,9 +268,32 @@ class Overlay(MountHost):
         self._link(dst)
         self._move_ino(src, dst)
 
+    def _under(self, folder: str) -> tuple[list[str], list[str]]:
+        """(files below `folder`, folders from `folder` down), found through the folders' entries, not by reading every path."""
+        files: list[str] = []
+        folders, waiting = [], [folder] if folder in self.dirs else []
+        while waiting:
+            at = waiting.pop()
+            folders.append(at)
+            for name in self._children.get(at, ()):
+                path = _join(at, name)
+                if path in self.view:
+                    files.append(path)
+                elif path in self.dirs:
+                    waiting.append(path)
+        return files, folders
+
+    def _renamed(self, old: str, new: str) -> None:
+        if old in self._uppers:
+            self._uppers.remove(old)
+            self._uppers.add(new)
+        else:
+            self._uppers.discard(new)
+
     def _move_ino(self, src: str, dst: str) -> None:
         prefix = src + "/"
-        for old in [p for p in self._ino if p == src or p.startswith(prefix)]:
+        folder = dst in self.dirs  # only a folder takes other names with it
+        for old in [p for p in self._ino if p == src or p.startswith(prefix)] if folder else [src] if src in self._ino else []:
             ino = self._ino.pop(old)
             new = dst + old[len(src):]
             self._ino[new] = ino
@@ -296,7 +337,8 @@ class Overlay(MountHost):
     def getattr(self, ino: int) -> Stat:
         path = self._path_of(ino)
         if self._kind(path) == DIR:
-            return Stat(ino, DIR, 0, 0o755, self.snapshot.timestamp, 2)
+            changed = max(self.snapshot.timestamp, self._restored, self._changed.get(path, 0.0))
+            return Stat(ino, DIR, 0, 0o755, changed, 2)
         size, mtime = self._size_and_time(path)
         return Stat(ino, FILE, size, self.modes.get(path, 0o644), mtime, 1)
 
@@ -564,7 +606,7 @@ class Overlay(MountHost):
 
     def _drop_orphans(self) -> None:
         """Upper files that no name and no open handle refers to any more."""
-        live = {str(ref[1]) for ref in self.view.values() if ref[0] == "u"} | {str(h["ref"][1]) for h in self._handles.values() if h["ref"][0] == "u"}
+        live = {str(self.view[p][1]) for p in self._uppers} | {str(h["ref"][1]) for h in self._handles.values() if h["ref"][0] == "u"}
         live |= {str(fid) for fid in self._pinned}
         for fid in [f for f in self._lazy if str(f) not in live]:
             del self._lazy[fid]  # a partly copied file that is gone must not be completed later
@@ -765,12 +807,14 @@ class Overlay(MountHost):
                     fid = self._new_upper()
                     shutil.copyfile(self.upper(int(ref[1])), self.files_dir / str(fid))
                     state["view"][path] = ["u", fid]
+            faults.point("point.after-files")
             uppers = [r[1] for r in state["view"].values() if r[0] == "u"]
             size = sum((self.files_dir / str(fid)).stat().st_size for fid in uppers)
             point = {"version": 1, "id": (points[0]["id"] + 1) if points else 1, "time": self.last_point, "reason": reason,
                      "commit": self.snapshot.commit, "bytes": size, "state": state, "marks": marks}
             partial = self.points_dir / f"{point['id']}.partial"
             partial.write_bytes(json.dumps(point).encode("utf-8"))
+            faults.point("point.before-record")
             os.replace(partial, self.points_dir / f"{point['id']}.json")
             self._pinned.update(int(fid) for fid in uppers)
             self.prune_points()
@@ -820,6 +864,8 @@ class Overlay(MountHost):
             self._keep_base(snapshot)
             self.snapshot, self.tree = snapshot, Tree.from_snapshot(snapshot)
             self._load_state(point["state"])
+            self._restored = time.time()  # any folder may hold other names now
+            faults.point("point.mid-restore")
             (self.root / "meta.json").write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
             self._rewrite_journal()
             self._ino = {"": ROOT}

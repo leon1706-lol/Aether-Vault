@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import delete, func, or_, select, update
 
-from . import authz, device_flow, edition, entitlements, identity, mailer, oauth_login, passwords, rate_limit, sso_crypto
+from . import authz, device_flow, edition, entitlements, holds, identity, mailer, oauth_login, passwords, rate_limit, sso_crypto
 from .database import system_session_factory
 from .models import (
     DEFAULT_TENANT_ID,
@@ -1044,8 +1044,15 @@ async def purge_due_accounts(db, now=None) -> int:
     now = now or utcnow_naive()
     rows = (await db.execute(select(DBAccount).where(
         DBAccount.deletion_requested_at <= now - DELETION_DELAY))).scalars().all()
+    purged = 0
     for account in rows:
-        for user, _ in await memberships(db, account.id):
+        members = await memberships(db, account.id)
+        if any([await holds.tenant_is_held(db, user.tenant_id) for user, _ in members]):
+            account.suspended_at = account.suspended_at or now  # switched off; the data stays until the hold ends
+            await _end_sessions(db, account.id)
+            continue
+        purged += 1
+        for user, _ in members:
             user.deleted_at, user.status, user.email, user.display_name = now, "suspended", None, None
         await db.execute(delete(DBAccountIdentity).where(DBAccountIdentity.account_id == account.id))
         await db.execute(delete(DBEmailToken).where(DBEmailToken.account_id == account.id))
@@ -1053,4 +1060,4 @@ async def purge_due_accounts(db, now=None) -> int:
         account.totp_secret = account.totp_enabled_at = account.deletion_requested_at = None
         account.suspended_at = now
     await db.commit()
-    return len(rows)
+    return purged

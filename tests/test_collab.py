@@ -253,6 +253,7 @@ def test_the_evidence_pack(db, repo, monkeypatch, tmp_path):
     run = db.post("/api/runs", json={"name": "r", "project_id": P}).json()
     db.post(f"/api/runs/{run['id']}/complete")
     add(db, "commit", one)
+    assert db.post(f"/api/holds/{P}", json={"reason": "case 7"}).status_code == 201
 
     out = tmp_path / "pack.zip"
     made = av("compliance", "export", "-o", str(out))["data"]
@@ -267,6 +268,8 @@ def test_the_evidence_pack(db, repo, monkeypatch, tmp_path):
         summary = json.loads(archive.read("summary.json"))
         assert summary["audit_chain_ok"] and "not a certification" in summary["statement"]
         assert one in archive.read("lineage.json").decode()
+        assert summary["counts"]["holds"] == 1 and "case 7" in archive.read("holds.json").decode()
+        assert json.loads(archive.read("migrations.json")) == []
         assert "ada" in archive.read("access.json").decode() and "hash" not in archive.read("access.json").decode()
 
     data = out.read_bytes()

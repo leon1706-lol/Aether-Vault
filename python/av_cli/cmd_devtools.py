@@ -14,6 +14,7 @@ import tempfile
 import time
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from . import main as _root
+from .fsutil import module_command
 
 
 
@@ -529,7 +530,7 @@ def _run_benchmark_in_subprocess(name: str, tool_order: list, repeat: int, no_da
 
     with tempfile.TemporaryDirectory(prefix="av-bench-lowmem-") as tmp:
         dump = Path(tmp) / f"{name}.json"
-        args = [sys.executable, "-m", "av_cli.main", "benchmark", "--only", name, "--repeat", str(repeat),
+        args = [*module_command("av_cli.main"), "benchmark", "--only", name, "--repeat", str(repeat),
                 "--dump-results", str(dump)]
         for tool in tool_order:
             if tool != "av":
@@ -797,16 +798,23 @@ def prove_cmd(regen_cases: bool, driver_only: bool, check_sorry: bool, module: s
         raise SystemExit(code)
     out = formal.cases_dir()
     out.mkdir(parents=True, exist_ok=True)
-    for generator in (("AetherVaultFormal/GenDriverCases.lean",) if driver_only
-                      else ("AetherVaultFormal/GenCases.lean", "AetherVaultFormal/GenDriverCases.lean")):
-        code = subprocess.run([lake, "env", "lean", "--run", generator, str(out)],
-                              cwd=root / "formal", env=env, check=False).returncode
-        if code:
-            raise SystemExit(code)
     import json
 
-    for path in sorted(out.glob("*.json")):
-        data = json.loads(path.read_text(encoding="utf-8"))
-        data["spec_sha256"] = formal.spec_sha256(root / "formal", data["spec_files"])
-        path.write_bytes((json.dumps(data, indent=1) + chr(10)).encode("utf-8"))
-    click.echo(f"regenerated {len(list(out.glob('*.json')))} case files in tests/formal_cases")
+    # The generators write into an empty folder: another program holding one file of the checkout would otherwise
+    # stop them half way, and only files that really changed are rewritten.
+    with tempfile.TemporaryDirectory(prefix="av-cases-") as made:
+        for generator in (("AetherVaultFormal/GenDriverCases.lean",) if driver_only
+                          else ("AetherVaultFormal/GenCases.lean", "AetherVaultFormal/GenDriverCases.lean")):
+            code = subprocess.run([lake, "env", "lean", "--run", generator, made],
+                                  cwd=root / "formal", env=env, check=False).returncode
+            if code:
+                raise SystemExit(code)
+        written = sorted(Path(made).glob("*.json"))
+        for path in written:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["spec_sha256"] = formal.spec_sha256(root / "formal", data["spec_files"])
+            content = (json.dumps(data, indent=1) + chr(10)).encode("utf-8")
+            target = out / path.name
+            if not target.is_file() or target.read_bytes().replace(b"\r\n", b"\n") != content:
+                target.write_bytes(content)
+    click.echo(f"regenerated {len(written)} case files in tests/formal_cases")

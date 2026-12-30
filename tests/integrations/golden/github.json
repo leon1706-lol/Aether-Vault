@@ -1,0 +1,35 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 4,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/tags/v1": [
+   {
+    "files": [
+     [
+      "model.bin",
+      "fab6d25d512442fc25ce3b1304a014240c059c6a5f619201fe97681c235a8bbf"
+     ]
+    ],
+    "message": "Release v1\n\nnotes"
+   }
+  ],
+  "refs/tags/v2": [
+   {
+    "files": [
+     [
+      "model.bin",
+      "fab6d25d512442fc25ce3b1304a014240c059c6a5f619201fe97681c235a8bbf"
+     ]
+    ],
+    "message": "Release v2\n\nnotes"
+   }
+  ]
+ },
+ "state": "finalised"
+}

@@ -14,6 +14,7 @@ COPY python /build/python
 WORKDIR /build
 RUN pip install --no-cache-dir --require-hashes -r requirements/ci/build.txt \
     && pip wheel --require-hashes --no-deps -r requirements/ci/csi.txt -w /wheels \
+    && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault-plugin-sdk -w /wheels \
     && pip wheel --no-deps --no-build-isolation . -w /wheels \
     && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault-driver -w /wheels
 

@@ -297,7 +297,7 @@ class Runtime:
 
         def commit(params: dict[str, Any]) -> dict[str, Any]:
             return self.manager.commit(str(params["target"]), str(params["message"]), params.get("branch"), bool(params.get("push")),
-                                       bool(params.get("allow_open")))
+                                       bool(params.get("allow_open")), params.get("into"))
 
         def sync(params: dict[str, Any]) -> dict[str, Any]:
             return self.manager.sync(str(params["target"]))
@@ -353,6 +353,8 @@ class Runtime:
         session = winsession.watch(lambda: self.request_stop("the session is ending"), ended)
         try:
             area.sweep(pid_alive)
+            # beside the start, not before it: a large cache takes a while to walk
+            threading.Thread(target=area.sweep_store, args=(pid_alive,), daemon=True).start()
             secret = ipc.load_secret(create=True)
             self.server = ipc.Server(self.methods(), secret, self.touch, self.gate)
             threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True).start()
@@ -434,6 +436,9 @@ def peak_memory_mb() -> float:
         found = Counters(cb=ctypes.sizeof(Counters))
         psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(found), found.cb)
         return round(found.peak / (1 << 20), 1)
+    if sys.platform == "linux":  # `ru_maxrss` keeps what the parent had: it is carried over `exec`; `VmHWM` starts anew
+        with open("/proc/self/status", "rb") as status:
+            return round(next(int(line.split()[1]) for line in status if line.startswith(b"VmHWM:")) / 1024, 1)
     import resource
 
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # KiB, bytes on macOS

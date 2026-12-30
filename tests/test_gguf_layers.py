@@ -38,6 +38,7 @@ def gguf(tensors, *, alignment=32, version=3, keys=(), magic=b"GGUF", counts=Non
 
 KEYS = (
     (b"general.name", STRING, text("tiny")),
+    (b"general.file_type", U32, struct.pack("<I", 1)),
     (b"tokens", ARRAY, struct.pack("<IQ", STRING, 3) + text("a") + text("bb") + text("")),
     (b"scores", ARRAY, struct.pack("<IQ", U64, 2) + struct.pack("<QQ", 1, 2)),
     (b"nested", ARRAY, struct.pack("<IQ", ARRAY, 1) + struct.pack("<IQ", U32, 1) + struct.pack("<I", 7)),

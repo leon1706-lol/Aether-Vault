@@ -1,0 +1,3182 @@
+{
+ "target": "plugin_hosts",
+ "spec_files": [
+  "AetherVaultFormal/PluginTrust.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "example.com",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.example.com",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*.com",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "api.example.com",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*.com",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "other.org",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "api.example.com",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "example.com",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.com",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "example.com",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "other.org",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.com",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "other.org",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "other.org",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*.example.com",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.com",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "example.com",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*.example.com",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*x",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "other.org",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*.example.com",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.example.com",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "api.example.com",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*.example.com",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*x",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "example.com",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "other.org",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*x",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "other.org",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.com",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.example.com",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.example.com",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.example.com",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.example.com",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*x",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "other.org",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.example.com",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*.com",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.com",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "other.org",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*.example.com",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*.com",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*.example.com",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "api.example.com",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*x",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*.com",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.example.com",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "api.example.com",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "other.org",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*.example.com",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "other.org",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*.com",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.example.com",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "other.org",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "api.example.com",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*.com",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "example.com",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "api.example.com",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.com",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*.example.com",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*x",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*x",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "other.org",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*.example.com",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*.com",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*x",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.example.com",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "api.example.com",
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "api.example.com",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.example.com",
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "api.example.com",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "other.org",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "example.com",
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "*.example.com",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "other.org",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*.com",
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": [
+     "*.com",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "a.api.example.com",
+    "declared": [
+     "api.example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "other.org",
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "host": "example.com.evil.io",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "api.example.com",
+     "*x"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "api.example.com",
+    "declared": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "example.com",
+    "declared": [
+     "other.org"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "host": "badexample.com",
+    "declared": [
+     "example.com"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  }
+ ],
+ "spec_sha256": "1a459015ce4f9b6505d7b9c341e9a89e6299333bb107f0e5bf4494ddce4e55ce"
+}

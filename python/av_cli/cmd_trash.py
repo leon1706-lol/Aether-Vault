@@ -11,8 +11,8 @@ def _done(command: str, data: dict, text: str) -> None:
         click.echo(text)
 
 
-def _call(command: str, method: str, path: str, missing: str = "Not found."):
-    return admin_http.call(ensure_repo(), command, method, path, missing=missing)
+def _call(command: str, method: str, path: str, missing: str = "Not found.", **request):
+    return admin_http.call(ensure_repo(), command, method, path, missing=missing, **request)
 
 
 def _project_id(command: str, name: str) -> str:

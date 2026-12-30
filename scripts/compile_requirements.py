@@ -49,8 +49,21 @@ PROFILES: dict[str, tuple[tuple[str, ...] | None, tuple[str, ...]]] = {
     "dev-all": (("dev", "watch", "sci", "math", "quant", "sign", "sso", "ask", "s3", "azure"), _FUSE + _CONTAINER),
     "dev-bench": (("dev", "benchmarks", "sign"), ()),
     "dev-driver": (("dev", "watch", "sci", "math", "quant", "sign", "sso", "ask", "s3", "azure", "lightning", "transformers"), _FUSE + _CONTAINER + _INTEGRATIONS),
+    "dev-mps": ((), ("torch>=2.9", "safetensors>=0.4")),  # the loading test on Apple's runner
+    # the real tools whose files and servers the import sources read, for integrations-nightly.yml
+    "dev-integrations": (("dev", "s3", "azure"), ("PyYAML>=6.0", "google-auth>=2.29", "pyarrow>=15.0", "oxenai>=0.72", "sacred>=0.8", "trackio>=0.1")),
+    "dev-guild": (("dev",), ("guildai>=0.9", "setuptools<81")),  # needs an older interpreter
     "dev-tf": (("dev",), ("tensorflow>=2.20", "fsspec>=2024.2")),  # the one adapter the other locks cannot carry
-    "dev-plugins": (("dev", "lightning", "transformers", "mlflow", "pytorch", "sign", "ask", "s3", "azure"), ()),
+    "dev-plugins": (("dev", "lightning", "transformers", "mlflow", "pytorch", "sign", "ask", "s3", "azure",
+                     "keras", "jax", "accelerate", "peft", "trl", "sklearn", "xgboost", "lightgbm", "jupyter"),
+                    ("tensorboard>=2.16", "dvc>=3.55,<4", "dvc-http>=2.32", "deltalake>=1.0", "pyiceberg[sql-sqlite]>=0.9",
+                                                        "fastavro>=1.9", "pyarrow>=15.0")),  # what the migration tests write data with
+    # the workflow tools, too large or too strict about versions to share an environment with the training libraries
+    "dev-orchestration": (("dev", "prefect", "dagster", "ray"), ()),
+    "dev-airflow": (("dev", "airflow"), ()),
+    # the data tools docs/driver/integrations/data-tools.md shows, each of whose examples runs as a test
+    "dev-datatools": (("dev",), ("pandas", "polars", "duckdb", "pyarrow", "dask[dataframe]", "ray[data]>=2.40", "datasets",
+                                 "safetensors", "jax")),
     "engine": (("sso", "saml", "sign", "s3", "azure"), _FUSE),
     "csi": ((), _FUSE + _CONTAINER),  # the image of the Kubernetes driver and of the container helper
     "dev-audit": (("dev", "sign", "watch", "ask", "s3", "azure"), ()),
@@ -61,6 +74,9 @@ PROFILES: dict[str, tuple[tuple[str, ...] | None, tuple[str, ...]]] = {
     "tools-security": ((), ("pip-audit", "bandit", "reuse")),
     "tools-cpp": ((), ("gcovr",)),
 }
+
+LOCAL_PACKAGES = ("aether-vault-plugin-sdk",)
+
 
 def source_digest(profile: str) -> str:
     """Digest of everything a lock depends on: the profile definition, pyproject.toml and the pinned tool files."""
@@ -75,7 +91,8 @@ def source_digest(profile: str) -> str:
 
 
 # Tool sets whose pinned versions need a newer interpreter than the product floor.
-PYTHON_FLOOR = {"docs": "3.12", "fuzz": "3.11", "dev-bench": "3.11", "tools-security": "3.11", "dev-plugins": "3.12", "dev-driver": "3.14", "engine": "3.12", "csi": "3.12", "dev-tf": "3.12"}
+PYTHON_FLOOR = {"docs": "3.12", "fuzz": "3.11", "dev-bench": "3.11", "tools-security": "3.11", "dev-plugins": "3.12", "dev-driver": "3.14", "engine": "3.12", "csi": "3.12", "dev-tf": "3.12", "dev-mps": "3.14", "dev-integrations": "3.12", "dev-guild": "3.11", "dev-orchestration": "3.12",
+                "dev-airflow": "3.12", "dev-datatools": "3.12"}
 
 # Profiles resolved for one platform instead of universally: the CPU torch wheels exist only for it.
 PLATFORM_PROFILES = {
@@ -83,6 +100,12 @@ PLATFORM_PROFILES = {
     "dev-driver": ["--python-platform", "x86_64-manylinux_2_28", "--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"],
     "engine": ["--python-platform", "x86_64-manylinux_2_28"],
     "dev-tf": ["--python-platform", "x86_64-manylinux_2_28"],
+    "dev-mps": ["--python-platform", "aarch64-apple-darwin"],
+    "dev-integrations": ["--python-platform", "x86_64-manylinux_2_28"],
+    "dev-guild": ["--python-platform", "x86_64-manylinux_2_28"],
+    "dev-orchestration": ["--python-platform", "x86_64-manylinux_2_28"],
+    "dev-airflow": ["--python-platform", "x86_64-manylinux_2_28"],
+    "dev-datatools": ["--python-platform", "x86_64-manylinux_2_28"],
     "csi": ["--python-platform", "x86_64-manylinux_2_28"],
 }
 
@@ -100,7 +123,8 @@ def requirement_lines(profile: str) -> list[str]:
         return lines
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     meta = json.loads(META_DEPS.read_text(encoding="utf-8"))
-    lines += project["dependencies"]
+    # built from this checkout like Lite itself, so never resolved against an index
+    lines += [dep for dep in project["dependencies"] if not dep.startswith(LOCAL_PACKAGES)]
     if profile not in LITE_ONLY:
         lines += meta["main"]
     for extra in extras:

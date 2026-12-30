@@ -12,6 +12,8 @@ from av_driver.rules import admission, retry
 from av_sdk.storage import StorageError
 from tests.driver.io.faultsource import FaultySource
 
+pytestmark = pytest.mark.usefixtures("traced")
+
 
 @pytest.fixture
 def source():
@@ -125,6 +127,16 @@ def test_workers_and_inflight_bytes_are_never_exceeded(make, source):
         f.result(10)
     assert source.max_active <= 2  # 3 x 3000 would be 9000 bytes in flight, over the limit
     assert engine.snapshot()["inflight_bytes"] == 0 and engine.snapshot()["running"] == 0
+
+
+def test_closing_drops_what_still_waits(make, source):
+    digests = [source.add(blob(3000, k)) for k in range(1, 4)]
+    source.hold(digests[0])
+    engine = make(workers=1)
+    futures = [engine.submit(d, 3000) for d in digests]
+    assert source.entered[digests[0]].wait(10)
+    engine.close()
+    assert all(f.done() for f in futures) and source.started == [digests[0]]
 
 
 def test_a_piece_larger_than_the_limit_still_runs_alone(make, source):

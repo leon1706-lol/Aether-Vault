@@ -1,0 +1,1 @@
+{"config": {"digest": "sha256:7e8410b4d77ea3878d6353ebeea8f9abf886c8ce67c28cc10904512de7424325", "mediaType": "application/vnd.docker.container.image.v1+json", "size": 25}, "layers": [{"digest": "sha256:c760c0ff4c8d54ee77c6f876a80eaca1913fe1f1378c2816c06a5c014e5f212b", "mediaType": "application/vnd.ollama.image.model", "size": 19}], "schemaVersion": 2}

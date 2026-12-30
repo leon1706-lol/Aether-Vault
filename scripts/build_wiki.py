@@ -27,6 +27,7 @@ PAGES: dict[str, tuple[str, str]] = {
     "Agents-and-SDK": ("Agents and the SDK", "docs/agents/for-agents.md"),
     "RSI-Loop": ("The RSI loop", "docs/agents/rsi-operator-guide.md"),
     "Research-Toolkit": ("Research toolkit", "docs/guide/research-toolkit.md"),
+    "Migration": ("Migration and integrations", "docs/integrations/index.md"),
     "Docker-and-Deployment": ("Docker and deployment", "docker/README.md"),
     "Desktop-App": ("Desktop app", "desktop/README.md"),
     "Benchmarks": ("Benchmarks", "development/BENCHMARKS.md"),

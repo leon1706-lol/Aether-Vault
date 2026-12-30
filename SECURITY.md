@@ -28,6 +28,10 @@ its CVE or advisory id, in the GitHub release notes and `development/CHANGELOG.m
 without such a line fixed none. Dependency advisories are tracked by Dependabot and
 `osv-scanner`, and unfixable ones are listed with a reason in `osv-scanner.toml`.
 
+**Reporting a plugin.** A plugin from the Plugin Store that misbehaves is reported the same way, with its id and
+version. It is answered, checked and, if confirmed, blocked in the signed index; installed copies are switched off at the
+next check. The steps are in [`store/INCIDENTS.md`](store/INCIDENTS.md).
+
 ## Supported versions
 
 Only the **latest tagged release line** receives security fixes:

@@ -22,6 +22,10 @@ def call(repo_root, command: str, method: str, path: str, *, json_body=None, par
             detail = str(resp.json().get("detail", ""))
         except ValueError:
             pass
+        if "policy_denied" in detail:
+            reason = resp.json()["detail"]
+            fail(None, "policy_denied", f"Refused: {reason['reason'] if isinstance(reason, dict) else reason}.",
+                 command=command)
         if "plan_required" in detail:
             fail(None, "plan_required", "The workspace is read-only or its plan has no room (see `av billing status`).",
                  command=command)

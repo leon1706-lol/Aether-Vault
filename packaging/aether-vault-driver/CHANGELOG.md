@@ -1,5 +1,14 @@
 # AV Driver changelog
 
+## 1.1.0 — 2026-12-28
+
+- A memory-mapped mount index: the second mount of a version with 100,000 files is much faster.
+- A compiled core (`av_driver._core`) for the file tree, read planning and mounted reads, with Python kept as fallback and
+  checker (`AV_DRIVER_CORE`); adapters, the overlay and transfers stay in Python where measurements showed no gain.
+- Direct reads into the caller's memory (`read_into`), checksum lists on by default, and whole downloads for files read through.
+- `av fs commit --into` for overlays on a registry's project; a two-segment cache eviction.
+- macOS mounts are tested in CI and required; desktop screen shows the running core and saved mount indexes.
+
 ## 1.0.0 — 2026-12-27
 
 The first release.

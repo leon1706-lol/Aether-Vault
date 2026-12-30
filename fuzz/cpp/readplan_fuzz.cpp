@@ -4,7 +4,7 @@
 #include <cstring>
 #include <vector>
 
-#include "../../packaging/aether-vault-driver/native/src/readplan.h"
+#include "../../packaging/aether-vault-driver/native/src/core/readplan.h"
 
 struct Segment {
     uint64_t start, length;

@@ -38,6 +38,12 @@ AV Driver is part of the software under the same license, not a separate subscri
 The small Linux kernel module in `packaging/aether-vault-kmod/` is the one exception: it is GPL-2.0-only. Dokany and libfuse
 are LGPL and installed separately.
 
+## Plugins
+
+You may write, publish and sell plugins under a licence of your choice. The plugin SDK and template are Apache-2.0 so that
+nothing of AV's own licence reaches your plugin. Running AV itself still follows AV's licence. You are responsible for what
+your plugin depends on. (Draft, waiting for legal review.)
+
 ## What the license does not change
 
 - Your data and models stay yours; the license covers the software, not what you store in it.

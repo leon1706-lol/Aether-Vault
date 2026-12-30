@@ -10,6 +10,8 @@ pays even that.
 """
 from __future__ import annotations
 
+
+from .fsutil import module_command
 import contextlib
 import os
 import re
@@ -344,7 +346,7 @@ def maybe_auto_spawn(repo_root, cli_version: str, idle_timeout: float | None = N
         if quiet.active():  # commands run without a background process meanwhile
             lock_path.unlink()
             return False
-        args = [sys.executable, "-m", "av_cli.daemon", str(repo_root), cli_version]
+        args = [*module_command("av_cli.daemon"), str(repo_root), cli_version]
         if idle_timeout is not None:
             args.append(str(idle_timeout))
         spawn_detached(args)

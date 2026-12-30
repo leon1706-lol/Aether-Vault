@@ -1,0 +1,63 @@
+{
+ "bytes": 15,
+ "checked": true,
+ "commits": 1,
+ "converted": 0,
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 2,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "format": "migration-report/1.0",
+ "health": {
+  "open": 0,
+  "parts": {
+   "completeness": 100,
+   "dependencies": 100,
+   "meaning": 100,
+   "verification": 100
+  },
+  "score": 100
+ },
+ "id": "mig_3bf3decc",
+ "items": 2,
+ "links": {
+  "runs": [],
+  "saved_bytes": 0,
+  "unlinked_runs": 0
+ },
+ "meaning": {
+  "links": [],
+  "problems": [],
+  "total": 0
+ },
+ "open": [],
+ "personal": {
+  "files": 0,
+  "kinds": {},
+  "paths": []
+ },
+ "plan": "3bf3deccf391b3e58233c4e5ecb8da7ef7e01bde47c90a8d96557319daff3c82",
+ "refs": {
+  "heads/main": "refs/heads/main"
+ },
+ "savings": {
+  "compressed_bytes": 0,
+  "duplicate_bytes": 0,
+  "unchanged_bytes": 0
+ },
+ "secrets": [],
+ "source": {
+  "location": "C:\\avfix\\sample",
+  "platform": "folder",
+  "version": ""
+ },
+ "state": "finalised",
+ "transferred": 2,
+ "verified": 2,
+ "verify": "full",
+ "warnings": []
+}

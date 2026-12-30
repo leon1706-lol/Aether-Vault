@@ -100,6 +100,9 @@ class Tree:
     def __len__(self) -> int:
         return len(self._nodes)
 
+    def total_size(self) -> int:
+        return sum(node.size for node in self._nodes.values())
+
     def case_collisions(self, fold: Callable[[str], str] = str.casefold) -> list[tuple[str, str]]:
         """Pairs of sibling names that are the same after `fold`: they cannot both be shown on a case-insensitive system."""
         found: list[tuple[str, str]] = []

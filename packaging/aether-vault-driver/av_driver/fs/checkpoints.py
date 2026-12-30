@@ -11,6 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from av_driver.core import faults, trace
 from av_driver.errors import DriverError
 from av_driver.fs.overlay import Overlay
 from av_driver.rules import checkpoint as rule
@@ -115,9 +116,20 @@ class Committer:
                 sources: dict[str, Any] = dict(self.overlay.freeze(chosen))
                 tip = repository.branches().get(self.branch)
                 names = ", ".join(chosen[:3]) + (f" and {len(chosen) - 3} more" if len(chosen) > 3 else "")
-                result = storage.commit_changes(repository, tip or self.overlay.snapshot.commit, self.branch, sources,
-                                                f"checkpoint: {names}", push=True)
-                self.overlay.adopt_commit(repository.resolve(result.commit), versions)
+                faults.point("checkpoint.before-commit")
+                try:
+                    result = storage.commit_changes(repository, tip or self.overlay.snapshot.commit, self.branch, sources,
+                                                    f"checkpoint: {names}", push=True)
+                except storage.StorageError as error:
+                    if error.reason != "nothing_to_commit" or not tip:
+                        raise
+                    # The branch holds these files already (a stop after the commit, before the folder took note of it).
+                    self.overlay.adopt_commit(repository.resolve(tip), versions)
+                    return None
+                faults.point("checkpoint.after-commit")
+                fresh = repository.resolve(result.commit)
+                trace.committed(repository.objects, fresh, sources)
+                self.overlay.adopt_commit(fresh, versions)
             except (storage.StorageError, DriverError, OSError) as error:
                 self.overlay.thaw()
                 if getattr(error, "reason", "") == "nothing_to_commit":

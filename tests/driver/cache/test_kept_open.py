@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import types
 
 import pytest
 
@@ -83,3 +84,45 @@ def test_a_file_another_program_holds_is_kept(area, monkeypatch):
 
     monkeypatch.setattr(type(cache.path_of(digest)), "unlink", held)
     assert cache.evict(0) == [] and cache.stats()["objects"] == 1
+
+
+def test_what_the_engine_hashed_is_not_hashed_again(tmp_path, monkeypatch):
+    import hashlib
+
+    from av_driver.cache import store as store_mod
+    from av_driver.io.engine import Engine
+
+    data = b"x" * 5000
+    digest = hashlib.sha256(data).hexdigest()
+
+    class Source:
+        def capabilities(self):
+            return types.SimpleNamespace(range_reads=False, local=False, batch_download=False)
+
+        def read(self, _digest, start, end, token=None):
+            yield data[start:end]
+
+    cache = store_mod.Cache(tmp_path / "cache", budget_bytes=1 << 20)
+    engine = Engine(Source(), cache.partial_dir(), workers=1, inflight_bytes=1 << 20)
+    hashed = []
+    real = store_mod._hash_file
+    monkeypatch.setattr(store_mod, "_hash_file", lambda path, *a: hashed.append(path) or real(path, *a))
+    try:
+        service = service_mod.ObjectService(cache, engine, "me")
+        with service.get(digest, len(data)) as lease:
+            assert lease.path.read_bytes() == data
+        assert hashed == [] and engine.take_hash(cache.partial_dir() / digest) is False  # asked once, by the store
+    finally:
+        engine.close()
+        cache.close()
+
+
+def test_reading_into_memory_from_an_open_piece_ends_when_the_right_or_the_file_is_gone(area):
+    cache, service, add = area
+    digest = add(b"abcdefgh")
+    view = memoryview(bytearray(4))
+    assert service.read_into(digest, 8, 0, view) == 4 and view == b"abcd"
+    service._open[digest][1].close()  # closed under it, as eviction does
+    assert service._into_open(digest, 0, view) is None
+    cache.revoke("me")
+    assert service._into_open(digest, 0, view) is None

@@ -16,6 +16,9 @@ What moves and what does not:
 | rebuilt on the new machine | `venv/`, `build/`, compiled `*.pyd`, `webui/node_modules/`, `_version.py` |
 | not carried | Docker volumes and images (a fresh stack; see below), the NVIDIA driver, `.wslconfig` |
 
+This carries an AV project to another computer. It is not the same as moving from another tool, which is
+[`av migrate PATH`](../integrations/migrate.md).
+
 ## 1. On the old machine
 
 Commit everything first: the bundle carries commits only (`--allow-dirty` copies modified

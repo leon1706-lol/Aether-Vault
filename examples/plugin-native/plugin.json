@@ -1,0 +1,15 @@
+{
+  "manifest_version": 1,
+  "id": "example-native-folder",
+  "name": "Example: a folder, in C++",
+  "version": "0.1.0",
+  "sdk": ">=1.0,<2",
+  "kind": "source",
+  "entry": "folder_source",
+  "capabilities": ["snapshot", "resume"],
+  "level": 1,
+  "permissions": {"read_paths": ["<the folder you name>"], "subprocess": true},
+  "license": "Apache-2.0",
+  "publisher": "your name",
+  "tested_with": ["live"]
+}

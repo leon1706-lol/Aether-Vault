@@ -43,6 +43,18 @@ function Leftovers({ onChange }: { onChange: () => void }) {
   );
 }
 
+/** Which core serves the mounts and how many versions have a saved file list. Reads the cache's records only. */
+function Internals({ core }: { core?: DriverStatus["core"] }) {
+  const cache = useLoad(() => ask<{ mount_indexes?: number }>(["driver", "cache", "status"]));
+  const indexes = cache.data?.mount_indexes;
+  return (
+    <p className="muted">
+      {core && <>Core: {core.running} ({core.why}). </>}
+      {indexes !== undefined && <>{indexes} saved {indexes === 1 ? "mount index" : "mount indexes"}.</>}
+    </p>
+  );
+}
+
 /** The switch, the modules and the limits. */
 export function Power({ status, modules, mounts, onChange }: {
   status: DriverStatus; modules: DriverModule[]; mounts: MountRecord[]; onChange: () => void;
@@ -139,6 +151,7 @@ export function Power({ status, modules, mounts, onChange }: {
               {status.limits.workers} workers, {gigabytes((status.limits.inflight_mb ?? 0) * 1024 ** 2)} in flight.
             </p>
           )}
+          <Internals core={status.core} />
         </>
       )}
       {note}

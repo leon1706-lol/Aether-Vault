@@ -67,6 +67,10 @@ spec:
             {{- end }}
             - name: AV_WEBUI_NODE_HEAP_MB
               value: {{ .Values.engine.nodeHeapMb | quote }}
+            {{- if .Values.engine.migrationWorker }}
+            - name: AV_MIGRATION_WORKER
+              value: "1"
+            {{- end }}
             - name: AV_MAX_UPLOAD_BYTES
               value: {{ .Values.engine.maxUploadBytes | quote }}
             - name: NEXT_PUBLIC_API_URL

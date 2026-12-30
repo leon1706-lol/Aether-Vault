@@ -12,7 +12,7 @@ from pathlib import Path
 import click
 
 from .core import resolve_remote
-from .core import current_output_mode, emit_json, ensure_repo, iter_working_files, load_config
+from .core import current_output_mode, emit_json, ensure_repo, fail, iter_working_files, load_config
 
 _SENSITIVE_KEY_RE = re.compile(r"(token|password|secret|key)", re.IGNORECASE)
 
@@ -44,7 +44,8 @@ def _run_best_effort(cmd: list[str]) -> str | None:
 
 @click.command(name="support-bundle")
 @click.argument("output_dir", type=click.Path(file_okay=False), required=False)
-def support_bundle(output_dir: str | None) -> None:
+@click.option("--migration", "migration_id", help="Also the plan, journal and log of this migration, names replaced.")
+def support_bundle(output_dir: str | None, migration_id: str | None) -> None:
     """Collect a redacted diagnostics bundle (versions, health/ready, repo config,
     migration state, container status) for a support engineer. Never includes a raw
     token/password/secret value — see this module's own docstring."""
@@ -94,6 +95,15 @@ def support_bundle(output_dir: str | None) -> None:
         bundle["speed_probes"] = [{"label": label, "ms": ms} for label, ms in probes]
     except Exception as exc:
         bundle["speed_probes"] = f"(unavailable: {exc})"
+
+    if migration_id:
+        from av_integrations.migration import explain
+        from av_integrations.migration.state import MigrationError, State
+
+        try:
+            bundle["migration"] = explain.diagnostics(State(repo_root, migration_id))
+        except MigrationError as error:
+            fail(None, "validation", str(error), command="support-bundle")
 
     bundle_path = out / "bundle.json"
     bundle_path.write_text(_json.dumps(bundle, indent=2, sort_keys=True, default=str), encoding="utf-8")

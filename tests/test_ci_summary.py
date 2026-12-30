@@ -78,3 +78,11 @@ def test_render_summary_shows_skipped_and_failed_conclusions():
     table, _ = cs.render_summary(jobs, {"ha-drill": 10})
     assert "⏭️ skipped" in table
     assert "❌ failure" in table
+
+
+def test_the_summary_waits_for_every_job_of_the_test_workflow():
+    import yaml
+
+    jobs = yaml.safe_load((Path(__file__).resolve().parents[1] / ".github" / "workflows" / "tests.yml")
+                          .read_text(encoding="utf-8"))["jobs"]
+    assert sorted(set(jobs) - set(jobs["ci-summary"]["needs"])) == ["ci-summary"]

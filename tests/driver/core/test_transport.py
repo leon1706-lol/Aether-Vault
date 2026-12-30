@@ -171,3 +171,17 @@ def test_a_path_too_long_for_a_socket_moves_to_a_private_folder(tmp_path, monkey
     path.parent.symlink_to(tmp_path)
     with pytest.raises(OSError, match="somebody else"):
         transport.socket_path(deep)
+
+
+@pytest.mark.skipif(not WINDOWS, reason="named pipes are the Windows transport")
+def test_a_busy_pipe_is_tried_again(monkeypatch):
+    answers = [transport._PIPE_BUSY, None]
+
+    def create(*args):
+        if code := answers.pop(0):
+            raise OSError(22, "busy", None, code)
+        return 0
+
+    monkeypatch.setattr(transport._winapi, "CreateFile", create)
+    monkeypatch.setattr(transport, "PipeStream", lambda handle: type("S", (), {"settimeout": lambda self, t: None})())
+    assert transport.connect(transport.PIPE_PREFIX + "x", 5) is not None and answers == []

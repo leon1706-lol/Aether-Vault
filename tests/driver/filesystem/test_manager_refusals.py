@@ -81,8 +81,7 @@ def test_company_rules_cap_the_bandwidth_and_mounts_are_reported(home, repo, mon
 
     monkeypatch.setattr(manager_mod, "open_repo", company)
     monkeypatch.setattr(manager_mod, "source_of", lambda repository, fetch: repository.local.objects)
-    monkeypatch.setattr(manager_mod.cluster, "around", lambda objects, *a: objects)
-    monkeypatch.setattr(manager_mod.fabric, "around", lambda objects, *a: objects)
+    monkeypatch.setattr(manager_mod, "_with_neighbours", lambda objects, *a: objects)
     manager = MountManager(FakeAdapter(), wait=5)
     record = manager.mount({**spec(home, repo), "repo": {"kind": "remote", "url": "u", "project": "n"}, "shared": True})
     mounted = manager._find("m")

@@ -27,7 +27,7 @@ class Monitor:
         self.baseline: dict | None = None
         self._lock = threading.Lock()
         self._cookie_seen = threading.Event()
-        self._cookie_name = f"{COOKIE}-{os.getpid()}"
+        self._cookie_name, self._cookies = f"{COOKIE}-{os.getpid()}-0", 0
         self._observer = None
 
     def start(self) -> bool:
@@ -85,6 +85,9 @@ class Monitor:
         own event. A watcher that stalls, dies or overflows fails this and the caller does a full scan."""
         if not self.valid:
             return False
+        # a new name each time: a late event of the last cookie (its removal) must not end this wait
+        self._cookies += 1
+        self._cookie_name = f"{COOKIE}-{os.getpid()}-{self._cookies}"
         cookie = self.root / ".av" / self._cookie_name
         self._cookie_seen.clear()
         try:

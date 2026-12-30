@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=70.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "av-plugin-csv-registry"
+version = "0.1.0"
+description = "Example: a model registry kept as a CSV file, as an Aether-Vault source."
+requires-python = ">=3.10"
+dependencies = ["aether-vault-plugin-sdk>=1.0,<2"]
+
+[tool.setuptools.packages.find]
+include = ["av_plugin_csv_registry"]
+
+[tool.setuptools.package-data]
+av_plugin_csv_registry = ["plugin.json"]

@@ -2,9 +2,11 @@
 moment of downloads change; every byte served still goes through the verified read path."""
 from __future__ import annotations
 
+import bisect
 import fnmatch
 import posixpath
 import threading
+from typing import Any
 
 from av_driver.cache.service import ObjectService
 from av_driver.errors import DriverError
@@ -19,6 +21,7 @@ class ReadAhead:
         self._runs: dict[str, tuple[int, int, int]] = {}  # path -> (where the last read ended, reads in a row, their bytes)
         self._asked: set[str] = set()
         self._passed: dict[str, int] = {}  # path -> pieces already marked as passed
+        self._layouts: dict[str, tuple[Any, list[int], list[int]]] = {}
         self._lock = threading.Lock()
 
     def observe(self, entry: FileEntry, offset: int, length: int) -> None:
@@ -31,11 +34,11 @@ class ReadAhead:
             reads, total = (reads + 1, total + length) if offset == end else (1, length)
             self._runs[entry.path] = (offset + length, reads, total)
         window = readahead.window(True, False, reads, total, self.budget)
-        position = next((i for i, p in enumerate(entry.pieces) if p.offset <= offset + length - 1 < p.offset + p.size),
-                        len(entry.pieces) - 1)
+        offsets, sizes = self._layout(entry)
+        position = bisect.bisect_right(offsets, offset + length - 1) - 1  # the piece the read ended in
         if self.pattern == hints.SEQUENTIAL:
             self._drop_behind(entry, max(0, position - 1))
-        wanted = [entry.pieces[i] for i in hints.ahead(self.pattern, [p.size for p in entry.pieces], position + 1, window,
+        wanted = [entry.pieces[i] for i in hints.ahead(self.pattern, sizes, position + 1, window,
                                                        self.budget)]
         if self.pattern == hints.SHARD and first:
             following = self._next_shard(entry.path)
@@ -43,6 +46,14 @@ class ReadAhead:
                 sizes = [p.size for p in following.pieces]
                 wanted += [following.pieces[i] for i in hints.ahead(hints.SHARD, sizes, 0, 0, self.budget)]
         self._fetch({p.digest: p.size for p in wanted if p.digest not in self._asked})
+
+    def _layout(self, entry: FileEntry) -> tuple[list[int], list[int]]:
+        """Where the pieces begin and how long they are; kept, because a file can have thousands and this runs at every read."""
+        known = self._layouts.get(entry.path)
+        if known is None or known[0] is not entry.pieces:
+            known = (entry.pieces, [p.offset for p in entry.pieces], [p.size for p in entry.pieces])
+            self._layouts[entry.path] = known
+        return known[1], known[2]
 
     def _drop_behind(self, entry: FileEntry, upto: int) -> None:
         """What the reader has passed is the first to go when space is needed. Each piece is marked once per pass: marking

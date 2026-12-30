@@ -35,7 +35,7 @@ jobs:
         run: |
           pip install --require-hashes -r requirements/ci/tools-security.txt
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-audit.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver >/dev/null
+          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault -e packaging/aether-vault-driver >/dev/null
           # A GPL or AGPL package in what is shipped would change what the product's license can promise.
           python scripts/check_licenses.py
           # --strict would also fail on pip-audit's own inability to find a fix version
@@ -59,6 +59,28 @@ jobs:
           path: pip-audit-report.json
 
   # The Linux wheels link OpenSSL statically, which neither Dependabot nor an image scan can see.
+  store-plugins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Known vulnerabilities in what the listed plugins install
+        run: |
+          shopt -s nullglob
+          entries=(store/plugins/*.json)
+          [ ${#entries[@]} -gt 0 ] || { echo "no listed plugins"; exit 0; }
+          pip install --require-hashes -r requirements/ci/tools-security.txt
+          failed=0
+          for entry in "${entries[@]}"; do
+            jq -r 'select(.status != "blocked") | .versions[-1].files[].name' "$entry" | awk -F- '{print $1"=="$2}' > names.txt
+            [ -s names.txt ] || continue
+            pip-audit --no-deps --disable-pip -r names.txt || { echo "::error file=$entry::a known vulnerability"; failed=1; }
+          done
+          exit $failed
+
   bundled-openssl:
     runs-on: ubuntu-latest
     timeout-minutes: 5

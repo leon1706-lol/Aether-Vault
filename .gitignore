@@ -104,3 +104,6 @@ admin-key.txt
 # written by hand, unlike the generated ones
 !packaging/aether-vault-kmod/Makefile
 !packaging/aether-vault-kmod/src/Makefile
+
+# a golden sample of the download-folder source, not a downloads folder
+!tests/migration/golden/downloads/

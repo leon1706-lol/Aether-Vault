@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/migration-event-1.0.schema.json",
+  "title": "Migration log record, version 1",
+  "description": "One line of `.av/migrations/<id>/log.ndjson`. Names of files and reasons, never a secret value.",
+  "type": "object",
+  "required": [
+    "at",
+    "migration",
+    "message"
+  ],
+  "properties": {
+    "at": {
+      "type": "number"
+    },
+    "migration": {
+      "type": "string",
+      "pattern": "^mig_[0-9a-f]{8}$"
+    },
+    "message": {
+      "type": "string"
+    },
+    "step": {
+      "type": "string"
+    },
+    "item": {
+      "type": "string"
+    },
+    "adapter": {
+      "type": "string"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ms": {
+      "type": "number"
+    }
+  },
+  "additionalProperties": true
+}

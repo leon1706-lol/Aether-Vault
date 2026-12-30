@@ -7,6 +7,10 @@ import socket
 import ssl
 import struct
 import time
+import sys
+import types
+import threading
+import subprocess
 import io
 
 import pytest
@@ -397,3 +401,89 @@ def test_a_refused_request_of_a_known_computer_looks_like_not_here(listening):
     with client.Connection(listening.address, client.my_identity(), None, 5.0) as link:
         assert link.call({"op": "have", "digests": ["not a digest"]}) == {"found": False}
         assert link.call({"op": "ping"}) == {"found": True}  # the connection stays
+
+
+def shake(server_id, client_id, trusted: str) -> None:
+    """A TLS handshake in memory between the two, the client pinned to the server and the server trusting `trusted`."""
+    into_server, from_server, into_client, from_client = (ssl.MemoryBIO() for _ in range(4))
+    theirs = identity.server_context(server_id, trusted).wrap_bio(into_server, from_server, server_side=True)
+    ours = identity.client_context(client_id, server_id.cert.read_text()).wrap_bio(into_client, from_client,
+                                                                                   server_hostname=identity.SERVER_NAME)
+    for _ in range(4):
+        for side, out, other in ((ours, from_client, into_server), (theirs, from_server, into_client)):
+            try:
+                side.do_handshake()
+            except ssl.SSLWantReadError:
+                pass
+            other.write(out.read())
+    assert theirs.getpeercert(binary_form=True)
+
+
+def test_every_paired_computer_is_let_in(tmp_path):
+    server_id = identity.make(tmp_path / "server")
+    clients = []
+    for number in range(3):
+        clients.append(identity.make(tmp_path / f"client{number}"))
+        time.sleep(1.1)  # certificates of one name were told apart by nothing but their age
+    trusted = "".join(c.cert.read_text() for c in clients)
+    for client_id in clients:
+        shake(server_id, client_id, trusted)
+
+
+def test_an_old_certificate_is_replaced_only_while_nothing_is_paired(monkeypatch):
+    monkeypatch.setattr(identity, "shared_name", lambda cert: True)
+    first = client.my_identity()
+    assert client.my_identity().fingerprint != first.fingerprint
+    store.add_peer("other", "certificate", "fingerprint", "")
+    kept = client.my_identity()
+    assert client.my_identity().fingerprint == kept.fingerprint
+    store.revoke("other")
+    assert client.my_identity().fingerprint != kept.fingerprint
+
+
+def test_the_listener_takes_a_renewed_certificate(listening, monkeypatch):
+    listener = host.Host()
+    monkeypatch.setattr(host, "wanted", lambda: f"{HOST}:{free_port()}")
+    address = host.wanted()
+    monkeypatch.setattr(host, "wanted", lambda: address)
+    assert listener.tick()
+    first = listener.server
+    assert listener.tick() and listener.server is first
+    (identity.make(client.driver_home() / "peer").cert).unlink()
+    assert listener.tick() and listener.server is not first
+    listener.stop()
+
+
+def free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind((HOST, 0))
+        return probe.getsockname()[1]
+
+
+def test_the_network_is_asked_about_without_making_a_neighbour_wait(monkeypatch):
+    answers, asked = ["Public", "Private"], []
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(host, "_network", (0.0, False))
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: asked.append(1) or types.SimpleNamespace(stdout=answers.pop(0)))
+    assert host.public_network() is True and host.public_network() is True and len(asked) == 1
+    monkeypatch.setattr(host, "_network", (time.monotonic() - host.NETWORK_CHECK_SECONDS - 1, True))
+    started: list = []
+    monkeypatch.setattr(threading, "Thread", lambda target, daemon: types.SimpleNamespace(start=lambda: started.append(target)))
+    assert host.public_network() is True and host.public_network() is True and len(started) == 1 and len(asked) == 1
+    started[0]()
+    assert host.public_network() is False
+
+    def missing(*a, **k):
+        raise OSError("no powershell")
+
+    monkeypatch.setattr(subprocess, "run", missing)
+    monkeypatch.setattr(host, "_network", (0.0, False))
+    assert host.public_network() is True
+
+
+def test_a_listener_asks_about_the_network_before_the_first_neighbour():
+    mine, asked = client.my_identity(), []
+    served = server.PeerServer(mine, server.Paired(mine, "first"), HOST, paused=lambda: bool(asked.append(1)))
+    served.start()
+    served.stop()
+    assert asked == [1]

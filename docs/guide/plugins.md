@@ -16,11 +16,46 @@ Plugins commit checkpoints from your training framework through the same single 
 ```python
 from av_plugins.lightning import AetherVaultCallback
 
-trainer = Trainer(callbacks=[AetherVaultCallback(repo=".", metrics=["val_loss"])])
+trainer = Trainer(callbacks=[AetherVaultCallback(tag="experiment-1")])
 ```
 
 The API of each plugin is in the [plugin reference](../reference/plugins.md). A new plugin follows the recipe in
 `python/av_plugins/README.md`.
+
+## More training libraries
+
+Each needs AV Main and its extra, for example `pip install "aether-vault[keras]"`.
+
+| Library | Extra | Use | What is committed |
+|---|---|---|---|
+| Keras 3, `tf.keras` | `keras` | `callbacks=[AetherVaultCallback("checkpoints/model.keras")]` | The model or weights after each epoch, with its metrics |
+| TensorFlow | `keras` | `commit_checkpoint(folder, message)` | A checkpoint or SavedModel folder |
+| JAX, Flax | `jax` | `AetherVaultCheckpointer("checkpoints").save(step, state)` | One Orbax folder per step |
+| Accelerate | `accelerate` | `save_state(accelerator, "checkpoints/step-100")` | The saved state, once, from the main process |
+| PEFT | `peft` | `save_adapter(model, "adapters/lora-1")` | The adapter and a note of its base model |
+| TRL | `trl` | `callbacks=[AetherVaultTrlCallback()]` | Checkpoints, with reward and preference numbers |
+| scikit-learn | `sklearn` | `save_model(model, "models/forest.skops", scores={...})` | The model, its parameters and scores |
+| XGBoost | `xgboost` | `callbacks=[AetherVaultCallback("models/booster.json")]` | The booster every N rounds |
+| LightGBM | `lightgbm` | `callbacks=[aether_vault_callback("models/booster.txt")]` | The booster every N rounds |
+
+A `.skops` file can be loaded safely. A `.pkl` is stored as it is; AV never loads it.
+
+## Notebooks and pipelines
+
+| Tool | Extra | Use |
+|---|---|---|
+| Jupyter | `jupyter` | `%load_ext av_plugins.jupyter`, then `%av status` or `%%av_commit "message" path` |
+| Airflow | `airflow` | `AetherVaultCommitOperator(task_id=..., paths=[...], repo=...)` |
+| Prefect | `prefect` | `commit_task(paths, message, repo=...)` |
+| Dagster | `dagster` | `resources={"io_manager": AetherVaultIOManager(repo=...)}` |
+| Ray Train | `ray` | `RunConfig(callbacks=[AetherVaultCallback("checkpoints")])` |
+
+The commits carry the run id of the Airflow, Prefect or Dagster run.
+
+## Beside another experiment tracker
+
+`av_plugins.trackers.link_run()` writes the AV commit into the active MLflow, W&B, Comet or ClearML run and returns a tag
+naming that run for your next commit, so both tools can be used side by side.
 
 ## Writing a plugin
 

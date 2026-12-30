@@ -1,0 +1,24 @@
+name: Cache cleanup
+
+# Keeps the Actions cache under its limit: entries unused for a week and those of closed pull requests go.
+on:
+  schedule:
+    - cron: "17 4 * * 0"   # Sundays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/ci_cache_prune.py

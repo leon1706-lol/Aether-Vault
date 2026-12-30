@@ -5,6 +5,8 @@ drives the same functions with hypothesis everywhere. Add a target here, give it
 from __future__ import annotations
 
 import io
+import contextlib
+import itertools
 import json
 import os
 import sys
@@ -12,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packaging" / "aether-vault-plugin-sdk"))
 
 
 def _text(data: bytes) -> str:
@@ -280,7 +283,10 @@ def source_listing(data: bytes) -> None:
     class Answer:
         content = data
 
-    found = remotes_io.HttpSource._listed(Answer(), "http://host/dir/")
+    try:
+        found = remotes_io.HttpSource._listed(Answer(), "http://host/dir/")
+    except remotes_io.SourceError:
+        found = []
     names = [name for name, _folder in found] + _text(data).split("\n")[:50]
     good = [remotes_io.Entry(name, 1, "v", 0.0) for name in dict.fromkeys(names) if remotes_io.good_path(name)]
     with tempfile.TemporaryDirectory() as tmp:
@@ -467,10 +473,144 @@ def volume_attributes(data: bytes) -> None:
         pass
 
 
+def mount_index(data: bytes) -> None:
+    """A mount index as found in the cache: nothing it says may reach outside it."""
+    _driver()
+    from av_driver.fs import mountindex
+
+    try:
+        opened = mountindex.MountIndex(data, "0" * 64, check_payload=False)
+        files, tree = opened.snapshot("main").files, opened.tree()
+        for name, ino, _kind in tree.readdir(1, count=64):
+            tree.lookup(1, name)
+            tree.node(ino)
+        for path, _entry_found in itertools.islice(files.items(), 64):
+            files.get(path)
+        tree.case_collisions()
+    except ValueError:  # `Damaged`, or bytes that are no text
+        pass
+
+
+def tensorboard_events(data: bytes) -> None:
+    from av_integrations.adapters import tfevents
+    from av_plugin_sdk.errors import Damaged
+
+    logs = tfevents.Logs()
+    try:
+        for record in tfevents.records(io.BytesIO(data), "x"):
+            logs.add(record)
+    except (Damaged, tfevents.Truncated):
+        pass
+    try:
+        logs.add(data)  # the same bytes as one event, past the checksums
+    except Damaged:
+        pass
+
+
+def dvc_files(data: bytes) -> None:
+    from av_integrations.core.limits import load_json
+    from av_integrations.core.yamlfile import load_yaml
+    from av_plugin_sdk.errors import Damaged, Unsupported
+
+    for parse in (lambda: load_yaml(data, "x.dvc"), lambda: load_json(data)):
+        try:
+            parse()
+        except (Damaged, Unsupported):
+            pass
+
+
+@contextlib.contextmanager
+def _folder(files: dict[str, bytes]):
+    """A throwaway folder that holds `files`."""
+    with tempfile.TemporaryDirectory() as root:
+        for name, content in files.items():
+            path = Path(root) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+        yield root
+
+
+def _import(source_name: str, files: dict[str, bytes], inside: str = "") -> None:
+    """Every step of a source over hostile files: it reads them or refuses with a typed error."""
+    from av_integrations import adapters
+    from av_plugin_sdk.context import Context
+    from av_plugin_sdk.errors import PluginError
+    from av_plugin_sdk.types import Scope
+
+    class Offline:
+        def __getattr__(self, name):
+            def refuse(*args, **kwargs):
+                raise PluginError("offline")
+            return refuse
+
+    with _folder(files) as root:
+        source = adapters.create(source_name, Context(http=Offline()))
+        location = os.path.join(root, inside) if inside else root
+        try:
+            source.detect(location)
+            source.inspect(location, Scope())
+            for revision in itertools.islice(source.revisions(Scope()), 8):
+                for item in itertools.islice(source.files(revision.id), 8):
+                    if not item.reference:
+                        with source.open(item) as handle:
+                            handle.read(4096)
+        except PluginError:
+            pass
+
+
+def ollama_manifest(data: bytes) -> None:
+    _import("ollama", {"manifests/registry.ollama.ai/library/m/latest": data, "blobs/sha256-" + "0" * 64: b"weights"})
+
+
+def delta_log(data: bytes) -> None:
+    _import("delta", {"_delta_log/00000000000000000000.json": data, "part-0.parquet": b"rows"})
+
+
+def iceberg_table(data: bytes) -> None:
+    """The first byte picks what is damaged: the table's metadata, or a manifest list it names."""
+    if data[:1] == b"a":
+        listing = {"location": "t", "snapshots": [{"snapshot-id": 1, "manifest-list": "t/metadata/snap.avro"}]}
+        _import("iceberg", {"metadata/v1.metadata.json": json.dumps(listing).encode(), "metadata/snap.avro": data[1:]})
+    else:
+        _import("iceberg", {"metadata/v1.metadata.json": data[1:]})
+
+
+def annex_keys(data: bytes) -> None:
+    from av_integrations.adapters import gitannex
+
+    for link in (False, True):
+        key = gitannex.key_of(data, link)
+        if key:
+            gitannex.facts(key)
+
+
+def label_files(data: bytes) -> None:
+    """Annotation files beside a dataset's images, and a Label Studio export."""
+    from av_integrations.adapters import datasets
+
+    names = ["annotations/instances.json", "data.yaml", "labels/a.txt", "images/a.jpg", "samples.json", "metadata.json"]
+    with _folder({name: b"x" if name.endswith(".jpg") else data for name in names}) as root:
+        datasets.describe(Path(root), names)
+    _import("labelstudio", {"export.json": data}, "export.json")
+
+
+def notebook(data: bytes) -> None:
+    from av_integrations.adapters import datasets
+
+    with _folder({"n.ipynb": data}) as root:
+        datasets.describe(Path(root), ["n.ipynb"])
+
+
+def croissant(data: bytes) -> None:
+    _import("croissant", {"c.json": data, "a.csv": b"x,y"}, "c.json")
+
+
 TARGETS = {fn.__name__: fn for fn in (
+    tensorboard_events, dvc_files, ollama_manifest, delta_log, iceberg_table, annex_keys, label_files, notebook,
+    croissant,
     pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json,
     casobj_verify, audit_export_verify, policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse,
     safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message,
     source_listing, av_address, overlay_journal, safetensors_view, gguf_view, archive_index, job_bundle, access_rules,
-    volume_attributes, mount_path,
+    volume_attributes, mount_path, mount_index,
 )}

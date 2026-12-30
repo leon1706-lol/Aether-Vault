@@ -101,6 +101,15 @@ async function fetchJSON<T>(path: string, options?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+export interface StoreIndex {
+  plugins: import("@/lib/store").Entry[];
+  note: string;
+}
+
+export async function fetchStoreIndex(): Promise<StoreIndex> {
+  return fetchJSON<StoreIndex>("/api/store/index");
+}
+
 export async function fetchHealth(): Promise<HealthResponse> {
   return fetchJSON<HealthResponse>("/api/health");
 }

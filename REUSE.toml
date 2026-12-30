@@ -27,3 +27,10 @@ path = ["packaging/aether-vault-kmod/src/avfs_rules.h", "packaging/aether-vault-
 precedence = "override"
 SPDX-FileCopyrightText = "Leon Schwarzkopf (Aether Vault)"
 SPDX-License-Identifier = "GPL-2.0-only OR LicenseRef-PolyForm-Noncommercial-1.0.0"
+
+# The plugin SDK and its template are Apache-2.0, so that nothing of AV's own licence reaches a plugin written with them.
+[[annotations]]
+path = "packaging/aether-vault-plugin-sdk/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Leon Schwarzkopf (Aether Vault)"
+SPDX-License-Identifier = "Apache-2.0"

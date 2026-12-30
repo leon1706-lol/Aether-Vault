@@ -166,6 +166,22 @@
   },
   {
    "input": {
+    "code": "migration_incomplete"
+   },
+   "expected": {
+    "exit": 30
+   }
+  },
+  {
+   "input": {
+    "code": "plugin_refused"
+   },
+   "expected": {
+    "exit": 31
+   }
+  },
+  {
+   "input": {
     "code": "no_such_code"
    },
    "expected": {
@@ -189,5 +205,5 @@
    }
   }
  ],
- "spec_sha256": "986f174fa5356fd1d6c49f72557cb0ef293b1f031b148eee95b7220c4b587b96"
+ "spec_sha256": "d291eea0231e05e357feffef7d415fd95f495008604655b38b1773974089e944"
 }

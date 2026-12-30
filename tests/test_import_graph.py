@@ -230,6 +230,7 @@ def test_list_commands_matches_full_expected_surface_without_importing_anything(
         "account", "alerts", "ask", "billing", "cloud", "comment", "compliance", "device", "license", "owner", "page",
         "project", "stats", "storage", "support", "trash", "trial",
         "capabilities", "driver", "edition", "fs", "fsck", "upgrade",
+        "bridge", "connection", "hold", "plugin",
     ])
     result = _run(
         "import sys\n"

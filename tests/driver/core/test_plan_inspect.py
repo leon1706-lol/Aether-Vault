@@ -44,7 +44,7 @@ def test_inspect_says_what_partial_access_there_is(repo):
 
 
 def test_block_lists_can_be_switched_off(repo):
-    assert av("config")["data"]["blocklists"] == "off"  # the default until the owner decides
+    assert av("config")["data"]["blocklists"] == "on"  # the default
     av("config", "--blocklists", "on")
     assert av("config")["data"]["blocklists"] == "on"
     av("config", "--blocklists", "off")

@@ -116,7 +116,11 @@ log "installing $OLD_TAG into a clean venv"
 "$PY" -m venv "$OLD_VENV"
 # Tags before the greenlet fix declare plain `sqlalchemy`, and SQLAlchemy 2.1 no longer
 # pulls greenlet in, so the old code can't import without this extra.
-"$OLD_VENV/bin/pip" install -q "$WORKTREE"[dev] "sqlalchemy[asyncio]>=2.0.0" 2>>"$SERVER_LOG" \
+# From 1.15.0 on the server's dependencies come with the AV Main package (which needs the Driver's), not with the root one.
+OLD_PACKAGES=("$WORKTREE"[dev])
+[[ -d "$WORKTREE/packaging/aether-vault-driver" ]] && OLD_PACKAGES+=("$WORKTREE/packaging/aether-vault-driver")
+[[ -f "$WORKTREE/packaging/aether-vault/deps.json" ]] && OLD_PACKAGES+=("$WORKTREE/packaging/aether-vault")
+"$OLD_VENV/bin/pip" install -q "${OLD_PACKAGES[@]}" "sqlalchemy[asyncio]>=2.0.0" 2>>"$SERVER_LOG" \
   || die "could not install $OLD_TAG into a clean venv -- see $SERVER_LOG"
 
 # The old code's head must come from the OLD install. This used to run `$PY -c "from
@@ -127,9 +131,9 @@ OLD_HEAD="$("$OLD_VENV/bin/python" -c "
 from alembic.script import ScriptDirectory
 from av_server.database import _alembic_config
 print(ScriptDirectory.from_config(_alembic_config()).get_current_head())
-" 2>/dev/null || echo unknown)"
+" 2>>"$SERVER_LOG" || echo unknown)"
 log "old code's own migration head: $OLD_HEAD (repo currently at: $NEW_HEAD)"
-[[ "$OLD_HEAD" != "unknown" ]] || die "could not read $OLD_TAG's migration head from its own venv -- see $SERVER_LOG"
+[[ "$OLD_HEAD" != "unknown" ]] || { tail -n 20 "$SERVER_LOG" >&2; false; } || die "could not read $OLD_TAG's migration head from its own venv -- see $SERVER_LOG"
 [[ "$OLD_HEAD" != "$NEW_HEAD" ]] || die "old tag $OLD_TAG's migration head equals the current head ($NEW_HEAD) -- this drill needs a REAL gap between them to prove anything; pick an older OLD_TAG"
 
 # Does $OLD_TAG actually contain the fix? A tag that predates it is SUPPOSED to crash

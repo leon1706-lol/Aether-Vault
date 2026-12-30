@@ -193,6 +193,7 @@ class PeerServer:
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True, name="av-peer")
 
     def start(self) -> None:
+        self.paused()  # on Windows the first answer takes a second: asked now, not while a neighbour waits
         self._thread.start()
 
     def stop(self) -> None:

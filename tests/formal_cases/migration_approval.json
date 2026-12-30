@@ -1,0 +1,4209 @@
+{
+ "target": "migration_approval",
+ "spec_files": [
+  "AetherVaultFormal/MigrationApproval.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 0,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 2,
+    "plan": 2,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": null
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 2,
+    "plan": 1,
+    "four_eyes": false,
+    "approver": 1,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": true
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 2
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": true,
+    "requester": 0,
+    "plan": 2,
+    "four_eyes": true,
+    "approver": 1,
+    "approved": 0
+   },
+   "expected": {
+    "may": true,
+    "holds": false
+   }
+  },
+  {
+   "input": {
+    "review": false,
+    "requester": 1,
+    "plan": 0,
+    "four_eyes": false,
+    "approver": 2,
+    "approved": 1
+   },
+   "expected": {
+    "may": false,
+    "holds": false
+   }
+  }
+ ],
+ "spec_sha256": "f398b2204afd1a3f1b0d31df0f78d5decfa79a2b16dc9815b98999c9fe7b87ea"
+}

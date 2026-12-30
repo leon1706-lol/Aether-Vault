@@ -15,6 +15,8 @@ from av_driver.io.engine import Engine
 from av_sdk.storage import StorageError
 from tests.driver.io.faultsource import FaultySource, digest_of
 
+pytestmark = pytest.mark.usefixtures("traced")
+
 B = 1000
 
 
@@ -177,3 +179,21 @@ def test_a_block_that_stays_unavailable_is_reported(setup):
     source.script[oid] = [("fail", "unavailable_offline")] * 20
     with pytest.raises(StorageError):
         reader.read(oid, len(data), 5000, 10, lid, lsize)
+
+
+def test_reading_from_the_start_on_fetches_the_whole_object_once(setup):
+    source, service, data, oid, lid, lsize = setup
+    reader = RangedReader(service, source)
+    assert reader.read(oid, len(data), 0, B, lid, lsize) == data[:B]  # the first block alone: a header, say
+    assert not service.cache.may_read("alice", oid)
+    assert reader.read(oid, len(data), B, B, lid, lsize) == data[B:2 * B]  # the second: the file is being read through
+    assert service.cache.may_read("alice", oid)
+    assert reader.read(oid, len(data), 9 * B, 2 * B, lid, lsize) == data[9 * B:11 * B]
+
+
+def test_reading_further_in_does_not_fetch_the_whole_object(setup):
+    source, service, data, oid, lid, lsize = setup
+    reader = RangedReader(service, source)
+    assert reader.read(oid, len(data), 8 * B, 2 * B, lid, lsize) == data[8 * B:10 * B]
+    assert reader.read(oid, len(data), 0, B, lid, lsize) == data[:B]
+    assert not service.cache.may_read("alice", oid)

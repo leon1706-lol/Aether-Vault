@@ -1,26 +1,28 @@
-# Migrating from Git LFS or DVC
-
-Aether-Vault tracks the files in your working tree, so a Git LFS or DVC project moves over without conversion: get the real bytes onto
-disk, then add and commit them. Git history is not rewritten; the first commit is a snapshot of the current tree.
-
-## 1. Get the real files on disk
-
-- **Git LFS**: `git lfs pull`. Until then large files are ~130-byte text pointers beginning `version https://git-lfs.github.com/spec/v1`.
-- **DVC**: `dvc pull`. Until then the tracked paths named in each `.dvc` file do not exist.
-
-## 2. Import
-
-From the project root:
+# Coming from Git LFS or DVC
 
 ```bash
-python examples/migrate-sample/migrate.py .
+av migrate .
 ```
 
-The helper refuses (exit 2, naming each file) while any LFS pointer or missing DVC output remains, writes an `.avignore` that leaves `.git`,
-`.dvc` and `.dvcignore` out, then runs `av init --mode local`, `av add .` and `av commit --no-upload`. Doing it by hand is the same three
-commands.
+`av migrate` reads the Git history together with its LFS objects and DVC data, shows a plan, asks, copies and checks every
+file. Each commit keeps its author, time and message. The source is not changed. It is part of AV Lite.
 
-## 3. Point it at a registry
+Before you start, have the content on disk: `git lfs fetch --all` for LFS, `dvc fetch --all-commits` for DVC. Anything that is
+missing is named in the report, and the migration is not called finished.
+
+To move into another folder: `av migrate ./project --into ./moved`, then `cd moved` and `av checkout main`. To keep using the
+old commands while files are stored in AV, see [keep your commands](../integrations/keep-your-tools.md). The full walk-through
+is [your first migration](../integrations/migrate.md).
+
+Files arrive with the bytes Git stores. If Git converted line endings on checkout (`core.autocrlf`, common on Windows), the
+files AV writes keep Git's own line endings.
+
+## By hand, without the history
+
+If you only want the current files as one new commit: `git lfs pull` and `dvc pull`, then `av init`, `av add .` and
+`av commit`.
+
+## Point it at a registry
 
 ```bash
 av remote add origin http://registry:8000
@@ -42,5 +44,5 @@ Large files are chunked and large safetensors files are split into layers, so th
 
 ## Try it first
 
-`examples/migrate-sample/make_sample.py DIR` builds a small LFS + DVC-shaped tree (add `--unfetched` to see the pointer refusal) so you can
-run the helper before touching a real project.
+`python examples/migrate-sample/make_sample.py DIR` builds a small project with an LFS file and a DVC table
+(`--unfetched` leaves the LFS content out), so you can run `av migrate DIR --into OTHER` before touching a real project.

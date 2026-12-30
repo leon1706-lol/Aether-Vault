@@ -5,6 +5,9 @@
 # Default owner for everything not more specifically matched below.
 *                                       @leon1706-lol
 
+# What the Plugin Store lists, and the labels in it.
+/store/                                 @leon1706-lol
+
 # Server: schema, migrations, auth/identity, tenancy — the highest-blast-radius surface.
 /python/av_server/                     @leon1706-lol
 

@@ -9,5 +9,7 @@ signature. Everything works without it.
   the unpacked NuGet package `Microsoft.Windows.WDK.x64` (no administrator needed).
 - `tests/vm_test.py`: run only inside a disposable Windows virtual machine.
 
+The filter opens only the very file that was offered: a link put where a copy was is refused, not followed.
+
 A redirection applies only to the same user, not to a more privileged program of that user, ends with the connection that
 made it, and never affects an open that could change the file.

@@ -40,6 +40,23 @@ with Repo.init("my-project") as repo:
     print(repo.verify())
 ```
 
+## Migration from Python
+
+```python
+from av_sdk import Migration
+
+migration = Migration.from_path("./my-project")          # or Migration.from_source("huggingface", "hf://owner/model")
+print(migration.plan().summary())                        # looks only
+migration.run(verify=True, preserve_history=True)
+report = migration.report()
+certificate = migration.certificate()                    # None when the run did not finish
+checked = migration.verify(against_source=True)
+migration.rollback()
+```
+
+`plan()` writes nothing. `run(on_secret="exclude")` answers the question a found secret would otherwise ask; see
+[secrets and personal data](../integrations/privacy.md).
+
 ## The storage contract (`av_sdk.storage`)
 
 The one module that system-level readers (AV Driver, other file-system or loader code) may import. It is version `1.0`
@@ -71,6 +88,8 @@ with storage.open_remote("https://registry.example", "my-project", storage.crede
   such as `unknown_revision`, `unavailable_offline`, `hash_mismatch`, `cancelled`.
 * **Locks.** The contract never holds the repository lock while data is served. Commits, refs and objects are immutable, and
   `av gc --local` keeps every object a commit still names, so a mounted commit stays readable.
+* **A name without reading it.** `repo.commit_of(ref)` gives the commit a branch or tag points to, and
+  `repo.has_commit(commit)` whether it is still there (AV Lite 1.16). AV Driver uses them to mount from its index.
 * **Stability.** `tests/driver/core/storage_signatures.txt` snapshots the public signatures; a change that is not additive
   needs a new `CONTRACT_VERSION`.
 

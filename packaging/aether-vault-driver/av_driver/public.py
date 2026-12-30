@@ -152,8 +152,9 @@ class Filesystem:
     def diff(self, target: str) -> dict[str, list[str]]:
         return api.overlay_diff(target)
 
-    def commit(self, target: str, message: str, branch: str | None = None, push: bool = False) -> dict[str, Any]:
-        return api.overlay_commit(target, message, branch, push)
+    def commit(self, target: str, message: str, branch: str | None = None, push: bool = False,
+               into: str | None = None) -> dict[str, Any]:
+        return api.overlay_commit(target, message, branch, push, into=into)
 
     def discard(self, target: str) -> dict[str, Any]:
         return api.overlay_discard(target)

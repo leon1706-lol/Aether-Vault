@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy import delete, or_, select, text, update
 
-from . import accounts, edition, mailer, models, plan_rules, plan_state, pricing
+from . import accounts, edition, holds, mailer, models, plan_rules, plan_state, pricing
 from .models import (
     DEFAULT_TENANT_ID,
     DBDevice,
@@ -129,6 +129,8 @@ async def _lapsed_since(db, tenant_id: str, now: datetime) -> datetime | None:
 
 
 async def delete_workspace_data(db, tenant_id: str, objects_dir) -> None:
+    if await holds.tenant_is_held(db, tenant_id):
+        return
     for name in _PURGE_MODELS:
         model = getattr(models, name)
         await db.execute(delete(model).where(model.tenant_id == tenant_id))
@@ -154,7 +156,7 @@ async def expire_cloud_data(db, objects_dir, now: datetime | None = None) -> lis
                 tenant.settings = settings
             continue
         state = dict(settings.get("purge") or {})
-        if state.get("done"):
+        if state.get("done") or await holds.tenant_is_held(db, tenant.id):
             continue
         due = since + timedelta(days=keep)
         warned = list(state.get("warned", []))

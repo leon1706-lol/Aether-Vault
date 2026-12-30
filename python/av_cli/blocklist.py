@@ -25,8 +25,9 @@ TENSORS = 100_000
 FIRST_HEADER, MAX_HEADER = 1 << 20, 256 << 20  # GGUF: vocabularies make headers large
 
 
-# Off until the owner has seen the cost: staging a 256 MiB file is ~10% slower with lists (target: 5%).
-DEFAULT_ON = False
+# On: the block hashes come from the reads staging makes anyway, and `av add` takes at most a few percent longer
+# (development/BENCHMARKS-driver.md).
+DEFAULT_ON = True
 
 
 def enabled(repository: str | None = None) -> bool:

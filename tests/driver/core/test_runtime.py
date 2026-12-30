@@ -12,6 +12,7 @@ import time
 
 import pytest
 
+from av_driver import driver_version
 from av_driver import api
 from av_driver.core import ipc, runtime, state, transport
 from av_driver.errors import DriverError
@@ -129,7 +130,7 @@ def test_a_client_refuses_an_answer_that_is_not_signed_by_the_runtime(driver_hom
         conn.sendall(ipc.frame_encode({"ok": True, "id": request["id"], "result": {"pong": True}, "mac": "f" * 64}))
 
     with stand_in(impostor) as address:
-        ipc.write_endpoint(address, os.getpid(), "1.0.0")
+        ipc.write_endpoint(address, os.getpid(), driver_version())
         with ipc.Client() as client:
             with pytest.raises(DriverError, match="not the AV Driver runtime") as caught:
                 client.call("ping")
@@ -143,7 +144,7 @@ def test_a_dead_or_foreign_endpoint_is_reported_clearly(driver_home):
         ipc.load_secret()
     api.enable()
     ipc.load_secret(create=True)
-    ipc.write_endpoint("nowhere", 2**22, "1.0.0")
+    ipc.write_endpoint("nowhere", 2**22, driver_version())
     assert runtime.running() is None
     assert api.stop()["was_running"] is False and ipc.read_endpoint() is None
     (ipc.run_dir() / "endpoint.json").write_text(json.dumps({"address": "nowhere", "protocol": 99, "pid": os.getpid()}))
@@ -151,11 +152,11 @@ def test_a_dead_or_foreign_endpoint_is_reported_clearly(driver_home):
         ipc.Client()
     (ipc.run_dir() / "endpoint.json").write_text("{broken")
     assert ipc.read_endpoint() is None
-    ipc.write_endpoint("nowhere", os.getpid(), "1.0.0")
+    ipc.write_endpoint("nowhere", os.getpid(), driver_version())
     with pytest.raises(DriverError, match="did not answer"):
         ipc.Client(timeout=1)
     with stand_in(lambda conn: conn.recv(65536)) as address:  # reads, says nothing and hangs up
-        ipc.write_endpoint(address, os.getpid(), "1.0.0")
+        ipc.write_endpoint(address, os.getpid(), driver_version())
         with pytest.raises(DriverError, match="did not answer"):
             ipc.Client(timeout=2).call("ping")
 
@@ -214,7 +215,7 @@ def test_ensure_runtime_gives_up_when_the_runtime_does_not_come_up(monkeypatch):
 def test_ensure_runtime_keeps_waiting_while_the_endpoint_exists_but_does_not_answer(monkeypatch):
     api.enable()
     ipc.load_secret(create=True)
-    ipc.write_endpoint("nowhere", os.getpid(), "1.0.0")
+    ipc.write_endpoint("nowhere", os.getpid(), driver_version())
     with pytest.raises(DriverError, match="did not start"):
         runtime.ensure_runtime(wait=0.4)
 
@@ -328,7 +329,7 @@ def test_a_shutdown_without_a_server_or_files_is_harmless_and_stop_survives_a_si
     runtime.Runtime().shutdown()
     api.enable()
     ipc.load_secret(create=True)
-    ipc.write_endpoint("nowhere", os.getpid(), "1.0.0")
+    ipc.write_endpoint("nowhere", os.getpid(), driver_version())
     monkeypatch.setattr(ipc.transport, "connect", lambda *a, **k: (_ for _ in ()).throw(OSError("refused")))
     assert runtime.stop_runtime(wait=0.2) is True  # the pid is this process, which never ends: the wait times out
 
@@ -385,3 +386,15 @@ def test_two_runtimes_started_at_once_leave_exactly_one(driver_home, monkeypatch
                 process.wait(20)
             except subprocess.TimeoutExpired:
                 process.kill()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the resource module is not on Windows")
+def test_the_peak_memory_where_only_ru_maxrss_tells_it(monkeypatch):
+    import resource
+
+    used = type("Usage", (), {"ru_maxrss": 3 << 20})()
+    monkeypatch.setattr(resource, "getrusage", lambda who: used)
+    monkeypatch.setattr(runtime.sys, "platform", "darwin")
+    assert runtime.peak_memory_mb() == 3.0
+    monkeypatch.setattr(runtime.sys, "platform", "freebsd14")
+    assert runtime.peak_memory_mb() == 3072.0

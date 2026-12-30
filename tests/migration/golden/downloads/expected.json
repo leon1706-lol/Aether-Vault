@@ -1,0 +1,23 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 2,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "platform": "downloads",
+ "refs": {
+  "heads/main": [
+   {
+    "files": {
+     "resnet18-f37072fd.pth": "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c",
+     "vgg16_weights.h5": "acea77fd89c7fb586c8c7c612b53634c4571a40cf8b1bcecb002311210423f57"
+    },
+    "message": "Files of source"
+   }
+  ]
+ },
+ "state": "finalised"
+}

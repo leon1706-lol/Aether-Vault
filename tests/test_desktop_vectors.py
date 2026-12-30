@@ -23,3 +23,13 @@ def test_python_agrees_with_the_shared_vectors(tmp_path, monkeypatch):
     assert json.loads(accounts_store._open(_bytes("wrap_key"), VECTORS["tokens"], name)) == VECTORS["payload"]
     assert hashlib.scrypt(pin.encode(), salt=_bytes("pin_salt"), n=2 ** 14, r=8, p=1) == _bytes("pin_hash")
     assert device._hashed(VECTORS["device_input"]) == VECTORS["device_hash"]
+
+
+def test_every_system_the_release_builds_gets_an_updater_bundle():
+    """macOS makes its updater archive from the `app` target only; `dmg` alone leaves `latest.json` without macOS."""
+    import json
+    from pathlib import Path
+
+    config = json.loads((Path(__file__).resolve().parent.parent / "desktop" / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
+    bundle = config["bundle"]
+    assert bundle["createUpdaterArtifacts"] and {"app", "dmg", "nsis", "appimage"} <= set(bundle["targets"])

@@ -6,38 +6,46 @@
 
 workflows:
   tests.yml:
-    test: 42                      # ~35min with branch + subprocess coverage (both matrix legs) + margin
-    test-linux: 18                # observed 10-15min with the Driver's tests
+    macos-native: 30              # FUSE-T mounts with both cores, then the native launcher
+    macos-install: 25             # Lite (two Pythons) and Driver installs
+    windows-install: 30           # memory budgets, then the installs
+    driver-linux-extra: 25        # installs, benchmark, TensorFlow
+    linux-small: 20               # memory gate, formal, migrations, chaos, flakes
+    checks: 12                    # the eight quick checks in one environment
+    scope: 2                      # reads the list of changed files
+    test: 3                       # reads the parts' results
+    test-part: 22                 # a third of the Windows suite per Python version
+    test-linux: 3
+    test-linux-part: 12
     coverage: 3                   # estimated
     cpp-coverage: 8               # estimated
-    flaky-quarantine: 6           # estimated (empty registry today — should be seconds)
     contract-matrix: 5            # estimated
-    memory-gate: 6                # estimated
-    migrations-drill: 6           # estimated
+    migrations-drill: 3
     launcher-native-posix: 8      # estimated
     lint-workflows: 5             # estimated
     plugin-tests: 8               # v1.4.0: +torch install cost (CPU-only wheel, cached)
+    plugin-tests-heavy: 8         # Airflow or Prefect, Dagster and Ray from a hashed lock
     webui-tests: 4                # observed 1min + margin
-    server-tests: 18              # observed 10-15min with the write-back tests
+    server-tests: 3
+    server-tests-part: 14
     live-idp: 8                   # estimated (Keycloak boot ~1min + 9 tests)
     sandbox-k8s-live: 12          # estimated (kind + Calico boot)
     driver-k8s-live: 20           # estimated (two image builds + kind)
     driver-kmod: 30              # estimated (three kernels booted, one adapter run)
+    driver-kmod-coverage: 60     # estimated (builds a gcov kernel)
     driver-avfltr: 10            # estimated (package download and one compile)
-    driver-macos: 15             # estimated (FUSE-T install + the filesystem suite)
+    driver-macos: 3
     driver-linux: 20              # estimated (build + driver suite + 5 min soak)
     driver-windows: 35            # estimated (Dokany, MSVC build, driver suite + 5 min soak)
     driver-arm: 20                # estimated
-    driver-tensorflow: 10         # estimated (one large download and one test)
     driver-sanitizers: 10         # estimated
-    driver-install: 15            # estimated (six clean installs)
-    driver-bench: 15              # estimated
     compat-1-14: 18               # estimated (image build + round trip)
     live-idp-hosted: 6            # estimated (Okta + Entra token calls, skipped without secrets)
-    opentofu: 4                   # estimated (setup + init + validate)
-    server-tests-windows: 30      # observed 25min (choco ~11min + tests ~14min, 199 items) + margin
+    server-tests-windows: 3
+    server-tests-windows-part: 18     # half the tests; the image's own PostgreSQL
     e2e-suite: 5                  # observed 2min + margin
-    chaos-drills: 5               # observed 2min + margin
+    chaos-drills: 3
+    engine-image: 8               # estimated (one image build + pack)
     e2e-engine-smoke: 6           # observed 2min + margin
     preview-env: 12               # estimated
     package-build: 3              # observed <1min + margin
@@ -49,13 +57,7 @@ workflows:
     webui-e2e: 6                  # observed 3min + margin
     helm-lint: 3                  # observed <1min + margin
     ha-drill: 10                  # observed 5min + margin (post v1.3.3.14 fix)
-    memory-budget: 14             # estimated (gate ~5min locally + scoreboard ~5min; warn-only)
     ci-summary: 3                 # estimated (a single gh api call + a render)
-    python-lint: 4                # estimated (ruff is fast)
-    typecheck: 6                  # estimated
-    docs: 6                       # estimated (mkdocs build --strict incl. mkdocstrings)
-    meta-guards: 4                # estimated
-    formal-differential: 5        # estimated (no Lean)
     cpp-sanitizers: 20            # estimated (ASan/UBSan build + tests; TSan leg)
 
   security.yml:
@@ -66,6 +68,7 @@ workflows:
     webui-deps: 6                 # estimated
     gitleaks: 6                   # estimated (full-history scan, first run may differ)
     bundled-openssl: 5            # estimated
+    store-plugins: 6              # estimated
 
   codeql.yml:
     analyze: 15                   # estimated, per matrix leg
@@ -108,8 +111,11 @@ workflows:
   formal.yml:
     prove: 40                     # estimated (Mathlib cache fetch + full build)
 
+  ci-cache.yml:
+    prune: 5
   driver-nightly.yml:
     soak: 40                      # estimated (30 min of soak + setup)
+    windows: 80                   # estimated (two 30 min soaks + setup)
     macos: 15                     # estimated
     apps: 10                      # estimated
 
@@ -126,3 +132,6 @@ workflows:
 
   scorecard.yml:
     analysis: 6                   # estimated
+
+  ci-rerun.yml:
+    rerun: 3                      # reads the jobs of one run

@@ -1,0 +1,32 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 3,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-databricks--Users-a-exp": [
+   {
+    "files": [
+     [
+      "runs/r1/artifacts/model.bin",
+      "277089d91c0bdf4f2e6862ba7e4a07605119431f5d13f726dd352b06f1b206a9"
+     ],
+     [
+      "runs/r1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/r1/run.json",
+      "8052565f6b6fdd3f9529d17d5dd32171f2d5e45ccd084498409780fada8fec87"
+     ]
+    ],
+    "message": "Run one of /Users/a/exp"
+   }
+  ]
+ },
+ "state": "finalised"
+}

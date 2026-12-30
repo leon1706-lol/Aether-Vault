@@ -116,3 +116,16 @@ def test_a_branch_name_that_is_not_flat_is_refused(repo, name):
     with pytest.raises(storage.StorageError, match="name"):
         storage.commit_changes(repository, None, name, {}, "m")
     assert not (repo / ".av" / "refs" / "heads" / "a").exists()
+
+
+def test_a_branch_that_moved_twice_is_refused_at_once(project, tmp_path):
+    repo, repository = project
+    base = repository.resolve("HEAD").commit
+    new = tmp_path / "n"
+    new.write_bytes(b"x")
+    first = storage.commit_changes(repository, base, "side", {"n.txt": new}, "first")
+    second = storage.commit_changes(repository, first.commit, "side", {"m.txt": new}, "second")
+    with pytest.raises(storage.StorageError) as caught:
+        storage.commit_changes(repository, base, "side", {"o.txt": new}, "third")
+    assert caught.value.reason == "branch_moved"
+    assert repository.resolve("side").commit == second.commit

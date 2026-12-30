@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks formal/inventory.json against the code: every top-level function of every non-`cmd_*` module in
-av_cli, av_sdk, av_server and av_plugins is either `spec:<Target>` (a Lean file under formal/AetherVaultFormal/)
+av_cli, av_sdk, av_server, av_plugins and av_integrations is either `spec:<Target>` (a Lean file under formal/AetherVaultFormal/)
 or `excluded:<reason>`. Fails on a missing function, a stale entry, an unknown Lean target or reason, or a
 `backlog` value. `--draft` prints a classified starting point (IO/third-party heuristics) for new functions."""
 from __future__ import annotations
@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INVENTORY = ROOT / "formal" / "inventory.json"
 LEAN_DIR = ROOT / "formal" / "AetherVaultFormal"
-PACKAGES = ("av_cli", "av_sdk", "av_server", "av_plugins")
+PACKAGES = ("av_cli", "av_sdk", "av_server", "av_plugins", "av_integrations")
 # (source root, packages below it): AV Driver is a separate distribution under packaging/.
 SOURCES = ((ROOT / "python", PACKAGES), (ROOT / "packaging" / "aether-vault-driver", ("av_driver",)))
 REASONS = {"io", "crypto-primitive", "third-party", "transcendental", "presentation", "platform", "tested"}

@@ -12,6 +12,7 @@ export interface DriverStatus {
   running: boolean;
   filesystem?: Record<string, boolean>;
   safe_mode?: { safe: boolean; reason?: string };
+  core?: { running: string; why: string };
 }
 
 export interface DriverModule {

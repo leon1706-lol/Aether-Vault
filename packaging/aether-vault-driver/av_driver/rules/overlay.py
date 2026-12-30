@@ -12,15 +12,20 @@ WRITE, DELETE, RENAME = 0, 1, 2
 def step(tree: Mapping[str, Any], op: tuple[int, str, Any]) -> Tree:
     """The tree after one operation: ("write", path, content), ("delete", path), ("rename", src, dst). A rename of an absent
     source or onto itself changes nothing. The input is never modified."""
-    kind, first, second = op
     out = dict(tree)
+    apply_step(out, op)
+    return out
+
+
+def apply_step(out: Tree, op: tuple[int, str, Any]) -> None:
+    """`step` in place: what a mounted folder with many files uses, so that one change costs one change."""
+    kind, first, second = op
     if kind == WRITE:
         out[first] = second
     elif kind == DELETE:
         out.pop(first, None)
     elif first in out and first != second:
         out[second] = out.pop(first)
-    return out
 
 
 def run(base: Mapping[str, Any], ops: Sequence[tuple[int, str, Any]]) -> Tree:

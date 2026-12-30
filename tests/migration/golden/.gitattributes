@@ -1,0 +1,4 @@
+# fixed bytes: line endings must not change
+source/** -text
+*/source/** -text
+*/history.fi -text

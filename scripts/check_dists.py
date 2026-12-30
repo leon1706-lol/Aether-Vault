@@ -6,7 +6,8 @@
 `aether-vault-lite` must carry the code and no AV Main dependency; `aether-vault` must be only the `av_main` marker,
 pin exactly the same version of the lite distribution, require `aether-vault-driver>=1,<2` and share no installed file
 with it. When an `aether-vault-driver` wheel is present it must have its own version, require only AV Lite (never AV Main),
-install only `av_driver` and `av_driver_core`, and share no file with the others."""
+install only `av_driver` and `av_driver_core`, and share no file with the others. `aether-vault-lite` must require
+the plugin SDK, whose wheel (when present) requires nothing and installs only `av_plugin_sdk`."""
 from __future__ import annotations
 
 import json
@@ -18,18 +19,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVER_RANGE = "aether-vault-driver>=1,<2"
-LITE_RANGE = "aether-vault-lite>=1.15,<2"
+LITE_RANGE = "aether-vault-lite>=1.16,<2"
+SDK_RANGE = "aether-vault-plugin-sdk>=1.0,<2"
 MAIN_DEPS = json.loads((ROOT / "packaging" / "aether-vault" / "deps.json").read_text(encoding="utf-8"))["main"]
 
 
 def _is_lite_range(requirement: str) -> bool:
-    """`aether-vault-lite>=1.15,<2`; a build before the 1.15 tag asks for its own unreleased AV Lite instead."""
+    """`aether-vault-lite>=1.16,<2`; a build before the 1.15 tag asks for its own unreleased AV Lite instead."""
     text = requirement.replace(" ", "")
     if not text.startswith("aether-vault-lite"):
         return False
     bounds = set(text[len("aether-vault-lite"):].split(","))
     floors = [b[2:] for b in bounds if b.startswith(">=")]
-    return len(bounds) == 2 and "<2" in bounds and len(floors) == 1 and (floors[0] == "1.15" or ".dev" in floors[0])
+    return len(bounds) == 2 and "<2" in bounds and len(floors) == 1 and (floors[0] == "1.16" or ".dev" in floors[0])
 
 
 def _name(requirement: str) -> str:
@@ -61,6 +63,7 @@ def problems(dist_dir: Path) -> list[str]:
     lite = [w for w in wheels if w[0] == "aether-vault-lite"]
     meta = [w for w in wheels if w[0] == "aether-vault"]
     driver = [w for w in wheels if w[0] == "aether-vault-driver"]
+    sdk = [w for w in wheels if w[0] == "aether-vault-plugin-sdk"]
     found: list[str] = []
     if not lite:
         found.append("no aether-vault-lite wheel")
@@ -95,6 +98,14 @@ def problems(dist_dir: Path) -> list[str]:
             found.append(f"both distributions install: {shared[:5]}")
         if _name(DRIVER_RANGE) in {_name(r) for r in lite_requires}:
             found.append("aether-vault-lite requires the driver; it must stay optional (extra `driver`)")
+    if any(not _requires(w[2], SDK_RANGE) for w in lite):
+        found.append(f"aether-vault-lite does not require {SDK_RANGE}")
+    for _, _, sdk_requires, sdk_installed in sdk:  # Apache-2.0 and standard library only
+        if sdk_requires:
+            found.append(f"aether-vault-plugin-sdk has requirements: {sdk_requires}")
+        stray = [n for n in sdk_installed if not n.startswith("av_plugin_sdk/")]
+        if stray:
+            found.append(f"aether-vault-plugin-sdk installs more than av_plugin_sdk: {stray[:5]}")
     for _, _, driver_requires, driver_installed in driver:
         if not any(_is_lite_range(r) for r in driver_requires):
             found.append(f"aether-vault-driver does not require {LITE_RANGE}: {driver_requires}")

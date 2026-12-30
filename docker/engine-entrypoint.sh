@@ -30,10 +30,13 @@ RESTART_WINDOW_SECS="${AV_ENGINE_RESTART_WINDOW_SECS:-300}"
 
 WEBUI_PID=""
 SERVER_PID=""
+WORKER_PID=""
 
 shutdown() {
   trap - TERM INT
   echo "[engine] shutting down (grace ${STOP_GRACE_SECS}s)..." >&2
+  # a migration cut off here is continued by whichever worker takes the job next
+  [ -n "$WORKER_PID" ] && kill -TERM "$WORKER_PID" 2>/dev/null
   [ -n "$WEBUI_PID" ] && kill -TERM "$WEBUI_PID" 2>/dev/null
   [ -n "$SERVER_PID" ] && kill -TERM "$SERVER_PID" 2>/dev/null
 
@@ -106,6 +109,24 @@ start_server() {
   SERVER_PID=$!
 }
 
+# Organisation migration jobs run in this container only when asked for (AV_MIGRATION_WORKER=1, with AV_API_TOKEN).
+start_worker() {
+  [ "${AV_MIGRATION_WORKER:-0}" = "1" ] || return 0
+  echo "[engine] starting the migration worker" >&2
+  (
+    trap 'kill "$child" 2>/dev/null; exit 0' TERM INT
+    while true; do
+      python -m av_cli.main migrate worker --server "http://127.0.0.1:8000" --work "${AV_DATA_DIR:-/data}/migration-work" &
+      child=$!
+      wait "$child"
+      sleep 30 &
+      child=$!
+      wait "$child"
+    done
+  ) &
+  WORKER_PID=$!
+}
+
 # Sliding-window restart budget shared by both subservices. Sets a global instead of
 # `echo`ing a return value: `count=$(record_restart)` would fork a subshell, so the
 # RESTART_TIMES mutation would vanish the instant it exited and the budget would never
@@ -133,11 +154,13 @@ case "$ROLE" in
     ;;
   server)
     start_server
+    start_worker
     wait "$SERVER_PID"
     ;;
   all)
     start_webui
     start_server
+    start_worker
     while true; do
       wait -n "$WEBUI_PID" "$SERVER_PID"
       exit_code=$?

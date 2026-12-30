@@ -9,6 +9,8 @@ libFuzzer harnesses for the native core, built and run by the `libfuzzer-cpp` jo
 | `inflate_fuzz.cpp` | the zlib decompressor inflates within its cap or throws |
 | `relpath_fuzz.cpp` | a path the rules accept has no absolute, backslash, `.`, `..` or empty component |
 | `readplan_fuzz.cpp` | the AV Driver's read planner covers exactly the asked bytes, or refuses because one is missing |
+| `mount_index_fuzz.cpp` | the AV Driver's mount index reader reads inside its bytes, or refuses |
+| `ipc_frame_fuzz.cpp` | the C client's frame decoding answers, refuses or throws, and reads a payload only when signed |
 | `cdc_fuzz.cpp` | every cut from `src/cdc.h`'s `CdcCutter` respects min/max (the final chunk stays below max + min), cuts are strictly increasing and inside the input, and a second pass reproduces them |
 
 ```bash

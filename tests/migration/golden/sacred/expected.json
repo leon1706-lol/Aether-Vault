@@ -1,0 +1,28 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 7,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "platform": "sacred",
+ "refs": {
+  "heads/imported-sacred-vision": [
+   {
+    "files": {
+     "runs/1/artifacts/config.json": "8e0225c9bf46e6e40c175cc14316742ca0d47242e0bf86663dca548391e39006",
+     "runs/1/artifacts/cout.txt": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+     "runs/1/artifacts/metrics.json": "e04ea888e37dea45bb8b0f7e3838c4bb0e4bf3146655b38ba54b58649d45d2a4",
+     "runs/1/artifacts/run.json": "5e6171fe6a5a95556b43179c6fd4755bc016b77c445746a47a4b7ba2fa5ea1ea",
+     "runs/1/artifacts/sources/train.py": "c7d9b938f2689ecd5aa95521611eaa67d8ea599095dac2d55c9e29b37d4def34",
+     "runs/1/metrics.jsonl": "e6c9373bfccd56c081ba7d42d1f2ab88cdca4e68c0844b25d0eee1495e5de63b",
+     "runs/1/run.json": "1fe25d518f5b4d87699890518647c089f78030df7a55614c637c6aa8e0ac6571"
+    },
+    "message": "Run 1 of vision"
+   }
+  ]
+ },
+ "state": "finalised"
+}

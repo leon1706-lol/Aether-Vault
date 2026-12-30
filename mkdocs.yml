@@ -72,6 +72,10 @@ markdown_extensions:
       base_path: ["."]
       check_paths: true
 
+# one generated guide per source, linked from reference/migration-sources.md
+not_in_nav: |
+  /integrations/sources/
+
 exclude_docs: |
   README.md
 
@@ -141,6 +145,7 @@ nav:
           - Windows filter driver (not released): driver/windows-kernel-driver.md
       - Integrations:
           - Python: driver/integrations/python.md
+          - Data tools: driver/integrations/data-tools.md
           - Docker and Podman: driver/integrations/containers.md
           - Kubernetes: driver/integrations/kubernetes.md
       - Development:
@@ -164,7 +169,7 @@ nav:
       - Remotes and sync: guide/remotes-and-sync.md
       - Storage and compression: guide/storage.md
       - .avattributes: guide/avattributes.md
-      - Migrating from Git LFS or DVC: guide/migrate-from-git-lfs-dvc.md
+      - Coming from Git LFS or DVC: guide/migrate-from-git-lfs-dvc.md
       - Runs and lineage: guide/runs-and-lineage.md
       - Policies and promotion: guide/policies-and-promotion.md
       - Framework plugins: guide/plugins.md
@@ -186,6 +191,29 @@ nav:
       - Contracts: agents/contracts.md
       - Python SDK: agents/sdk.md
       - RSI operator guide: agents/rsi-operator-guide.md
+  - Migration and integrations:
+      - Overview: integrations/index.md
+      - Your first migration: integrations/migrate.md
+      - What to take: integrations/modes.md
+      - Verification and reports: integrations/verification-and-reports.md
+      - Offline package: integrations/offline-package.md
+      - File formats: integrations/formats.md
+      - Connections and sign-ins: integrations/connections.md
+      - Whole projects: integrations/whole-project.md
+      - Export: integrations/export.md
+      - Sync and cutover: integrations/sync-and-cutover.md
+      - Organisation migration: integrations/organisation.md
+      - Certificate: integrations/certificate.md
+      - Monitoring: integrations/monitoring.md
+      - Keep your commands: integrations/keep-your-tools.md
+      - Changes to your setup: integrations/setup-changes.md
+      - Secrets and personal data: integrations/privacy.md
+      - Governance: integrations/governance.md
+      - When a migration stops: integrations/troubleshooting.md
+      - Plugin Store: integrations/store.md
+      - Writing a plugin: integrations/plugin-development.md
+      - Plugin security: integrations/plugin-security.md
+      - Compatibility: integrations/compatibility.md
   - Operations:
       - Enterprise operator guide: operations/enterprise-operator-guide.md
       - Runbooks:
@@ -195,6 +223,8 @@ nav:
           - Incident response: operations/runbooks/incident-response.md
           - Tenant provisioning: operations/runbooks/tenant-provisioning.md
           - Upgrade and rollback: operations/runbooks/upgrade-rollback.md
+      - Legal hold: operations/legal-hold.md
+      - Migration compliance: operations/migration-compliance.md
       - Identity-provider drill: operations/idp-drill.md
       - Disaster recovery: operations/dr.md
       - Service levels: operations/sla.md
@@ -221,6 +251,7 @@ nav:
       - Plugins: reference/plugins.md
       - Environment variables: reference/env-vars.md
       - Desktop parity: reference/desktop-parity.md
+      - Migration sources: reference/migration-sources.md
       # AV:REFERENCE_NAV_END
   - About:
       - License: about/license.md

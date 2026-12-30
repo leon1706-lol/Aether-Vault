@@ -1,0 +1,59 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 3,
+  "referenced": 1,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/team-data": [
+   {
+    "files": [
+     [
+      "a.csv",
+      "81bf9fa83c6f7f151bd491a98cd7d933de3965289e3ebd77c6c425f7eaa16392"
+     ],
+     [
+      "sub/b.bin",
+      "cd00e292c5970d3c5e2f0ffa5171e555bc46bfc4faddfb4a418b6840b86e79a3"
+     ]
+    ],
+    "message": "Quilt package team/data"
+   },
+   {
+    "files": [
+     [
+      "a.csv",
+      "81bf9fa83c6f7f151bd491a98cd7d933de3965289e3ebd77c6c425f7eaa16392"
+     ]
+    ],
+    "message": "first"
+   }
+  ],
+  "refs/heads/team-other": [
+   {
+    "files": [
+     [
+      "c.avref.json",
+      "*"
+     ]
+    ],
+    "message": "Quilt package team/other"
+   }
+  ],
+  "refs/tags/team-data-100": [
+   {
+    "files": [
+     [
+      "a.csv",
+      "81bf9fa83c6f7f151bd491a98cd7d933de3965289e3ebd77c6c425f7eaa16392"
+     ]
+    ],
+    "message": "first"
+   }
+  ]
+ },
+ "state": "finalised"
+}

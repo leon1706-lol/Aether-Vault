@@ -673,6 +673,10 @@ Additive: exit codes 25 `format_unsupported`, 26 `integrity_failed`, 27 `edition
 `Range`. `av diff REF` now compares REF with its parent (it was ignored before). Tokens are no longer sent over plain
 http to another machine without `--allow-insecure-auth`. A repository may hold `.av/journal`.
 
+## v1.16.0 additive surfaces (AV Driver 1.1.0, migration and plugins)
+
+- Exit codes 30 `migration_incomplete` and 31 `plugin_refused`.
+
 ## v1.15.0 additive surfaces (AV Driver 1.0.0)
 
 - New commands `av driver`, `av fs` and `av quiet`; exit codes 28 `driver_required` and 29 `mount_failed`.

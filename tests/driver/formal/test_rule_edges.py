@@ -627,3 +627,10 @@ def test_an_arming_of_the_compiled_read_path_is_over_exactly_at_its_time():
     from av_driver.rules import fastpath
 
     assert fastpath.expired(fastpath.SECONDS) and not fastpath.expired(fastpath.SECONDS - 0.001)
+
+
+def test_a_download_that_finishes_leaves_the_running_ones():
+    from av_driver.rules import trace
+
+    assert trace.progress_step(2, 100, [5], [7, 9], "finish", 0) == ([5], [9])
+    assert trace.progress_step(2, 100, [5], [7], "finish", 3) is None

@@ -54,3 +54,9 @@ locks, and your history stays yours if you never install anything else.
 - [Make your first repository](first-repository.md)
 
 *The first-use design was checked with simulated users, not real people.*
+
+## Bringing an existing project
+
+`av migrate .` reads a project from Git, Git LFS, DVC, MLflow and [many other tools](../reference/migration-sources.md), shows a
+plan, copies, and checks every file. The source is not changed. It is part of AV Lite and needs no server; see
+[your first migration](../integrations/migrate.md).

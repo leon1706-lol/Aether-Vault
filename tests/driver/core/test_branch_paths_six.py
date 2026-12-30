@@ -181,9 +181,9 @@ def test_a_digest_that_only_a_missing_or_other_file_holds(monkeypatch):
 
 
 def test_tensors_of_a_gguf_file_are_read_by_the_gguf_reader(monkeypatch):
-    monkeypatch.setattr(addresses, "open_gguf", lambda snapshot, path, read, stored: ("gguf", path))
+    monkeypatch.setattr(addresses, "open_gguf", lambda snapshot, path, read, stored: SimpleNamespace(of=("gguf", path)))
     version = SimpleNamespace(snapshot=object(), service=None)
-    assert addresses.Version.tensors(version, "m.GGUF") == ("gguf", "m.GGUF")
+    assert addresses.Version.tensors(version, "m.GGUF").of == ("gguf", "m.GGUF")
 
 
 def test_an_owner_that_is_already_done_accepts_nobody(tmp_path, card):

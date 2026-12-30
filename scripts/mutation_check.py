@@ -55,10 +55,15 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_server/billing/service.py": ("tests/test_boundaries_money.py", "tests/test_billing.py", "tests/test_gap_billing.py"),
     "python/av_server/accounts.py": ("tests/test_boundaries_money.py", "tests/test_accounts.py", "tests/test_gap_accounts_server.py"),
     "python/av_cli/core.py": ("tests/test_ignore_rules.py", "tests/test_formal_differential_ignore_rules.py"),
+    "python/av_server/migration_rules.py": ("tests/test_formal_differential_migration_center.py",),
+    "python/av_server/holds_rules.py": ("tests/test_formal_differential_legal_hold.py",),
     "python/av_server/workload_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
     "python/av_sdk/storage.py": ("tests/test_formal_differential_driver.py", "tests/driver/core/test_storage_contract.py"),
     **{f"packaging/aether-vault-driver/av_driver/rules/{name}.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal")
-       for name in ("readplan", "hydration", "names", "lifecycle", "ipcauth", "config", "capability", "retry", "connections", "bandwidth", "admission", "coalesce", "eviction", "grants", "blocks", "verifylevel", "cacheindex", "protect", "hotcopy", "readahead", "mountstate", "overlay", "ovjournal", "gguflayout", "tensorview", "tune", "cpuplan", "history", "receipt", "checkpoint", "replay", "restorepoint", "safemode", "repair", "ring", "gpubatch", "swap", "save", "share", "layouts", "urls", "guarantee", "difftree", "provenance", "hints", "agents", "archive", "seal", "policy", "pairing", "peer", "fabric", "writeback", "lake", "kernelpath", "lazyblocks", "refresh", "fastpath")},
+       for name in ("readplan", "hydration", "names", "lifecycle", "ipcauth", "config", "capability", "retry", "connections", "bandwidth", "admission", "coalesce", "eviction", "grants", "blocks", "verifylevel", "cacheindex", "protect", "hotcopy", "readahead", "mountstate", "overlay", "ovjournal", "gguflayout", "tensorview", "tune", "cpuplan", "history", "receipt", "checkpoint", "replay", "restorepoint", "safemode", "repair", "ring", "gpubatch", "swap", "save", "share", "layouts", "urls", "guarantee", "difftree", "provenance", "hints", "agents", "archive", "seal", "policy", "pairing", "peer", "fabric", "writeback", "lake", "kernelpath", "lazyblocks", "refresh", "fastpath", "leftovers", "mountindex", "trace", "window", "handover")},
+    **{f"python/av_integrations/rules/{name}.py": ("tests/test_formal_differential_import.py", "tests/integrations/test_rules_history.py")
+       for name in ("history", "refnames", "paths", "plugins", "journal", "compose", "health", "order", "sync")},
+    "python/av_integrations/rules/manifest.py": ("tests/test_formal_differential_migration_certificate.py", "tests/migration/test_certificate.py"),
     "python/av_cli/quiet_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
 }
 # core.py is large; only its ignore-rule functions are in scope.
@@ -172,7 +177,7 @@ def run_tests(tests: tuple[str, ...], timeout: float) -> bool:
     """True when the tests pass (the change went unnoticed). A timeout or a crash counts as noticed."""
     command = [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "-p", "no:randomly", "--no-header", *[t for t in tests if (ROOT / t).exists()]]
     # The copy must win over the editable install, which points at the real checkout.
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT), str(ROOT / "python"), str(ROOT / "packaging" / "aether-vault-driver")]), "AV_NO_DAEMON": "1"}
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT), str(ROOT / "python"), str(ROOT / "packaging" / "aether-vault-driver"), str(ROOT / "packaging" / "aether-vault-plugin-sdk")]), "AV_NO_DAEMON": "1"}
     try:
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout, check=False)
     except subprocess.TimeoutExpired:

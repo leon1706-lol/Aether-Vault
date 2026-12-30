@@ -37,7 +37,7 @@ class Receipt:
             row = self._files.get((commit, entry.path))
             if row is None:
                 row = self._files[commit, entry.path] = {"hash": entry.hash, "size": entry.size, "ranges": [], "first": now}
-            row["ranges"] = rule.add(row["ranges"], offset, min(offset + length, entry.size))
+            rule.merge(row["ranges"], offset, min(offset + length, entry.size))
             row["last"] = now
             due = now >= self._next
             if due:

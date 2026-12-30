@@ -1,0 +1,59 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 8,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-wandb-default": [
+   {
+    "files": [
+     [
+      "runs/def/artifacts/files/model.bin",
+      "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c"
+     ],
+     [
+      "runs/def/artifacts/run-def.wandb",
+      "5d2c399c2fbc5f6a1dbf83960c553db0f5f1620d57feab703f098370f55da142"
+     ],
+     [
+      "runs/def/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/def/run.json",
+      "d1fece80c6d80edb62e4753e23de15c17548c1ae74a9f0a6253e26633726fecf"
+     ]
+    ],
+    "message": "Run def of default"
+   }
+  ],
+  "refs/heads/imported-wandb-demo": [
+   {
+    "files": [
+     [
+      "runs/abc/artifacts/files/model.bin",
+      "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c"
+     ],
+     [
+      "runs/abc/artifacts/run-abc.wandb",
+      "16933dd7ad28a108849b29e294b5c6e63c5b5e8bbf88be162c0de006ea8df9c5"
+     ],
+     [
+      "runs/abc/metrics.jsonl",
+      "5c3222385730e0b6dc65c83ecbf47c80c4a4001fbb014fb75dfbf1fd24a05d88"
+     ],
+     [
+      "runs/abc/run.json",
+      "ec4217f79e89580c2cfd1e848a7af1bf18874e91514a4582920de4df7881ab30"
+     ]
+    ],
+    "message": "Run first of demo"
+   }
+  ]
+ },
+ "state": "finalised"
+}

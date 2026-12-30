@@ -273,17 +273,50 @@ std::string hash_bytes(const std::string& data) {
     return SHA256::hash_bytes(data);
 }
 
-// V1.5.0: staging a whole-file (non-chunked, non-safetensors) object used to read the
-// source file twice -- once here to hash it, then again via shutil.copy2 to land it in the
-// CAS. That second read is the dominant cost for a repo of many small files (exactly the
-// "50 x 1KB .py + 10 x 2MB .bin" shape the commit/add benchmark fixture uses). This reads
-// `src_path` exactly once, hashing and writing to `dest_path` (expected to be a temp file
-// the caller `os.replace`s into place -- same "never write straight to the final
-// content-addressed name" contract as Python's _atomic_publish_object) in the same pass.
-// Returns the canonical whole-file SHA-256 -- identical to hash_file_sequential's output
-// for the same bytes, since it's the exact same SHA256 class/streaming loop, just with an
-// extra write alongside each read instead of a second independent read pass.
-std::string hash_and_copy(const std::string& src_path, const std::string& dest_path) {
+constexpr size_t LIST_BLOCK = 1024 * 1024;  // the block of a checksum list, and the size every staging read has
+
+// Buffers that block hashes on the pool may still be reading; a free one is used again.
+class Buffers {
+public:
+    std::shared_ptr<std::vector<char>> next(const std::vector<char>* but = nullptr) {
+        for (auto& kept : kept_)
+            if (kept.use_count() == 1 && kept.get() != but) return kept;
+        kept_.push_back(std::make_shared<std::vector<char>>(LIST_BLOCK));
+        return kept_.back();
+    }
+
+private:
+    std::vector<std::shared_ptr<std::vector<char>>> kept_;
+};
+
+// The checksum list of one object, hashed on the pool from the very buffers that are read for its other hashes, so that
+// the file is read once. At most a few blocks are in flight.
+class BlockList {
+public:
+    void add(std::shared_ptr<std::vector<char>> buffer, size_t size) {
+        in_flight_.push_back(shared_pool(0).enqueue([buffer, size]() {
+            SHA256 one;
+            one.update(reinterpret_cast<const uint8_t*>(buffer->data()), size);
+            return one.hexdigest();
+        }));
+        while (in_flight_.size() > 8) take();
+    }
+    std::vector<std::string> finish() {
+        while (!in_flight_.empty()) take();
+        return std::move(done_);
+    }
+
+private:
+    void take() {
+        done_.push_back(in_flight_.front().get());
+        in_flight_.pop_front();
+    }
+    std::deque<std::future<std::string>> in_flight_;
+    std::vector<std::string> done_;
+};
+
+// Reads src_path once, hashing it and writing dest_path; with `list`, the block hashes come from the same buffers.
+std::string copy_hashing(const std::string& src_path, const std::string& dest_path, BlockList* list) {
     if (!fs::exists(to_path(src_path))) throw std::runtime_error("File not found: " + src_path);
     std::ifstream in(to_path(src_path), std::ios::binary);
     if (!in) throw std::runtime_error("Cannot open file: " + src_path);
@@ -291,17 +324,34 @@ std::string hash_and_copy(const std::string& src_path, const std::string& dest_p
     if (!out) throw std::runtime_error("Cannot open destination for write: " + dest_path);
 
     SHA256 sha;
-    const size_t chunk_size = 1 * 1024 * 1024;
-    std::vector<char> buffer(chunk_size);
-
-    while (in.read(buffer.data(), static_cast<std::streamsize>(buffer.size())) || in.gcount() > 0) {
-        std::streamsize got = in.gcount();
-        sha.update(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
-        out.write(buffer.data(), got);
+    Buffers buffers;
+    const std::vector<char>* hashing = nullptr;
+    av::HashAhead whole(sha, fs::file_size(to_path(src_path)) > 32 * LIST_BLOCK);  // hashed while the same block is written
+    while (true) {
+        const auto held = buffers.next(hashing);
+        in.read(held->data(), static_cast<std::streamsize>(held->size()));
+        const std::streamsize got = in.gcount();
+        if (got <= 0) break;
+        if (list) list->add(held, static_cast<size_t>(got));
+        whole.feed(reinterpret_cast<const uint8_t*>(held->data()), static_cast<size_t>(got));
+        hashing = held.get();
+        out.write(held->data(), got);
         if (!out) throw std::runtime_error("Failed writing to " + dest_path);
     }
+    whole.wait();
     out.close();
     return sha.hexdigest();
+}
+
+std::string hash_and_copy(const std::string& src_path, const std::string& dest_path) {
+    return copy_hashing(src_path, dest_path, nullptr);
+}
+
+// hash_and_copy that also returns the checksum list of what it copied.
+std::pair<std::string, std::vector<std::string>> hash_and_copy_blocks(const std::string& src_path, const std::string& dest_path) {
+    BlockList list;
+    std::string whole = copy_hashing(src_path, dest_path, &list);
+    return {std::move(whole), list.finish()};
 }
 
 // TEST-ONLY (leading underscore, no docstring promise of stability): exercises
@@ -732,6 +782,7 @@ struct StagedPart {
     uint64_t size;
     uint64_t offset;
     bool written;  // false = deduped (an object with this hash already existed)
+    std::vector<std::string> blocks{};  // the hashes of its 1 MiB blocks, when the caller asked for checksum lists
 };
 
 struct StageResult {
@@ -855,11 +906,12 @@ py::dict stage_cdc(const std::string& path, const std::string& objects_dir,
 // own object. The file is positioned at `cursor`.
 void walk_layers(std::ifstream& file, const std::string& path, const fs::path& objects_dir, const std::vector<LayerSpec>& layers,
                  size_t first, uint64_t cursor, uint64_t total_size, uint64_t buffer_cap_bytes, SHA256& whole_sha,
-                 uint64_t& bytes_written, std::vector<StagedPart>& parts) {
-    const size_t READ_BUF = 1 * 1024 * 1024;
-    // Two blocks in turn: one is being hashed for the whole file while the other is read into.
-    std::vector<char> blocks[2] = {std::vector<char>(READ_BUF), std::vector<char>(READ_BUF)};
-    unsigned turn = 0;
+                 uint64_t& bytes_written, std::vector<StagedPart>& parts, uint64_t list_over) {
+    const size_t READ_BUF = LIST_BLOCK;
+    // The block given to the whole-file hash last is not read into again until the next one has been given to it. The
+    // buffers are declared ahead of that hash's thread, so that they outlive it.
+    Buffers buffers;
+    const std::vector<char>* hashing = nullptr;
     av::HashAhead whole(whole_sha, total_size > 32 * READ_BUF);
     static std::atomic<uint64_t> tmp_counter{0};
 
@@ -870,11 +922,13 @@ void walk_layers(std::ifstream& file, const std::string& path, const fs::path& o
         uint64_t remaining = gap_size;
         while (remaining > 0) {
             size_t to_read = static_cast<size_t>(std::min<uint64_t>(READ_BUF, remaining));
-            std::vector<char>& buffer = blocks[turn ^= 1];
+            const auto held = buffers.next(hashing);
+            std::vector<char>& buffer = *held;
             file.read(buffer.data(), static_cast<std::streamsize>(to_read));
             std::streamsize got = file.gcount();
             if (got <= 0) throw std::runtime_error("Truncated read (gap) in " + path);
             whole.feed(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
+            hashing = held.get();
             remaining -= static_cast<uint64_t>(got);
         }
     };
@@ -900,10 +954,13 @@ void walk_layers(std::ifstream& file, const std::string& path, const fs::path& o
             mem_buffer.reserve(static_cast<size_t>(layer.size));
         }
 
+        BlockList list;
+        const bool listed = list_over && layer.size > list_over;
         uint64_t remaining = layer.size;
         while (remaining > 0) {
             size_t to_read = static_cast<size_t>(std::min<uint64_t>(READ_BUF, remaining));
-            std::vector<char>& buffer = blocks[turn ^= 1];
+            const auto held = buffers.next(hashing);
+            std::vector<char>& buffer = *held;
             file.read(buffer.data(), static_cast<std::streamsize>(to_read));
             std::streamsize got = file.gcount();
             if (got <= 0) {
@@ -919,6 +976,8 @@ void walk_layers(std::ifstream& file, const std::string& path, const fs::path& o
                 // GCOVR_EXCL_STOP
             }
             whole.feed(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
+            hashing = held.get();
+            if (listed) list.add(held, static_cast<size_t>(got));
             layer_sha.update(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
             if (stream_to_disk) {
                 tmp_out.write(buffer.data(), got);
@@ -978,6 +1037,7 @@ void walk_layers(std::ifstream& file, const std::string& path, const fs::path& o
         part.size = layer.size;
         part.offset = layer.abs_start;
         part.written = written;
+        part.blocks = list.finish();
         parts.push_back(std::move(part));
     };
 
@@ -1134,7 +1194,7 @@ std::vector<LayerSpec> gguf_layers(const std::string& path) {
 
 std::vector<StagedPart> stage_gguf_core_parts_only(const std::string& path, const std::string& objects_dir_str,
                                                     uint64_t buffer_cap_bytes, std::string* out_whole_hash,
-                                                    uint64_t* out_bytes_written) {
+                                                    uint64_t* out_bytes_written, uint64_t list_over) {
     const std::vector<LayerSpec> layers = gguf_layers(path);
     const uint64_t total_size = layers.back().abs_start + layers.back().size;
     std::ifstream file(to_path(path), std::ios::binary);
@@ -1145,7 +1205,7 @@ std::vector<StagedPart> stage_gguf_core_parts_only(const std::string& path, cons
     uint64_t bytes_written = 0;
     std::vector<StagedPart> parts;
     parts.reserve(layers.size());
-    walk_layers(file, path, objects_dir, layers, 0, 0, total_size, buffer_cap_bytes, whole_sha, bytes_written, parts);
+    walk_layers(file, path, objects_dir, layers, 0, 0, total_size, buffer_cap_bytes, whole_sha, bytes_written, parts, list_over);
     *out_whole_hash = whole_sha.hexdigest();
     *out_bytes_written = bytes_written;
     return parts;
@@ -1199,7 +1259,7 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
                                                            const std::string& objects_dir_str,
                                                            uint64_t buffer_cap_bytes,
                                                            std::string* out_whole_hash,
-                                                           uint64_t* out_bytes_written) {
+                                                           uint64_t* out_bytes_written, uint64_t list_over) {
     if (!fs::exists(to_path(path))) throw std::runtime_error("File not found: " + path);
     uint64_t total_size = static_cast<uint64_t>(fs::file_size(to_path(path)));
     if (total_size < 8) throw std::runtime_error("File too small to be a safetensors file: " + path);
@@ -1303,7 +1363,8 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
         std::vector<uint8_t>().swap(header_raw);  // published: release before the layer walk
     }
 
-    walk_layers(file, path, objects_dir, layers, 1, base_offset, total_size, buffer_cap_bytes, whole_sha, bytes_written, parts);
+    walk_layers(file, path, objects_dir, layers, 1, base_offset, total_size, buffer_cap_bytes, whole_sha, bytes_written, parts,
+                list_over);
     *out_whole_hash = whole_sha.hexdigest();
     *out_bytes_written = bytes_written;
     return parts;
@@ -1322,6 +1383,7 @@ py::dict parts_dict(const std::vector<StagedPart>& parts, const std::string& who
         d["size"] = p.size;
         d["offset"] = p.offset;
         d["written"] = p.written;
+        if (!p.blocks.empty()) d["blocks"] = p.blocks;
         py_parts.append(d);
     }
     result["parts"] = py_parts;
@@ -1329,26 +1391,26 @@ py::dict parts_dict(const std::vector<StagedPart>& parts, const std::string& who
 }
 
 py::dict stage_safetensors(const std::string& path, const std::string& objects_dir,
-                            uint64_t buffer_cap_bytes = 32ULL * 1024 * 1024) {
+                            uint64_t buffer_cap_bytes = 32ULL * 1024 * 1024, uint64_t list_over = 0) {
     std::vector<StagedPart> parts;
     std::string whole_hash;
     uint64_t bytes_written = 0;
     {
         py::gil_scoped_release release;
         parts = stage_safetensors_core_parts_only(path, objects_dir, buffer_cap_bytes,
-                                                   &whole_hash, &bytes_written);
+                                                   &whole_hash, &bytes_written, list_over);
     }
     return parts_dict(parts, whole_hash, bytes_written);
 }
 
 py::dict stage_gguf(const std::string& path, const std::string& objects_dir,
-                    uint64_t buffer_cap_bytes = 32ULL * 1024 * 1024) {
+                    uint64_t buffer_cap_bytes = 32ULL * 1024 * 1024, uint64_t list_over = 0) {
     std::vector<StagedPart> parts;
     std::string whole_hash;
     uint64_t bytes_written = 0;
     {
         py::gil_scoped_release release;
-        parts = stage_gguf_core_parts_only(path, objects_dir, buffer_cap_bytes, &whole_hash, &bytes_written);
+        parts = stage_gguf_core_parts_only(path, objects_dir, buffer_cap_bytes, &whole_hash, &bytes_written, list_over);
     }
     return parts_dict(parts, whole_hash, bytes_written);
 }
@@ -1369,12 +1431,12 @@ PYBIND11_MODULE(aether_core, m) {
     // py::list and therefore do NOT get call_guard here -- see their *_core split above for
     // why, and how they release the GIL safely around only their pure-compute portion.
     m.def("zlib_inflate",
-          [](const py::bytes &data, std::size_t max_output) {
+          [](const py::bytes &data, std::size_t max_output) {  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
               return py::bytes(av::inflate::zlib_inflate(std::string(data), max_output));
           },
           py::arg("data"), py::arg("max_output"), "The native decompressor for commit payloads; raises on bad input.");  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
     m.def("json_dumps",
-          [](const std::string &text, const std::string &style) {
+          [](const std::string &text, const std::string &style) {  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
               using av::pyjson::Style;
               return av::pyjson::dump(av::pyjson::Json::parse(text), style == "compact" ? Style::Compact
                                                                      : style == "indent" ? Style::Indent2
@@ -1383,7 +1445,7 @@ PYBIND11_MODULE(aether_core, m) {
           py::arg("text"), py::arg("style"), "How the native writers serialise: Python's json.dumps.");  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
     m.def("tls_backend", &av::net::tls_backend, "What secures the native transfers over https.");
     m.def("download_objects",
-          [](const std::string &url, const std::map<std::string, std::string> &headers, int timeout,
+          [](const std::string &url, const std::map<std::string, std::string> &headers, int timeout,  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
              const std::string &objects_dir, const std::vector<std::string> &hashes,
              const std::vector<std::string> &tiny) {
               py::gil_scoped_release release;
@@ -1394,7 +1456,7 @@ PYBIND11_MODULE(aether_core, m) {
           py::arg("tiny") = std::vector<std::string>{},
           "Downloads and verifies objects over HTTP(S) into the store. Raises; finished objects stay.");
     m.def("persist_commit",
-          [](const std::string &root, const std::string &hash, const std::string &compact, const std::string &pretty,
+          [](const std::string &root, const std::string &hash, const std::string &compact, const std::string &pretty,  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
              const std::string &ref, const std::string &action,
              const std::vector<std::pair<std::string, std::string>> &queue) {
               py::gil_scoped_release release;
@@ -1405,7 +1467,7 @@ PYBIND11_MODULE(aether_core, m) {
     m.def("rel_path_problem", &av::files::rel_path_problem, py::arg("rel"), py::arg("windows"),
           "Why `rel` may not be a repository path, or an empty string (av_server/relpath.py's rules).");
     m.def("assemble_file",
-          [](const std::string &objects_dir, const std::string &repo_root, const std::string &rel,
+          [](const std::string &objects_dir, const std::string &repo_root, const std::string &rel,  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
              const std::string &file_hash, const std::vector<std::tuple<std::string, long long, long long>> &pieces) {
               std::vector<av::files::Piece> parts;
               parts.reserve(pieces.size());
@@ -1421,6 +1483,8 @@ PYBIND11_MODULE(aether_core, m) {
     m.def("hash_blocks", &hash_blocks, py::arg("path"), py::arg("offset"), py::arg("length"), py::arg("block"), py::call_guard<py::gil_scoped_release>(),
           "SHA-256 of every block of a byte range, in order: the checksum list of a large object.");
     m.def("hash_bytes", &hash_bytes, py::arg("data"), py::call_guard<py::gil_scoped_release>(), "Compute SHA-256 hash of byte string");
+    m.def("hash_and_copy_blocks", &hash_and_copy_blocks, py::arg("src_path"), py::arg("dest_path"), py::call_guard<py::gil_scoped_release>(),
+          "hash_and_copy plus the SHA-256 of every 1 MiB block, from the same single read");
     m.def("hash_and_copy", &hash_and_copy, py::arg("src_path"), py::arg("dest_path"), py::call_guard<py::gil_scoped_release>(),
           "Read src_path once, hashing and writing to dest_path in the same pass. Returns "
           "the canonical whole-file SHA-256 (identical to hash_file for the same bytes). "
@@ -1444,7 +1508,7 @@ PYBIND11_MODULE(aether_core, m) {
           "(same CdcCutter) -- see tests/test_core.py's determinism tests against it as "
           "the oracle.");
     m.def("stage_safetensors", &stage_safetensors, py::arg("path"), py::arg("objects_dir"),
-          py::arg("buffer_cap_bytes") = 32ULL * 1024 * 1024,
+          py::arg("buffer_cap_bytes") = 32ULL * 1024 * 1024, py::arg("list_over") = 0,
           "V1.6.0: fused single-read staging for safetensors files -- one sequential pass "
           "parses the header, hashes each layer (and the whole file), AND publishes each "
           "layer directly to objects_dir (skipping already-existing objects), instead of "
@@ -1458,12 +1522,12 @@ PYBIND11_MODULE(aether_core, m) {
           "tests/test_core.py's determinism tests against it as the oracle.");
     m.def("split_and_hash_gguf", &split_and_hash_gguf, py::arg("path"), "Parse and hash GGUF layers (header plus one per tensor)");
     m.def("stage_gguf", &stage_gguf, py::arg("path"), py::arg("objects_dir"),
-          py::arg("buffer_cap_bytes") = 32ULL * 1024 * 1024, "stage_safetensors for GGUF files; the pieces cover the file exactly");
+          py::arg("buffer_cap_bytes") = 32ULL * 1024 * 1024, py::arg("list_over") = 0, "stage_safetensors for GGUF files; the pieces cover the file exactly");
     m.def("gguf_layout", [](uint64_t header_end, uint64_t alignment, uint64_t total, const std::vector<uint64_t>& offsets) -> py::object {
         const std::vector<uint64_t> sizes = gguf_piece_sizes(header_end, alignment, total, offsets);
         if (sizes.empty()) return py::none();
         return py::cast(sizes);
-    }, py::arg("header_end"), py::arg("alignment"), py::arg("total"), py::arg("offsets"));
+    }, py::arg("header_end"), py::arg("alignment"), py::arg("total"), py::arg("offsets"));  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
     m.def("ungroup", [](const py::bytes& block, unsigned stride, const std::string& backend) -> py::bytes {
         char* data = nullptr;
         Py_ssize_t size = 0;

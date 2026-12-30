@@ -719,7 +719,7 @@ What AV Driver can do here, by layer. `level` is 0 (not at all), 1 (through a fa
 
 ## `driver-ipc-1.0`
 
-Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \n canonical params \n nonce \n ts` for a request and over `id \n ok \n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.
+Length-prefixed JSON frames (the daemon's framing) over a local socket (a named pipe on Windows). `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \n canonical params \n nonce \n ts` for a request and over `id \n ok \n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.
 
 ??? note "Raw schema"
 
@@ -816,7 +816,7 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
       },
       "$id": "https://aether-vault.dev/schemas/driver-ipc-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \\n canonical params \\n nonce \\n ts` for a request and over `id \\n ok \\n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.",
+      "description": "Length-prefixed JSON frames (the daemon's framing) over a local socket (a named pipe on Windows). `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \\n canonical params \\n nonce \\n ts` for a request and over `id \\n ok \\n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.",
       "oneOf": [
         {
           "$ref": "#/$defs/request"
@@ -1498,6 +1498,1164 @@ python/av_server/server.py::_improver_to_dict(). See docs/agents/contracts.md.
       ],
       "title": "Aether-Vault improver version (GET /api/improvers/{id}, v1.3.1)",
       "type": "object"
+    }
+    ```
+
+## `migration-certificate-1.0`
+
+What a migration preserved, signed with ed25519 over the body as JSON with sorted keys. Values that may be hidden are `#n` in the body; `names` holds them with their salts.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/migration-certificate-1.0.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "What a migration preserved, signed with ed25519 over the body as JSON with sorted keys. Values that may be hidden are `#n` in the body; `names` holds them with their salts.",
+      "properties": {
+        "body": {
+          "properties": {
+            "approvals": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "checked_how": {
+              "type": "string"
+            },
+            "commitments": {
+              "type": "object"
+            },
+            "conversions": {
+              "type": "object"
+            },
+            "exceptions": {
+              "items": {
+                "properties": {
+                  "item": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "hash_methods": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "manifest": {
+              "required": [
+                "roots",
+                "counts",
+                "plain_root"
+              ],
+              "type": "object"
+            },
+            "meaning": {
+              "properties": {
+                "done": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "total": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "done",
+                "total"
+              ],
+              "type": "object"
+            },
+            "open": {
+              "items": {
+                "properties": {
+                  "item": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "options": {
+              "type": "object"
+            },
+            "plan_hash": {
+              "type": "string"
+            },
+            "result": {
+              "enum": [
+                "complete",
+                "complete_with_exceptions"
+              ]
+            },
+            "signer": {
+              "required": [
+                "name",
+                "fingerprint"
+              ],
+              "type": "object"
+            },
+            "source": {
+              "type": "object"
+            },
+            "target": {
+              "type": "object"
+            },
+            "times": {
+              "type": "object"
+            },
+            "transfer": {
+              "properties": {
+                "done": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "total": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "done",
+                "total"
+              ],
+              "type": "object"
+            },
+            "verification": {
+              "properties": {
+                "done": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "total": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "done",
+                "total"
+              ],
+              "type": "object"
+            },
+            "versions": {
+              "type": "object"
+            },
+            "withdrawn": {
+              "required": [
+                "at"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "source",
+            "target",
+            "manifest",
+            "hash_methods",
+            "conversions",
+            "checked_how",
+            "transfer",
+            "verification",
+            "meaning",
+            "open",
+            "exceptions",
+            "result",
+            "plan_hash",
+            "options",
+            "approvals",
+            "versions",
+            "times",
+            "signer",
+            "commitments"
+          ],
+          "type": "object"
+        },
+        "certificate_version": {
+          "const": 1
+        },
+        "names": {
+          "additionalProperties": {
+            "required": [
+              "value",
+              "salt"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "signature": {
+          "properties": {
+            "algo": {
+              "const": "ed25519"
+            }
+          },
+          "required": [
+            "algo",
+            "public_key",
+            "sig"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "certificate_version",
+        "body",
+        "names",
+        "signature"
+      ],
+      "title": "Migration Integrity Certificate, version 1",
+      "type": "object"
+    }
+    ```
+
+## `migration-event-1.0`
+
+One line of `.av/migrations/<id>/log.ndjson`. Names of files and reasons, never a secret value.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/migration-event-1.0.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": true,
+      "description": "One line of `.av/migrations/<id>/log.ndjson`. Names of files and reasons, never a secret value.",
+      "properties": {
+        "adapter": {
+          "type": "string"
+        },
+        "at": {
+          "type": "number"
+        },
+        "attempt": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "item": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "migration": {
+          "pattern": "^mig_[0-9a-f]{8}$",
+          "type": "string"
+        },
+        "ms": {
+          "type": "number"
+        },
+        "step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "migration",
+        "message"
+      ],
+      "title": "Migration log record, version 1",
+      "type": "object"
+    }
+    ```
+
+## `migration-manifest-1.0`
+
+Every row of what a migration brought over, each with the random value its shared hash uses. The plain root is the same for the same content in any order.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/migration-manifest-1.0.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "Every row of what a migration brought over, each with the random value its shared hash uses. The plain root is the same for the same content in any order.",
+      "properties": {
+        "manifest_version": {
+          "const": 1
+        },
+        "plain_root": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "rows": {
+          "additionalProperties": false,
+          "properties": {
+            "files": {
+              "items": {
+                "properties": {
+                  "row": {
+                    "type": "object"
+                  },
+                  "salt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "row",
+                  "salt"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "links": {
+              "items": {
+                "properties": {
+                  "row": {
+                    "type": "object"
+                  },
+                  "salt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "row",
+                  "salt"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "metadata": {
+              "items": {
+                "properties": {
+                  "row": {
+                    "type": "object"
+                  },
+                  "salt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "row",
+                  "salt"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "references": {
+              "items": {
+                "properties": {
+                  "row": {
+                    "type": "object"
+                  },
+                  "salt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "row",
+                  "salt"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "revisions": {
+              "items": {
+                "properties": {
+                  "row": {
+                    "type": "object"
+                  },
+                  "salt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "row",
+                  "salt"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "files",
+            "revisions",
+            "metadata",
+            "references",
+            "links"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "manifest_version",
+        "plain_root",
+        "rows"
+      ],
+      "title": "Migration manifest (private record), version 1",
+      "type": "object"
+    }
+    ```
+
+## `migration-plan-1.0`
+
+What a source holds and what will happen to it. Same source and options give the same hash and id.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/migration-plan-1.0.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": true,
+      "description": "What a source holds and what will happen to it. Same source and options give the same hash and id.",
+      "properties": {
+        "adapter": {
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "version"
+          ],
+          "type": "object"
+        },
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "estimate": {
+          "type": "object"
+        },
+        "files": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "format": {
+          "const": "migration-plan/1.0"
+        },
+        "hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^mig_[0-9a-f]{8}$",
+          "type": "string"
+        },
+        "ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "left_out": {
+          "items": {
+            "required": [
+              "path",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "listing": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "options": {
+          "properties": {
+            "connection": {
+              "type": "string"
+            },
+            "mode": {
+              "enum": [
+                "history",
+                "snapshot",
+                "reference",
+                "hybrid"
+              ]
+            },
+            "select": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "since": {
+              "type": "string"
+            },
+            "verify": {
+              "enum": [
+                "full",
+                "sample",
+                "none"
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "verify"
+          ],
+          "type": "object"
+        },
+        "refs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "revisions": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source": {
+          "properties": {
+            "location": {
+              "type": "string"
+            },
+            "platform": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "platform",
+            "location"
+          ],
+          "type": "object"
+        },
+        "tips": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "warnings": {
+          "items": {
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "format",
+        "source",
+        "adapter",
+        "options",
+        "revisions",
+        "ids",
+        "tips",
+        "files",
+        "bytes",
+        "refs",
+        "left_out",
+        "warnings",
+        "listing",
+        "hash",
+        "id"
+      ],
+      "title": "Migration plan, version 1",
+      "type": "object"
+    }
+    ```
+
+## `migration-report-1.0`
+
+Every item in exactly one state, with moved, checked and converted counted apart. Never holds a secret value.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/migration-report-1.0.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": true,
+      "description": "Every item in exactly one state, with moved, checked and converted counted apart. Never holds a secret value.",
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "commits": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "converted": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "counts": {
+          "properties": {
+            "converted": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "failed": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "partial": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "preserved": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "referenced": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "unsupported": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "preserved",
+            "converted",
+            "partial",
+            "referenced",
+            "unsupported",
+            "failed"
+          ],
+          "type": "object"
+        },
+        "format": {
+          "const": "migration-report/1.0"
+        },
+        "health": {
+          "properties": {
+            "open": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "parts": {
+              "type": "object"
+            },
+            "score": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "score",
+            "open",
+            "parts"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^mig_[0-9a-f]{8}$",
+          "type": "string"
+        },
+        "items": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "meaning": {
+          "required": [
+            "total",
+            "problems"
+          ],
+          "type": "object"
+        },
+        "open": {
+          "items": {
+            "required": [
+              "path",
+              "revision",
+              "state"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "personal": {
+          "required": [
+            "files",
+            "kinds",
+            "paths"
+          ],
+          "type": "object"
+        },
+        "plan": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "refs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "savings": {
+          "description": "Bytes that did not have to be copied or stored.",
+          "properties": {
+            "compressed_bytes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "duplicate_bytes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "unchanged_bytes": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "unchanged_bytes",
+            "duplicate_bytes",
+            "compressed_bytes"
+          ],
+          "type": "object"
+        },
+        "secrets": {
+          "items": {
+            "additionalProperties": true,
+            "required": [
+              "path",
+              "line",
+              "kind"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "source": {
+          "properties": {
+            "location": {
+              "type": "string"
+            },
+            "platform": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "platform",
+            "location"
+          ],
+          "type": "object"
+        },
+        "state": {
+          "enum": [
+            "planned",
+            "running",
+            "paused",
+            "incomplete",
+            "finalised",
+            "cancelled",
+            "rolled_back"
+          ]
+        },
+        "transferred": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "verified": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "verify": {
+          "enum": [
+            "full",
+            "sample",
+            "none"
+          ]
+        },
+        "warnings": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "format",
+        "id",
+        "state",
+        "plan",
+        "source",
+        "verify",
+        "checked",
+        "counts",
+        "transferred",
+        "verified",
+        "converted",
+        "items",
+        "bytes",
+        "commits",
+        "refs",
+        "warnings",
+        "open",
+        "secrets",
+        "personal",
+        "health",
+        "meaning"
+      ],
+      "title": "Migration report, version 1",
+      "type": "object"
+    }
+    ```
+
+## `plugin-1.0`
+
+
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/plugin-1.0.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "checked_against": {
+          "items": {
+            "properties": {
+              "date": {
+                "format": "date",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "date"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "entry": {
+          "description": "A Python module, or an executable inside the package.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "homepage": {
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9-]{2,64}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "source",
+            "destination",
+            "storage",
+            "framework",
+            "workflow"
+          ]
+        },
+        "level": {
+          "description": "1 file, 2 artifact, 3 history, 4 workflow.",
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "license": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "manifest_version": {
+          "const": 1
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "permissions": {
+          "additionalProperties": false,
+          "properties": {
+            "connections": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "network": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "read_paths": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "subprocess": {
+              "type": "boolean"
+            },
+            "write_paths": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "publisher": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "requires": {
+          "properties": {
+            "av": {
+              "type": "string"
+            },
+            "driver": {
+              "type": "string"
+            },
+            "platforms": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "python": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "sdk": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_versions": {
+          "type": "string"
+        },
+        "tested_with": {
+          "items": {
+            "enum": [
+              "live",
+              "local-server",
+              "emulator",
+              "recorded"
+            ]
+          },
+          "type": "array"
+        },
+        "version": {
+          "pattern": "^\\d+(\\.\\d+){0,2}",
+          "type": "string"
+        }
+      },
+      "required": [
+        "manifest_version",
+        "id",
+        "name",
+        "version",
+        "sdk",
+        "kind",
+        "entry",
+        "license",
+        "publisher"
+      ],
+      "title": "AV plugin manifest (plugin.json), version 1",
+      "type": "object"
+    }
+    ```
+
+## `plugin-protocol-1.0`
+
+
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/plugin-protocol-1.0.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "method": {
+              "enum": [
+                "hello",
+                "connect",
+                "detect",
+                "inspect",
+                "revisions",
+                "files",
+                "runs",
+                "open",
+                "close"
+              ]
+            },
+            "params": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "id",
+            "method"
+          ],
+          "title": "request",
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "result": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "result"
+          ],
+          "title": "result",
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "item": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "id",
+            "item"
+          ],
+          "title": "item of a stream",
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "done": {
+              "const": true
+            },
+            "id": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "done"
+          ],
+          "title": "end of a stream",
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "error": {
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "next_step": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "message",
+                "next_step"
+              ],
+              "type": "object"
+            },
+            "id": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "error"
+          ],
+          "title": "failure",
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "event": {
+              "const": "log"
+            },
+            "record": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "event",
+            "record"
+          ],
+          "title": "log record, at any time",
+          "type": "object"
+        }
+      ],
+      "title": "AV plugin process protocol 1: one line of standard input or output"
     }
     ```
 

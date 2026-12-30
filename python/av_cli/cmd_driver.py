@@ -68,6 +68,8 @@ def _status_lines(data: dict) -> list[str]:
     if data["modules"]:
         lines.append("Modules: " + ", ".join(data["modules"]))
     lines.append(f"Profile: {data['profile']}")
+    if data.get("core"):
+        lines.append(f"Core: {data['core']['running']} ({data['core']['why']})")
     if data.get("running"):
         lines.append(f"The runtime is running (pid {data['pid']}).")
     if data["off"]:
@@ -275,6 +277,7 @@ def cache_status() -> None:
     data = _guard(lambda: require_driver().cache_stats())
     _show(data, "driver cache status", [f"{data['objects']} objects, {_size_text(data['bytes'])} of {_size_text(data['budget'])}",
                                         f"{data['pins']} pinned, {data['grants']} grants, {data['leases']} open, {data['quarantined']} damaged set aside",
+                                        f"{data.get('mount_indexes', 0)} mount indexes",
                                         f"Verification: {data['verify']}"])
 
 

@@ -52,12 +52,12 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->53<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->472<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
-| Published JSON schemas | <!--fact:schemas.count-->22<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test files | <!--fact:tests.files-->360<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
-| Formal specs / theorems | <!--fact:formal.specs-->107<!--/fact--> / <!--fact:formal.theorems-->805<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
-| Fuzz targets | <!--fact:fuzz.targets-->32<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
+| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->61<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
+| Commands / exit codes | <!--fact:cli.commands-->552<!--/fact--> / <!--fact:exit_codes.count-->22<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Published JSON schemas | <!--fact:schemas.count-->29<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
+| Test files | <!--fact:tests.files-->385<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Formal specs / theorems | <!--fact:formal.specs-->132<!--/fact--> / <!--fact:formal.theorems-->899<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
+| Fuzz targets | <!--fact:fuzz.targets-->42<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
 <!-- AV:STATUS_END -->
 
@@ -68,6 +68,11 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 | What | Try it |
 |---|---|
 | Start local with AV Lite: no server, no account, upgrade in place | `pip install aether-vault-lite` |
+| Move an existing project with its history | `av migrate .` |
+| A signed certificate of what a migration preserved | `av migrate certificate show ID` |
+| Plugins, official and public | `av plugin search` |
+| Keep using Git LFS, DVC or MLflow, stored in AV | `av bridge setup git-lfs` |
+| Open a Hugging Face model as a folder | `av fs mount ./m --source hf://org/model@main` |
 | Open any version as a folder (AV Driver) | `av fs mount ./data --repo . --ref main` |
 | One commit for code, weights and data; offline-safe | `av commit -m "baseline" --metric val_loss=0.034` |
 | Several accounts on one computer, each with a PIN | `av account create work` |
@@ -83,7 +88,8 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 
 - **The paid plans are not on sale yet.** Payments were only tested against a stand-in, never a provider's sandbox or live API.
 - **The Windows kernel driver is not released.** Windows only loads a signed driver, so it can ship only after a code-signing certificate has been bought and Microsoft has signed it. AV Driver mounts work without it.
-- **AV Driver on other hardware:** macOS mounts are a preview, and AMD graphics loading has only run on the built-in Radeon of one Ryzen processor. See [all Driver limitations](docs/driver/limitations.md).
+- **AV Driver on other hardware:** macOS mounts are tested in CI only, never on a desk Mac, and AMD graphics loading has only run on the built-in Radeon of one Ryzen processor. See [all Driver limitations](docs/driver/limitations.md).
+- **Some migration sources were never run against a live account:** Weights & Biases online, Comet, Neptune, the cloud ML platforms, GitHub, GitLab, Kaggle, CVAT servers and Pachyderm are tested with recorded answers. See [migration sources](docs/reference/migration-sources.md).
 - **License** — PolyForm Noncommercial, so the OpenSSF Best Practices "FLOSS license" criterion is deliberately unmet.
 
 ## Table of Contents
@@ -92,6 +98,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 - [Known Limitations](#known-limitations)
 - [AV Lite](#av-lite)
 - [AV Driver](#av-driver)
+- [Migrate to Aether-Vault](#migrate-to-aether-vault)
 - [Install](#install)
 - [Quickstart](#quickstart)
 - [Pricing](#pricing)
@@ -115,6 +122,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av benchmark`](#av-benchmark)
     - [`av billing`](#av-billing)
     - [`av branch`](#av-branch)
+    - [`av bridge`](#av-bridge)
     - [`av budget`](#av-budget)
     - [`av canary`](#av-canary)
     - [`av capabilities`](#av-capabilities)
@@ -128,6 +136,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av completion`](#av-completion)
     - [`av compliance`](#av-compliance)
     - [`av config`](#av-config)
+    - [`av connection`](#av-connection)
     - [`av context`](#av-context)
     - [`av daemon`](#av-daemon)
     - [`av device`](#av-device)
@@ -148,6 +157,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av handoff`](#av-handoff)
     - [`av hardware`](#av-hardware)
     - [`av help`](#av-help)
+    - [`av hold`](#av-hold)
     - [`av import-lightning`](#av-import-lightning)
     - [`av import-mlflow`](#av-import-mlflow)
     - [`av import-pytorch`](#av-import-pytorch)
@@ -170,6 +180,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av page`](#av-page)
     - [`av physics`](#av-physics)
     - [`av plan`](#av-plan)
+    - [`av plugin`](#av-plugin)
     - [`av policy`](#av-policy)
     - [`av project`](#av-project)
     - [`av promote`](#av-promote)
@@ -278,10 +289,31 @@ av fs unmount ./data
 |---|---|---|
 | Windows | Dokany, or Projected File System (read-only) | tested |
 | Linux | FUSE; optional GPL-2.0 kernel module | tested |
-| macOS | macFUSE or FUSE-T | preview |
+| macOS | macFUSE or FUSE-T | tested in CI |
 
 Limits: AMD loading has only run on a built-in Radeon, the Windows filter driver is not released, and agent rules cannot stop a program of
 your own user from opening a mounted folder. Guide: [`docs/driver/`](docs/driver/index.md).
+
+---
+
+## Migrate to Aether-Vault
+
+AV reads a project from another tool, shows a plan, copies it with its history and checks every file. The source is only
+read, the whole of it is in AV Lite, and no server or account is needed.
+
+```bash
+pip install aether-vault-lite
+av migrate ./my-project        # detect, plan, ask, move
+av migrate report ID           # what was kept, converted or left out
+```
+
+Sources include Git (with Git LFS and git-annex), DVC, lakeFS, MLflow, Weights & Biases, ClearML, Comet, TensorBoard,
+Hugging Face, OCI registries, buckets, Delta Lake and Iceberg tables, Label Studio, CVAT, Ollama and the cloud ML
+platforms. Every source, what comes over and how it was tested: [migration sources](docs/reference/migration-sources.md).
+The cloud platforms and some services were tested with recorded answers, not with a live account.
+
+Not carried over: permissions (AV Main suggests roles, an administrator applies them), live dashboards, and workflows as
+running pipelines. Guide: [first migration](docs/integrations/migrate.md) · [Plugin Store](docs/integrations/store.md).
 
 ---
 
@@ -291,6 +323,7 @@ your own user from opening a mounted folder. Guide: [`docs/driver/`](docs/driver
 pip install aether-vault-lite                                 # AV Lite: local, no server
 pip install aether-vault                                      # AV Lite + AV Main + AV Driver: registry, research, enterprise
 pip install "aether-vault[all]"                               # everything, with all integrations
+pip install "aether-vault-lite[migration]"                    # AV Lite with every migration source
 docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest   # engine image (registry + dashboard)
 docker pull 12leon/aether-vault-engine:latest                 # same image on Docker Hub
 ```
@@ -310,6 +343,7 @@ Development install:
 ```bash
 git clone https://github.com/leon1706-lol/Aether-Vault
 cd Aether-Vault
+pip install -e packaging/aether-vault-plugin-sdk   # AV Lite requires it
 pip install -e .[dev]
 pip install --no-deps -e packaging/aether-vault   # makes it AV Main
 ```
@@ -396,11 +430,15 @@ graph TD
 |---|---|---|
 | `python/av_cli/` | The `av` CLI: commands, local DAG/CAS, sync, merge, chunking, signing, doctor, editions and capabilities (`editions.py`) | [README](python/av_cli/README.md) |
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
-| `python/av_plugins/` | Lightning / Transformers / MLflow / PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
+| `python/av_plugins/` | Training, notebook and pipeline plugins that commit by themselves | [README](python/av_plugins/README.md) |
+| `python/av_integrations/` | Migration engine, source adapters, bridges, Plugin Store client | [docs](docs/integrations/index.md) |
+| `packaging/aether-vault-plugin-sdk/` | The Apache-2.0 plugin SDK and template | [README](packaging/aether-vault-plugin-sdk/README.md) |
+| `store/` | The public plugin index | [README](store/README.md) |
+| `integrations/` | GitHub Action, GitLab template, Grafana and Prometheus files | [README](integrations/README.md) |
 | `packaging/aether-vault/` | The `aether-vault` package: AV Main's dependencies and the `av_main` marker | [README](packaging/aether-vault/README.md) |
 | `docs/lite/` | AV Lite guide | [index](docs/lite/index.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 7358-test suite across 360 files | [README](tests/README.md) |
+| `tests/` | 9,013-test suite across 385 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
@@ -424,7 +462,16 @@ The MkDocs site at <https://leon1706-lol.github.io/Aether-Vault/docs/> is built 
 
 ## Framework Plugins
 
-Auto-commit checkpoints during training; each callback commits with the step/epoch as message, attaches numeric metrics and flushes a final `av push`.
+Auto-commit checkpoints during training; each callback commits with the step/epoch as message, attaches numeric metrics and flushes a final `av push`. They need AV Main. To bring earlier work in, use [`av migrate`](#migrate-to-aether-vault).
+
+| Plugin | Modules of `av_plugins` |
+|---|---|
+| Training | `lightning`, `transformers`, `pytorch`, `keras`, `jax`, `accelerate`, `peft`, `trl` |
+| Models | `sklearn`, `xgboost`, `lightgbm` |
+| Notebooks and pipelines | `jupyter`, `airflow`, `prefect`, `dagster`, `ray` |
+| Other trackers side by side | `trackers` (`link_run()`) |
+
+Each has an install extra of the same name, except `trackers`. Guide: [framework plugins](docs/guide/plugins.md).
 
 ```bash
 pip install aether-vault[lightning]      # PyTorch Lightning
@@ -482,7 +529,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Formal Verification
 
-- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->107<!--/fact--> specs, <!--fact:formal.theorems-->805<!--/fact--> theorems.
+- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->132<!--/fact--> specs, <!--fact:formal.theorems-->899<!--/fact--> theorems.
 - A function inventory classifies every top-level function as modeled or explained; generated cases run against the real Python and C++.
 - `av prove` builds the specs; `av test --formal` runs the differential, drift, no-`sorry` and inventory tests without Lean.
 - What covers what: [`development/verification.md`](development/verification.md).
@@ -491,7 +538,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 7358 tests across 360 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 9,013 tests across 385 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|
@@ -501,12 +548,12 @@ The full suite (`av test` or `pytest tests/ -q`) runs 7358 tests across 360 file
 | Stateful | randomized command sequences against a model | `pytest tests/test_stateful_repo.py` | `test-linux` |
 | Fuzz | parsers and guards on arbitrary bytes | `python fuzz/run_fuzz.py --list` | `fuzz.yml` |
 | Mutation and boundary | the tests notice a changed operator | `python scripts/mutation_check.py` | `mutation.yml` |
-| Formal differential | real code against the Lean models | `av test --formal` | `formal.yml`, `formal-differential` |
+| Formal differential | real code against the Lean models | `av test --formal` | `formal.yml`, `linux-small` |
 | Sanitizers | the native core under ASan, UBSan, TSan | `AV_SANITIZE=address,undefined pip install -e .` | `cpp-sanitizers` |
-| Memory and performance | RSS budgets, benchmarks | `av test --lowmem`, `av benchmark` | `memory-budget`, `benchmarks.yml` |
+| Memory and performance | RSS budgets, benchmarks | `av test --lowmem`, `av benchmark` | `windows-install`, `benchmarks.yml` |
 | Web UI | Vitest unit tests, Playwright end to end | `cd webui && npm test` | `webui-tests`, `webui-e2e` |
 | Drills | chaos, HA, disaster recovery, rollback, migrations | `scripts/*_drill.*` | `chaos-drills`, `ha-drill`, `migrations-drill`, `nightly.yml` |
-| Repo guards | links, facts, module-has-test, CI map, badges | `av test --meta` | `meta-guards` |
+| Repo guards | links, facts, module-has-test, CI map, badges | `av test --meta` | `checks` |
 | Clean checkout | tests that secretly depend on ignored files | `scripts/clean_checkout_test.ps1` | local |
 
 ```bash
@@ -540,7 +587,7 @@ av test --lowmem         # one subprocess per test file (small machines)
 
 Agents are first-class operators. Four stable contracts (start at [AGENTS.md](AGENTS.md)):
 
-1. **JSON envelopes + exit codes** — `av --output json <cmd>` emits `{"ok": true, "data": {…}, "error": null, "meta": {"command": "…"}}`; failures set `ok:false` with an `error.code` and exit codes 10–22 ([table](docs/agents/for-agents.md)).
+1. **JSON envelopes + exit codes** — `av --output json <cmd>` emits `{"ok": true, "data": {…}, "error": null, "meta": {"command": "…"}}`; failures set `ok:false` with an `error.code` and exit codes 10–31 ([table](docs/agents/for-agents.md)).
 2. **Python SDK** — `from av_sdk import Repo`; same single-writer path as the CLI, typed `SDKError`.
 3. **Event stream + webhooks** — `GET /api/events?since=<id>&kinds=commit&wait=25`; HMAC-signed deliveries managed via `av webhooks`.
 4. **.avh v2 context memory** — lineage, semantic summary, replay recipe and append-only notes the next agent inherits.
@@ -686,6 +733,20 @@ av branch [OPTIONS] [NAME] [TARGET]
 
 List branches, create one, `-d NAME` to delete one, or `delete NAME --remote`.
 
+#### `av bridge`
+
+```text
+av bridge [OPTIONS] COMMAND [ARGS]...
+```
+
+Git LFS, DVC and MLflow storing in AV: setup, serve, status, remove.
+
+- **`lfs-agent`:** Run by git-lfs, not by hand.
+- **`remove`:** Put the tool's settings back.
+- **`serve`:** The local server DVC pushes to and pulls from.
+- **`setup`:** Store the files of TOOL in AV.
+- **`status`:** What this project's tools store in AV.
+
 #### `av budget`
 
 ```text
@@ -818,6 +879,21 @@ av config [OPTIONS] [VALUE]
 ```
 
 Set the LFS threshold in MB, the remote registry URL, the project name and/or object compression.
+
+#### `av connection`
+
+```text
+av connection [OPTIONS] COMMAND [ARGS]...
+```
+
+Sign-ins to other systems: add, import, list, show, test, remove.
+
+- **`add`:** Store a connection under NAME.
+- **`import`:** Use a sign-in another tool already keeps on this PC.
+- **`list`:** Every connection, without secrets.
+- **`remove`:** Forget a connection.
+- **`show`:** One connection, without its secret.
+- **`test`:** Can the secret be read, is the address allowed, does it answer? The sign-in itself is checked at first use.
 
 #### `av context`
 
@@ -1073,6 +1149,19 @@ av help [OPTIONS] [COMMAND]...
 
 Show help for COMMAND (and subcommand), or the command list.
 
+#### `av hold`
+
+```text
+av hold [OPTIONS] COMMAND [ARGS]...
+```
+
+Legal hold: protect a project's data from deletion.
+
+- **`list`:** The holds of this workspace.
+- **`release`:** Release the hold on PROJECT.
+- **`set`:** Hold PROJECT (name or id).
+- **`show`:** The hold history of PROJECT.
+
 #### `av import-lightning`
 
 ```text
@@ -1243,11 +1332,34 @@ Merge another branch or commit into the current branch. Tree-level three-way mer
 av migrate [OPTIONS] COMMAND [ARGS]...
 ```
 
-Carry this project to a new machine: export, import, verify.
+Bring a project from another tool (`av migrate PATH_OR_URL`), or carry one to a new machine.
 
+- **`cancel`:** Give up an unfinished migration and remove what it added.
+- **`certificate`:** Migration Integrity Certificates: what a migration preserved, signed.
+- **`cutover`:** One last sync and check, then stop reading the source.
+- **`discover`:** Which tools' data is in PATH and the folders right below it.
 - **`export`:** Copy everything git does not carry (ignored state, user config, Claude memory) plus a git bundle, with a sha256...
+- **`from`:** Import from a named source: av migrate from mlflow ./mlruns
+- **`guided`:** Recognise each LOCATION, show the plan, ask, and import it (`av migrate PATH_OR_URL ...`).
+- **`history`:** Every migration of this repository; with an ID, every round of its syncs.
+- **`hydrate`:** Fetch the files that were only referenced (all, or those below PATH) into the working tree.
 - **`import`:** Verify every file's sha256, then place repo files, user config and Claude memory (remapped to this path).
-- **`verify`:** Re-hash every placed file (repo, user config, Claude memory) against the manifest.
+- **`inspect`:** Branches, files, sizes and warnings of a source.
+- **`org`:** Organisation-wide migration on the registry.
+- **`pause`:** Ask a running migration to stop after the revision it is copying.
+- **`plan`:** Make a plan from a source, show one, or check a plan file.
+- **`report`:** The report of a migration.
+- **`resume`:** Continue a paused or incomplete migration.
+- **`rollback`:** Take a finished migration back: branches and tags return, its commits are removed.
+- **`run`:** Run a plan file, or continue a migration.
+- **`scan`:** Everything on this computer that could move: each tool's usual place, and FOLDERS.
+- **`sources`:** Every source `av migrate` can read.
+- **`status`:** Where the migrations of this repository stand.
+- **`suggest`:** Write av-setup.patch: what a moved project's scripts, CI and workflow files need.
+- **`sync`:** Fetch what is new in the source of a finished migration.
+- **`to`:** Write this repository out again, for another tool.
+- **`verify`:** Check a finished migration again (MIGRATION_ID), or the files of a new-machine transfer (--manifest).
+- **`worker`:** Run the registry's migration jobs on this computer.
 
 #### `av owner`
 
@@ -1304,6 +1416,29 @@ Experiment plans: hypotheses, ablations, budget, stop rules.
 - **`create`:** Register FILE as a new plan object.
 - **`show`:** 
 - **`validate`:** Structural check only — no network.
+
+#### `av plugin`
+
+```text
+av plugin [OPTIONS] COMMAND [ARGS]...
+```
+
+Plugins: search the store, install, check and write them.
+
+- **`disable`:** Switch a plugin off and keep its files.
+- **`docs`:** Write the plugin's README.md from its manifest.
+- **`doctor`:** The store, the installed plugins and what is wrong with them.
+- **`enable`:** Switch a disabled plugin on again.
+- **`info`:** Everything the store says about one plugin, and what is installed.
+- **`install`:** Install plugins from the store, from a lock file, or from a wheel file.
+- **`list`:** The installed plugins.
+- **`new`:** Start a plugin of your own from the template, in a new folder NAME.
+- **`remove`:** Remove a plugin and its files.
+- **`rollback`:** Go back to the version installed before.
+- **`search`:** Search the Plugin Store.
+- **`test`:** Check the manifest of a plugin and run its conformance tests.
+- **`update`:** Update installed plugins to the newest version that fits.
+- **`verify`:** Check that installed files are still the ones that were installed.
 
 #### `av policy`
 

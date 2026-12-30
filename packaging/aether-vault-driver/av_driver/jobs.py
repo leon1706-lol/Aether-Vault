@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from av_driver.core import faults
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.errors import DriverError
 from av_driver.rules import seal as rule
@@ -65,6 +66,7 @@ def finish(bundle: dict[str, Any], root: str | None, out: Path) -> dict[str, Any
     record = _record_path(bundle["job"])
     record.parent.mkdir(parents=True, exist_ok=True)
     atomic_write_json(record, {"version": VERSION, "digest": bundle["digest"], "released": False})
+    faults.point("job.mid-seal")
     out.parent.mkdir(parents=True, exist_ok=True)
     atomic_write_json(out, bundle)
     return bundle
@@ -143,6 +145,7 @@ def run_command(command: Sequence[str], mount: str) -> int:
 
 def release(bundle: dict[str, Any], cache: Any) -> None:
     cache.unpin(pin_name(str(bundle["job"])))
+    faults.point("job.before-release")
     record = _record_path(str(bundle["job"]))
     record.parent.mkdir(parents=True, exist_ok=True)
     atomic_write_json(record, {"version": VERSION, "digest": bundle["digest"], "released": True})

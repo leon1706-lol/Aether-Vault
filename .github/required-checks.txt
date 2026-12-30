@@ -27,6 +27,7 @@ smoke-sdist-windows
 webui-e2e
 helm-lint
 ha-drill
+driver-macos
 
 # security.yml
 python-deps

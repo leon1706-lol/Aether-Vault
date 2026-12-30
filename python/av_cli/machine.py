@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .fsutil import long_path as _lp
+from .fsutil import module_command
 
 TRANSFER_DIR = "av-transfer"
 GIB = 1 << 30
@@ -233,7 +234,7 @@ def _registry_backup(destination: Path, run: Runner) -> dict[str, Any]:
     if code != 0:
         return {"ok": False, "detail": "docker is not running: registry volumes not backed up"}
     target = destination / "registry"
-    command = [sys.executable, "-m", "av_cli.main", "admin", "backup", "create", str(target),
+    command = [*module_command("av_cli.main"), "admin", "backup", "create", str(target),
                "--database-url", os.environ.get("DATABASE_URL", REGISTRY_DB_URL),
                "--db-container", "aether-vault-db", "--engine-container", "aether-vault-engine"]
     code, out = run(command)

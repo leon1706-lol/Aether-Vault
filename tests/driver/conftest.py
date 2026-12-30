@@ -49,6 +49,19 @@ def harmless_menu_key(monkeypatch):
     monkeypatch.setattr(explorer, "CLASSES", r"Software\AetherVaultTests\Classes")
 
 
+@pytest.fixture
+def traced(tmp_path, monkeypatch):
+    """Records what the Driver does during the test and replays it against the proven models at the end."""
+    from av_driver.core import trace
+
+    record = tmp_path / "driver-trace"
+    monkeypatch.setenv(trace.VARIABLE, str(record))
+    yield record
+    if record.is_file():
+        broken = trace.check(record.read_text(encoding="utf-8").splitlines())
+        assert not broken, broken[:5]
+
+
 @pytest.fixture(autouse=True)
 def edition_known():
     """The edition is looked up once per process. Looked up here, before a test can hide packages, so the cache never keeps a

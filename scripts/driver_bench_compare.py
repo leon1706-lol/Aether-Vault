@@ -15,7 +15,11 @@ MEASURES = {"mount time": (("mount_ms", "median"), False),
             "empty-cache mount, one large file": (("throughput_mb_s", "large", "mount_cold", "median"), True),
             "warm mount, safetensors file": (("throughput_mb_s", "model", "mount_warm", "median"), True),
             "av version, Driver idle": (("idle_av_ms", "version", "median"), False),
-            "av status, Driver idle": (("idle_av_ms", "status", "median"), False)}
+            "av status, Driver idle": (("idle_av_ms", "status", "median"), False),
+            "processor time per GB served": (("runtime", "cpu_s_per_gb"), False),
+            "peak memory of the Driver": (("runtime", "peak_memory_mb"), False)}
+# what varies little between runs on one machine is held tighter than the rest
+TOLERANCES = {"processor time per GB served": 0.15, "peak memory of the Driver": 0.15}
 
 
 def value(result: dict, path: tuple[str, ...]) -> float | None:
@@ -37,7 +41,7 @@ def compare(base: dict, candidate: dict, tolerance: float) -> tuple[list[str], l
             continue
         loss = before / after - 1 if higher else after / before - 1
         lines.append(f"{name}: {before:g} -> {after:g}")
-        if loss > tolerance:
+        if loss > min(tolerance, TOLERANCES.get(name, tolerance)):
             worse.append(name)
     return lines, worse
 
@@ -52,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
                            json.loads(args.candidate.read_text(encoding="utf-8")), args.tolerance)
     print("\n".join(lines))
     if worse:
-        print(f"worse by more than {args.tolerance:.0%}: {', '.join(worse)}")
+        print(f"worse than allowed ({args.tolerance:.0%}, processor time and memory 15%): {', '.join(worse)}")
     return 1 if worse else 0
 
 

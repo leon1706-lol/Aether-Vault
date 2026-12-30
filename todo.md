@@ -9,21 +9,29 @@ are for — see `AGENTS.md`).
 
 -----
 
-## Next phase: start here
+## Yours to do (V1.16.0, later)
 
-- [ ] **Pull request #65 (`V1.14.0.16`) is running:** monitor it, fix any bug, and merge it as soon as everything passes, without a tag.
+- [ ] **Second PyPI publisher**, after `aether-vault-plugin-sdk` 1.0.0 is on PyPI and before tag `v1.16.0`: the project's
+      Settings, Publishing, GitHub: owner `leon1706-lol`, repository `Aether-Vault`, workflow `release.yml`, environment `pypi`.
+- [ ] **Optional repository settings.** Allow Actions to open pull requests; make `driver-macos` and the new CI jobs required,
+      or replace the long list by one common check (`scripts/apply_repo_settings.py` shows the change first).
+- [ ] **With a mount active:** sleep and wake, log off and on, reboot.
+- [ ] **Signing key.** Delete the Desktop copy (`aether-store-signing.key`) once you no longer need it; keep the USB copy safe.
+- [ ] **Remove the test VM** (PowerShell as administrator), after the soak results are recorded:
+      `$d = (Get-VMHardDiskDrive -VMName av-test).Path; Stop-VM av-test -TurnOff -Force; Remove-VM av-test -Force; Remove-Item $d`
 
-## After that
+## Still open after V1.16.0
 
-- [ ] **First release with auto-update (`v1.14.1`, needs your yes):** auto-update and the desktop update files reach users only with a release. Then check that the release has `latest.json` and that this computer updated by itself.
-- [ ] **Clean the local registry:** it holds about 9,570 projects, mostly from test runs. Find why tests write to it, then delete them after a backup (needs your yes).
-- [ ] **Aether-Quant is not on the local registry** (nor in the backups of 2026-12-20) and has one push waiting. Decide whether to push it.
-- [ ] **Remove the leftover development `av.exe`** (1.14.1.dev) in `AppData\Roaming\Python\Python314\Scripts`.
+- [ ] Hardware we do not have: a second real PC for sharing, an AMD graphics card, a Mac, a Windows signing certificate.
+- [ ] Speed and size goals that were missed are recorded with their numbers in
+      [development/BENCHMARKS-driver.md](development/BENCHMARKS-driver.md).
+- [ ] CI takes about 45 minutes per full run; the goal was 30. See [development/testing.md](development/testing.md).
 
-## Needs you
+## Awaiting: blocked until someone else publishes a fix
 
-- [ ] **Have a lawyer check the license drafts** (the small-company exception on top of PolyForm Noncommercial and the commercial
-  license text), together with the terms, privacy, withdrawal and data processing drafts, before anything is sold.
+- [ ] **6 Dependabot alerts**, CI-only packages, no fixed version yet (checked 2026-12-27): update when one exists.
+      orjson: 4 alerts (135 to 138, up to critical) in `requirements/ci/dev-bench.txt`. pillow: 2 alerts (139, 140,
+      medium) in `dev-bench.txt` and `dev-plugins.txt`.
 
 ## Later: go live with sales (owner, when possible buyers exist)
 
@@ -35,6 +43,10 @@ Everything is built and switched off. Nothing costs money until these steps are 
 - [ ] Add bank details and live keys at Stripe and/or Paddle; create products and discounts there.
 - [ ] Register the GitHub and Google sign-in apps; switch email to the domain address.
 - [ ] Run `av owner launch-check` until it is green, then set `AV_BILLING_MODE=live`.
+- [ ] Lawyer: the license drafts (small-company exception and commercial text), terms, privacy, withdrawal and data
+  processing drafts, the Driver's licence wording and the lawyer notes of the closed Linux module (in its private folder).
+- [ ] Buy a Windows code-signing certificate, to release the Windows kernel driver.
+- [ ] Test on an AMD graphics card, a Mac and a second PC.
 - [ ] Make one real purchase and one refund yourself.
 - [ ] Turn on av-vault-cloud (`cloud_live: true`), take the waitlist note out of the web UI (`CloudWaitlist` on the account
   page), and write to the waitlist.

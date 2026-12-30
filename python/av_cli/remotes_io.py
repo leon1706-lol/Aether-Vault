@@ -47,6 +47,17 @@ class Entry:
     mtime: float
 
 
+@dataclass(frozen=True)
+class Change:
+    """One version of one object, or its deletion."""
+
+    path: str
+    version: str  # what `read_version` needs
+    size: int
+    mtime: float
+    deleted: bool = False
+
+
 def good_path(path: str) -> bool:
     """A name that can be shown as a file below a folder."""
     parts = path.split("/")
@@ -71,6 +82,12 @@ def check_endpoint(url: str, allow_private: bool, with_credentials: bool) -> Non
         raise SourceError("invalid", "credentials are never sent over plain HTTP: use https")
 
 
+def _kept(etag: Any, content_type: Any, metadata: Any, tags: Any) -> dict[str, Any]:
+    found = {"etag": str(etag or "").strip('"'), "content_type": content_type, "metadata": dict(metadata or {}),
+             "tags": dict(tags or {})}
+    return {key: value for key, value in found.items() if value}
+
+
 class Source:
     url = ""
     writable = True
@@ -86,12 +103,24 @@ class Source:
         """`length` bytes from `start` of exactly this version; `changed` when the source holds another one."""
         raise NotImplementedError
 
+    def details(self, path: str, version: str = "") -> dict[str, Any]:
+        """What the service keeps about an object besides its bytes: ETag, content type, metadata and tags."""
+        return {}
+
     def put(self, path: str, local: Path, expected: str | None) -> str:
         """Writes `local` as `path` and returns its version. `expected` is the version it replaces, None: must be new."""
         raise NotImplementedError
 
     def delete(self, path: str, expected: str) -> None:
         raise NotImplementedError
+
+    def history(self) -> Iterator[Change]:
+        """Every version of every object the store still has, deletions included, in no particular order."""
+        raise SourceError("invalid", f"{self.url} keeps no earlier versions that can be listed")
+
+    def read_version(self, path: str, version: str, start: int, length: int) -> bytes:
+        """`length` bytes from `start` of one entry of `history()`."""
+        raise SourceError("invalid", f"{self.url} keeps no earlier versions that can be listed")
 
 
 class FolderSource(Source):
@@ -240,10 +269,46 @@ class S3Source(Source):
             raise
         return Entry(path, head["ContentLength"], head["ETag"], head["LastModified"].timestamp())
 
+    def details(self, path: str, version: str = "") -> dict[str, Any]:
+        which = {"Bucket": self.bucket, "Key": self.prefix + path, **({"VersionId": version} if version else {})}
+        head = self._call("head_object", **which)
+        try:
+            tags = {t["Key"]: t["Value"] for t in self._call("get_object_tagging", **which).get("TagSet", [])}
+        except SourceError:  # many S3-like services have no tags, and reading them is a separate permission
+            tags = {}
+        return _kept(head["ETag"], head.get("ContentType"), head.get("Metadata"), tags)
+
     def read(self, path: str, version: str, start: int, length: int) -> bytes:
         if length <= 0:
             return b""
-        found = self._call("get_object", Bucket=self.bucket, Key=self.prefix + path, IfMatch=version,
+        match = {"IfMatch": version} if version else {}  # "" reads whatever is there now; the caller checks the content
+        found = self._call("get_object", Bucket=self.bucket, Key=self.prefix + path,
+                           Range=f"bytes={start}-{start + length - 1}", **match)
+        with found["Body"] as body:
+            return bytes(body.read())
+
+    def history(self) -> Iterator[Change]:
+        markers: dict[str, str] = {}
+        while True:
+            page = self._call("list_object_versions", Bucket=self.bucket, Prefix=self.prefix, MaxKeys=PAGE, **markers)
+            for field, deleted in (("Versions", False), ("DeleteMarkers", True)):
+                for item in page.get(field, []):
+                    path = item["Key"][len(self.prefix):]
+                    if good_path(path):
+                        yield Change(path, item["VersionId"], item.get("Size", 0), item["LastModified"].timestamp(), deleted)
+            if not page.get("IsTruncated"):
+                return
+            following = {"KeyMarker": page["NextKeyMarker"]}
+            if page.get("NextVersionIdMarker"):
+                following["VersionIdMarker"] = page["NextVersionIdMarker"]
+            if following == markers:
+                raise SourceError("unavailable", "the version list never ends: the service repeats one page")
+            markers = following
+
+    def read_version(self, path: str, version: str, start: int, length: int) -> bytes:
+        if length <= 0:
+            return b""
+        found = self._call("get_object", Bucket=self.bucket, Key=self.prefix + path, VersionId=version,
                            Range=f"bytes={start}-{start + length - 1}")
         with found["Body"] as body:
             return bytes(body.read())
@@ -338,6 +403,33 @@ class AzureSource(Source):
                 if good_path(path):
                     yield Entry(path, blob.size, self._bare(blob.etag), blob.last_modified.timestamp())
 
+    def history(self) -> Iterator[Change]:
+        pages = self._call("list", lambda: self.container.list_blobs(
+            name_starts_with=self.prefix, include=["versions"], results_per_page=PAGE).by_page())
+        current: dict[str, bool] = {}
+        newest: dict[str, float] = {}
+        while True:
+            page = self._call("list", lambda: list(next(pages, [])))
+            if not page:
+                break
+            for blob in page:
+                path = blob.name[len(self.prefix):]
+                if good_path(path) and blob.version_id:
+                    stamp = blob.last_modified.timestamp()
+                    current[path] = current.get(path, False) or bool(blob.is_current_version)
+                    newest[path] = max(newest.get(path, 0.0), stamp)
+                    yield Change(path, blob.version_id, blob.size, stamp)
+        for path, is_current in current.items():
+            if not is_current:  # deleted: Azure keeps the versions and names none as current
+                yield Change(path, "", 0, newest[path] + 0.000001, True)
+
+    def read_version(self, path: str, version: str, start: int, length: int) -> bytes:
+        if length <= 0:
+            return b""
+        blob = self.container.get_blob_client(self.prefix + path)
+        return bytes(self._call("download", lambda: blob.download_blob(offset=start, length=length,
+                                                                       version_id=version).readall()))
+
     def stat(self, path: str) -> Entry | None:
         blob = self.container.get_blob_client(self.prefix + path)
         try:
@@ -347,6 +439,16 @@ class AzureSource(Source):
                 return None
             raise
         return Entry(path, found.size, self._bare(found.etag), found.last_modified.timestamp())
+
+    def details(self, path: str, version: str = "") -> dict[str, Any]:
+        blob = self.container.get_blob_client(self.prefix + path)
+        which = {"version_id": version} if version else {}
+        found = self._call("stat", lambda: blob.get_blob_properties(**which))
+        try:
+            tags = self._call("tags", lambda: blob.get_blob_tags(**which))
+        except SourceError:  # reading tags is a separate permission
+            tags = {}
+        return _kept(found.etag, found.content_settings.content_type, found.metadata, tags)
 
     def read(self, path: str, version: str, start: int, length: int) -> bytes:
         from azure.core import MatchConditions
@@ -449,6 +551,40 @@ class GcsSource(Source):
                 return
             params = {**params, "pageToken": page["nextPageToken"]}
 
+    def history(self) -> Iterator[Change]:
+        params: dict[str, Any] = {"prefix": self.prefix, "maxResults": PAGE, "versions": "true"}
+        live: dict[str, bool] = {}
+        gone: dict[str, float] = {}
+        while True:
+            page = self._ask("GET", f"/storage/v1/b/{quote(self.bucket, safe='')}/o", params=params).json()
+            for item in page.get("items", []):
+                path = item["name"][len(self.prefix):]
+                if not good_path(path):
+                    continue
+                entry = self._entry(path, item)
+                removed = str(item.get("timeDeleted", "")).replace("Z", "+00:00")
+                live[path] = live.get(path, False) or not removed
+                if removed:
+                    gone[path] = max(gone.get(path, 0.0), datetime.datetime.fromisoformat(removed).timestamp())
+                yield Change(path, entry.version, entry.size, entry.mtime)
+            token = page.get("nextPageToken")
+            if not token:
+                break
+            if token == params.get("pageToken"):
+                raise SourceError("unavailable", "the version list never ends: the service repeats one page")
+            params = {**params, "pageToken": token}
+        for path, alive in live.items():
+            if not alive:
+                yield Change(path, "", 0, gone[path], True)
+
+    def read_version(self, path: str, version: str, start: int, length: int) -> bytes:
+        if length <= 0:
+            return b""
+        answer = self._ask("GET", self._object(path), params={"alt": "media", "generation": version},
+                           headers={"Range": f"bytes={start}-{start + length - 1}"})
+        data = bytes(answer.content)
+        return data if answer.status_code == 206 else data[start:start + length]
+
     @staticmethod
     def _entry(path: str, item: Mapping[str, Any]) -> Entry:
         stamp = str(item.get("updated", "")).replace("Z", "+00:00")
@@ -462,6 +598,10 @@ class GcsSource(Source):
             if error.reason == "not_found":
                 return None
             raise
+
+    def details(self, path: str, version: str = "") -> dict[str, Any]:
+        item = self._ask("GET", self._object(path), params={"generation": version} if version else {}).json()
+        return _kept(item.get("etag"), item.get("contentType"), item.get("metadata"), {})
 
     def read(self, path: str, version: str, start: int, length: int) -> bytes:
         if length <= 0:
@@ -582,7 +722,10 @@ class HttpSource(Source):
         except (ValueError, KeyError, TypeError, RecursionError):
             pass
         parser = _Links()
-        parser.feed(answer.content.decode("utf-8", "replace"))
+        try:
+            parser.feed(answer.content.decode("utf-8", "replace"))
+        except AssertionError as exc:  # how html.parser refuses a broken declaration
+            raise SourceError("invalid", f"the listing at {address} is not readable HTML: {exc}")
         found = []
         for href in parser.found:
             try:
@@ -593,6 +736,10 @@ class HttpSource(Source):
             if rest and not re.search(r"[?#]", rest) and rest.rstrip("/").count("/") == 0:
                 found.append((unquote(rest.rstrip("/")), rest.endswith("/")))
         return found
+
+    def details(self, path: str, version: str = "") -> dict[str, Any]:
+        headers = _http_answer("HEAD", self._address(path), headers=self.headers).headers
+        return _kept(headers.get("ETag"), headers.get("Content-Type"), None, {})
 
     def read(self, path: str, version: str, start: int, length: int) -> bytes:
         if length <= 0:
@@ -628,7 +775,12 @@ def open_source(url: str, allow_private: bool = False, env: Mapping[str, str] | 
         return kind(bucket, prefix, allow_private, env)  # type: ignore[abstract]
     if scheme in ("http", "https"):
         return HttpSource(url, allow_private, env)
-    raise SourceError("invalid", f"unknown source '{scheme}://': s3://, az://, gs://, https:// or a folder")
+    if scheme in ("hf", "lakefs", "oci", "ollama"):
+        from av_integrations.mount_source import AdapterSource
+
+        return AdapterSource(url, allow_private, env)
+    raise SourceError("invalid", f"unknown source '{scheme}://': s3://, az://, gs://, https://, hf://, lakefs://, "
+                                 "oci://, ollama:// or a folder")
 
 
 def fingerprint(url: str) -> str:

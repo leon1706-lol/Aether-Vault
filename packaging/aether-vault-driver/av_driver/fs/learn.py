@@ -82,7 +82,7 @@ class Trace:
 def plan(workload: str, snapshot: Snapshot, budget: int) -> tuple[list[str], dict[str, int]]:
     """(predicted parts, digest -> size to fetch ahead); nothing while learning is off."""
     data = load()
-    if not data["on"]:
+    if not data["on"] or not data["workloads"].get(workload):  # nothing learned: the file list is not walked
         return [], {}
     parts = parts_of(snapshot)
     predicted = replay.predict(data["workloads"].get(workload, []), {k: size for k, (_d, size) in parts.items()}, budget)

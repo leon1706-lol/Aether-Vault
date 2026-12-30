@@ -9,7 +9,18 @@ Design contract:
   documented exit-code registry.
 """
 
+from typing import Any
+
 from .exceptions import SDKError, error_from_code
 from .repo import Repo
 
-__all__ = ["Repo", "SDKError", "error_from_code"]
+__all__ = ["Migration", "Repo", "SDKError", "error_from_code"]
+
+
+def __getattr__(name: str) -> Any:
+    """`Migration` is loaded when asked for: the migration engine is not part of an ordinary SDK start."""
+    if name == "Migration":
+        from .migration import Migration
+
+        return Migration
+    raise AttributeError(f"module 'av_sdk' has no attribute '{name}'")

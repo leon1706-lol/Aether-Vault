@@ -1,0 +1,71 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 5,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "platform": "git",
+ "refs": {
+  "heads/main": [
+   {
+    "files": {
+     "a.txt": "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776",
+     "d/b.txt": "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a",
+     "e.bin": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "message": "c4"
+   },
+   {
+    "files": {
+     "a.txt": "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776",
+     "d/b.txt": "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+    },
+    "message": "c2"
+   },
+   {
+    "files": {
+     "a.txt": "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806",
+     "d/b.txt": "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+    },
+    "message": "c1"
+   }
+  ],
+  "heads/side": [
+   {
+    "files": {
+     "a.txt": "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806",
+     "c.txt": "10a098c572c8e4b36a98684953ce62246c7deef754485e50f315a810611bc62c",
+     "d/b.txt": "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+    },
+    "message": "c3"
+   },
+   {
+    "files": {
+     "a.txt": "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806",
+     "d/b.txt": "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+    },
+    "message": "c1"
+   }
+  ],
+  "tags/v1": [
+   {
+    "files": {
+     "a.txt": "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776",
+     "d/b.txt": "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+    },
+    "message": "c2"
+   },
+   {
+    "files": {
+     "a.txt": "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806",
+     "d/b.txt": "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+    },
+    "message": "c1"
+   }
+  ]
+ },
+ "state": "finalised"
+}

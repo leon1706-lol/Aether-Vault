@@ -16,10 +16,12 @@ from av_driver.core import config as config_mod
 from av_driver.core import autostart, ipc
 from av_driver.core import explorer as explorer_mod
 from av_driver.core import modules as catalogue
+from av_driver.core import nativecore
 from av_driver.core import runtime as runtime_mod
 from av_driver.core import safemode as safemode_mod
 from av_driver.core import state as state_mod
 from av_driver.core.files import atomic_write_json, driver_home
+from av_driver.cache import area as area_mod
 from av_driver.cache import warm as warm_mod
 from av_driver.fs import archives as archive_mod
 from av_driver.fs.host import read_entry
@@ -52,7 +54,7 @@ def status() -> dict[str, Any]:
                filesystem=filesystem_drivers())
     endpoint = runtime_mod.running()
     out.update(running=endpoint is not None, pid=endpoint["pid"] if endpoint else None, login_entry=autostart.is_enabled(),
-               safe_mode=safemode_mod.status())
+               safe_mode=safemode_mod.status(), core=dict(zip(("running", "why"), nativecore.describe())))
     out["verify"] = dict(zip(("level", "chosen_by"), config_mod.repeat_check(config)))
     if (driver_home() / "saves").is_dir():
         from av_driver.accel import control
@@ -649,8 +651,10 @@ def overlay_diff(target: str) -> dict[str, list[str]]:
     return dict(_call("diff", {"target": target}))
 
 
-def overlay_commit(target: str, message: str, branch: str | None = None, push: bool = False, allow_open: bool = False) -> dict[str, Any]:
-    return dict(_call("commit", {"target": target, "message": message, "branch": branch, "push": push, "allow_open": allow_open}, 620))
+def overlay_commit(target: str, message: str, branch: str | None = None, push: bool = False, allow_open: bool = False,
+                   into: str | None = None) -> dict[str, Any]:
+    return dict(_call("commit", {"target": target, "message": message, "branch": branch, "push": push, "allow_open": allow_open,
+                                 "into": None if into is None else os.path.abspath(into)}, 620))
 
 
 def sync(target: str) -> dict[str, Any]:
@@ -836,6 +840,11 @@ def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str
     except DriverError as error:
         config = config_mod.default_config()
         check("version compatibility", "configuration", False, str(error), "pip install -U aether-vault-driver")
+    running_core, why = nativecore.describe()
+    missing = running_core == "python" and nativecore.choice() == "native"
+    check("version compatibility", "compiled core", not missing,
+          f"the compiled core runs ({why})" if running_core == "native" else f"Python answers: {why}",
+          "av driver config --set core=auto, or install a build with the compiled core" if missing else "", blocking=missing)
     check("version compatibility", "switch", not state["off"], "switched on" if not state["off"] else "switched off", "" if not state["off"] else "av driver on")
     lite = context.get("lite_version")
     if lite and lite != "dev":
@@ -923,6 +932,9 @@ def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str
             item.unlink()
         if old:
             fixed.append(f"removed {len(old)} old partial downloads")
+        stray = area_mod.sweep_store(runtime_mod.pid_alive)
+        if stray:
+            fixed.append(f"removed {len(stray)} files a stopped process left in the cache")
     for name in state["modules"]:  # what each switched-on module says about itself; it never blocks the others
         for number, problem in enumerate(catalogue.MODULES[name].health()):
             check("version compatibility", f"module {name}" + (f" {number + 1}" if number else ""), False, problem, "", blocking=False)

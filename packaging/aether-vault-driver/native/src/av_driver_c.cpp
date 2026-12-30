@@ -36,8 +36,7 @@ static const link_t NO_LINK = -1;
 #endif
 
 #include "av_driver.h"
-#include "json.hpp"
-#include "sha256.h"
+#include "ipc_frame.h"
 
 using nlohmann::json;
 namespace fs = std::filesystem;
@@ -51,7 +50,10 @@ struct av_driver {
 
 namespace {
 
-constexpr size_t MAX_FRAME = 8u * 1024u * 1024u;
+using avframe::MAX_FRAME;
+using avframe::big_endian;
+using avframe::from_big_endian;
+using avframe::hmac_hex;
 thread_local std::string open_error;
 
 struct Failure {
@@ -110,47 +112,10 @@ std::string unhex(const std::string &text) {
     return out;
 }
 
-std::string digest(const std::string &data) {
-    SHA256 hash;
-    hash.update(data);
-    const uint8_t *bytes = hash.digest();
-    return std::string(reinterpret_cast<const char *>(bytes), 32);  // the hash object owns those bytes
-}
-
-std::string hmac_hex(const std::string &key, const std::string &message) {
-    std::string block = key.size() > 64 ? digest(key) : key;
-    block.resize(64, '\0');
-    std::string inner(64, '\0'), outer(64, '\0');
-    for (int i = 0; i < 64; ++i) {
-        inner[i] = static_cast<char>(block[i] ^ 0x36);
-        outer[i] = static_cast<char>(block[i] ^ 0x5c);
-    }
-    const std::string mac = digest(outer + digest(inner + message));
-    static const char *digits = "0123456789abcdef";
-    std::string out;
-    for (unsigned char c : mac) {
-        out.push_back(digits[c >> 4]);
-        out.push_back(digits[c & 15]);
-    }
-    return out;
-}
-
 // The same text as Python's json.dumps(value, sort_keys=True, separators=(",", ":")) for strings, booleans and integers.
 std::string canonical(const json &value) { return value.dump(-1, ' ', true); }
 
 constexpr unsigned WAIT_SECONDS = 130;
-
-std::string big_endian(uint32_t value) {
-    std::string out;
-    for (int shift = 24; shift >= 0; shift -= 8) out.push_back(static_cast<char>((value >> shift) & 0xff));
-    return out;
-}
-
-uint32_t from_big_endian(const std::string &four) {
-    uint32_t value = 0;
-    for (unsigned char byte : four) value = (value << 8) | byte;
-    return value;
-}
 
 Failure silent() { return {AV_DRIVER_ERR_REQUIRED, "the AV Driver runtime did not answer"}; }
 
@@ -262,18 +227,10 @@ json call(av_driver &driver, const std::string &method, const json &asked) {
 
     const uint32_t announced = from_big_endian(receive(driver.link, 4));
     if (announced > MAX_FRAME) throw Failure{AV_DRIVER_ERR_VALIDATION, "the answer is too large"};
-    const json answer = json::parse(receive(driver.link, announced));
-    const bool ok = answer.at("ok").get<bool>();
-    const std::string text = answer.at("text").get<std::string>();
-    const std::string expected = hmac_hex(driver.secret, std::to_string(id) + "\n" + (ok ? "1" : "0") + "\n" + text);
-    const std::string given = answer.at("mac").get<std::string>();
-    unsigned difference = given.size() == expected.size() ? 0u : 1u;
-    for (size_t i = 0; i < expected.size() && i < given.size(); ++i)
-        difference |= static_cast<unsigned>(expected[i] ^ given[i]);
-    if (answer.at("id").get<long long>() != id || difference)
-        throw Failure{AV_DRIVER_ERR_AUTH, "the answer was not signed by the AV Driver runtime"};
-    json payload = json::parse(text);
-    if (!ok) throw Failure{exit_code(payload.value("code", "")), payload.value("message", "the runtime refused the request")};
+    const avframe::Answer answer = avframe::read_answer(receive(driver.link, announced), driver.secret, id);
+    if (!answer.signed_ok) throw Failure{AV_DRIVER_ERR_AUTH, "the answer was not signed by the AV Driver runtime"};
+    const json &payload = answer.payload;
+    if (!answer.ok) throw Failure{exit_code(payload.value("code", "")), payload.value("message", "the runtime refused the request")};
     return payload;
 }
 

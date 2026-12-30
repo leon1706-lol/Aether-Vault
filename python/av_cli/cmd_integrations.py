@@ -217,6 +217,10 @@ def webui_cmd(rebuild: bool) -> None:
         )
 
 
+def _whole_project(source: str) -> None:
+    click.echo(f"For a whole project use `av migrate from {source} PATH`.")
+
+
 @click.command("import-lightning")
 @click.argument("checkpoint_path", type=click.Path(exists=True))
 @click.option("--tag", default=None, help="Additional tag to attach to the imported commit.")
@@ -226,6 +230,7 @@ def import_lightning(checkpoint_path: str, tag: str | None) -> None:
     from av_plugins.lightning import import_checkpoint
     import_checkpoint(checkpoint_path, repo_root=repo_root, tag=tag)
     click.secho(f"Imported Lightning checkpoint: {checkpoint_path}", fg="green")
+    _whole_project("folder")
 
 
 @click.command("import-transformers")
@@ -237,6 +242,7 @@ def import_transformers(checkpoint_dir: str, tag: str | None) -> None:
     from av_plugins.transformers import import_checkpoint
     import_checkpoint(checkpoint_dir, repo_root=repo_root, tag=tag)
     click.secho(f"Imported Transformers checkpoint: {checkpoint_dir}", fg="green")
+    _whole_project("folder")
 
 
 @click.command("import-mlflow")
@@ -249,6 +255,7 @@ def import_mlflow(run_id: str, tracking_uri: str | None, tag: str | None) -> Non
     from av_plugins.mlflow import import_run
     import_run(run_id, repo_root=repo_root, tracking_uri=tracking_uri, tag=tag)
     click.secho(f"Imported MLflow run: {run_id}", fg="green")
+    _whole_project("mlflow")
 
 
 @click.command("import-pytorch")
@@ -260,3 +267,4 @@ def import_pytorch(checkpoint_path: str, tag: str | None) -> None:
     from av_plugins.pytorch import import_checkpoint
     import_checkpoint(checkpoint_path, repo_root=repo_root, tag=tag)
     click.secho(f"Imported PyTorch checkpoint: {checkpoint_path}", fg="green")
+    _whole_project("folder")

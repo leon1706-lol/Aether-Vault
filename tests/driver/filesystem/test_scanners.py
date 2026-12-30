@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import types
 
 from av_driver.fs import programs
 from av_driver.fs.host import MountHost
@@ -53,3 +54,21 @@ def test_macos_asks_the_system_library_for_the_name(monkeypatch):
     monkeypatch.setattr(programs.sys, "platform", "darwin")
     monkeypatch.setattr(programs.ctypes, "CDLL", lambda *a, **k: Library())
     assert programs.name_of(7) == "Preview (pid 7)" and programs.name_of(8) == "pid 8"
+
+
+def test_the_compiled_host_asks_once_per_open_file_who_holds_it(monkeypatch):
+    from av_driver.fs import nativehost, programs
+
+    asked = []
+    monkeypatch.setattr(programs, "is_scanner", lambda pid: asked.append(pid) or True)
+    host = object.__new__(nativehost.NativeHost)
+    host._reader, host._scans = types.SimpleNamespace(scanner=None), {}
+    host.table = types.SimpleNamespace(pid=lambda handle: 0 if handle == 1 else 77, release=lambda handle: None)
+    host.note_reader(1)
+    assert host._reader.scanner is False and not asked  # nobody known yet: ask again later
+    host.note_reader(2)
+    host.note_reader(2)
+    assert host._reader.scanner is True and asked == [77]
+    host.release(2)
+    host.note_reader(2)
+    assert asked == [77, 77]

@@ -1,0 +1,26 @@
+# Prometheus alert rules for an Aether-Vault registry (scrape /api/metrics with an admin token).
+groups:
+  - name: aether-vault-migration
+    rules:
+      - alert: AetherVaultMigrationFailed
+        expr: increase(av_migration_jobs{state="failed"}[10m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: A migration job failed.
+          description: "See `av migrate org job list --state failed`."
+      - alert: AetherVaultNoMigrationWorker
+        expr: av_migration_waiting_seconds > 1800 and av_migration_workers == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Approved migration jobs wait and no worker runs.
+          description: "Start one with `av migrate worker`."
+      - alert: AetherVaultSyncConflict
+        expr: increase(av_migration_sync_conflicts[15m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: A sync found changes on both sides.
+          description: "See the job's report: `av migrate org report JOB`."

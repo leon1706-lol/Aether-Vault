@@ -1,0 +1,65 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 6,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/master": [
+   {
+    "files": [
+     [
+      ".pachyderm/pipeline.json",
+      "07771a8e687f85bbea205943dbe520bc6dd0c493fb8dd15dfdf0aa33e8ec9c33"
+     ],
+     [
+      "a.txt",
+      "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed"
+     ],
+     [
+      "d/b.bin",
+      "1901da1c9f699b48f6b2636e65cbf73abf99d0441ef67f5c540a42f7051dec6f"
+     ]
+    ],
+    "message": "step 2"
+   },
+   {
+    "files": [
+     [
+      "a.txt",
+      "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed"
+     ]
+    ],
+    "message": "step 1"
+   }
+  ],
+  "refs/heads/other": [
+   {
+    "files": [
+     [
+      ".pachyderm/pipeline.json",
+      "07771a8e687f85bbea205943dbe520bc6dd0c493fb8dd15dfdf0aa33e8ec9c33"
+     ],
+     [
+      "a.txt",
+      "8b5b9db0c13db24256c829aa364aa90c6d2eba318b9232a4ab9313b954d3555f"
+     ]
+    ],
+    "message": "step 3"
+   },
+   {
+    "files": [
+     [
+      "a.txt",
+      "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed"
+     ]
+    ],
+    "message": "step 1"
+   }
+  ]
+ },
+ "state": "finalised"
+}

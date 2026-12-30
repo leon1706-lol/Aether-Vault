@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = [
     "python/av_sdk",
+    "packaging/aether-vault-plugin-sdk/av_plugin_sdk",
+    "python/av_integrations",
     "python/av_cli/policy_gate.py",
     "python/av_cli/freeze_gate.py",
     "python/av_cli/review_gate.py",

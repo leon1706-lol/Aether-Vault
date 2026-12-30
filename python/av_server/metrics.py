@@ -45,11 +45,28 @@ def record_request(method: str, path_template: str, status_code: int,
         _TENANT_REQUEST_COUNTS[tenant_id] = _TENANT_REQUEST_COUNTS.get(tenant_id, 0) + 1
 
 
+MIGRATION_STATES = ("awaiting_approval", "approved", "running", "finished", "failed", "rejected", "cancelled")
+
+
 def render_prometheus_text(webhook_queue_depth: int | None = None,
                           db_pool_stats: dict | None = None,
                           process_rss_bytes: int | None = None,
-                          process_peak_rss_bytes: int | None = None) -> str:
+                          process_peak_rss_bytes: int | None = None,
+                          migration: dict | None = None) -> str:
     lines: list[str] = []
+
+    if migration is not None:
+        lines.append("# HELP av_migration_jobs Organisation migration jobs by state.")
+        lines.append("# TYPE av_migration_jobs gauge")
+        for state in MIGRATION_STATES:
+            lines.append(f'av_migration_jobs{{state="{state}"}} {migration["jobs"].get(state, 0)}')
+        for name, key, help_text in (
+                ("av_migration_workers", "workers", "Workers holding a migration job now."),
+                ("av_migration_waiting_seconds", "waiting_seconds", "Age of the oldest approved job no worker took."),
+                ("av_migration_sync_conflicts", "conflicts", "Sync conflicts reported so far.")):
+            lines.append(f"# HELP {name} {help_text}")
+            lines.append(f"# TYPE {name} gauge")
+            lines.append(f"{name} {migration[key]}")
 
     lines.append("# HELP av_uptime_seconds Seconds since this process started.")
     lines.append("# TYPE av_uptime_seconds gauge")

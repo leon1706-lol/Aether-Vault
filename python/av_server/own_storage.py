@@ -15,7 +15,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import SQLAlchemyError
 
-from . import authz, backends, edition, netguard, plan_state, usage
+from . import authz, backends, edition, holds, netguard, plan_state, usage
 from .database import async_session_factory, get_session
 from .models import (DBAuditLog, DBCommit, DBObject, DBObjectLocation, DBRef, DBStorageBackend, DBTenant, DBTree,
                      DEFAULT_TENANT_ID, utcnow_naive)
@@ -465,7 +465,7 @@ async def migrate(request: Request, body: dict = Body(default={}), db=Depends(ge
             db.add(DBObjectLocation(tenant_id=tenant_id, hash=sha256, backend_id=target_row.id))
         await db.flush()
         moved += 1
-        if not keep:
+        if not keep and not await holds.tenant_is_held(db, tenant_id):
             await db.commit()  # the new place is recorded before the old copy goes
             try:
                 await asyncio.to_thread(source.delete, sha256)

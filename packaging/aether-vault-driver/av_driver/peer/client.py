@@ -27,7 +27,11 @@ PIECE_LIMIT = 1 << 40
 
 
 def my_identity() -> identity_mod.Identity:
-    return identity_mod.make(driver_home() / "peer")
+    mine = identity_mod.make(driver_home() / "peer")
+    if identity_mod.shared_name(mine.cert) and all(p.get("revoked") for p in store.load()["peers"].values()):
+        mine.cert.unlink()  # nothing is paired with it, so nothing breaks
+        mine = identity_mod.make(driver_home() / "peer")
+    return mine
 
 
 def split_address(address: str) -> tuple[str, int]:

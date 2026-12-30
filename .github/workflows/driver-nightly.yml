@@ -34,12 +34,51 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y fuse3 libfuse3-dev
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Soak with real mounts
         run: python scripts/driver_soak.py --minutes 30
 
-  # macOS mounts are a preview: a failure shows here every night and does not hold up a pull request.
+  windows:
+    if: github.event.schedule != '41 3 * * 1'
+    runs-on: windows-latest
+    timeout-minutes: 100
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install Dokany (checksum-verified)
+        shell: bash
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/Dokan_x64.msi" https://github.com/dokan-dev/dokany/releases/download/v2.3.1.1000/Dokan_x64.msi
+          echo "69ff8cb37bfec3a75921c85ffd1c6370b50a9ec4ecef2cf3a009d488dcbf5465  $RUNNER_TEMP/Dokan_x64.msi" | sha256sum -c -
+          MSYS_NO_PATHCONV=1 msiexec /i "$(cygpath -w "$RUNNER_TEMP/Dokan_x64.msi")" /qn /norestart
+
+      - name: Switch on ProjFS
+        shell: pwsh
+        run: Enable-WindowsOptionalFeature -Online -FeatureName Client-ProjFS -NoRestart
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Soak with Dokany mounts
+        run: python scripts/driver_soak.py --minutes 30 --adapter dokany
+
+      - name: Soak with ProjFS mounts
+        if: ${{ !cancelled() }}
+        run: python scripts/driver_soak.py --minutes 30 --adapter projfs
+
+  # A failure shows here every night as well as on each pull request.
   macos:
     if: github.event.schedule != '41 3 * * 1'
     runs-on: macos-latest
@@ -64,7 +103,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Mount for real
         timeout-minutes: 10
@@ -92,7 +131,7 @@ jobs:
       - name: Install
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault -e packaging/aether-vault-driver
           # Unpinned on purpose: the newest release is what is being tested. This job holds no secret.
           pip install --upgrade --no-deps huggingface_hub
 

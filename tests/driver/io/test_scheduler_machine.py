@@ -2,6 +2,7 @@
 takes the most urgent waiting piece, and every reader ends with the right bytes, an error or its own cancellation."""
 from __future__ import annotations
 
+import pytest
 import shutil
 import tempfile
 import time
@@ -15,6 +16,8 @@ from hypothesis.stateful import RuleBasedStateMachine, initialize, invariant, pr
 from av_driver.io.engine import Engine
 from av_driver.rules import admission
 from tests.driver.io.faultsource import FaultySource
+
+pytestmark = pytest.mark.usefixtures("traced")
 
 CLASSES = st.sampled_from([admission.FOREGROUND, admission.WARM, admission.READAHEAD, admission.BACKGROUND])
 BLOBS = [bytes([k + 1]) * (1200 + 300 * k) for k in range(6)]

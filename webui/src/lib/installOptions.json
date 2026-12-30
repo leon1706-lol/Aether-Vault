@@ -30,6 +30,12 @@
       "label": "AV Lite with AV Driver",
       "command": "pip install \"aether-vault-lite[driver]\"",
       "note": "Stay on Lite and mount versions as folders, with shared cache and GPU loading."
+    },
+    {
+      "id": "migration",
+      "label": "AV Lite with every migration source",
+      "command": "pip install \"aether-vault-lite[migration]\"",
+      "note": "Adds the libraries for bringing projects in from other tools; most sources need none."
     }
   ]
 }

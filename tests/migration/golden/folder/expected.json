@@ -1,0 +1,24 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 3,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "platform": "folder",
+ "refs": {
+  "heads/main": [
+   {
+    "files": {
+     "data/part 1.csv": "492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470",
+     "models/weights.bin": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08",
+     "train.py": "c7d9b938f2689ecd5aa95521611eaa67d8ea599095dac2d55c9e29b37d4def34"
+    },
+    "message": "Files of source"
+   }
+  ]
+ },
+ "state": "finalised"
+}

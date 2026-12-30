@@ -1,0 +1,21 @@
+<main>
+<section class="hero"><div class="wrap">
+  <h1>Plugin Store.</h1>
+  <p class="lead">Sources, exports and training plugins for Aether-Vault.</p>
+  <p class="muted"><strong>Admin · Verified</strong> plugins are made and maintained by Aether-Vault. <strong>Public</strong> plugins are written by others: checked automatically, not reviewed or guaranteed by us.</p>
+</div></section>
+<section><div class="wrap">
+  <form class="tools" id="store-filter" role="search" hidden>
+    <input type="search" id="store-search" placeholder="Search {{count}} plugins" aria-label="Search plugins">
+    <select id="store-label" aria-label="Publisher"><option value="">All publishers</option><option value="admin">Admin · Verified</option><option value="public">Public</option></select>
+    <select id="store-kind" aria-label="Category"><option value="">All categories</option><option value="source">Migration source</option><option value="framework">Training</option><option value="workflow">Workflow</option><option value="destination">Export</option><option value="storage">Storage</option></select>
+  </form>
+  <p class="muted" id="store-empty" hidden>No plugin matches.</p>
+  <div class="plugins">{{cards}}</div>
+</div></section>
+<section><div class="wrap">
+  <h2>Publish your plugin</h2>
+  <p>Write it with the Apache-2.0 plugin SDK and choose your own licence. The package is checked automatically and listed once it is accepted.</p>
+  <p><a class="btn primary" href="{{repo}}/issues/new?template=plugin_submission.yml">Submit a plugin</a> <a class="btn" href="{{repo}}/issues/new">Report a plugin</a></p>
+</div></section>
+</main>

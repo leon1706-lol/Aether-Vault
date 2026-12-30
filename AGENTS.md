@@ -66,7 +66,9 @@ before starting the phase; say in the report whether the whole CI passed or what
 | Desktop app | `desktop/` (Tauri 2 shell around the static-exported `webui/`; updater key in git-ignored `desktop/.updater.key`) |
 | Website + wiki | `website/` templates, rendered by `scripts/build_site.py` (https://leon1706-lol.github.io/Aether-Vault/); `scripts/build_wiki.py` generates the GitHub wiki; both run from CI |
 | Examples | `examples/` (tiny real inputs per research head, rebuilt by `examples/make_examples.py`, golden-tested) |
-| Framework plugins | `python/av_plugins/` (Lightning/Transformers/MLflow/PyTorch) — seam is `_shared.commit_scoped()`/`push_pending()`, never `core.commit_staged` directly; new plugin follows `python/av_plugins/README.md`'s recipe |
+| Migration and integrations | `python/av_integrations/` (engine `migration/`, sources `adapters/`, `bridges/`, Plugin Store client `plugins/`, rules `rules/` with Lean specs); commands `cmd_migrate_*.py`, `cmd_bridge.py`, `cmd_connection.py`, `cmd_plugin.py`; server `migration_routes.py`, `holds.py`; docs `docs/integrations/` |
+| Plugin SDK and Store | `packaging/aether-vault-plugin-sdk/` (Apache-2.0, standard library only), `store/`, `scripts/build_store.py`, `integrations/` (CI, Grafana, Prometheus) |
+| Framework plugins | `python/av_plugins/` (training, notebook and pipeline plugins) — seam is `_shared.commit_scoped()`/`push_pending()`, never `core.commit_staged` directly; new plugin follows `python/av_plugins/README.md`'s recipe |
 
 ## Conventions
 
@@ -139,14 +141,14 @@ limit), `frozen` (18, `av freeze on` pauses promotions/self-edits), `review_requ
 token-scope 403). `plan_required` (23, the plan ended or is full; queued work is kept) and `account_locked`
 (24, PIN lock on) come from accounts. `format_unsupported` (25, repository written by a newer av),
 `integrity_failed` (26, data does not match its hash) and `edition_required` (27, needs AV Main; AV Lite agents get the
-core commands and the SDK) arrived in v1.14.0. `driver_required` (28, AV Driver, one of its modules or the filesystem driver is missing, off or switched off) and `mount_failed` (29, a mount could not be made or kept) arrived with AV Driver 1.0. `tenant_denied` (22, credential valid but doesn't own the target
+core commands and the SDK) arrived in v1.14.0. `driver_required` (28, AV Driver, one of its modules or the filesystem driver is missing, off or switched off) and `mount_failed` (29, a mount could not be made or kept) arrived with AV Driver 1.0. `migration_incomplete` (30, a migration paused or left items failed; resumable) and `plugin_refused` (31, a plugin failed the signature, trust, permission or compatibility check) arrived in v1.16.0. `tenant_denied` (22, credential valid but doesn't own the target
 `project_id` — `AV_TENANCY_ENFORCE=1` only). `login_required` (21, `av login`'s SSO
 device-code flow timed out — distinct from `auth_failed`, a *rejected* not missing
 credential). Full table: `docs/agents/for-agents.md`.
 
 Every CLI command supports `--output json` except `watch` (NDJSON — one envelope per
 auto-commit, not per invocation) and the dev-only `test`/`benchmark`/`webui` (see
-`docs/agents/contracts.md`'s exemption list). Research toolkit (V1.8.0, `docs/guide/research-toolkit.md`): inspect · units · sweep · compare · card · repro · migrate · hardware · `diff --content` · heads `aero`/`physics`/`math`/`quant`. Core: status · add · commit · push · fetch · diff · run
+`docs/agents/contracts.md`'s exemption list). Research toolkit (V1.8.0, `docs/guide/research-toolkit.md`): inspect · units · sweep · compare · card · repro · migrate · hardware · `diff --content` · heads `aero`/`physics`/`math`/`quant`. Migration and plugins (V1.16.0, `docs/integrations/`): migrate sources/discover/scan/plan/run/resume/status/report/verify/certificate/sync/cutover/suggest/export/to/from/org · connection · bridge · plugin · hold. Core: status · add · commit · push · fetch · diff · run
 start/finish/list/show · context note/show/validate/export/search · env snapshot/replay ·
 policy set/list/remove/promote --dry-run · registry export/keygen/attest/verify · auth
 doctor/rotate · audit list/export/prune --dry-run · daemon start/stop/status/restart

@@ -78,7 +78,7 @@ jobs:
 
       # Build once locally (load: true, no push), scan it, then push the SAME image so a
       # HIGH/CRITICAL finding blocks the publish, not just a different tag nobody pulls.
-      # cache-from/to: type=gha lets the second (push) build reuse this one's layers.
+      # The layer cache lives in the registry (free for public packages), not in the size-limited Actions cache.
       - name: Build engine image (local only, for scanning)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -91,8 +91,8 @@ jobs:
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}
             BUILD_DATE=${{ steps.meta.outputs.build_date }}
-          cache-from: type=gha,scope=edge-engine
-          cache-to: type=gha,mode=max,scope=edge-engine
+          cache-from: type=registry,ref=ghcr.io/leon1706-lol/aether-vault-engine:buildcache-edge
+          cache-to: type=registry,ref=ghcr.io/leon1706-lol/aether-vault-engine:buildcache-edge,mode=max,image-manifest=true,oci-mediatypes=true
 
       - name: Trivy (fail on HIGH/CRITICAL before this image is ever pushed)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -117,8 +117,8 @@ jobs:
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}
             BUILD_DATE=${{ steps.meta.outputs.build_date }}
-          cache-from: type=gha,scope=edge-engine
-          cache-to: type=gha,mode=max,scope=edge-engine
+          cache-from: type=registry,ref=ghcr.io/leon1706-lol/aether-vault-engine:buildcache-edge
+          cache-to: type=registry,ref=ghcr.io/leon1706-lol/aether-vault-engine:buildcache-edge,mode=max,image-manifest=true,oci-mediatypes=true
           # SBOM + build provenance attached as in-toto attestations, verifiable via
           # `gh attestation verify`/`cosign`.
           sbom: true
@@ -145,7 +145,7 @@ jobs:
       - name: Install Aether-Vault (for the av CLI used by release_smoke.sh)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:

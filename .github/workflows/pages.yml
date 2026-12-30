@@ -13,6 +13,8 @@ on:
     branches: [master]
   release:
     types: [published]
+  schedule:
+    - cron: "17 4 * * 1"  # the signed store index expires after 30 days
   workflow_dispatch:
 
 permissions:
@@ -27,6 +29,7 @@ jobs:
     # a push to this repository's master only: a fork's pull request from a branch named master also reports head_branch master
     if: >-
       github.event_name == 'workflow_dispatch' || github.event_name == 'release' || github.event_name == 'push'
+      || github.event_name == 'schedule'
       || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'master'
       && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
@@ -48,10 +51,15 @@ jobs:
       - name: Build the product site and the documentation
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt -r requirements/ci/docs.txt
-          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+          python -m pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault -e packaging/aether-vault-driver
           python scripts/build_docs.py
           python scripts/build_site.py --out site
           mkdocs build --strict -d site/docs
+
+      - name: Build the Plugin Store index
+        env:
+          AV_STORE_SIGNING_KEY: ${{ secrets.AV_STORE_SIGNING_KEY }}
+        run: python scripts/build_store.py --out site
 
       - name: Download the tests workflow's coverage reports
         if: github.event_name == 'workflow_run' && github.event.workflow_run.head_sha == github.sha

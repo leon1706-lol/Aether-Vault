@@ -1,0 +1,2 @@
+include LICENSE
+recursive-include template *.py *.json *.toml *.md

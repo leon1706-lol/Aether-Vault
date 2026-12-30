@@ -26,6 +26,27 @@ import AetherVaultFormal.Cdc
 import AetherVaultFormal.Plans
 import Mathlib.Algebra.Order.Field.Rat
 import Lean.Data.Json
+import AetherVaultFormal.ImportOrder
+import AetherVaultFormal.RefNameMap
+import AetherVaultFormal.ImportPath
+import AetherVaultFormal.PluginTrust
+import AetherVaultFormal.StoreIndex
+import AetherVaultFormal.PluginCompat
+import AetherVaultFormal.MigrationLease
+import AetherVaultFormal.MigrationApproval
+import AetherVaultFormal.MigrationWindow
+import AetherVaultFormal.MigrationStatus
+import AetherVaultFormal.SyncDecision
+import AetherVaultFormal.MigrationCompose
+import AetherVaultFormal.MigrationOrder
+import AetherVaultFormal.MigrationResume
+import AetherVaultFormal.MigrationFinalize
+import AetherVaultFormal.LegalHold
+import AetherVaultFormal.PermissionMap
+import AetherVaultFormal.MigrationFair
+import AetherVaultFormal.MigrationRules
+import AetherVaultFormal.MigrationManifest
+import AetherVaultFormal.MigrationCertificate
 
 /-!
 # Differential cases
@@ -855,6 +876,406 @@ def plansCases : Gen Json := do
         ("states", toJson (sources.map fun s => stateName (Plans.accessState s now)))])]]
   return file "plans" ["AetherVaultFormal/Plans.lean"] cases
 
+/-! ### import_order, ref_name_map, import_path -/
+
+open ImportOrder in
+def importOrderCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:600] do
+    let n ← nextNat 8
+    let mut graph : Graph := []
+    let cyclic := (← nextNat 4) == 0
+    for i in [0:n] do
+      let mut parents : List Nat := []
+      for _ in [0:(← nextNat 3)] do
+        if cyclic then parents := parents ++ [← nextNat n]
+        else if i > 0 then parents := parents ++ [← nextNat i]
+      graph := graph ++ [(i, parents)]
+    -- listed children first half of the time
+    if ← randBool then graph := graph.reverse
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("revisions", toJson (graph.map fun r => (toJson [toJson r.1, toJson r.2] : Json)))]),
+      ("expected", Json.mkObj [("order", match order graph with | some o => toJson o | none => Json.null)])]]
+  return file "import_order" ["AetherVaultFormal/ImportOrder.lean"] cases
+
+open RefNameMap in
+def refNameMapCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:400] do
+    let mut candidates : List (List String) := []
+    for _ in [0:(← nextNat 6)] do
+      let base ← pick ["main", "Main", "dev", "a", "a-2", "A"]
+      candidates := candidates ++ [base :: (List.range 8).map (fun k => base ++ "-" ++ toString (k + 2))]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("bases", toJson (candidates.map fun c => c.headD ""))]),
+      ("expected", Json.mkObj [("names", toJson ((assign String.toLower candidates []).getD []))])]]
+  return file "ref_name_map" ["AetherVaultFormal/RefNameMap.lean"] cases
+
+open ImportPath in
+def importPathCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:500] do
+    let mut paths : List (List String) := []
+    for _ in [0:(← nextNat 6)] do
+      let mut parts : List String := []
+      for _ in [0:(← nextNat 3) + 1] do
+        parts := parts ++ [← pick ["a", "A", "b", "Dir", "dir", "x.py"]]
+      paths := paths ++ [parts]
+    let slash (p : List String) := String.intercalate "/" p
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("paths", toJson (paths.map slash))]),
+      ("expected", Json.mkObj [("twins",
+        toJson ((twins String.toLower paths []).map fun t => [slash t.1, slash t.2]))])]]
+  return file "import_path" ["AetherVaultFormal/ImportPath.lean"] cases
+
+open PluginTrust in
+def pluginTrustCases : Gen Json := do
+  let mut cases : List Json := []
+  for listed in [false, true] do
+    for blocked in [false, true] do
+      for allow in [false, true] do
+        let name := match verdict listed blocked allow with
+          | .install => "install" | .blocked => "blocked" | .unlisted => "unlisted"
+        cases := cases ++ [Json.mkObj [
+          ("input", Json.mkObj [("listed", toJson listed), ("blocked", toJson blocked), ("allow", toJson allow)]),
+          ("expected", Json.mkObj [("verdict", toJson name)])]]
+  return file "plugin_trust" ["AetherVaultFormal/PluginTrust.lean"] cases
+
+open PluginTrust in
+def pluginHostsCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let mut declared : List String := []
+    for _ in [0:(← nextNat 3)] do
+      declared := declared ++ [← pick ["*", "*.example.com", "api.example.com", "example.com", "*.com", "*x", "other.org"]]
+    let host ← pick ["example.com", "api.example.com", "a.api.example.com", "badexample.com", "other.org", "example.com.evil.io"]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("declared", toJson declared), ("host", toJson host)]),
+      ("expected", Json.mkObj [("allowed", toJson (hostAllowed declared host))])]]
+  return file "plugin_hosts" ["AetherVaultFormal/PluginTrust.lean"] cases
+
+open StoreIndex in
+def storeIndexCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let serial ← nextNat 6
+    let seen ← nextNat 6
+    let expires ← nextNat 6
+    let now ← nextNat 6
+    let name := match verdict serial seen expires now with
+      | .ok => "ok" | .older => "older" | .expired => "expired"
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("serial", toJson serial), ("seen", toJson seen), ("expires", toJson expires),
+        ("now", toJson now)]),
+      ("expected", Json.mkObj [("verdict", toJson name)])]]
+  return file "store_index" ["AetherVaultFormal/StoreIndex.lean"] cases
+
+open PluginCompat in
+def pluginCompatCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:500] do
+    let version : Gen Version := do return (← nextNat 3, ← nextNat 3, ← nextNat 3)
+    let text (v : Version) := s!"{v.1}.{v.2.1}.{v.2.2}"
+    let have_ ← version
+    let mut clauses : List (Op × Version) := []
+    let mut words : List String := []
+    for _ in [0:(← nextNat 4)] do
+      let (op, sign) ← pick [(Op.ge, ">="), (.le, "<="), (.eq, "=="), (.ne, "!="), (.lt, "<"), (.gt, ">")]
+      let want ← version
+      clauses := clauses ++ [(op, want)]
+      words := words ++ [sign ++ text want]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("version", toJson (text have_)), ("range", toJson (String.intercalate "," words))]),
+      ("expected", Json.mkObj [("satisfies", toJson (satisfies have_ clauses))])]]
+  return file "plugin_compat" ["AetherVaultFormal/PluginCompat.lean"] cases
+
+open MigrationLease in
+def migrationLeaseCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let gone ← nextNat 4
+    let who ← nextNat 3
+    let holder : Option Nat := if gone = 0 then none else some who
+    let expires ← nextNat 6
+    let worker ← nextNat 3
+    let now ← nextNat 6
+    let name := match lease holder expires worker now with
+      | .take => "take" | .renew => "renew" | .refuse => "refuse"
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("holder", toJson holder), ("expires", toJson expires), ("worker", toJson worker),
+        ("now", toJson now)]),
+      ("expected", Json.mkObj [("verdict", toJson name)])]]
+  return file "migration_lease" ["AetherVaultFormal/MigrationLease.lean"] cases
+
+open MigrationApproval in
+def migrationApprovalCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let review : Bool := (← nextNat 3) != 0
+    let requester ← nextNat 3
+    let approver ← nextNat 3
+    let four : Bool := (← nextNat 2) = 0
+    let gone ← nextNat 4
+    let had ← nextNat 3
+    let approved : Option Nat := if gone = 0 then none else some had
+    let plan ← nextNat 3
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("review", toJson review), ("requester", toJson requester), ("approver", toJson approver),
+        ("four_eyes", toJson four), ("approved", toJson approved), ("plan", toJson plan)]),
+      ("expected", Json.mkObj [("may", toJson (mayApprove review requester approver four)),
+        ("holds", toJson (approvalHolds approved plan))])]]
+  return file "migration_approval" ["AetherVaultFormal/MigrationApproval.lean"] cases
+
+open MigrationStatus in
+def migrationStatusCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:400] do
+    let mut parts : List (Nat × Nat) := []
+    for _ in [0:(← nextNat 5)] do
+      let total ← nextNat 30
+      parts := parts ++ [(← nextNat 34, total)]
+    let some? ← randBool
+    let drawn ← nextNat 4
+    let problems := if some? then drawn else 0
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("parts", toJson (parts.map fun p => (toJson [p.1, p.2] : Json))),
+        ("problems", toJson problems)]),
+      ("expected", Json.mkObj [("health", toJson (health parts problems))])]]
+  return file "migration_status" ["AetherVaultFormal/MigrationStatus.lean"] cases
+
+open SyncDecision in
+def syncDecisionCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:800] do
+    let value : Gen (Option Nat) := do
+      let drawn ← nextNat 4
+      return if drawn = 0 then none else some drawn
+    let base ← value
+    let here ← value
+    let there ← value
+    let remembered ← nextNat 3
+    let other ← value
+    let seen : Option (Option Nat) := if remembered = 0 then none else some (if remembered = 1 then there else other)
+    let follows ← randBool
+    let twoWay ← randBool
+    let which ← nextNat 4
+    let policy : Policy := match which with | 0 => .source | 1 => .av | 2 => .branch | _ => .ask
+    let name := match which with | 0 => "source" | 1 => "av" | 2 => "branch" | _ => "ask"
+    let o := step ⟨base, here, there, seen⟩ follows twoWay policy
+    let decision := match o.decision with
+      | .same => "same" | .ours => "ours" | .theirs => "theirs" | .conflict => "conflict" | .isOpen => "open"
+    let boxed (v : Option (Option Nat)) : Json := match v with
+      | none => Json.null
+      | some x => Json.arr #[toJson x]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("base", toJson base), ("here", toJson here), ("there", toJson there), ("seen", boxed seen),
+        ("follows", toJson follows), ("two_way", toJson twoWay), ("policy", toJson name)]),
+      ("expected", Json.mkObj [("decision", toJson decision), ("here", toJson o.here), ("there", toJson o.there),
+        ("kept", boxed o.kept), ("base", toJson o.base), ("seen", boxed o.seen)])]]
+  return file "sync_decision" ["AetherVaultFormal/SyncDecision.lean"] cases
+
+open MigrationCompose in
+def migrationComposeCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let mut history : List Nat := []
+    for i in [0:(← nextNat 6)] do
+      history := history ++ [i]
+    let mut runs : List Run := []
+    for i in [0:(← nextNat 6)] do
+      let system ← nextNat 3
+      let named ← nextNat 9
+      let commit : Option Nat := if named = 8 then none else some named
+      runs := runs ++ [⟨system + 1, i, commit⟩]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("history", toJson history),
+        ("runs", toJson (runs.map fun r => (Json.arr #[toJson r.system, toJson r.id, toJson r.commit] : Json)))]),
+      ("expected", Json.mkObj [
+        ("items", toJson ((items history runs).map fun p => (toJson [p.1, p.2] : Json))),
+        ("links", toJson ((links history runs).map fun l => (toJson [l.1, l.2.1, l.2.2] : Json)))])]]
+  return file "migration_compose" ["AetherVaultFormal/MigrationCompose.lean"] cases
+
+open MigrationWindow in
+def migrationWindowCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:400] do
+    let noStart ← nextNat 6
+    let a ← nextNat 8
+    let noStop ← nextNat 6
+    let b ← nextNat 8
+    let start : Option Nat := if noStart = 0 then none else some a
+    let stop : Option Nat := if noStop = 0 then none else some b
+    let minute ← nextNat 8
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("start", toJson start), ("end", toJson stop), ("minute", toJson minute)]),
+      ("expected", Json.mkObj [("open", toJson (windowOpen start stop minute))])]]
+  return file "migration_window" ["AetherVaultFormal/MigrationWindow.lean"] cases
+
+open LegalHold in
+def legalHoldCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:400] do
+    let n ← nextNat 3
+    let mut held : List String := []
+    for _ in [0:n] do
+      let p ← nextNat 4
+      held := s!"p{p}" :: held
+    let kind ← nextNat 5
+    let q ← nextNat 4
+    let project : Option String := if kind = 0 then none else some s!"p{q}"
+    let reason ← nextNat 2
+    let setter ← nextNat 3
+    let releaser ← nextNat 3
+    let two ← nextNat 2
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("held", toJson held), ("project", toJson project), ("reason", toJson (decide (reason = 1))),
+                            ("setter", toJson setter), ("releaser", toJson releaser), ("two_person", toJson (decide (two = 1)))]),
+      ("expected", Json.mkObj [("remove", toJson (mayRemove held project)),
+                               ("release", toJson (mayRelease (reason = 1) s!"u{setter}" s!"u{releaser}" (two = 1)))])]]
+  return file "legal_hold" ["AetherVaultFormal/LegalHold.lean"] cases
+
+open PermissionMap in
+def permissionMapCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let level ← nextNat 7
+    let mut grantable : List Nat := []
+    for candidate in [1, 2, 3, 4, 5] do
+      let yes ← nextNat 3
+      if yes > 0 then grantable := candidate :: grantable
+    let got := suggest (fun n => grantable.contains n) level
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("level", toJson level), ("grantable", toJson grantable)]),
+      ("expected", Json.mkObj [("role", toJson (roleOf got))])]]
+  return file "permission_map" ["AetherVaultFormal/PermissionMap.lean"] cases
+
+open MigrationFair in
+def migrationFairCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:400] do
+    let now ← nextNat 20
+    let limit ← nextNat 36
+    let s1 ← nextNat 3
+    let c1 ← nextNat 20
+    let z1 ← nextNat 4
+    let s2 ← nextNat 3
+    let c2 ← nextNat 20
+    let z2 ← nextNat 4
+    let a : Job := { served := s1, created := c1, size := z1 }
+    let b : Job := { served := s2, created := c2, size := z2 }
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("now", toJson (now + 20)), ("limit", toJson limit),
+        ("a", toJson [s1, c1, z1]), ("b", toJson [s2, c2, z2])]),
+      ("expected", Json.mkObj [("first", toJson (before (key (now + 20) limit a) (key (now + 20) limit b)))])]]
+  return file "migration_fair" ["AetherVaultFormal/MigrationFair.lean"] cases
+
+open MigrationRules in
+def migrationRulesCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:400] do
+    let hasList ← nextNat 4
+    let a ← nextNat 3
+    let b ← nextNat 3
+    let allowed : Option (List String) := if hasList = 0 then none else some [s!"r{a}", s!"r{b}"]
+    let hasRegion ← nextNat 4
+    let q ← nextNat 4
+    let region : Option String := if hasRegion = 0 then none else some s!"r{q}"
+    let hasRequired ← nextNat 4
+    let rv ← nextNat 3
+    let required : Option Nat := if hasRequired = 0 then none else some rv
+    let hasActual ← nextNat 4
+    let av ← nextNat 3
+    let actual : Option Nat := if hasActual = 0 then none else some av
+    let hasLimit ← nextNat 4
+    let lv ← nextNat 6
+    let limit : Option Nat := if hasLimit = 0 then none else some lv
+    let hasValue ← nextNat 4
+    let vv ← nextNat 6
+    let value : Option Nat := if hasValue = 0 then none else some vv
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("allowed", toJson allowed), ("region", toJson region), ("required", toJson required),
+        ("actual", toJson actual), ("limit", toJson limit), ("value", toJson value)]),
+      ("expected", Json.mkObj [("region", toJson (regionAllowed allowed region)),
+        ("verify", toJson (verifyMeets required actual)), ("within", toJson (within limit value))])]]
+  return file "migration_rules" ["AetherVaultFormal/MigrationRules.lean"] cases
+
+open MigrationManifest in
+def migrationManifestCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let count ← nextNat 9
+    let mut leaves : List String := []
+    for _ in [0:count] do
+      leaves := (← pick ["0a", "1b", "2c", "9f", "a0", "ab", "b", "ff"]) :: leaves
+    let join := fun (a b : String) => "(" ++ a ++ "," ++ b ++ ")"
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("leaves", toJson leaves)]),
+      ("expected", Json.mkObj [("root", toJson (root join "-" leaves))])]]
+  return file "migration_manifest" ["AetherVaultFormal/MigrationManifest.lean"] cases
+
+open MigrationCertificate in
+def migrationCertificateCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let mut answers : List (Nat × Nat) := []
+    for _ in [0:3] do
+      let total ← nextNat 3
+      let short ← nextNat 6
+      answers := (if short = 0 then total - 1 else total, total) :: answers
+    let openPoints ← pick [0, 0, 0, 1, 2]
+    let exceptions ← pick [0, 0, 0, 1]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("answers", toJson (answers.map fun a => [a.1, a.2])), ("open", toJson openPoints),
+                            ("exceptions", toJson exceptions)]),
+      ("expected", Json.mkObj [("complete", toJson (complete answers openPoints exceptions))])]]
+  return file "migration_certificate" ["AetherVaultFormal/MigrationCertificate.lean"] cases
+
+open MigrationResume in
+def migrationResumeCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let order := List.range (← nextNat 8)
+    let mut stops : List Nat := []
+    for _ in [0:(← nextNat 4)] do
+      stops := (← nextNat 5) :: stops
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("order", toJson order), ("stops", toJson stops)]),
+      ("expected", Json.mkObj [("done", toJson (attempts order [] stops))])]]
+  return file "migration_resume" ["AetherVaultFormal/MigrationResume.lean"] cases
+
+open MigrationFinalize in
+def migrationFinalizeCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let count ← nextNat 6
+    let mut held : List Nat := []
+    let mut moves : List (Nat × Nat) := []
+    for i in [0:count] do
+      held := held ++ [← nextNat 3]
+      moves := moves ++ [(i, ← nextNat 3)]
+    let refs : Refs := fun r => (held[r]?).getD 0
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("refs", toJson held), ("moves", toJson (moves.map fun m => [m.1, m.2]))]),
+      ("expected", Json.mkObj [("write", toJson ((toWrite refs moves).map fun m => [m.1, m.2]))])]]
+  return file "migration_finalize" ["AetherVaultFormal/MigrationFinalize.lean"] cases
+
+open MigrationOrder in
+def migrationOrderCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:400] do
+    let count := (← nextNat 6) + 1
+    let mut needs : List (List Nat) := []
+    for _ in [0:count] do
+      let mut own : List Nat := []
+      for _ in [0:(← nextNat 3)] do
+        own := own ++ [← nextNat (count + 1)]
+      needs := needs ++ [own]
+    let graph : Nat → List Nat := fun p => (needs[p]?).getD []
+    let every := List.range count
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("needs", toJson needs)]),
+      ("expected", Json.mkObj [("order", toJson (MigrationOrder.order graph every)),
+        ("stuck", toJson (stuck graph every))])]]
+  return file "migration_order" ["AetherVaultFormal/MigrationOrder.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("policy_gate", policyGate), ("freeze_gate", freezeGate), ("review_gate", reviewGate), ("budget", budgetCases),
    ("authorize", authorizeCases), ("exit_codes", exitCodesCases), ("stage_workers", stageWorkersCases),
@@ -863,7 +1284,17 @@ def all : List (String × Gen Json) :=
    ("pointer", pointerCases), ("cas_object", casObjectCases), ("signing_canonical", signingCanonicalCases),
    ("audit_chain", auditChainCases), ("attributes", attributesCases),
    ("semdiff", semdiffCases), ("daemon_protocol", daemonProtocolCases), ("rev_parse", revParseCases), ("gc_mark", gcMarkCases), ("cdc", cdcCases),
-   ("plans", plansCases), ("path_safe", pathSafeCases)]
+   ("plans", plansCases), ("path_safe", pathSafeCases),
+   ("import_order", importOrderCases), ("ref_name_map", refNameMapCases), ("import_path", importPathCases),
+   ("plugin_trust", pluginTrustCases), ("store_index", storeIndexCases), ("plugin_compat", pluginCompatCases),
+   ("migration_lease", migrationLeaseCases), ("migration_approval", migrationApprovalCases),
+   ("migration_window", migrationWindowCases), ("legal_hold", legalHoldCases),
+   ("permission_map", permissionMapCases), ("migration_fair", migrationFairCases),
+   ("migration_rules", migrationRulesCases), ("migration_manifest", migrationManifestCases),
+   ("migration_certificate", migrationCertificateCases),
+   ("migration_status", migrationStatusCases), ("sync_decision", syncDecisionCases), ("migration_compose", migrationComposeCases),
+   ("migration_resume", migrationResumeCases), ("migration_finalize", migrationFinalizeCases),
+   ("plugin_hosts", pluginHostsCases), ("migration_order", migrationOrderCases)]
 
 end AetherVaultFormal.GenCases
 

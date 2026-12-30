@@ -1,0 +1,33 @@
+name: Submit a plugin
+description: List your plugin in the Plugin Store as a Public plugin.
+title: "Plugin: "
+labels: [plugin-submission]
+body:
+  - type: markdown
+    attributes:
+      value: "Publish the package to PyPI first. Automatic checks run on this form; a maintainer then decides. Rules: store/POLICY.md."
+  - type: input
+    attributes: {label: Package name on PyPI}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Version}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Repository, description: "Public repository with the source and a tests/ folder; the tag v<version> marks this release."}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Licence, description: The same text as in plugin.json.}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: What it does, description: At most 200 characters.}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Contact, description: Where reports about the plugin reach you.}
+    validations: {required: true}
+  - type: checkboxes
+    attributes:
+      label: Confirmations
+      options:
+        - {label: I wrote this plugin or I may publish it., required: true}
+        - {label: It collects no secrets or personal data and uses only what its plugin.json declares., required: true}
+        - {label: I answer reports about it., required: true}

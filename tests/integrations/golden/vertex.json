@@ -1,0 +1,80 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 8,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-vertex-exp-1": [
+   {
+    "files": [
+     [
+      "runs/projects-my-project-locations-europe-west4-contexts-r1/metrics.jsonl",
+      "31a551eb532ed73decfda6962f4077108b81d4fa53c617555cdfea2094efbeba"
+     ],
+     [
+      "runs/projects-my-project-locations-europe-west4-contexts-r1/run.json",
+      "aa6b266c3753f4dbce771802ccff45ba22381686c96a9062d826ae3764b464c4"
+     ]
+    ],
+    "message": "Run run-1 of exp-1"
+   }
+  ],
+  "refs/heads/imported-vertex-model-Cats": [
+   {
+    "files": [
+     [
+      "runs/projects-my-project-locations-europe-west4-models-7-1/artifacts/models/Cats/1/b.txt",
+      "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d"
+     ],
+     [
+      "runs/projects-my-project-locations-europe-west4-models-7-1/artifacts/models/Cats/1/saved.bin",
+      "e1b683e26a3aad218df6aa63afe9cf57fdb5dfaf5eb20cddac14305d67f48a02"
+     ],
+     [
+      "runs/projects-my-project-locations-europe-west4-models-7-1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/projects-my-project-locations-europe-west4-models-7-1/run.json",
+      "7e56c0683b82c8840103f16783bb5a38b6a600e0b0d1100e8f230fa369654209"
+     ],
+     [
+      "runs/projects-my-project-locations-europe-west4-models-7-2/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/projects-my-project-locations-europe-west4-models-7-2/run.json",
+      "c9aebba1eb4ec310fc09890e75f2a22efd9fa6422b06ab5d77dba07bfacd7535"
+     ]
+    ],
+    "message": "Run Cats/2 of model:Cats"
+   },
+   {
+    "files": [
+     [
+      "runs/projects-my-project-locations-europe-west4-models-7-1/artifacts/models/Cats/1/b.txt",
+      "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d"
+     ],
+     [
+      "runs/projects-my-project-locations-europe-west4-models-7-1/artifacts/models/Cats/1/saved.bin",
+      "e1b683e26a3aad218df6aa63afe9cf57fdb5dfaf5eb20cddac14305d67f48a02"
+     ],
+     [
+      "runs/projects-my-project-locations-europe-west4-models-7-1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/projects-my-project-locations-europe-west4-models-7-1/run.json",
+      "7e56c0683b82c8840103f16783bb5a38b6a600e0b0d1100e8f230fa369654209"
+     ]
+    ],
+    "message": "Run Cats/1 of model:Cats"
+   }
+  ]
+ },
+ "state": "finalised"
+}

@@ -1,0 +1,26 @@
+name: Rerun without machine
+
+# GitHub sometimes has no macOS machine and gives the job up. That would stall a release, so it is started once more.
+on:
+  workflow_run:
+    workflows: [Release, Tests]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+      checks: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: python3 scripts/ci_rerun.py "$GITHUB_REPOSITORY" "$RUN"

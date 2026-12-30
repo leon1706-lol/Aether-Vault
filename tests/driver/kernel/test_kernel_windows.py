@@ -27,8 +27,8 @@ class Library:
 def test_messages_have_the_header_the_filter_reads():
     packed = kernel_windows.message(kernel_windows.ADD, "\\Device\\a", "\\Device\\bü")
     version, command, source, target = struct.unpack_from("<IIHH", packed)
-    assert (version, command, source, target) == (1, 2, 9, 10)
-    assert packed[12:].decode("utf-16-le") == "\\Device\\a\\Device\\bü"
+    assert (version, command, source, target) == (2, 2, 9, 10)
+    assert packed[12:36] == bytes(24) and packed[36:].decode("utf-16-le") == "\\Device\\a\\Device\\bü"
     with pytest.raises(DriverError):
         kernel_windows.message(kernel_windows.ADD, "x" * (kernel_windows.PATH_CHARS + 1))
 
@@ -46,10 +46,12 @@ def test_every_copy_is_offered_and_a_refusal_keeps_the_others(caplog):
     connection = kernel_windows.Filter.connect(library)
     assert connection is not None
     name = {"M:": "\\Device\\Dok\\m\\", "c1": "\\Device\\Vol\\c1", "c2": "\\Device\\Vol\\c2"}.__getitem__
-    assert kernel_windows.offer(connection, "M:", [("a/b", "c1", 1), ("c", "c2", 2)], name) == 2
-    assert library.sent[0][12:].decode("utf-16-le").startswith("\\Device\\Dok\\m\\a\\b\\Device\\Vol\\c1")
+    who = lambda copy: copy.encode().ljust(24, b".")  # noqa: E731
+    assert kernel_windows.offer(connection, "M:", [("a/b", "c1", 1), ("c", "c2", 2)], name, who) == 2
+    assert library.sent[0][12:36] == who("c1")
+    assert library.sent[0][36:].decode("utf-16-le").startswith("\\Device\\Dok\\m\\a\\b\\Device\\Vol\\c1")
     library.send_result = -2147024891
-    assert kernel_windows.offer(connection, "M:", [("c", "c2", 2)], name) == 0 and "kernel filter" in caplog.text
+    assert kernel_windows.offer(connection, "M:", [("c", "c2", 2)], name, who) == 0 and "kernel filter" in caplog.text
     connection.handle = None
     connection.close()
 
@@ -71,6 +73,22 @@ def _function(body):
         return body(*args)
 
     return call
+
+
+def test_a_copy_is_named_by_its_file_identity(tmp_path):
+    if sys.platform == "win32":
+        (tmp_path / "f").write_bytes(b"x")
+        (tmp_path / "g").write_bytes(b"x")
+        one = kernel_windows.file_identity(str(tmp_path / "f"))
+        assert len(one) == 24 and one != kernel_windows.file_identity(str(tmp_path / "g"))
+        with pytest.raises(DriverError):
+            kernel_windows.file_identity(str(tmp_path / "absent"))
+    stub = types.SimpleNamespace(CreateFileW=_function(lambda *a: 5), GetFileInformationByHandleEx=lambda *a: 0,
+                                 CloseHandle=lambda h: 1)
+    with pytest.raises(DriverError):
+        kernel_windows.file_identity("x", stub)
+    stub.GetFileInformationByHandleEx = lambda *a: 1
+    assert kernel_windows.file_identity("x", stub) == bytes(24)
 
 
 def test_a_complete_mount_offers_its_files_only_when_the_filter_is_there(monkeypatch):

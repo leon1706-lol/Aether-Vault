@@ -1,0 +1,15 @@
+{
+  "manifest_version": 1,
+  "id": "csv-registry",
+  "name": "Example: a CSV model registry",
+  "version": "0.1.0",
+  "sdk": ">=1.0,<2",
+  "kind": "source",
+  "entry": "av_plugin_csv_registry",
+  "capabilities": ["history", "resume"],
+  "level": 3,
+  "permissions": {"read_paths": ["<the folder of your registry.csv>"]},
+  "license": "Apache-2.0",
+  "publisher": "Example Publisher",
+  "tested_with": ["live"]
+}

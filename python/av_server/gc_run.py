@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import delete, func, select, tuple_, update
 
-from . import own_storage, pricing
+from . import holds, own_storage, pricing
 from .models import (
     DBAuditLog,
     DBCommit,
@@ -40,7 +40,8 @@ async def prune_audit(db, *conditions) -> int:
 async def apply_retention(db, *, event_days: int, audit_days: int, now: datetime | None = None) -> None:
     now = now or utcnow_naive()
     event_cutoff = now - timedelta(days=event_days)
-    await db.execute(delete(DBEvent).where(DBEvent.ts < event_cutoff))
+    pairs = await holds.held_pairs(db)
+    await db.execute(delete(DBEvent).where(DBEvent.ts < event_cutoff, *holds.removable_events(pairs)))
 
     # A workspace whose plan promises a longer audit history keeps it.
     catalog = pricing.load_catalog()
@@ -54,9 +55,10 @@ async def apply_retention(db, *, event_days: int, audit_days: int, now: datetime
     default = [DBAuditLog.ts < now - timedelta(days=audit_days)]
     if special:
         default.append(DBAuditLog.tenant_id.not_in(special))
-    await prune_audit(db, *default)
+    await prune_audit(db, *default, *holds.removable_audit(pairs))
     for days, ids in longer.items():
-        await prune_audit(db, DBAuditLog.ts < now - timedelta(days=days), DBAuditLog.tenant_id.in_(ids))
+        await prune_audit(db, DBAuditLog.ts < now - timedelta(days=days), DBAuditLog.tenant_id.in_(ids),
+                          *holds.removable_audit(pairs))
 
 
 async def correct_usage(db) -> None:

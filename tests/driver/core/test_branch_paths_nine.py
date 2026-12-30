@@ -48,15 +48,16 @@ def test_closing_a_controller_twice_does_nothing_the_second_time():
 def test_an_address_grants_the_checksum_lists_it_needs(monkeypatch):
     known = []
     version_ = addresses.Version.__new__(addresses.Version)
-    version_.service = types.SimpleNamespace(know=known.append)
+    version_.service = types.SimpleNamespace(know=lambda digest: known.append(digest) or True)
     version_.ranged = types.SimpleNamespace(stored_index=lambda *a: "index", read=None)
     piece = Piece("p" * 64, 0, 4, "w", "l" * 64)
     entry = FileEntry("m.gguf", 4, "h" * 64, "data", "layered", (piece,), blocks="f" * 64)
-    monkeypatch.setattr(addresses, "read_entry", lambda *a: b"data")
+    version_._known = {}
+    monkeypatch.setattr(addresses, "read_entry", lambda *a: a[-1](0) or b"data")
     assert version_.read(entry) == b"data" and known == ["p" * 64, "l" * 64]
     version_.snapshot = Snapshot("c" * 64, "main", 0.0, {"m.gguf": entry})
-    monkeypatch.setattr(addresses, "open_gguf", lambda snapshot, path, read, stored: stored(entry))
-    assert version_.tensors("m.gguf") == "index" and known[-1] == "f" * 64
+    monkeypatch.setattr(addresses, "open_gguf", lambda snapshot, path, read, stored: types.SimpleNamespace(of=stored(entry)))
+    assert version_.tensors("m.gguf").of == "index" and known[-1] == "f" * 64
 
 
 def test_a_stored_index_of_another_object_is_not_used(tmp_path):

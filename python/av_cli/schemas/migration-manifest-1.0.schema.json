@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/migration-manifest-1.0.schema.json",
+  "title": "Migration manifest (private record), version 1",
+  "description": "Every row of what a migration brought over, each with the random value its shared hash uses. The plain root is the same for the same content in any order.",
+  "type": "object",
+  "required": [
+    "manifest_version",
+    "plain_root",
+    "rows"
+  ],
+  "properties": {
+    "manifest_version": {
+      "const": 1
+    },
+    "plain_root": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rows": {
+      "type": "object",
+      "required": [
+        "files",
+        "revisions",
+        "metadata",
+        "references",
+        "links"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "row",
+              "salt"
+            ],
+            "properties": {
+              "row": {
+                "type": "object"
+              },
+              "salt": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "row",
+              "salt"
+            ],
+            "properties": {
+              "row": {
+                "type": "object"
+              },
+              "salt": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "metadata": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "row",
+              "salt"
+            ],
+            "properties": {
+              "row": {
+                "type": "object"
+              },
+              "salt": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "row",
+              "salt"
+            ],
+            "properties": {
+              "row": {
+                "type": "object"
+              },
+              "salt": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "row",
+              "salt"
+            ],
+            "properties": {
+              "row": {
+                "type": "object"
+              },
+              "salt": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

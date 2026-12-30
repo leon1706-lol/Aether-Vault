@@ -19,7 +19,27 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
+sys.path.insert(0, str(ROOT / "packaging" / "aether-vault-plugin-sdk"))
 from av_cli import editions  # noqa: E402
+
+STORE_DESCRIPTION = "Official and public plugins for Aether-Vault: migration sources, training and workflow plugins."
+TESTED = {"real": "With the real tool or real files", "server": "Against a real local server or emulator",
+          "live": "Against the public service", "recorded": "With recorded answers, not with a live account",
+          "documented": "With files built after the documented format"}
+CATEGORIES = {"source": "Migration source", "destination": "Export", "storage": "Storage", "framework": "Training",
+              "workflow": "Workflow"}
+BADGES = {"admin": "Admin · Verified", "public": "Public"}
+# The groups of the Integrations page. A test fails when a migration source is in none of them.
+SOURCE_GROUPS = (
+    ("Version control", ("git", "dvc", "lakefs", "oxen", "pachyderm", "quilt", "project")),
+    ("Experiments and models", ("mlflow", "wandb", "clearml", "comet", "neptune", "aim", "trackio", "sacred", "guild",
+                                "tensorboard", "huggingface")),
+    ("Model apps", ("ollama", "lmstudio", "comfyui", "downloads")),
+    ("Storage and registries", ("folder", "storage", "oci", "github", "gitlab", "kaggle", "zenodo", "openml",
+                                "croissant", "package")),
+    ("Data and labels", ("delta", "iceberg", "labelstudio", "cvat")),
+    ("Cloud ML platforms", ("sagemaker", "vertex", "azureml", "databricks")),
+)
 
 WEBSITE = ROOT / "website"
 # Shared with the desktop app, so both show the same install commands.
@@ -326,8 +346,10 @@ DRIVER_DESCRIPTION = ("AV Driver: open any version of your Aether Vault data as 
                       "An optional part of AV Lite and AV Main.")
 MAIN_DESCRIPTION = ("AV Main: the registry server, research tools, policies and administration around your Aether Vault "
                     "repositories.")
-INTEGRATIONS_DESCRIPTION = ("Aether Vault with PyTorch Lightning, Transformers, MLflow, containers, Kubernetes, own storage and "
-                            "single sign-on.")
+INTEGRATIONS_DESCRIPTION = ("Migration sources, training plugins, storage, containers and data tools that work with "
+                            "Aether-Vault.")
+MIGRATE_DESCRIPTION = ("Bring files, versions, runs and models from the tools you use now into Aether-Vault, checked file "
+                       "by file.")
 LITE_DESCRIPTION = ("AV Lite: local-first artifact version control for ML. No server, no account, same repository "
                     "format as AV Main.")
 
@@ -416,6 +438,123 @@ def addon_cards() -> str:
                    f'{html.escape(o["note"])}</span></p>' for o in INSTALL["addons"])
 
 
+def source_table() -> str:
+    """Every migration source, from the adapters themselves, so the page cannot differ from the code."""
+    from av_integrations.plugins import builtin
+
+    entries = {e["id"]: e for e in builtin.entries() if e["kind"] == "source"}
+    out = []
+    for group, ids in SOURCE_GROUPS:
+        rows = "".join(
+            f'<tr><th scope=row><a href="store/{i}.html">{_title(entries[i])}</a></th>'
+            f'<td>{inline(entries[i]["description"])}</td>'
+            f'<td>{", ".join(TESTED[t] for t in entries[i]["tested_with"])}</td></tr>' for i in ids)
+        note = ('<p class="muted">Tested with recorded answers, not with a live account.</p>'
+                if group == "Cloud ML platforms" else "")
+        out.append(f'<h3>{group}</h3>{note}<div class="scroll"><table class="bench sources"><thead><tr>'
+                   f'<th scope=col>Source</th><th scope=col>What comes over</th><th scope=col>Tested with</th></tr></thead>'
+                   f'<tbody>{rows}</tbody></table></div>')
+    return "".join(out)
+
+
+def framework_table() -> str:
+    from av_integrations.plugins import builtin
+
+    rows = "".join(f'<tr><th scope=row><a href="store/{e["id"]}.html">{_title(e)}</a></th><td>{inline(e["description"])}</td></tr>'
+                   for e in builtin.entries() if e["kind"] == "framework")
+    return ('<div class="scroll"><table class="bench sources"><thead><tr><th scope=col>Framework</th>'
+            f'<th scope=col>What it does</th></tr></thead><tbody>{rows}</tbody></table></div>')
+
+
+def store_entries(root: Path) -> list[dict]:
+    """AV's own plugins, read from the code, and the public ones listed in `store/`."""
+    from av_integrations.plugins import builtin
+
+    listed: list[dict] = []
+    if (root / "store" / "admin.json").is_file():
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import build_store
+
+        listed, problems = build_store.check(root / "store", {e["id"] for e in builtin.entries()})
+        if problems:
+            raise ValueError("the plugin store has problems: " + "; ".join(problems))
+    return builtin.entries() + [e for e in listed if e["status"] != "blocked"]
+
+
+def _title(entry: dict) -> str:
+    return html.escape(entry.get("title") or entry["name"])
+
+
+def _description(entry: dict) -> str:
+    """AV's own texts may use links and code; another author's words are shown as written."""
+    return inline(entry["description"]) if entry.get("included") else html.escape(entry["description"])
+
+
+def _badge(entry: dict) -> str:
+    return f'<span class="badge {entry["label"]}">{BADGES[entry["label"]]}</span>'
+
+
+def _install(entry: dict) -> str:
+    if entry.get("included"):
+        need = ", needs AV Main" if entry.get("edition") == "main" else ""
+        return f'<span class="muted">Included{need}</span>'
+    return f'<code>av plugin install {html.escape(entry["id"])}</code>'
+
+
+def store_cards(entries: list[dict]) -> str:
+    cards = []
+    for e in sorted(entries, key=lambda e: (e["label"] != "admin", (e.get("title") or e["name"]).lower())):
+        words = f'{e["id"]} {e.get("title", "")} {e["description"]}'.lower()
+        cards.append(
+            f'<article class="plugin" data-label="{e["label"]}" data-kind="{e["kind"]}" data-words="{html.escape(words)}">'
+            f'<h3><a href="store/{e["id"]}.html">{_title(e)}</a></h3>{_badge(e)}<p>{_description(e)}</p>'
+            f'<p class="meta">{CATEGORIES[e["kind"]]} · {html.escape(e["license"])}</p><p class="meta">{_install(e)}</p></article>')
+    return "".join(cards)
+
+
+def store_detail(entry: dict) -> str:
+    """One plugin's page. What comes over is the adapter's own table, so page and behaviour cannot differ."""
+    from av_integrations.adapters import SOURCES
+
+    version = (entry.get("versions") or [{}])[-1]  # newest: an accepted version is appended
+    rows = [("Publisher", html.escape(entry["publisher"])), ("Licence", html.escape(entry["license"])),
+            ("Category", CATEGORIES[entry["kind"]]),
+            ("Edition", "AV Main" if entry.get("edition") == "main" else "AV Lite and AV Main"),
+            ("Version", html.escape(str(version.get("version", "")))),
+            ("Tested", ", ".join(TESTED[t] for t in entry.get("tested_with", []) if t in TESTED))]
+    rows += [(label, html.escape(str(entry[key]))) for key, label in (
+        ("platforms", "Operating systems"), ("source_versions", "Versions of the other tool"), ("needs", "Needs"),
+        ("signature", "Signing")) if entry.get(key)]
+    if entry.get("checked_against"):
+        address, date = entry["checked_against"]
+        rows.append(("Format checked", f'<a href="{html.escape(address)}">official description</a>, {html.escape(date)}'))
+    if version.get("permissions"):
+        rows.append(("Permissions", html.escape("; ".join(
+            f"{key}: {', '.join(map(str, value)) if isinstance(value, list) else value}"
+            for key, value in version["permissions"].items()))))
+    for key, label in (("attested", "Attested by its repository"), ("rebuilt", "Rebuilt from source")):
+        if key in version:
+            rows.append((label, "yes" if version[key] else "no"))
+    if version.get("sdk"):
+        rows.append(("Plugin SDK", html.escape(str(version["sdk"]))))
+    if entry.get("repository"):
+        rows.append(("Source code", f'<a href="{html.escape(entry["repository"])}">repository</a>'))
+    table = "".join(f"<tr><th scope=row>{name}</th><td>{value}</td></tr>" for name, value in rows if value)
+    extra = ""
+    mapping = SOURCES[entry["id"]].MAPPING if entry.get("included") and entry["id"] in SOURCES else ()
+    if mapping:
+        kept = "".join(f"<li>{html.escape(f.source)}" + (f' <span class="muted">({html.escape(f.note)})</span>'
+                                                        if f.note else "") + "</li>"
+                       for f in mapping if f.kind != "not-mapped")
+        left = "".join(f"<li>{html.escape(f.source)}</li>" for f in mapping if f.kind == "not-mapped")
+        extra = f"<h2>What comes over</h2><ul>{kept}</ul>" + (f"<h2>What does not</h2><ul>{left}</ul>" if left else "")
+    note = f'<p class="muted">Deprecated: {html.escape(entry.get("reason", ""))}</p>' if entry.get("status") == "deprecated" else ""
+    return (f'<main><div class="wrap legal" style="padding-top:6rem;padding-bottom:4rem">'
+            f'<p><a href="store.html">Plugin Store</a></p><h1>{_title(entry)}</h1>{_badge(entry)}'
+            f'<p class="lead">{_description(entry)}</p><p>{_install(entry)}</p>{note}'
+            f'<div class="scroll"><table class="bench">{table}</table></div>{extra}</div></main>')
+
+
 def page(template: str, **values: str) -> str:
     out = template
     for key, value in values.items():
@@ -468,8 +607,10 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
             lite_command=copy_button(INSTALL["options"][0]["command"], primary=True),
             main_only=str(len(editions.MAIN_COMMANDS)), **common), LITE_DESCRIPTION),
         "main.html": wrap("main", "AV Main — Aether-Vault", read(templates / "main.html"), MAIN_DESCRIPTION),
-        "integrations.html": wrap("integrations", "Integrations — Aether-Vault", read(templates / "integrations.html"),
-                                  INTEGRATIONS_DESCRIPTION),
+        "integrations.html": wrap("integrations", "Integrations — Aether-Vault", page(
+            read(templates / "integrations.html"), source_table=source_table(), framework_table=framework_table()),
+            INTEGRATIONS_DESCRIPTION),
+        "migrate.html": wrap("migrate", "Migrate — Aether-Vault", read(templates / "migrate.html"), MIGRATE_DESCRIPTION),
         "driver.html": wrap("driver", "AV Driver — Aether-Vault", page(
             read(templates / "driver.html"), driver_table=driver_table(), **common), DRIVER_DESCRIPTION),
         "pricing.html": wrap("pricing", "Pricing — Aether-Vault", page(
@@ -494,7 +635,16 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
                                      f'<main><div class="wrap legal" style="padding-top:6rem;padding-bottom:4rem">{text}</div></main>')
     if live and gaps:
         raise ValueError("cloud_live is on but the legal pages still have gaps: " + ", ".join(sorted(gaps)))
+    plugins = [dict(e, versions=[{"version": version.lstrip("v")}]) if e.get("included") else e for e in store_entries(root)]
+    pages["store.html"] = wrap("store", "Plugin Store — Aether-Vault", page(
+        read(templates / "store.html"), cards=store_cards(plugins), count=str(len(plugins)), **common),
+        STORE_DESCRIPTION).replace("</body>", f'<script src="assets/store.js?v={asset_mark("store.js")}" defer></script>\n</body>')
+    for entry in plugins:
+        below = wrap("store", f'{entry.get("title") or entry["name"]} — Plugin Store', store_detail(entry), STORE_DESCRIPTION)
+        pages[f'store/{entry["id"]}.html'] = re.sub(r'(href|src)="(?!https?:|mailto:|#|data:)', r'\1="../', below)
     out.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(out / "store", ignore_errors=True)
+    (out / "store").mkdir()
     written = []
     for name, content in pages.items():
         (out / name).write_bytes(content.encode("utf-8"))

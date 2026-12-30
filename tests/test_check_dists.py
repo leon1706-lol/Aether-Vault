@@ -24,7 +24,7 @@ def sdists(directory: Path, version: str = "1.0.0") -> None:
 
 
 def good(directory: Path) -> None:
-    wheel(directory, "aether-vault-lite", "1.0.0", ["click", "boto3; extra == 's3'"], {"av_cli/main.py": ""})
+    wheel(directory, "aether-vault-lite", "1.0.0", ["click", "aether-vault-plugin-sdk<2,>=1.0", "boto3; extra == 's3'"], {"av_cli/main.py": ""})
     wheel(directory, "aether-vault", "1.0.0", ["aether-vault-lite==1.0.0", "aether-vault-driver>=1,<2", "fastapi"], {"av_main/__init__.py": ""})
     sdists(directory)
 
@@ -53,7 +53,7 @@ def test_every_inconsistency_is_reported(tmp_path):
 
 
 def driver_wheel(directory: Path, requires=None, files=None, version="1.0.0") -> None:
-    wheel(directory, "aether-vault-driver", version, ["aether-vault-lite>=1.15,<2"] if requires is None else requires,
+    wheel(directory, "aether-vault-driver", version, ["aether-vault-lite>=1.16,<2"] if requires is None else requires,
           {"av_driver/__init__.py": "", "av_driver_core.cp313-win_amd64.pyd": ""} if files is None else files)
 
 
@@ -70,7 +70,7 @@ def test_every_way_the_driver_can_disagree_is_reported(tmp_path):
     driver_wheel(tmp_path, requires=["aether-vault>=1"], files={"av_driver/a.py": "", "av_cli/x.py": "", "av_main/__init__.py": ""})
     sdists(tmp_path)
     found = " | ".join(check_dists.problems(tmp_path))
-    for needle in ("aether-vault does not require aether-vault-driver>=1,<2", "lite requires the driver", "does not require aether-vault-lite>=1.15,<2",
+    for needle in ("aether-vault does not require aether-vault-driver>=1,<2", "lite requires the driver", "does not require aether-vault-lite>=1.16,<2",
                    "requires AV Main; it must depend on AV Lite only", "installs more than av_driver", "shares files", "no sdist starting with aether_vault_driver-"):
         assert needle in found, needle
 
@@ -89,3 +89,14 @@ def test_version_bounds_in_the_order_a_built_wheel_writes_them(tmp_path):
     assert check_dists.problems(tmp_path) == []
     wheel(tmp_path, "aether-vault-lite", "1.0.0", ["aether-vault-driver<2,>=1"], {"av_cli/x.py": ""})
     assert any("lite requires the driver" in p for p in check_dists.problems(tmp_path))
+
+
+def test_the_plugin_sdk_stays_small_and_required(tmp_path, capsys):
+    good(tmp_path)
+    wheel(tmp_path, "aether-vault-plugin-sdk", "1.0.0", [], {"av_plugin_sdk/base.py": ""})
+    assert check_dists.main([str(tmp_path)]) == 0, capsys.readouterr().err
+    wheel(tmp_path, "aether-vault-plugin-sdk", "1.0.0", ["requests"], {"av_plugin_sdk/base.py": "", "av_cli/x.py": ""})
+    wheel(tmp_path, "aether-vault-lite", "1.0.0", ["click"], {"av_cli/main.py": ""})
+    found = "\n".join(check_dists.problems(tmp_path))
+    for needle in ("does not require aether-vault-plugin-sdk>=1.0,<2", "has requirements", "installs more than av_plugin_sdk"):
+        assert needle in found

@@ -9,6 +9,32 @@ from typing import Any
 from av_cli.exceptions import AetherVaultException
 
 
+def require_main(what: str) -> None:
+    """Plugins that commit by themselves belong to AV Main; `av import-*` works in both editions."""
+    from av_cli import editions
+
+    if editions.is_lite():
+        raise AetherVaultException(editions.requirement_message(what))
+
+
+def missing(plugin: str, library: str, extra: str) -> ImportError:
+    return ImportError(f"{plugin} requires {library}. Install it with `pip install aether-vault[{extra}]`.")
+
+
+def numbers(values: Any) -> dict:
+    """The numeric entries of a mapping, as plain floats or ints (tensors and NumPy scalars included)."""
+    out = {}
+    for name, value in dict(values or {}).items():
+        if hasattr(value, "item"):
+            try:
+                value = value.item()
+            except (TypeError, ValueError):
+                continue  # an array of many values is not a metric
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and value == value:
+            out[str(name)] = value
+    return out
+
+
 def resolve_repo_root(start: Path) -> Path:
     """Walks upward from `start` looking for a `.av` directory.
 
@@ -50,6 +76,7 @@ class GpuSaver:
     values are copied; the file is written and committed in the background through `commit_scoped()`."""
 
     def __init__(self, path: str, on_busy: str = "wait", tags: tuple = ()) -> None:
+        require_main("Saving from the graphics card")
         try:
             from av_driver.accel.saving import Saver
         except ImportError as exc:
@@ -85,6 +112,7 @@ def commit_scoped(
     message: str,
     tags: tuple = (),
     metrics: dict | None = None,
+    run_id: str | None = None,
 ) -> str | None:
     """Stages `paths` and commits ONLY them, leaving unrelated staged work alone. Thin
     delegation to `av_cli.core.commit_scoped_paths()` -- see that function's docstring
@@ -92,4 +120,17 @@ def commit_scoped(
     from av_cli.core import commit_scoped_paths
 
     return commit_scoped_paths(repo_root, paths, message, tags=tuple(tags),
-                               metrics=dict(metrics or {}))
+                               metrics=dict(metrics or {}), run_id=run_id)
+
+
+def commit_outputs(paths: Any, message: str, *, repo: str | Path | None = None, tags: tuple = (),
+                   metrics: dict | None = None, run_id: str | None = None) -> str | None:
+    """What a workflow step wrote, as one commit: the step of every workflow plugin."""
+    listed = [str(paths)] if isinstance(paths, (str, Path)) else [str(p) for p in paths]
+    if not listed:
+        return None
+    root = resolve_repo_root(Path(repo) if repo else Path(listed[0]).resolve().parent)
+    listed = [p if Path(p).is_absolute() else str(root / p) for p in listed]
+    done = commit_scoped(root, listed, message, tags=tags, metrics=metrics, run_id=run_id)
+    push_pending(root)
+    return done

@@ -49,14 +49,23 @@ def write_private(path: Path, data: bytes) -> None:
 
 
 def _self_signed(key: ec.EllipticCurvePrivateKey) -> x509.Certificate:
-    """Its own trust anchor: the other side accepts exactly this certificate."""
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, SERVER_NAME)])
+    """Its own trust anchor: the other side accepts exactly this certificate. It has its own name, because TLS looks an
+    anchor up by name: with one name for all, only one of several paired computers got in."""
+    der = key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, f"{SERVER_NAME} {fingerprint_of(der)[:16]}")])
     now = datetime.datetime.now(datetime.timezone.utc)
     return (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
             .serial_number(x509.random_serial_number()).not_valid_before(now - datetime.timedelta(days=1))
             .not_valid_after(now + datetime.timedelta(days=3650))
             .add_extension(x509.SubjectAlternativeName([x509.DNSName(SERVER_NAME)]), critical=False)
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
             .sign(key, hashes.SHA256()))
+
+
+def shared_name(cert: Path) -> bool:
+    """A certificate made before Driver 1.1.0, whose name every computer's had."""
+    subject = x509.load_pem_x509_certificate(cert.read_bytes()).subject
+    return subject.get_attributes_for_oid(NameOID.COMMON_NAME)[0].value == SERVER_NAME
 
 
 def make(folder: Path, authority: tuple[Path, Path] | None = None) -> Identity:

@@ -1,6 +1,7 @@
 """Random submit/cancel sequences never break the engine's limits, and every reader ends with data or an error."""
 from __future__ import annotations
 
+import pytest
 import threading
 import time
 from concurrent.futures import CancelledError
@@ -10,6 +11,8 @@ from hypothesis import strategies as st
 
 from av_driver.io.engine import Engine
 from tests.driver.io.faultsource import FaultySource
+
+pytestmark = pytest.mark.usefixtures("traced")
 
 ops = st.lists(st.tuples(st.sampled_from(["submit", "cancel", "promote"]), st.integers(0, 5), st.integers(0, 3)), min_size=1, max_size=30)
 

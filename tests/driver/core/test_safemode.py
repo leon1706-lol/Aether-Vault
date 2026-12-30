@@ -200,3 +200,24 @@ def test_a_first_beat_the_watchdog_is_in_the_way_of_is_tried_again(monkeypatch):
     beat.beat()
     assert len(started) == 1 and watchdog.read_beat(runtime.beat_path()) == (2, 1)
     beat.end()
+
+
+def test_safe_mode_is_seen_when_its_file_changes_without_reading_it_at_every_call(tmp_path, monkeypatch):
+    from av_driver.core import files, safemode
+
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path))
+    assert safemode.active() is False  # no file yet
+    files.atomic_write_json(safemode.path(), {"version": 1, "safe": False, "crashes": [], "reason": None})
+    reads = []
+    real = safemode._load
+    monkeypatch.setattr(safemode, "_load", lambda: reads.append(1) or real())
+    now = [50.0]
+    monkeypatch.setattr(safemode, "_clock", lambda: now[0])
+    monkeypatch.setattr(safemode, "_seen", None)
+    assert not safemode.active() and not safemode.active() and len(reads) == 1
+    now[0] += safemode.LOOK
+    assert not safemode.active() and len(reads) == 1  # looked at, unchanged, not read
+    files.atomic_write_json(safemode.path(), {"version": 1, "safe": True, "crashes": [], "reason": "test"})
+    assert not safemode.active()  # written by another process: seen at the next look
+    now[0] += safemode.LOOK
+    assert safemode.active() is True

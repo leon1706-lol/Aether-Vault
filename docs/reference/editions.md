@@ -9,6 +9,11 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | Local versioning | Included | Included |
 | Offline use | Included | Included |
 | Basic remote client | Included | Included |
+| Migration from other tools | Included | Included |
+| Plugin Store | Included | Included |
+| Training plugins that commit by themselves | — | Included |
+| Organisation-wide migration | — | Included |
+| Legal hold | — | Included |
 | Registry server | — | Included |
 | Advanced research tools | — | Included |
 | Enterprise administration | — | Included |
@@ -23,6 +28,7 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av auth` | Manage the optional access-token gate ("Protected" mode). |
 | `av billing` | Subscription, users and storage limit. |
 | `av branch` | List branches, create one, `-d NAME` to delete one, or `delete NAME --remote`. |
+| `av bridge` | Git LFS, DVC and MLflow storing in AV: setup, serve, status, remove. |
 | `av capabilities` | Show what can be used here, in four layers: installed software, repository, remote... |
 | `av checkout` | Checkout a branch or a specific commit hash. |
 | `av clone` | Clone an existing project from a registry into a new directory. |
@@ -30,6 +36,7 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av commit` | Record staged changes to the repository with optional tags and metrics. |
 | `av completion` | Print the tab-completion script for SHELL (e.g. |
 | `av config` | Set the LFS threshold in MB, the remote registry URL, the project name and/or object... |
+| `av connection` | Sign-ins to other systems: add, import, list, show, test, remove. |
 | `av daemon` | Manage the optional `av` background daemon (opt-in; off by default). |
 | `av diff` | Compare two commits: `av diff` (HEAD with its parent), `av diff B` (B with its parent),... |
 | `av doctor` | Diagnose common repo and environment problems. |
@@ -42,6 +49,10 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av gc` | Delete unused data. |
 | `av hardware` | What this machine can do, and the performance profile that suits it. |
 | `av help` | Show help for COMMAND (and subcommand), or the command list. |
+| `av import-lightning` | Backfill a pre-existing PyTorch Lightning checkpoint not captured live by the callback. |
+| `av import-mlflow` | Import an existing MLflow run's artifacts and metrics as a new Aether-Vault commit. |
+| `av import-pytorch` | Backfill a pre-existing vanilla PyTorch checkpoint not captured live by... |
+| `av import-transformers` | Backfill a pre-existing HuggingFace Transformers checkpoint directory. |
 | `av init` | Initialize a new Aether-Vault repository in the current directory. |
 | `av list-meta` | Display all registered tag labels and metric keys for this repository. |
 | `av log` | Show local commit history, newest first. |
@@ -50,6 +61,8 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av ls-files` | List tracked files, or only those in one state (same classification as `av status`). |
 | `av ls-tree` | List the files recorded in a commit's tree (branch, tag, HEAD~N or hash), optionally... |
 | `av merge` | Merge another branch or commit into the current branch. |
+| `av migrate` | Bring a project from another tool (`av migrate PATH_OR_URL`), or carry one to a new... |
+| `av plugin` | Plugins: search the store, install, check and write them. |
 | `av pull` | Fetch the current branch from the registry and fast-forward onto it. |
 | `av push` | Retry pushing locally committed but not-yet-synced commits (and tags) to the registry. |
 | `av quiet` | Keep background work and memory use down. |
@@ -100,11 +113,8 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av freeze` | Global per-project kill-switch: freeze to stop all writes except rollback. |
 | `av graph` | Generate or update a markdown vault of code dependencies for Obsidian. |
 | `av handoff` | Generate (or update) a .avh agent handoff snapshot and a Markdown log entry in... |
+| `av hold` | Legal hold: protect a project's data from deletion. |
 | `av idp` | Manage SSO identity providers (OIDC/SAML) on the configured registry. |
-| `av import-lightning` | Backfill a pre-existing PyTorch Lightning checkpoint not captured live by the callback. |
-| `av import-mlflow` | Import an existing MLflow run's artifacts and metrics as a new Aether-Vault commit. |
-| `av import-pytorch` | Backfill a pre-existing vanilla PyTorch checkpoint not captured live by... |
-| `av import-transformers` | Backfill a pre-existing HuggingFace Transformers checkpoint directory. |
 | `av improver` | Versioned improver artifacts (agent code/prompts/tools/policy) + self-edit lifecycle. |
 | `av incident` | `av incident rollback` — freeze, then roll back the active improver in one command. |
 | `av inspect` | List the arrays in TARGET (a file, or REF:path for a committed one) with shapes,... |
@@ -113,7 +123,6 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av lineage` | Causal run graphs: explicit "this change caused that metric delta" links. |
 | `av list-users` | List per-user access tokens (masked, never printed in full). |
 | `av math` | Mathematics research: Lean 4 projects and symbolic equivalence. |
-| `av migrate` | Carry this project to a new machine: export, import, verify. |
 | `av owner` | The owner's tools. |
 | `av page` | A public page and badge for this model: lineage and metrics, no files. |
 | `av physics` | Physics-ML tooling: surrogate validation, conservation/PINN checks, uncertainty scoring. |
@@ -164,6 +173,7 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av driver workload` | `bind`, `bindings`, `issuer`, `profile`, `unbind` |
 | `av fs` | `mount --profile-name` |
 | `av gc` | `(no flag: remote registry garbage collection)` |
+| `av migrate` | `export`, `import`, `org`, `worker` |
 
 ## Installed capabilities
 
@@ -175,6 +185,8 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | Local storage | AV Lite and AV Main |
 | CAS verification | AV Lite and AV Main |
 | Remote client | AV Lite and AV Main |
+| Migration and plugins | AV Lite and AV Main |
+| Organisation migration | AV Main |
 | Registry server | AV Main |
 | Advanced research tools | AV Main |
 | Runs and policies | AV Main |
@@ -232,3 +244,5 @@ What a repository can contain, and which edition uses it. Neither edition delete
 | 27 | `edition_required` | The command needs AV Main |
 | 28 | `driver_required` | AV Driver or one of its parts is missing, off or switched off |
 | 29 | `mount_failed` | A mount could not be made or kept |
+| 30 | `migration_incomplete` | A migration paused or left items failed; it can be resumed |
+| 31 | `plugin_refused` | A plugin was refused: signature, trust, permission or compatibility |

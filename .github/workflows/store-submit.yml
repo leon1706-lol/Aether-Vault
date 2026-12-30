@@ -1,0 +1,145 @@
+name: Plugin submission
+
+# The issue form is untrusted input: it reaches the shell only as an environment variable and is parsed by a script.
+# Plugin code runs in one job only, which has no permission and no secret, inside a container without network.
+on:
+  issues:
+    types: [opened, edited]
+
+permissions: {}
+
+concurrency:
+  group: plugin-submission-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: contains(github.event.issue.labels.*.name, 'plugin-submission')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install what the checks need
+        run: |
+          python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
+          python -m pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e .
+      - name: Read the form and check the package
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          printf '%s' "$ISSUE_BODY" > "$RUNNER_TEMP/body.md"
+          python scripts/store_submit.py --issue "$RUNNER_TEMP/body.md" --work submission
+      - name: Known vulnerabilities
+        run: |
+          python -m venv "$RUNNER_TEMP/audit"
+          "$RUNNER_TEMP/audit/bin/pip" install --require-hashes -r requirements/ci/tools-security.txt
+          (cd submission/wheels && printf '%s\n' *.whl) | awk -F- '{print $1"=="$2}' > "$RUNNER_TEMP/names.txt"
+          "$RUNNER_TEMP/audit/bin/pip-audit" --no-deps --disable-pip -r "$RUNNER_TEMP/names.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: submission
+          path: submission/
+
+  test:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {}
+    outputs:
+      rebuilt: ${{ steps.rebuild.outputs.rebuilt }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: submission
+          path: submission
+      - name: Fetch the plugin's own tests
+        run: |
+          repository=$(jq -r .repository submission/entry.json)
+          version=$(jq -r '.versions[-1].version' submission/entry.json)
+          case "$repository" in https://github.com/*|https://gitlab.com/*|https://codeberg.org/*) ;; *) exit 1 ;; esac
+          git -c protocol.allow=never -c protocol.https.allow=always clone --depth 1 --branch "v$version" -- "$repository" plugin
+          test -d plugin/tests
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          path: av
+          persist-credentials: false
+      - name: Run them without network, watching what the plugin does
+        run: |
+          cat > "$RUNNER_TEMP/Dockerfile" <<'IMAGE'
+          FROM python:3.12-slim
+          COPY requirements/ci /locks
+          COPY packaging/aether-vault-plugin-sdk /sdk
+          RUN pip install --require-hashes -r /locks/build.txt -r /locks/runtime.txt -r /locks/dev.txt \
+              && pip install --no-deps --no-build-isolation /sdk
+          IMAGE
+          docker build -t plugin-test -f "$RUNNER_TEMP/Dockerfile" av
+          docker run --rm --network none --read-only --tmpfs /tmp:exec --user 65534:65534 --cap-drop ALL \
+            --security-opt no-new-privileges --pids-limit 256 --memory 2g \
+            -v "$PWD/submission/wheels:/wheels:ro" -v "$PWD/plugin/tests:/tests:ro" -e HOME=/tmp \
+            -v "$PWD/av/scripts/store_watch.py:/watch.py:ro" -v "$PWD/submission/entry.json:/entry.json:ro" \
+            -e PYTHONDONTWRITEBYTECODE=1 plugin-test \
+            sh -c 'python -m venv --system-site-packages /tmp/v && /tmp/v/bin/pip install --no-index --no-deps /wheels/*.whl \
+                   && /tmp/v/bin/python -I /watch.py --watch /tmp/v/lib --entry /entry.json /tests \
+                        -q -p no:cacheprovider --rootdir /tests'
+
+      - name: Build the package again from its source and compare
+        id: rebuild
+        continue-on-error: true  # "no" is a result, not a failure
+        run: |
+          # The build runs the plugin's code: same container limits as its tests, and only the exit code is read.
+          wheel=$(jq -r '.versions[-1].files[0].name' submission/entry.json)  # the plugin's own wheel is listed first
+          if docker run --rm --network none --read-only --tmpfs /tmp:exec --user 65534:65534 --cap-drop ALL \
+               --security-opt no-new-privileges --pids-limit 256 --memory 2g -e HOME=/tmp \
+               -v "$PWD/submission/wheels:/wheels:ro" -v "$PWD/plugin:/plugin:ro" -v "$PWD/av/scripts/store_rebuild.py:/rebuild.py:ro" \
+               plugin-test sh -c "cp -r /plugin /tmp/src && python -m pip wheel --no-deps --no-build-isolation -w /tmp/out /tmp/src \
+                                  && python -I /rebuild.py /wheels/$wheel /tmp/out/*.whl"
+          then echo "rebuilt=true" >> "$GITHUB_OUTPUT"
+          else echo "rebuilt=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  post:
+    needs: [check, test]
+    if: always() && needs.check.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+      CHECKED: ${{ needs.check.result }}
+      TESTED: ${{ needs.test.result }}
+      REBUILT: ${{ needs.test.outputs.rebuilt }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true  # a failed check may have uploaded nothing
+        with:
+          name: submission
+          path: submission
+      - name: Post the result and the finished entry
+        run: |
+          # shellcheck disable=SC2016  # the backticks are Markdown, meant literally
+          {
+            cat submission/report.md 2>/dev/null || echo "The automatic checks did not finish."
+            printf '\nChecks: %s. The plugin tests without network: %s.\n' "$CHECKED" "$TESTED"
+            if [ "$CHECKED" = success ] && [ "$TESTED" = success ]; then
+              id=$(jq -r .id submission/entry.json)
+              rebuilt=false; [ "$REBUILT" = true ] && rebuilt=true
+              jq ".versions[-1].rebuilt = $rebuilt" submission/entry.json > entry.json
+              mv entry.json submission/entry.json
+              printf '\nRebuilt from source: %s.\n' "$rebuilt"
+              printf '\nTo list it, a maintainer commits this as `store/plugins/%s.json`:\n\n````json\n' "$id"
+              cat submission/entry.json
+              printf '````\n'
+            fi
+          } > comment.md
+          gh issue comment "$NUMBER" --body-file comment.md

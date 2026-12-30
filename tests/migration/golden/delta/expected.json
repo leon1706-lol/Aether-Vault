@@ -1,0 +1,31 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 4,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "platform": "delta",
+ "refs": {
+  "heads/main": [
+   {
+    "files": {
+     "_delta_log/00000000000000000000.json": "65c2d5fe2ef412662ce86cf6c185634db58bfc60b9d75a3a2fbf17137167b6e4",
+     "_delta_log/00000000000000000001.json": "519ff662b0098d540692bc74e3952ef10b9d7eab39116a87b48f83ee939efac7",
+     "p1.parquet": "c317cef3985f561e328fa91359b5b30ba0b2651fe5c73d7e4e2fb1bd3aa9db56"
+    },
+    "message": "Table version 1: OVERWRITE"
+   },
+   {
+    "files": {
+     "_delta_log/00000000000000000000.json": "65c2d5fe2ef412662ce86cf6c185634db58bfc60b9d75a3a2fbf17137167b6e4",
+     "p0.parquet": "b9f5f5b99acec3f75c23a4dfd4118105902523f9ecfacb4c24b895c7299fb9fc"
+    },
+    "message": "Table version 0: WRITE"
+   }
+  ]
+ },
+ "state": "finalised"
+}

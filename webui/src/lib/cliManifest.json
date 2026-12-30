@@ -728,7 +728,11 @@
       "metric_change",
       "budget",
       "storage",
-      "weekly_report"
+      "weekly_report",
+      "migration_approval",
+      "migration_finished",
+      "migration_failed",
+      "sync_conflict"
      ]
     },
     {
@@ -2300,6 +2304,115 @@
   },
   {
    "path": [
+    "bridge",
+    "lfs-agent"
+   ],
+   "help": "Run by git-lfs, not by hand.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "bridge",
+    "remove"
+   ],
+   "help": "Put the tool's settings back.",
+   "params": [
+    {
+     "name": "tool",
+     "kind": "argument",
+     "type": "choice",
+     "required": true,
+     "multiple": false,
+     "choices": [
+      "dvc",
+      "git-lfs",
+      "mlflow"
+     ]
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "bridge",
+    "serve"
+   ],
+   "help": "The local server DVC pushes to and pulls from.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "bridge",
+    "setup"
+   ],
+   "help": "Store the files of TOOL in AV.",
+   "params": [
+    {
+     "name": "tool",
+     "kind": "argument",
+     "type": "choice",
+     "required": true,
+     "multiple": false,
+     "choices": [
+      "dvc",
+      "git-lfs",
+      "mlflow"
+     ]
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "AV repository that keeps the files (default: this project)."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Do not ask."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "bridge",
+    "status"
+   ],
+   "help": "What this project's tools store in AV.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
     "budget",
     "attach"
    ],
@@ -3324,6 +3437,207 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "connection",
+    "add"
+   ],
+   "help": "Store a connection under NAME.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "kind",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--kind",
+     "help": "What it connects to, such as s3, mlflow, huggingface or github."
+    },
+    {
+     "name": "url",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--url",
+     "help": "Address of the service, when it is not the usual one."
+    },
+    {
+     "name": "reference",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--secret-ref",
+     "help": "Where the secret is: env:NAME, file:PATH or command:PROGRAM ARGS."
+    },
+    {
+     "name": "secret_stdin",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--secret-stdin",
+     "help": "Read the secret from the first line of standard input."
+    },
+    {
+     "name": "no_secret",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--no-secret",
+     "help": "The service needs no sign-in, or uses the one of its own tool."
+    },
+    {
+     "name": "options",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--option",
+     "help": "Further setting, such as region=eu-central-1."
+    },
+    {
+     "name": "allow_private",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--allow-private",
+     "help": "The address is inside your own network."
+    },
+    {
+     "name": "replace",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--replace",
+     "help": "Change a connection that already exists."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "connection",
+    "import"
+   ],
+   "help": "Use a sign-in another tool already keeps on this PC.",
+   "params": [
+    {
+     "name": "wanted",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--use-login",
+     "help": "Take this sign-in without being asked."
+    },
+    {
+     "name": "only_list",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--list",
+     "help": "Only say which sign-ins are there."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "connection",
+    "list"
+   ],
+   "help": "Every connection, without secrets.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "connection",
+    "remove"
+   ],
+   "help": "Forget a connection.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "connection",
+    "show"
+   ],
+   "help": "One connection, without its secret.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "connection",
+    "test"
+   ],
+   "help": "Can the secret be read, is the address allowed, does it answer? The sign-in itself is checked at first use.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
    "exempt": null,
    "edition": "lite"
   },
@@ -5188,7 +5502,7 @@
      "multiple": false
     }
    ],
-   "destructive": false,
+   "destructive": true,
    "bridge": true,
    "section": "Operations",
    "exempt": null,
@@ -5635,7 +5949,7 @@
      "multiple": false
     }
    ],
-   "destructive": false,
+   "destructive": true,
    "bridge": true,
    "section": "Operations",
    "exempt": null,
@@ -7389,6 +7703,15 @@
      "multiple": false,
      "flag": "--allow-open",
      "help": "Commit although files are open in the mount."
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "For a mount of a registry's project: the repository that takes the commit (a clone of it, or an empty folder)."
     }
    ],
    "destructive": false,
@@ -7537,7 +7860,7 @@
      "required": false,
      "multiple": false,
      "flag": "--source",
-     "help": "Mount data that is not in a repository (s3://, az://, gs://, https://, or a folder)."
+     "help": "Mount data that is not in a repository (s3://, az://, gs://, https://, hf://, lakefs://, oci://, ollama:// or a folder)."
     },
     {
      "name": "allow_private",
@@ -8417,6 +8740,110 @@
   },
   {
    "path": [
+    "hold",
+    "list"
+   ],
+   "help": "The holds of this workspace.",
+   "params": [
+    {
+     "name": "released",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--released",
+     "help": "Released holds too."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Cloud and billing",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "hold",
+    "release"
+   ],
+   "help": "Release the hold on PROJECT.",
+   "params": [
+    {
+     "name": "project",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "reason",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--reason",
+     "help": "Why the hold ends. Recorded in the audit log."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Cloud and billing",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "hold",
+    "set"
+   ],
+   "help": "Hold PROJECT (name or id).",
+   "params": [
+    {
+     "name": "project",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "reason",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--reason",
+     "help": "Why the data is held. Recorded in the audit log."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Cloud and billing",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "hold",
+    "show"
+   ],
+   "help": "The hold history of PROJECT.",
+   "params": [
+    {
+     "name": "project",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Cloud and billing",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
     "idp",
     "add"
    ],
@@ -8660,7 +9087,7 @@
    "bridge": true,
    "section": "Research",
    "exempt": null,
-   "edition": "main"
+   "edition": "lite"
   },
   {
    "path": [
@@ -8698,7 +9125,7 @@
    "bridge": true,
    "section": "Research",
    "exempt": null,
-   "edition": "main"
+   "edition": "lite"
   },
   {
    "path": [
@@ -8727,7 +9154,7 @@
    "bridge": true,
    "section": "Research",
    "exempt": null,
-   "edition": "main"
+   "edition": "lite"
   },
   {
    "path": [
@@ -8756,7 +9183,7 @@
    "bridge": true,
    "section": "Research",
    "exempt": null,
-   "edition": "main"
+   "edition": "lite"
   },
   {
    "path": [
@@ -10134,6 +10561,228 @@
   {
    "path": [
     "migrate",
+    "cancel"
+   ],
+   "help": "Give up an unfinished migration and remove what it added.",
+   "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder (default: here)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "certificate",
+    "export"
+   ],
+   "help": "Write a certificate to TARGET for sharing.",
+   "params": [
+    {
+     "name": "what",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "path",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "hide_names",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--hide-names",
+     "help": "Leave out paths, people and addresses; it still verifies."
+    },
+    {
+     "name": "as_page",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--html",
+     "help": "Write a readable page instead of the certificate."
+    },
+    {
+     "name": "overwrite",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--overwrite",
+     "help": "Replace TARGET when it exists."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "certificate",
+    "show"
+   ],
+   "help": "Show a certificate's result, numbers, exceptions and signer.",
+   "params": [
+    {
+     "name": "what",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "certificate",
+    "verify"
+   ],
+   "help": "Check that a certificate is unchanged and signed (exit code 26 when not).",
+   "params": [
+    {
+     "name": "what",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "key",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--key",
+     "help": "Fingerprint the signer must have."
+    },
+    {
+     "name": "in_repo",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "Also check that this repository still holds what it lists."
+    },
+    {
+     "name": "with_source",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--against-source",
+     "help": "Also read the source again and say whether it still matches (needs the migration in this repository)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "cutover"
+   ],
+   "help": "One last sync and check, then stop reading the source.",
+   "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "on_secret",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--on-secret",
+     "help": "What to do with a password or key in what is new; remembered for later rounds.",
+     "choices": [
+      "exclude",
+      "redact",
+      "import"
+     ]
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder (default: here)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "discover"
+   ],
+   "help": "Which tools' data is in PATH and the folders right below it.",
+   "params": [
+    {
+     "name": "path",
+     "kind": "argument",
+     "type": "path",
+     "required": false,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
     "export"
    ],
    "help": "Copy everything git does not carry (ignored state, user config, Claude memory) plus a git bundle, with a sha256 manifest.",
@@ -10211,6 +10860,556 @@
   {
    "path": [
     "migrate",
+    "from"
+   ],
+   "help": "Import from a named source: av migrate from mlflow ./mlruns",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "location",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "package_file",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--package",
+     "help": "Write a signed offline package instead of importing; bring it in with `av migrate from package FILE`."
+    },
+    {
+     "name": "encrypt",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--encrypt",
+     "help": "Encrypt the package with the passphrase in $AV_BACKUP_PASSPHRASE."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--snapshot",
+     "help": "Only the newest of every branch and tag."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--history",
+     "help": "Everything (the default)."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--reference",
+     "help": "Copy nothing; note where each file is."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--hybrid",
+     "help": "Copy the newest, reference older history."
+    },
+    {
+     "name": "select",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--select",
+     "help": "Take only names that match (repeatable)."
+    },
+    {
+     "name": "since",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--since",
+     "help": "Only what is newer than this time (ISO 8601)."
+    },
+    {
+     "name": "verify",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--verify",
+     "help": "",
+     "choices": [
+      "full",
+      "sample",
+      "none"
+     ]
+    },
+    {
+     "name": "connection",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--connection",
+     "help": "One of your `av connection` entries, for signing in."
+    },
+    {
+     "name": "rename",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--rename",
+     "help": "Give a branch or tag another name here (repeatable)."
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder to import into."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Approve the plan without asking."
+    },
+    {
+     "name": "dry_run",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--dry-run",
+     "help": "Show the plan and stop."
+    },
+    {
+     "name": "on_secret",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--on-secret",
+     "help": "What to do with files that hold a password or key. Without it the run stops and asks.",
+     "choices": [
+      "exclude",
+      "redact",
+      "import"
+     ]
+    },
+    {
+     "name": "if_source_changed",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--if-source-changed",
+     "help": "The source moved after the plan: stop, keep to the planned revisions, or take the newer too.",
+     "choices": [
+      "stop",
+      "pin",
+      "include"
+     ]
+    },
+    {
+     "name": "accept_failed",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--accept-failed",
+     "help": "Finish although these paths failed (patterns)."
+    },
+    {
+     "name": "workers",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--workers",
+     "help": ""
+    },
+    {
+     "name": "rate",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--limit-rate",
+     "help": "Bytes a second; 0 is unlimited."
+    },
+    {
+     "name": "push_after",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--push",
+     "help": "Send the result to the registry when it is done."
+    },
+    {
+     "name": "show_progress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--progress",
+     "help": "With --output json: one JSON line per step."
+    },
+    {
+     "name": "preview",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--preview",
+     "help": "Stop before any branch is moved and mount the result read-only here (AV Driver)."
+    },
+    {
+     "name": "isolate",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--isolate",
+     "help": "Run plugins from others in a container (no access to local folders).",
+     "choices": [
+      "docker"
+     ]
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "guided"
+   ],
+   "help": "Recognise each LOCATION, show the plan, ask, and import it (`av migrate PATH_OR_URL ...`).",
+   "params": [
+    {
+     "name": "locations",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": true
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--snapshot",
+     "help": "Only the newest of every branch and tag."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--history",
+     "help": "Everything (the default)."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--reference",
+     "help": "Copy nothing; note where each file is."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--hybrid",
+     "help": "Copy the newest, reference older history."
+    },
+    {
+     "name": "select",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--select",
+     "help": "Take only names that match (repeatable)."
+    },
+    {
+     "name": "since",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--since",
+     "help": "Only what is newer than this time (ISO 8601)."
+    },
+    {
+     "name": "verify",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--verify",
+     "help": "",
+     "choices": [
+      "full",
+      "sample",
+      "none"
+     ]
+    },
+    {
+     "name": "connection",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--connection",
+     "help": "One of your `av connection` entries, for signing in."
+    },
+    {
+     "name": "rename",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--rename",
+     "help": "Give a branch or tag another name here (repeatable)."
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder to import into."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Approve the plan without asking."
+    },
+    {
+     "name": "dry_run",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--dry-run",
+     "help": "Show the plan and stop."
+    },
+    {
+     "name": "on_secret",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--on-secret",
+     "help": "What to do with files that hold a password or key. Without it the run stops and asks.",
+     "choices": [
+      "exclude",
+      "redact",
+      "import"
+     ]
+    },
+    {
+     "name": "if_source_changed",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--if-source-changed",
+     "help": "The source moved after the plan: stop, keep to the planned revisions, or take the newer too.",
+     "choices": [
+      "stop",
+      "pin",
+      "include"
+     ]
+    },
+    {
+     "name": "accept_failed",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--accept-failed",
+     "help": "Finish although these paths failed (patterns)."
+    },
+    {
+     "name": "workers",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--workers",
+     "help": ""
+    },
+    {
+     "name": "rate",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--limit-rate",
+     "help": "Bytes a second; 0 is unlimited."
+    },
+    {
+     "name": "push_after",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--push",
+     "help": "Send the result to the registry when it is done."
+    },
+    {
+     "name": "show_progress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--progress",
+     "help": "With --output json: one JSON line per step."
+    },
+    {
+     "name": "preview",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--preview",
+     "help": "Stop before any branch is moved and mount the result read-only here (AV Driver)."
+    },
+    {
+     "name": "isolate",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--isolate",
+     "help": "Run plugins from others in a container (no access to local folders).",
+     "choices": [
+      "docker"
+     ]
+    },
+    {
+     "name": "views",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--views",
+     "help": "With --dry-run and --output json: what `plan show` can tell, too."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "history"
+   ],
+   "help": "Every migration of this repository; with an ID, every round of its syncs.",
+   "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder (default: here)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "hydrate"
+   ],
+   "help": "Fetch the files that were only referenced (all, or those below PATH) into the working tree.",
+   "params": [
+    {
+     "name": "path",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder (default: here)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
     "import"
    ],
    "help": "Verify every file's sha256, then place repo files, user config and Claude memory (remapped to this path).",
@@ -10270,18 +11469,1719 @@
   {
    "path": [
     "migrate",
+    "inspect"
+   ],
+   "help": "Branches, files, sizes and warnings of a source.",
+   "params": [
+    {
+     "name": "location",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "name",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--from",
+     "help": "Name the source instead of recognising it."
+    },
+    {
+     "name": "connection",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--connection",
+     "help": ""
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "approve"
+   ],
+   "help": "Approve a job's plan.",
+   "params": [
+    {
+     "name": "job_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "plan_hash",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--plan-hash",
+     "help": "Approve only if the plan is still this one."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Do not ask."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "assign"
+   ],
+   "help": "Give a job to OWNER.",
+   "params": [
+    {
+     "name": "job_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "owner",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "batch",
+    "create"
+   ],
+   "help": "Make a batch.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "window",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--window",
+     "help": "Run only between these times, HH:MM-HH:MM in UTC."
+    },
+    {
+     "name": "parallel",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--parallel",
+     "help": "Jobs of this batch at once (default 2)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "batch",
+    "list"
+   ],
+   "help": "Every batch with its job counts.",
+   "params": [],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "batch",
+    "show"
+   ],
+   "help": "One batch: its window, limit and jobs.",
+   "params": [
+    {
+     "name": "batch_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "cancel"
+   ],
+   "help": "Stop a job for good.",
+   "params": [
+    {
+     "name": "job_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "certificates"
+   ],
+   "help": "The certificates of this organisation's migrations, or one of them.",
+   "params": [
+    {
+     "name": "certificate_id",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "target",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--output",
+     "help": "Write that certificate to a file, to check it with `av migrate certificate verify`."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "connection",
+    "list"
+   ],
+   "help": "The registry's connections, without secrets.",
+   "params": [],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "connection",
+    "remove"
+   ],
+   "help": "Delete a shared connection.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "connection",
+    "share"
+   ],
+   "help": "Copy one of your `av connection` entries, with its secret, to the registry.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "parallel",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--parallel",
+     "help": "Jobs that may use it at once (default: no limit)."
+    },
+    {
+     "name": "workers",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--workers",
+     "help": "Files copied at once by a job (default 4)."
+    },
+    {
+     "name": "rate",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--limit-rate",
+     "help": "Bytes a second for one job (default: no limit)."
+    },
+    {
+     "name": "per_second",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--requests-per-second",
+     "help": "Requests to the source."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "discover"
+   ],
+   "help": "List what an organisation holds: github:ORG, gitlab:GROUP, huggingface:AUTHOR, wandb:ENTITY, clearml:, mlflow+https://SERVER or a bucket.",
+   "params": [
+    {
+     "name": "address",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "connection_name",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--connection",
+     "help": "One of your `av connection` entries."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "dry-run"
+   ],
+   "help": "Every open job in the order it would run, with size, time, users, region and what the rules say.",
+   "params": [],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "job",
+    "add"
+   ],
+   "help": "Add a job; it waits for approval.",
+   "params": [
+    {
+     "name": "batch_id",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--batch",
+     "help": ""
+    },
+    {
+     "name": "source",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--source",
+     "help": "Address of what is moved."
+    },
+    {
+     "name": "target",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--target",
+     "help": "Project id it goes to."
+    },
+    {
+     "name": "connection_name",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--connection",
+     "help": "A shared connection."
+    },
+    {
+     "name": "plan_file",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--plan",
+     "help": "The migration plan (JSON)."
+    },
+    {
+     "name": "repeat",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--repeat",
+     "help": "Run again every N minutes (continuous sync)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "job",
+    "list"
+   ],
+   "help": "Jobs, oldest first.",
+   "params": [
+    {
+     "name": "batch_id",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--batch",
+     "help": ""
+    },
+    {
+     "name": "state",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--state",
+     "help": ""
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "job",
+    "show"
+   ],
+   "help": "One job with its history.",
+   "params": [
+    {
+     "name": "job_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "permissions",
+    "apply"
+   ],
+   "help": "Grant the suggested roles on the target project.",
+   "params": [
+    {
+     "name": "job_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "only",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--only",
+     "help": "One user of the old system."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Do not ask."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "permissions",
+    "show"
+   ],
+   "help": "The suggested role per user.",
+   "params": [
+    {
+     "name": "job_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "reject"
+   ],
+   "help": "Refuse a job that waits for approval.",
+   "params": [
+    {
+     "name": "job_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "report"
+   ],
+   "help": "What a job's last run reported.",
+   "params": [
+    {
+     "name": "job_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "retry"
+   ],
+   "help": "Run a failed job again.",
+   "params": [
+    {
+     "name": "job_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "schedule"
+   ],
+   "help": "Change when a batch runs.",
+   "params": [
+    {
+     "name": "batch_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "window",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--window",
+     "help": "HH:MM-HH:MM in UTC; without it the batch may run at any time."
+    },
+    {
+     "name": "parallel",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--parallel",
+     "help": ""
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "summary"
+   ],
+   "help": "Progress, data moved and reused, verification, failures and what still depends on the old system.",
+   "params": [
+    {
+     "name": "batch_id",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--batch",
+     "help": "Only this batch."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "users",
+    "list"
+   ],
+   "help": "The confirmed matches.",
+   "params": [],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "org",
+    "users",
+    "map"
+   ],
+   "help": "SOURCE's user FOREIGN_USER is the AV user USERNAME.",
+   "params": [
+    {
+     "name": "source",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "foreign_user",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "username",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "migrate",
+    "pause"
+   ],
+   "help": "Ask a running migration to stop after the revision it is copying.",
+   "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder (default: here)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "plan",
+    "make"
+   ],
+   "help": "",
+   "params": [
+    {
+     "name": "location",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "name",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--from",
+     "help": "Name the source instead of recognising it."
+    },
+    {
+     "name": "out",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--out",
+     "help": "Write the plan to this file."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--snapshot",
+     "help": "Only the newest of every branch and tag."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--history",
+     "help": "Everything (the default)."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--reference",
+     "help": "Copy nothing; note where each file is."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--hybrid",
+     "help": "Copy the newest, reference older history."
+    },
+    {
+     "name": "select",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--select",
+     "help": "Take only names that match (repeatable)."
+    },
+    {
+     "name": "since",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--since",
+     "help": "Only what is newer than this time (ISO 8601)."
+    },
+    {
+     "name": "verify",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--verify",
+     "help": "",
+     "choices": [
+      "full",
+      "sample",
+      "none"
+     ]
+    },
+    {
+     "name": "connection",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--connection",
+     "help": "One of your `av connection` entries, for signing in."
+    },
+    {
+     "name": "rename",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--rename",
+     "help": "Give a branch or tag another name here (repeatable)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "plan",
+    "show"
+   ],
+   "help": "Show a plan.",
+   "params": [
+    {
+     "name": "what",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": ""
+    },
+    {
+     "name": "views",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": true,
+     "flag": "--tree",
+     "help": "The folders each branch and tag will hold."
+    },
+    {
+     "name": "views",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": true,
+     "flag": "--graph",
+     "help": "The history, and what the project holds and needs, as Mermaid graphs."
+    },
+    {
+     "name": "views",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": true,
+     "flag": "--conflicts",
+     "help": "Names that cannot arrive as they are."
+    },
+    {
+     "name": "views",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": true,
+     "flag": "--impact",
+     "help": "Files that still name the old tool."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "plan",
+    "validate"
+   ],
+   "help": "Check that a plan file is complete and was not edited.",
+   "params": [
+    {
+     "name": "file",
+     "kind": "argument",
+     "type": "path",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "report"
+   ],
+   "help": "The report of a migration.",
+   "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "form",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--format",
+     "help": "",
+     "choices": [
+      "md",
+      "json",
+      "html"
+     ]
+    },
+    {
+     "name": "path",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--explain",
+     "help": "Why this file was copied, changed, left out or referenced."
+    },
+    {
+     "name": "side_by_side",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compare",
+     "help": "The source and the result side by side."
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder (default: here)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "resume"
+   ],
+   "help": "Continue a paused or incomplete migration.",
+   "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder to import into."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Approve the plan without asking."
+    },
+    {
+     "name": "dry_run",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--dry-run",
+     "help": "Show the plan and stop."
+    },
+    {
+     "name": "on_secret",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--on-secret",
+     "help": "What to do with files that hold a password or key. Without it the run stops and asks.",
+     "choices": [
+      "exclude",
+      "redact",
+      "import"
+     ]
+    },
+    {
+     "name": "if_source_changed",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--if-source-changed",
+     "help": "The source moved after the plan: stop, keep to the planned revisions, or take the newer too.",
+     "choices": [
+      "stop",
+      "pin",
+      "include"
+     ]
+    },
+    {
+     "name": "accept_failed",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--accept-failed",
+     "help": "Finish although these paths failed (patterns)."
+    },
+    {
+     "name": "workers",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--workers",
+     "help": ""
+    },
+    {
+     "name": "rate",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--limit-rate",
+     "help": "Bytes a second; 0 is unlimited."
+    },
+    {
+     "name": "push_after",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--push",
+     "help": "Send the result to the registry when it is done."
+    },
+    {
+     "name": "show_progress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--progress",
+     "help": "With --output json: one JSON line per step."
+    },
+    {
+     "name": "preview",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--preview",
+     "help": "Stop before any branch is moved and mount the result read-only here (AV Driver)."
+    },
+    {
+     "name": "isolate",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--isolate",
+     "help": "Run plugins from others in a container (no access to local folders).",
+     "choices": [
+      "docker"
+     ]
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "rollback"
+   ],
+   "help": "Take a finished migration back: branches and tags return, its commits are removed.",
+   "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": ""
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder (default: here)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "run"
+   ],
+   "help": "Run a plan file, or continue a migration.",
+   "params": [
+    {
+     "name": "what",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder to import into."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Approve the plan without asking."
+    },
+    {
+     "name": "dry_run",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--dry-run",
+     "help": "Show the plan and stop."
+    },
+    {
+     "name": "on_secret",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--on-secret",
+     "help": "What to do with files that hold a password or key. Without it the run stops and asks.",
+     "choices": [
+      "exclude",
+      "redact",
+      "import"
+     ]
+    },
+    {
+     "name": "if_source_changed",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--if-source-changed",
+     "help": "The source moved after the plan: stop, keep to the planned revisions, or take the newer too.",
+     "choices": [
+      "stop",
+      "pin",
+      "include"
+     ]
+    },
+    {
+     "name": "accept_failed",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--accept-failed",
+     "help": "Finish although these paths failed (patterns)."
+    },
+    {
+     "name": "workers",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--workers",
+     "help": ""
+    },
+    {
+     "name": "rate",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--limit-rate",
+     "help": "Bytes a second; 0 is unlimited."
+    },
+    {
+     "name": "push_after",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--push",
+     "help": "Send the result to the registry when it is done."
+    },
+    {
+     "name": "show_progress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--progress",
+     "help": "With --output json: one JSON line per step."
+    },
+    {
+     "name": "preview",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--preview",
+     "help": "Stop before any branch is moved and mount the result read-only here (AV Driver)."
+    },
+    {
+     "name": "isolate",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--isolate",
+     "help": "Run plugins from others in a container (no access to local folders).",
+     "choices": [
+      "docker"
+     ]
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "scan"
+   ],
+   "help": "Everything on this computer that could move: each tool's usual place, and FOLDERS.",
+   "params": [
+    {
+     "name": "folders",
+     "kind": "argument",
+     "type": "path",
+     "required": false,
+     "multiple": true
+    },
+    {
+     "name": "only",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--only",
+     "help": "Look only in the folders named, not in the tools' usual places."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "sources"
+   ],
+   "help": "Every source `av migrate` can read.",
+   "params": [],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "status"
+   ],
+   "help": "Where the migrations of this repository stand.",
+   "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder (default: here)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "suggest"
+   ],
+   "help": "Write av-setup.patch: what a moved project's scripts, CI and workflow files need.",
+   "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder."
+    },
+    {
+     "name": "apply_it",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--apply",
+     "help": "Make the changes, as one commit."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "With --apply: do not ask."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "sync"
+   ],
+   "help": "Fetch what is new in the source of a finished migration.",
+   "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "two_way",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--two-way",
+     "help": "Also send what is new here back (Git, Hugging Face, buckets)."
+    },
+    {
+     "name": "conflicts",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--conflicts",
+     "help": "Changed on both sides: keep the other side on a branch, take the source's, take ours, or only say so.",
+     "choices": [
+      "branch",
+      "source",
+      "av",
+      "ask"
+     ]
+    },
+    {
+     "name": "on_secret",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--on-secret",
+     "help": "What to do with a password or key in what is new; remembered for later rounds.",
+     "choices": [
+      "exclude",
+      "redact",
+      "import"
+     ]
+    },
+    {
+     "name": "watch",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--watch",
+     "help": "Do it again every N minutes until stopped."
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--into",
+     "help": "Project folder (default: here)."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "to"
+   ],
+   "help": "Write this repository out again, for another tool.",
+   "params": [
+    {
+     "name": "kind",
+     "kind": "argument",
+     "type": "choice",
+     "required": true,
+     "multiple": false,
+     "choices": [
+      "git",
+      "dvc",
+      "filesystem",
+      "s3",
+      "azure",
+      "gcs",
+      "huggingface",
+      "mlflow",
+      "oci"
+     ]
+    },
+    {
+     "name": "dest",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": "The version or history to write (not for git and dvc)."
+    },
+    {
+     "name": "overwrite",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--overwrite",
+     "help": "Write into a destination that already holds something."
+    },
+    {
+     "name": "dry_run",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--dry-run",
+     "help": "Only say what would be written and what cannot be carried over."
+    },
+    {
+     "name": "connection",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--connection",
+     "help": "One of your `av connection` entries, for signing in."
+    },
+    {
+     "name": "experiment",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--experiment",
+     "help": "MLflow experiment name. [default: the folder's name]"
+    },
+    {
+     "name": "allow_private",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--allow-private",
+     "help": "Allow a destination on this computer or a private network."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
     "verify"
    ],
-   "help": "Re-hash every placed file (repo, user config, Claude memory) against the manifest.",
+   "help": "Check a finished migration again (MIGRATION_ID), or the files of a new-machine transfer (--manifest).",
    "params": [
+    {
+     "name": "migration_id",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "against_source",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--against-source",
+     "help": "Also check that the source would give the same plan today."
+    },
+    {
+     "name": "references",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--references",
+     "help": "Ask the old place for every file that was only referenced."
+    },
     {
      "name": "manifest",
      "kind": "option",
      "type": "path",
-     "required": true,
+     "required": false,
      "multiple": false,
      "flag": "--manifest",
-     "help": ""
+     "help": "Check a new-machine transfer instead."
     },
     {
      "name": "repo",
@@ -10300,6 +13200,65 @@
      "multiple": false,
      "flag": "--home",
      "help": ""
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Research",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "migrate",
+    "worker"
+   ],
+   "help": "Run the registry's migration jobs on this computer.",
+   "params": [
+    {
+     "name": "server",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--server",
+     "help": "The registry to take jobs from."
+    },
+    {
+     "name": "work",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--work",
+     "help": "Folder for the projects being moved."
+    },
+    {
+     "name": "worker_name",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--name",
+     "help": "Name of this worker (default: this computer's)."
+    },
+    {
+     "name": "once",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--once",
+     "help": "Stop when there is no job left."
+    },
+    {
+     "name": "region",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--region",
+     "help": "Where this computer is, for company region rules."
     }
    ],
    "destructive": true,
@@ -11392,6 +14351,395 @@
   },
   {
    "path": [
+    "plugin",
+    "disable"
+   ],
+   "help": "Switch a plugin off and keep its files.",
+   "params": [
+    {
+     "name": "plugin_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "docs"
+   ],
+   "help": "Write the plugin's README.md from its manifest.",
+   "params": [
+    {
+     "name": "folder",
+     "kind": "argument",
+     "type": "path",
+     "required": false,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "doctor"
+   ],
+   "help": "The store, the installed plugins and what is wrong with them.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "enable"
+   ],
+   "help": "Switch a disabled plugin on again.",
+   "params": [
+    {
+     "name": "plugin_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "info"
+   ],
+   "help": "Everything the store says about one plugin, and what is installed.",
+   "params": [
+    {
+     "name": "plugin_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "offline",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--offline",
+     "help": "Use the kept copy of the store."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "install"
+   ],
+   "help": "Install plugins from the store, from a lock file, or from a wheel file.",
+   "params": [
+    {
+     "name": "plugin_ids",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": true
+    },
+    {
+     "name": "version",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--version",
+     "help": "This version instead of the newest one that fits."
+    },
+    {
+     "name": "lock_file",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--lock",
+     "help": "Exactly the versions and files of a lock file."
+    },
+    {
+     "name": "allow_unlisted",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--allow-unlisted",
+     "help": "Allow a wheel file that the store does not list."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Do not ask."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "list"
+   ],
+   "help": "The installed plugins.",
+   "params": [
+    {
+     "name": "lock_file",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--lock",
+     "help": "Write the installed versions and file hashes here."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "new"
+   ],
+   "help": "Start a plugin of your own from the template, in a new folder NAME.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "publisher",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--publisher",
+     "help": "Your name, as the store will show it."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "remove"
+   ],
+   "help": "Remove a plugin and its files.",
+   "params": [
+    {
+     "name": "plugin_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "rollback"
+   ],
+   "help": "Go back to the version installed before.",
+   "params": [
+    {
+     "name": "plugin_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "search"
+   ],
+   "help": "Search the Plugin Store.",
+   "params": [
+    {
+     "name": "text",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": true
+    },
+    {
+     "name": "label",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--label",
+     "help": "Only Admin · Verified or only Public plugins.",
+     "choices": [
+      "admin",
+      "public"
+     ]
+    },
+    {
+     "name": "kind",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--kind",
+     "help": "",
+     "choices": [
+      "source",
+      "destination",
+      "storage",
+      "framework",
+      "workflow"
+     ]
+    },
+    {
+     "name": "offline",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--offline",
+     "help": "Use the kept copy of the store."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "test"
+   ],
+   "help": "Check the manifest of a plugin and run its conformance tests.",
+   "params": [
+    {
+     "name": "folder",
+     "kind": "argument",
+     "type": "path",
+     "required": false,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "update"
+   ],
+   "help": "Update installed plugins to the newest version that fits.",
+   "params": [
+    {
+     "name": "plugin_ids",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": true
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Do not ask."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "plugin",
+    "verify"
+   ],
+   "help": "Check that installed files are still the ones that were installed.",
+   "params": [
+    {
+     "name": "plugin_id",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
     "policy",
     "company",
     "clear"
@@ -11507,6 +14855,15 @@
      "multiple": false,
      "flag": "--driver-bandwidth-mbps",
      "help": ""
+    },
+    {
+     "name": "migration_file",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--migration",
+     "help": "Rules for migrations (JSON): sources, targets, regions, max_bytes, verify and more."
     }
    ],
    "destructive": false,
@@ -11523,6 +14880,55 @@
    ],
    "help": "The rules in force.",
    "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Policies",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "policy",
+    "company",
+    "test"
+   ],
+   "help": "What new rules would say to a migration plan.",
+   "params": [
+    {
+     "name": "rules_file",
+     "kind": "argument",
+     "type": "path",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "plan_file",
+     "kind": "option",
+     "type": "path",
+     "required": true,
+     "multiple": false,
+     "flag": "--plan",
+     "help": "A migration plan (JSON)."
+    },
+    {
+     "name": "source",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--source",
+     "help": "Where the plan reads from."
+    },
+    {
+     "name": "target",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--target",
+     "help": "The project it writes to."
+    }
+   ],
    "destructive": false,
    "bridge": true,
    "section": "Policies",
@@ -15452,6 +18858,15 @@
      "type": "path",
      "required": false,
      "multiple": false
+    },
+    {
+     "name": "migration_id",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--migration",
+     "help": "Also the plan, journal and log of this migration, names replaced."
     }
    ],
    "destructive": false,

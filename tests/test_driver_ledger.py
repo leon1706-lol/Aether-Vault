@@ -273,6 +273,16 @@ def test_problems_and_main(tmp_path, monkeypatch, capsys):
     assert complete.main() == 0 and "complete" in capsys.readouterr().out
 
 
+def test_another_phase_can_be_checked_with_its_own_ledger(tmp_path, capsys):
+    other = tmp_path / "other.json"
+    assert complete.main(["--ledger", str(other)]) == 1 and "does not exist" in capsys.readouterr().out
+    ledger = ledger_mod.build(PLAN, None, None)
+    for row in ledger["rows"]:
+        row["status"] = "done"
+    other.write_text(json.dumps(ledger), encoding="utf-8")
+    assert not any("open rows" in p for p in complete.problems(ledger_path=other))
+
+
 def test_single_rows_close_with_evidence_and_stay_closed(tmp_path):
     ledger = _built()
     row = ledger["rows"][0]["id"]

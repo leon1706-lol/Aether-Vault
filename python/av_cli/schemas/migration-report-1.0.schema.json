@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/migration-report-1.0.schema.json",
+  "title": "Migration report, version 1",
+  "description": "Every item in exactly one state, with moved, checked and converted counted apart. Never holds a secret value.",
+  "type": "object",
+  "required": [
+    "format",
+    "id",
+    "state",
+    "plan",
+    "source",
+    "verify",
+    "checked",
+    "counts",
+    "transferred",
+    "verified",
+    "converted",
+    "items",
+    "bytes",
+    "commits",
+    "refs",
+    "warnings",
+    "open",
+    "secrets",
+    "personal",
+    "health",
+    "meaning"
+  ],
+  "properties": {
+    "format": {
+      "const": "migration-report/1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^mig_[0-9a-f]{8}$"
+    },
+    "state": {
+      "enum": [
+        "planned",
+        "running",
+        "paused",
+        "incomplete",
+        "finalised",
+        "cancelled",
+        "rolled_back"
+      ]
+    },
+    "plan": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "platform",
+        "location"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "verify": {
+      "enum": [
+        "full",
+        "sample",
+        "none"
+      ]
+    },
+    "checked": {
+      "type": "boolean"
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "preserved",
+        "converted",
+        "partial",
+        "referenced",
+        "unsupported",
+        "failed"
+      ],
+      "properties": {
+        "preserved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "converted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "referenced": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unsupported": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "transferred": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verified": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "converted": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "commits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "refs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array"
+    },
+    "open": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "revision",
+          "state"
+        ]
+      }
+    },
+    "secrets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "line",
+          "kind"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "savings": {
+      "type": "object",
+      "description": "Bytes that did not have to be copied or stored.",
+      "required": ["unchanged_bytes", "duplicate_bytes", "compressed_bytes"],
+      "properties": {
+        "unchanged_bytes": {"type": "integer", "minimum": 0},
+        "duplicate_bytes": {"type": "integer", "minimum": 0},
+        "compressed_bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "personal": {
+      "type": "object",
+      "required": [
+        "files",
+        "kinds",
+        "paths"
+      ]
+    },
+    "health": {
+      "type": "object",
+      "required": [
+        "score",
+        "open",
+        "parts"
+      ],
+      "properties": {
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parts": {
+          "type": "object"
+        }
+      }
+    },
+    "meaning": {
+      "type": "object",
+      "required": [
+        "total",
+        "problems"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

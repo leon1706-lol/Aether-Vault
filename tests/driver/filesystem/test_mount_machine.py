@@ -17,6 +17,8 @@ from av_driver.fs.manager import MountManager
 from av_sdk import storage
 from tests.driver.filesystem.test_manager import FakeAdapter
 
+pytestmark = pytest.mark.usefixtures("traced")
+
 NAMES = st.sampled_from(["m1", "m2", "m3"])
 CONTENTS = [f"version {n}\n".encode() * (n + 1) for n in range(3)]
 

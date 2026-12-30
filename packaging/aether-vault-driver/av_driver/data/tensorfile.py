@@ -10,6 +10,7 @@ from av_driver.rules import readplan, tensorview
 from av_sdk import storage
 
 Read = Callable[[str, int, int, int], bytes]  # (digest, piece size, offset in the piece, length), as `ObjectService.read`
+ReadInto = Callable[[str, int, int, memoryview], int]  # the same into memory of the caller, as `ObjectService.read_into`
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,19 @@ class TensorFile:
     read: Read
     tensors: dict[str, TensorInfo] = field(default_factory=dict)
     metadata: dict[str, str] = field(default_factory=dict)
+    into: ReadInto | None = None
+
+    def fill(self, offset: int, view: memoryview) -> None:
+        """The file from `offset` written into `view`, without a copy where the reader can do that."""
+        if self.into is None:
+            view[:] = self.read_range(offset, len(view))
+            return
+        pieces = self.entry.pieces
+        done = 0
+        for i, start, count in readplan.plan_read([p.size for p in pieces], offset, len(view)):
+            done += self.into(pieces[i].digest, pieces[i].size, start, view[done:done + count])
+        if done != len(view):
+            raise DriverError("integrity_failed", f"'{self.entry.path}' ended before its pieces said it would")
 
     def read_range(self, offset: int, length: int) -> bytes:
         pieces = self.entry.pieces

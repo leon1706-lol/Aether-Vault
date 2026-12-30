@@ -26,3 +26,5 @@
 | 27 | `edition_required` |
 | 28 | `driver_required` |
 | 29 | `mount_failed` |
+| 30 | `migration_incomplete` |
+| 31 | `plugin_refused` |

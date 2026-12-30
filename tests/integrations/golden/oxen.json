@@ -1,0 +1,74 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 5,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      "b.txt",
+      "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d"
+     ],
+     [
+      "data/a.csv",
+      "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d"
+     ]
+    ],
+    "message": "second"
+   },
+   {
+    "files": [
+     [
+      "data/a.csv",
+      "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+     ]
+    ],
+    "message": "first"
+   }
+  ],
+  "refs/heads/side": [
+   {
+    "files": [
+     [
+      "c.txt",
+      "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6"
+     ],
+     [
+      "data/a.csv",
+      "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6"
+     ]
+    ],
+    "message": "third"
+   },
+   {
+    "files": [
+     [
+      "b.txt",
+      "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d"
+     ],
+     [
+      "data/a.csv",
+      "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d"
+     ]
+    ],
+    "message": "second"
+   },
+   {
+    "files": [
+     [
+      "data/a.csv",
+      "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+     ]
+    ],
+    "message": "first"
+   }
+  ]
+ },
+ "state": "finalised"
+}

@@ -111,6 +111,8 @@ function Overlay({ mount, onChange }: { mount: MountRecord; onChange: () => void
   const points = useLoad(() => ask<{ points: { id: number; time: number; reason: string }[] }>(["fs", "restore-point", "list", mount.path]));
   const [message, setMessage] = useState("");
   const [branch, setBranch] = useState("");
+  const [into, setInto] = useState("");
+  const remote = mount.repo?.includes("://");
   const { busy, run, status } = useAction();
   const all = changes.data ? [
     ...changes.data.added.map((p) => `added ${p}`),
@@ -132,9 +134,12 @@ function Overlay({ mount, onChange }: { mount: MountRecord; onChange: () => void
       <ul aria-label="Changes">{all.map((line) => <li key={line}>{line}</li>)}</ul>
       <Field label="Commit message" value={message} onChange={(e) => setMessage(e.target.value)} />
       <Field label="New branch (optional)" value={branch} onChange={(e) => setBranch(e.target.value)} />
+      {remote && <Field label="Folder that keeps the commit (a clone of the project, or empty)" value={into}
+        onChange={(e) => setInto(e.target.value)} />}
       <div className="button-row">
         <button type="button" className="btn btn-primary" disabled={busy || !all.length || !message}
-          onClick={() => act(["fs", "commit", `--message=${message}`, ...(branch ? [`--branch=${branch}`] : []), mount.path], "Committed.")}>
+          onClick={() => act(["fs", "commit", `--message=${message}`, ...(branch ? [`--branch=${branch}`] : []),
+            ...(into ? [`--into=${into}`] : []), mount.path], "Committed.")}>
           Commit changes
         </button>
         <button type="button" className="btn" disabled={busy || !all.length}

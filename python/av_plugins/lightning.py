@@ -6,7 +6,7 @@ Usage:
 """
 from pathlib import Path
 
-from ._shared import GpuSaver, commit_scoped, filter_existing_files, push_pending, resolve_repo_root
+from ._shared import GpuSaver, commit_scoped, filter_existing_files, push_pending, require_main, resolve_repo_root
 
 try:
     from lightning.pytorch.callbacks import Callback
@@ -37,6 +37,7 @@ class AetherVaultCallback(Callback):
         dataset_paths: str | list[str] | None = None,
         tag: str | None = None,
     ):
+        require_main("AetherVaultCallback")
         if isinstance(checkpoint_paths, str):
             checkpoint_paths = [checkpoint_paths]
         if isinstance(dataset_paths, str):

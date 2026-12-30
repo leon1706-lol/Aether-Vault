@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import ctypes
+import functools
 import sys
 from pathlib import Path
+from typing import Any
 
 QUERY_LIMITED = 0x1000  # PROCESS_QUERY_LIMITED_INFORMATION
 # Programs that look into files nobody asked them to: previews, the search index, the antivirus scan.
@@ -29,13 +31,19 @@ def _mac_name(pid: int) -> str:
     return text.value.decode("utf-8", "replace") if library.proc_name(pid, text, len(text)) > 0 else ""
 
 
+@functools.lru_cache(maxsize=1)
+def _kernel32() -> Any:
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined,unused-ignore]
+    kernel.OpenProcess.restype = ctypes.c_void_p
+    return kernel
+
+
 def executable(pid: int) -> str:
     """The file name of the program, or nothing where the system will not say."""
     name = ""
     try:
         if sys.platform == "win32":
-            kernel = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined,unused-ignore]
-            kernel.OpenProcess.restype = ctypes.c_void_p
+            kernel = _kernel32()
             process = kernel.OpenProcess(QUERY_LIMITED, False, pid)
             if process:
                 text, size = ctypes.create_unicode_buffer(1024), ctypes.c_uint32(1024)
