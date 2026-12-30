@@ -4,6 +4,7 @@ path that is gone, while the Driver code carries an unfinished marker, or when t
 leaked into this repository. It is the last gate of Phase 86 and runs in `meta-guards`."""
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import subprocess
@@ -53,19 +54,22 @@ def private_leaks(root: Path = ROOT) -> list[str]:
     return found
 
 
-def problems(root: Path = ROOT) -> list[str]:
-    ledger_path = root / "development" / "driver-ledger.json"
+def problems(root: Path = ROOT, ledger_path: Path | None = None) -> list[str]:
+    ledger_path = ledger_path or root / "development" / "driver-ledger.json"
     if not ledger_path.is_file():
-        return ["development/driver-ledger.json does not exist"]
+        return [f"{ledger_path.relative_to(root).as_posix() if ledger_path.is_relative_to(root) else ledger_path} does not exist"]
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     return driver_ledger.check(ledger, root) + unfinished_markers(root) + private_leaks(root)
 
 
-def main() -> int:
-    found = problems()
-    print("\n".join(found) if found else "AV Driver phase complete")
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Is a phase complete by its ledger?")
+    parser.add_argument("--ledger", type=Path, help="another phase's ledger (default: development/driver-ledger.json)")
+    args = parser.parse_args([] if argv is None else argv)
+    found = problems(ledger_path=args.ledger.resolve()) if args.ledger else problems()
+    print("\n".join(found) if found else ("AV Driver phase complete" if not args.ledger else f"{args.ledger.name}: complete"))
     return 1 if found else 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

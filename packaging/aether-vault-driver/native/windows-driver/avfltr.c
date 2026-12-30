@@ -5,6 +5,7 @@
  * Who is affected. A redirection belongs to the connection that made it and ends with it, so nothing outlives the
  * runtime. It applies only to opens by the same user whose integrity level is not above the runtime's own: nobody can
  * change what another user, or an elevated program of the same user, reads. The opened target is access-checked as usual.
+ * A link put where the copy was cannot lead a reader elsewhere: the file that was opened must be the one offered.
  */
 #include <fltKernel.h>
 #include <ntstrsafe.h>
@@ -19,7 +20,13 @@ typedef struct _ENTRY {
     LIST_ENTRY Link;
     UNICODE_STRING Source;
     UNICODE_STRING Target;
+    UCHAR Identity[AVFLTR_IDENTITY_BYTES];
 } ENTRY;
+
+/* travels with a redirected open, across every reparse, to be compared with the file finally opened */
+static const GUID g_Redirected = {0x6f1d6a52, 0x3c0e, 0x4b8b, {0x9a, 0x51, 0x2e, 0x0d, 0x7c, 0x44, 0xb1, 0x9e}};
+
+C_ASSERT(sizeof(FILE_ID_INFORMATION) == AVFLTR_IDENTITY_BYTES);
 
 typedef struct _CLIENT {
     LIST_ENTRY Link;
@@ -174,6 +181,7 @@ static NTSTATUS Add(_Inout_ CLIENT *Client, _In_ const AVFLTR_MESSAGE *Message)
     entry->Target.Length = entry->Target.MaximumLength = (USHORT)(Message->TargetChars * sizeof(WCHAR));
     RtlCopyMemory(entry->Source.Buffer, source, entry->Source.Length);
     RtlCopyMemory(entry->Target.Buffer, target, entry->Target.Length);
+    RtlCopyMemory(entry->Identity, Message->Identity, AVFLTR_IDENTITY_BYTES);
 
     LockExclusive();
     old = Find(Client, &entry->Source);
@@ -318,6 +326,73 @@ static VOID Disconnect(_In_opt_ PVOID Cookie)
 #define AVFLTR_WRITES (FILE_WRITE_DATA | FILE_APPEND_DATA | FILE_WRITE_EA | FILE_WRITE_ATTRIBUTES | DELETE | WRITE_DAC | \
                        WRITE_OWNER | GENERIC_WRITE | GENERIC_ALL | MAXIMUM_ALLOWED)
 
+/* The identity a redirected open carries, or NULL for every other open. */
+static PVOID Expected(_In_ PFLT_CALLBACK_DATA Data)
+{
+    PECP_LIST list = NULL;
+    PVOID context = NULL;
+
+    if (!NT_SUCCESS(FltGetEcpListFromCallbackData(g_Filter, Data, &list)) || list == NULL ||
+        !NT_SUCCESS(FltFindExtraCreateParameter(g_Filter, list, &g_Redirected, &context, NULL)) ||
+        FltIsEcpFromUserMode(g_Filter, context)) {
+        return NULL;
+    }
+    return context;
+}
+
+static NTSTATUS Expect(_Inout_ PFLT_CALLBACK_DATA Data, _In_reads_bytes_(AVFLTR_IDENTITY_BYTES) const UCHAR *Identity)
+{
+    PECP_LIST list = NULL;
+    PVOID context = NULL;
+    NTSTATUS status = FltGetEcpListFromCallbackData(g_Filter, Data, &list);
+
+    if (!NT_SUCCESS(status)) {
+        return status;
+    }
+    if (list == NULL) {
+        status = FltAllocateExtraCreateParameterList(g_Filter, 0, &list);
+        if (!NT_SUCCESS(status)) {
+            return status;
+        }
+        status = FltSetEcpListIntoCallbackData(g_Filter, Data, list); /* the system frees it with the open */
+        if (!NT_SUCCESS(status)) {
+            FltFreeExtraCreateParameterList(g_Filter, list);
+            return status;
+        }
+    }
+    status = FltAllocateExtraCreateParameter(g_Filter, &g_Redirected, AVFLTR_IDENTITY_BYTES, 0, NULL, AVFLTR_TAG,
+                                             &context);
+    if (!NT_SUCCESS(status)) {
+        return status;
+    }
+    RtlCopyMemory(context, Identity, AVFLTR_IDENTITY_BYTES);
+    status = FltInsertExtraCreateParameter(g_Filter, list, context);
+    if (!NT_SUCCESS(status)) {
+        FltFreeExtraCreateParameter(g_Filter, context);
+    }
+    return status;
+}
+
+static FLT_POSTOP_CALLBACK_STATUS PostCreate(_Inout_ PFLT_CALLBACK_DATA Data, _In_ PCFLT_RELATED_OBJECTS Objects,
+                                             _In_opt_ PVOID CompletionContext, _In_ FLT_POST_OPERATION_FLAGS Flags)
+{
+    FILE_ID_INFORMATION actual;
+
+    /* a reparse is not the end: the next pass is checked */
+    if (CompletionContext == NULL || FlagOn(Flags, FLTFL_POST_OPERATION_DRAINING) ||
+        !NT_SUCCESS(Data->IoStatus.Status) || Data->IoStatus.Status == STATUS_REPARSE) {
+        return FLT_POSTOP_FINISHED_PROCESSING;
+    }
+    if (!NT_SUCCESS(FltQueryInformationFile(Objects->Instance, Objects->FileObject, &actual, sizeof(actual),
+                                            FileIdInformation, NULL)) ||
+        RtlCompareMemory(&actual, CompletionContext, AVFLTR_IDENTITY_BYTES) != AVFLTR_IDENTITY_BYTES) {
+        FltCancelFileOpen(Objects->Instance, Objects->FileObject);
+        Data->IoStatus.Status = STATUS_ACCESS_DENIED;
+        Data->IoStatus.Information = 0;
+    }
+    return FLT_POSTOP_FINISHED_PROCESSING;
+}
+
 static FLT_PREOP_CALLBACK_STATUS PreCreate(_Inout_ PFLT_CALLBACK_DATA Data, _In_ PCFLT_RELATED_OBJECTS Objects,
                                            _Flt_CompletionContext_Outptr_ PVOID *CompletionContext)
 {
@@ -328,9 +403,16 @@ static FLT_PREOP_CALLBACK_STATUS PreCreate(_Inout_ PFLT_CALLBACK_DATA Data, _In_
     PACCESS_TOKEN token;
     PLIST_ENTRY at;
     UNICODE_STRING target = {0};
+    UCHAR identity[AVFLTR_IDENTITY_BYTES];
+    PVOID expected;
     FLT_PREOP_CALLBACK_STATUS answer = FLT_PREOP_SUCCESS_NO_CALLBACK;
 
     *CompletionContext = NULL;
+    expected = Expected(Data);
+    if (expected != NULL) { /* the redirected open itself, checked when it is done */
+        *CompletionContext = expected;
+        return FLT_PREOP_SUCCESS_WITH_CALLBACK;
+    }
     if (ReadNoFence(&g_Entries) == 0 || Data->RequestorMode == KernelMode || io->Parameters.Create.SecurityContext == NULL) {
         return answer;
     }
@@ -366,6 +448,7 @@ static FLT_PREOP_CALLBACK_STATUS PreCreate(_Inout_ PFLT_CALLBACK_DATA Data, _In_
         if (target.Buffer != NULL) {
             RtlCopyMemory(target.Buffer, entry->Target.Buffer, entry->Target.Length);
             target.Length = target.MaximumLength = entry->Target.Length;
+            RtlCopyMemory(identity, entry->Identity, AVFLTR_IDENTITY_BYTES);
         }
         break;
     }
@@ -373,7 +456,8 @@ static FLT_PREOP_CALLBACK_STATUS PreCreate(_Inout_ PFLT_CALLBACK_DATA Data, _In_
     FltReleaseFileNameInformation(name);
 
     if (target.Buffer != NULL) {
-        if (NT_SUCCESS(IoReplaceFileObjectName(Objects->FileObject, target.Buffer, target.Length))) {
+        /* a redirect that cannot be checked is not made: the mount serves the file */
+        if (NT_SUCCESS(Expect(Data, identity)) && NT_SUCCESS(IoReplaceFileObjectName(Objects->FileObject, target.Buffer, target.Length))) {
             Data->IoStatus.Status = STATUS_REPARSE;
             Data->IoStatus.Information = IO_REPARSE;
             answer = FLT_PREOP_COMPLETE;
@@ -389,7 +473,8 @@ static NTSTATUS InstanceSetup(_In_ PCFLT_RELATED_OBJECTS Objects, _In_ FLT_INSTA
     UNREFERENCED_PARAMETER(Objects);
     UNREFERENCED_PARAMETER(Flags);
     UNREFERENCED_PARAMETER(FileSystem);
-    return Device == FILE_DEVICE_NETWORK_FILE_SYSTEM ? STATUS_FLT_DO_NOT_ATTACH : STATUS_SUCCESS;
+    UNREFERENCED_PARAMETER(Device); /* network volumes too: a link there is checked like any other */
+    return STATUS_SUCCESS;
 }
 
 static NTSTATUS Unload(_In_ FLT_FILTER_UNLOAD_FLAGS Flags)
@@ -401,7 +486,7 @@ static NTSTATUS Unload(_In_ FLT_FILTER_UNLOAD_FLAGS Flags)
 }
 
 static const FLT_OPERATION_REGISTRATION Operations[] = {
-    {IRP_MJ_CREATE, 0, PreCreate, NULL},
+    {IRP_MJ_CREATE, 0, PreCreate, PostCreate},
     {IRP_MJ_OPERATION_END},
 };
 

@@ -1,0 +1,3 @@
+{"at": 1798579245.358, "message": "state planned", "migration": "mig_3bf3decc", "step": "state"}
+{"at": 1798579245.393, "message": "state running", "migration": "mig_3bf3decc", "step": "state"}
+{"at": 1798579245.507, "message": "state finalised", "migration": "mig_3bf3decc", "step": "state"}

@@ -3,6 +3,38 @@
   "max_per_file": 40,
   "note": "Survivors that are tolerated. Counts are per (file, mutation kind) so edits that move line numbers do not matter. Only ever shrinks.",
   "files": {
+    "python/av_integrations/rules/manifest.py": {
+      "tried": 5,
+      "survivors": []
+    },
+    "python/av_server/holds_rules.py": {
+      "tried": 5,
+      "survivors": []
+    },
+    "python/av_server/migration_rules.py": {
+      "tried": 27,
+      "survivors": []
+    },
+    "python/av_integrations/rules/journal.py": {
+      "tried": 1,
+      "survivors": []
+    },
+    "python/av_integrations/rules/history.py": {
+      "tried": 1,
+      "survivors": []
+    },
+    "python/av_integrations/rules/refnames.py": {
+      "tried": 5,
+      "survivors": []
+    },
+    "python/av_integrations/rules/paths.py": {
+      "tried": 2,
+      "survivors": []
+    },
+    "python/av_integrations/rules/plugins.py": {
+      "tried": 7,
+      "survivors": []
+    },
     "python/av_cli/quiet_rules.py": {
       "tried": 15,
       "survivors": []
@@ -244,7 +276,7 @@
       "survivors": []
     },
     "packaging/aether-vault-driver/av_driver/rules/eviction.py": {
-      "tried": 2,
+      "tried": 6,
       "survivors": []
     },
     "packaging/aether-vault-driver/av_driver/rules/grants.py": {
@@ -433,6 +465,48 @@
     },
     "packaging/aether-vault-driver/av_driver/rules/fastpath.py": {
       "tried": 18,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/leftovers.py": {
+      "tried": 4,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/trace.py": {
+      "tried": 20,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/mountindex.py": {
+      "tried": 15,
+      "survivors": [
+        {
+          "kind": "compare",
+          "count": 1,
+          "reason": "Equivalent mutant: `found < wanted` vs `<=` after the equal case has already returned."
+        }
+      ]
+    },
+    "packaging/aether-vault-driver/av_driver/rules/window.py": {
+      "tried": 1,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/handover.py": {
+      "tried": 3,
+      "survivors": []
+    },
+    "python/av_integrations/rules/compose.py": {
+      "tried": 2,
+      "survivors": []
+    },
+    "python/av_integrations/rules/health.py": {
+      "tried": 2,
+      "survivors": []
+    },
+    "python/av_integrations/rules/order.py": {
+      "tried": 2,
+      "survivors": []
+    },
+    "python/av_integrations/rules/sync.py": {
+      "tried": 2,
       "survivors": []
     }
   }

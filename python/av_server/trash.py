@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import delete, select, update
 
-from . import authz, plan_state, pricing
+from . import authz, holds, holds_rules, plan_state, pricing
 from .database import get_session
 from .models import (DBAuditLog, DBCommit, DBProject, DBProjectFreeze, DBRef, DBRunCommit, DBTrashItem,
                      DEFAULT_TENANT_ID, utcnow_naive)
@@ -89,6 +89,7 @@ async def delete_project(project_id: str, request: Request, db=Depends(get_sessi
     if name is None:
         raise HTTPException(status_code=404, detail="Project not found")
     await _refuse_frozen(db, project_id)
+    await holds.refuse_if_held(db, tenant_id, project_id, "project.delete", who)
     now = utcnow_naive()
     project = await db.get(DBProject, project_id)
     if project is None:
@@ -121,6 +122,7 @@ async def delete_branch(project_id: str, branch: str, request: Request, db=Depen
     if ref is None or (ref.kind or "branch") != "branch":
         raise HTTPException(status_code=404, detail="Branch not found")
     await _refuse_frozen(db, project_id)
+    await holds.refuse_if_held(db, tenant_id, project_id, "branch.delete", who)
     now = utcnow_naive()
     ref.deleted_at = now
     row = DBTrashItem(tenant_id=tenant_id, kind="branch", name=branch, deleted_by=who, deleted_at=now,
@@ -159,7 +161,10 @@ async def empty_trash(request: Request, db=Depends(get_session)):
     _require(request, "admin")
     tenant_id, who = _caller(request)
     purged = 0
-    for row in await _open_items(db, tenant_id):
+    items = await _open_items(db, tenant_id)
+    for row in items:
+        await holds.refuse_if_held(db, tenant_id, row.payload["project_id"], "trash.empty", who)
+    for row in items:
         await purge(db, row)
         purged += 1
     _audit(db, who, "trash.empty", tenant_id, {"purged": purged})
@@ -244,6 +249,9 @@ async def purge_due(db, now: datetime) -> int:
     rows = (await db.execute(select(DBTrashItem).where(
         DBTrashItem.purge_at <= now, DBTrashItem.restored_at.is_(None), DBTrashItem.purged_at.is_(None))
         .with_for_update(skip_locked=True))).scalars().all()
-    for row in rows:
+    held = await holds.held_pairs(db)
+    due = [row for row in rows if holds_rules.may_remove(
+        {project for tenant, project in held if tenant == row.tenant_id}, row.payload["project_id"])]
+    for row in due:
         await purge(db, row, now)
-    return len(rows)
+    return len(due)

@@ -22,6 +22,7 @@ Kept separate from the root README so that file stays short and scannable.
 - `perf-history.json` - append-only capture log behind the BENCHMARKS.md trend table;
   written by `scripts/append_perf_history.py`, read by `scripts/release_gate.py`'s release
   check that the version being tagged has a real capture.
+- `testing.md` - how CI runs: its times, jobs and how to add one.
 - `threat-model.md` - assets, actors, trust boundaries, and a threat -> mitigation ->
   residual-risk table, with an annual-review checklist. Linked from `SECURITY.md`.
 - `MEMORY.md` - the memory envelope: how to measure it, the budgets, the before/after

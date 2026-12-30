@@ -13,6 +13,571 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 421. A neighbour was dropped for five minutes by the public-network check
+
+**Severity:** medium · **Status:** fixed
+
+**Problem:** On Windows the listener asked PowerShell about the network while a neighbour waited, about 1 s against
+0.15 s of patience, once a minute. Right after a start two requests failed and that computer was left alone for 5 minutes.
+
+**Fix:** It asks before it starts listening, and later refreshes in the background.
+
+**Verification:** A test of the refresh; a restarted node in a test machine serves a PC again at once.
+
+---
+
+### 420. Only one of several paired computers got in
+
+**Severity:** medium · **Status:** fixed
+
+**Problem:** Every peer certificate had the subject `av-peer`, and TLS looks a trusted certificate up by subject. A
+computer with two or more paired computers refused all but one (`unknown ca`), in Driver 1.0.0 too.
+
+**Fix:** Each certificate has its own name and key identifier. An old one is replaced while nothing is paired with it.
+
+**Verification:** A test pairs three clients with one server; between a PC and a test machine, several pairings in a row
+all fetch.
+
+---
+
+### 419. The Windows filter driver followed a link put where a verified copy was
+
+**Severity:** low (unreleased driver) · **Status:** fixed
+
+**Problem:** A hard link, symbolic link, junction or volume mount point in place of a cached copy made `avfltr.sys` give
+readers the other file. Only the same user or an administrator can place one there.
+
+**Fix:** The runtime sends the copy's file identity with each redirect; the filter carries it with the open across every
+reparse and refuses the open when the file reached is another one. It now attaches to network volumes too.
+
+**Verification:** `vm_link_test.py` in a Windows test machine under Driver Verifier: all four refused, no other file read
+in a 30 s swapping race; `vm_test.py` passes.
+
+---
+
+### 418. A bare date, or a file a run could only reference, stopped a migration
+**Severity:** medium · **Status:** fixed
+
+**Problem**: A source time such as `2024-05-12` was refused as "no time zone", and a run file that could only be referenced lost that mark and was then read, which failed.
+
+**Fix**: A bare date counts as midnight UTC and an unreadable time as the epoch, with the source's text kept; the run adapter keeps every field of a file item.
+
+**Verification**: `test_a_time_without_a_zone_or_a_clock_still_migrates`, `test_a_run_file_that_can_only_be_referenced_stays_a_reference` and the golden projects for ClearML, Croissant and Zenodo, which found both.
+
+### 417. A folder named `av_cli` in a project was run by AV's own background processes
+
+**Severity:** high · **Status:** fixed
+
+**Problem:** The daemon, the bridge agent, organisation jobs and a few other helpers were started with `python -m`, which imports from the current folder first; running `av status` in a received project could start code planted there.
+
+**Fix:** They start through `av_cli/isolated.py` (`fsutil.module_command`), which leaves the current folder off the import path.
+
+**Verification:** `tests/lite/test_isolated_spawn.py`; the planted folder ran before the change and does not after it.
+
+### 416. A lakeFS history of more than one page could be refused
+
+**Severity:** medium · **Status:** fixed
+
+**Problem:** The adapter took a page offset that sorted before the last one as endless paging, but a commit log's offset is a commit id in no order.
+
+**Fix:** Only an offset that comes a second time ends the listing.
+
+**Verification:** `test_offsets_in_no_order_are_followed` in `tests/integrations/test_adapter_lakefs.py`.
+
+### 415. A Git LFS or DVC project could never get a "complete" certificate
+
+**Severity:** medium · **Status:** fixed
+
+**Problem:** The second check gave up on a Git LFS pointer and had no reader for DVC, so one such file made the whole run count as "read through the same interface".
+
+**Fix:** The verifier reads LFS objects and DVC's cache from disk itself, by the pointer's hash and DVC's own hash lists.
+
+**Verification:** `tests/migration/test_second_way.py`; real LFS and DVC projects both end "complete".
+
+### 414. `av status` with the file watcher could miss a file written just before it
+
+**Severity:** low · **Status:** fixed
+
+**Problem:** Every wait for the watcher used one cookie file name, so the late event of the previous cookie's removal could end the next wait before newer changes had arrived; a nightly run also failed a test on it.
+
+**Fix:** Each wait writes a cookie with a new number and only that one ends it.
+
+**Verification:** `tests/test_fsmonitor.py::test_a_late_event_of_the_last_cookie_does_not_end_the_next_wait`.
+
+### 413. The integrity certificate did not use the meaning check
+
+🟢 `fixed` · High
+
+**Problem:** The certificate was signed before runs were compared with the source, and its "meaning" count was fixed at "all done", so a run stored with other parameters or metrics could be certified as complete. Its `links` section was also always empty.
+
+**Fix:** The comparison runs first; its failures are open points of the certificate and lower its meaning count, and parent and source-commit links are written into the manifest, a missing parent run being a broken link.
+
+**Verification:** A test stores a run wrongly on purpose and names a parent that does not exist; the certificate says `complete_with_exceptions` with both points.
+
+### 412. A built install had no plugin package, so `av migrate` failed
+
+**Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** `setup.py` lists packages by hand and lacked `av_integrations.plugins`; wheels and the engine image held only its key file, while every test ran on an editable install.
+
+**Fix:** The package is listed, and a test compares the list with the folders.
+
+**Verification:** `tests/test_wheel_packages.py`; the Kubernetes end-to-end test migrates a project inside the built engine image.
+
+---
+
+### 411. An Ollama model stored as a manifest list was imported without its weights
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** A tag file holding `manifests` (one child per engine) has no `layers`, so the import copied only the manifest and gave no warning.
+
+**Fix:** The adapter follows inline and referenced children into one folder per engine, reports a missing child, and reads the old Git LFS pointer line and `%3A` host names found in the same check of the official formats.
+
+**Verification:** `test_a_list_of_manifests_brings_every_engine_s_weights`, `test_a_pointer_with_git_lfs_s_old_first_line_is_followed`.
+
+---
+
+### 410. A power cut could leave a migration with empty objects
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** Objects are written without a flush of their own, and resuming skipped revisions whose commit files had survived. Found by the planned power-cut test, which was still missing.
+**Fix:** Resuming a cut-off run removes objects that do not match their name and copies their files again.
+**Verification:** `test_a_power_cut_loses_no_commit` empties every unflushed file at three points.
+
+---
+
+### 409. av 1.15 showed an imported repository's records as deleted files
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** The commit on `av-imports` stayed in the journal, and av up to 1.15 replays any journalled commit into the index. Found by reading an imported repository with av 1.15.0.
+**Fix:** The journal is emptied once the record is written.
+**Verification:** A test checks the empty journal; av 1.15.0 reports a clean tree on a new import.
+
+---
+
+### 408. The certificate could not be checked against the repository
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** It recorded ref names where the commits belong and a count where the check expected commit ids, so `verify --repo` crashed or called every branch moved. The tests built their own document and passed. Found before release by this phase's manual run.
+**Fix:** It records each branch and tag with its commit, and the check walks the history below them.
+**Verification:** A test certifies a real migration, checks it, and removes a commit.
+
+---
+
+### 407. A secret found by a sync could not be answered
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** The message pointed at `av migrate resume`, which refuses a finished migration. Found before release by this phase's manual run.
+**Fix:** `av migrate sync` and `cutover` take `--on-secret`.
+**Verification:** A new test reproduces it.
+
+---
+
+### 406. On Windows an unattended run stopped to ask a question
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** The empty input device counts as a terminal there. Found before release by this phase's review and manual run.
+**Fix:** A question is asked only at a real console.
+**Verification:** A new test reproduces it.
+
+---
+
+### 405. Suggested rights were empty for every real job
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** No worker ever reported members. Found before release by this phase's review and manual run.
+**Fix:** The worker asks GitHub, GitLab or Hugging Face, or takes the list in the plan.
+**Verification:** A new test reproduces it.
+
+---
+
+### 404. A saved plan given to a job lost its choices
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** The worker read options at the top level, where only hand-written plans keep them. Found before release by this phase's review and manual run.
+**Fix:** Both shapes are read the same way.
+**Verification:** A new test reproduces it.
+
+---
+
+### 403. A source that changed during the copy ended in a traceback
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** Finalise listed the source again and looked up a revision it had not imported. Found before release by this phase's review and manual run.
+**Fix:** Branch targets are remembered from the listing that was imported.
+**Verification:** A new test reproduces it.
+
+---
+
+### 402. Resume after a late failure could move branches back
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** The planned moves were applied again although the branches had since moved. Found before release by this phase's review and manual run.
+**Fix:** The moves are marked as applied, and a branch is only written from its recorded old value.
+**Verification:** A new test reproduces it.
+
+---
+
+### 401. Secrets beside a private key on one line were not seen
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** The key branch of the scanner skipped the rest of the line. Found before release by this phase's review and manual run.
+**Fix:** The text before and after a key is scanned and blanked like any other.
+**Verification:** A new test reproduces it.
+
+---
+
+### 400. Company limits trusted what the job said about itself
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** Size and verification rules judged the hand-written plan only. Found before release by this phase's review and manual run.
+**Fix:** The worker checks the rules again against the plan it builds.
+**Verification:** A new test reproduces it.
+
+---
+
+### 399. One person could write a plan and approve it
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** Two-person approval compared only the requester. Found before release by this phase's review and manual run.
+**Fix:** Whoever last replaced the plan may not approve it either.
+**Verification:** A new test reproduces it.
+
+---
+
+### 398. A package kept the secrets that `--on-secret exclude` was to leave out
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** The option was ignored when writing a package. Found before release by this phase's review and manual run.
+**Fix:** The same rule is applied while packing, to files and run records.
+**Verification:** A new test reproduces it.
+
+---
+
+### 397. Imported history never reached the registry
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** `import_history` queues nothing, so `--push`, sync and the worker reported success without the commits. Found before release by this phase's review and manual run.
+**Fix:** Finalise and each sync round queue the commits, branches and tags.
+**Verification:** A new test reproduces it.
+
+---
+
+### 396. A migration job could make a worker read its own folders
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** A job's source could be any path of the computer running the worker. Found before release by this phase's review and manual run.
+**Fix:** Local folders need to be below `AV_MIGRATION_LOCAL_ROOTS`.
+**Verification:** A new test reproduces it.
+
+---
+
+### 395. A wheel could replace AV's own files through its data or command entries
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** Only the top folder names were checked, so `.data/data`, `.data/scripts` and an `av` console command got past. Found before release by this phase's review and manual run.
+**Fix:** Wheels may install Python packages only, and may not claim AV's or pip's command names.
+**Verification:** A new test reproduces it.
+
+---
+
+### 394. A crafted offline package could read a file of this computer into the import
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** The package reader used a file's SHA-256 from the package as a local file name without checking its form; a path there opened that file, and any key can sign a package. Found by this phase's security review, before release.
+**Fix:** Only 64 hex digits are accepted before anything is opened.
+**Verification:** A new test refuses absolute, relative, upper-case and empty values.
+
+---
+
+### 393. A borrowed sign-in could be sent to a server the source address named
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** A `login:` sign-in was judged by the connection's stored address, but the OCI, MLflow, Databricks, Croissant and HTTP sources sign in at the host of the source address, so a plan file from someone else naming a borrowed connection could send that token to their server. Found by this phase's security review, before release.
+**Fix:** For those sources the host of the address is the one checked; Docker Hub's three names count as one.
+**Verification:** New tests refuse each of the four address forms with a borrowed sign-in.
+
+---
+
+### 392. An export to Git could check out the migration's record branch
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** When the source had no `main`, `av migrate to git` set HEAD to `av-imports` (it sorts first), so the new Git folder showed the migration's records instead of the code.
+**Fix:** HEAD goes to the record branch only when no other branch exists.
+**Verification:** The random history test now exports each project again and compares the Git tree ids with the source's.
+
+---
+
+### 391. Sacred runs could not be imported
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** A source time without a time zone (Sacred writes UTC that way) was refused by the commit writer, so such a migration failed; the adapter's test compared runs but never moved them.
+**Fix:** The engine reads a zoneless source time as UTC for the commit and keeps the source's text in `imported_from.time`.
+**Verification:** The new golden Sacred project failed before the fix and now imports with all its files.
+
+---
+
+### 390. A paused migration kept the files with secrets
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** A migration that stopped because it found a secret left the downloaded originals in `.av/migrations/<id>/files`, although a secret's value should be nowhere in `.av`.
+**Fix:** The downloaded copy of every file with a secret is deleted as soon as it was scanned, unless it is imported as asked.
+**Verification:** A test plants a key and searches all of `.av` after stop, leave-out and blanking; it failed before the fix for the stopped run.
+
+---
+
+### 389. A commit on another branch could fill the index
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** Crash recovery, which runs when a command starts, put the last journalled commit's files into an empty index, even when that commit was on another branch (`av fs commit --branch`, a migration's record). `av status` then showed files as deleted and `av checkout` refused.
+**Fix:** `journal.recover` only rebuilds the index from a commit of the checked-out branch.
+**Verification:** A test commits to another branch of a repository with an empty index; the index stays empty.
+
+---
+
+### 388. After migrating into another folder, `av checkout` refused
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-29, never released)
+
+**Problem:** Finalising noted every imported file as tracked although none had been written into that folder, so they all counted as deleted.
+**Fix:** The index is only filled when the files are there (a project moved in place).
+**Verification:** A real `av checkout main` after a move into an empty folder writes the files.
+
+---
+
+### 387. `av prove --regen-cases` could stop half way on Windows
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** Another program holding one case file made Lean fail with `invalid argument`, leaving some files rewritten and unformatted.
+**Fix:** Cases are generated into an empty temporary folder, and only files whose content changed are rewritten.
+**Verification:** A test runs it twice and checks that unchanged files are not touched.
+
+---
+
+### 386. A migration cut off after its branches moved could not be finished
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-29, never released)
+
+**Problem:** A run stopped between moving the first branch and writing the record was refused as `finalised` when run again.
+**Fix:** A pending finalise journal is completed first.
+**Verification:** `tests/migration/test_kill.py` kills the process at six points and compares the commits with an uninterrupted run.
+
+---
+
+### 385. Large imports from Git were slow and took over 1 GB
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-29, never released)
+
+**Problem:** 10,000 commits took about 25 minutes, with a `git` process per revision and file, a database opened per file, and every commit's file list kept during the check.
+**Fix:** One `git cat-file` process per form, a bounded folder cache, one database session, and only the checked commit's list in memory.
+**Verification:** 10,000 commits in 168 s with a 261 MB peak (`development/BENCHMARKS.md`).
+
+---
+
+### 384. One unreadable file blocked a paused migration from resuming
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-29, never released)
+
+**Problem:** The time estimate reads the largest file and let a plugin or disk error through.
+**Fix:** The estimate is left out when that file cannot be read.
+**Verification:** `tests/migration/test_engine.py`.
+
+---
+
+### 383. Names Windows cannot write stopped a migration at its end
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-29, never released)
+
+**Problem:** A source file named such as `aux` or with a `:` was copied and then refused by the commit writer on Windows.
+**Fix:** The plan marks such items as refused before anything is copied.
+**Verification:** `tests/migration/test_engine.py`.
+
+---
+
+### 382. A paused migration copied finished revisions again
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-29, never released)
+
+**Problem:** Pausing raised through the history writer, so up to 200 finished revisions were not yet on disk.
+**Fix:** The revision stream is ended instead, so finished commits are written first.
+**Verification:** `tests/migration/test_engine.py`.
+
+---
+
+### 381. A broken HTML listing could end an HTTP source with a traceback
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-29)
+
+**Problem:** A server's file listing such as `<![` followed by a zero byte made `html.parser` raise `AssertionError`, found by the fuzz test in CI.
+**Fix:** The source answers that the listing is not readable instead; a partly read listing is not used.
+**Verification:** The input is in the fuzz corpus and `tests/driver/lake` has the case.
+
+---
+
+### 380. A damaged file could end an import source with a traceback
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-29, never released)
+
+**Problem:** The Ollama, Iceberg and Croissant sources raised `ValueError`, `KeyError` or `TypeError` on a file of an unexpected shape.
+**Fix:** Every registered source turns such an error into `Damaged`, with the cause attached (`adapters/guard.py`).
+**Verification:** Seven new fuzz targets, `tests/integrations/test_guard.py`, 10,500 further damaged inputs without a crash.
+
+---
+
+### 379. A cloud platform's sign-in could be handed to a bucket client
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-29, never released)
+
+**Problem:** The new SageMaker, Vertex and ClearML sources read bucket files with the platform's connection, so an `s3://` or `gs://` address got the platform's secret as the bucket password.
+**Fix:** The secret goes only to the platform's own storage (S3 for SageMaker, GCS for Vertex); every other bucket is read without it.
+**Verification:** `tests/integrations/test_adapter_cloudml.py` and `test_adapter_clearml.py` check which secret each bucket read gets.
+
+---
+
+### 378. The DVC bridge setup failed about one time in 64
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-28)
+
+**Problem:** The bridge's random token could start with `-`, which `dvc remote modify` reads as an option, so `av bridge setup dvc` ended with exit code 15.
+**Fix:** The token is hexadecimal.
+**Verification:** `tests/integrations/test_bridge_dvc.py`, which had failed this way twice in parallel runs.
+
+---
+
+### 377. A large file with a checksum list was read one block per request
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-28)
+
+**Problem:** With lists on by default, reading a large file from an empty cache fetched it 1 MiB at a time, one after the other, and kept the blocks in memory: 300 MB/s against 900 before, and twice the memory.
+**Fix:** `cache/ranged.py` still fetches single blocks for partial reads, and takes the parallel download of the whole object once the first 2 blocks have been read.
+**Verification:** `tests/driver/cache/test_ranged.py`, and the base-against-head benchmark in CI.
+
+---
+
+### 376. On Linux the runtime reported its parent's peak memory
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-28)
+
+**Problem:** `ru_maxrss` is carried over `exec`, so a runtime started by a large process (a test run: 400 to 800 MB) reported that process's peak.
+**Fix:** On Linux `peak_memory_mb` reads `VmHWM` from `/proc/self/status`.
+**Verification:** `tests/driver/performance/test_budgets.py` starts it from a 300 MB process.
+
+---
+
+### 375. A program holding Python's lock could deadlock on its own mount
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** FUSE listings sent names without a type, so `DirEntry.is_dir` had to ask with `stat`, which CPython does without releasing its lock; the mount test (same process serves and reads) hung the `test-linux (3.10)` job until its time limit. Every `find`, `os.walk` or data loader also paid one extra call per name.
+**Fix:** Both FUSE adapters send each entry's type; the test walks with `os.listdir`, and the CI job prints every stack after 5 stuck minutes.
+**Verification:** Reproduced in a 3.10 container within 5 runs, then 30 runs without a hang; a new test reads the types after the mount is gone.
+
+---
+
+### 374. Parallel local test runs deadlocked the shared test database
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** `av test --workers` kept only a hand-written list of files serial, so 14 database-backed files ran in parallel on one database (36 failures, 21 errors with `DeadlockDetectedError`).
+**Fix:** Any test that uses the shared database's fixtures is marked serial, whatever file it is in.
+**Verification:** A full `av test --workers 4` run has no database error left.
+
+---
+
+### 373. The C++ coverage gate never failed
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** The gate step piped `gcovr` into `tee` under `bash -e`, without `pipefail`, so since V1.9.1 the `cpp-coverage` job passed at any coverage: `src/` was at 92%, the launcher at 99% and the Driver's native code at 57%. The Python `coverage` job lost the `fail_under` exit code the same way (no drop had slipped through: 99.6% against 99.5%).
+**Fix:** `shell: bash`, the missing tests (GGUF, checksum lists, compiled mounts and handle table), template lines counted once (`--merge-lines`, `--exclude-noncode-lines`), and reasons on the lines `gcov` books unwinding code to.
+**Verification:** The job's own commands in a Linux container: 100% lines in all three groups with exit code 0.
+
+---
+
+### 372. On macOS a file brought back by a restore point could stay "not found"
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** FUSE-T mounts are NFS to macOS, which keeps "no such file" while the folder's attributes are cached, so the new folder time of #369 was not always read in time (the CI mount test failed on one of two runs).
+**Fix:** A writable FUSE-T mount is made with `noattrcache`.
+**Verification:** Unit test for the chosen options; the `driver-macos` job.
+
+---
+
+### 371. The engine and CSI images could not install the Driver in CI
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** The Driver now needs AV Lite 1.16, but CI built the images stamped `1.15.0`, so pip refused the wheels in `compat-1-14` and `driver-k8s-live`.
+**Fix:** CI stamps those builds `1.16.0.dev0`, the version they are built from.
+**Verification:** Both images build locally with that stamp.
+
+---
+
+### 370. One delete or rename in a large writable folder read every file
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** Each delete or rename copied the whole view and looked through every file for unused content, so with 100,000 files it took 6 ms, and renaming a folder 800 ms.
+**Fix:** The view is changed in place (the proven `rules/overlay` step, in place), unused content is found among changed files only, and a folder's files are found through its entries.
+**Verification:** 2 ms (the journal's fsync) and 2.6 ms on the same folder; the overlay conformance, state-machine and differential tests pass.
+
+---
+
+### 369. A restored file could be missing for a moment on macOS
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** A writable folder reported the same modification time for every directory forever. FUSE-T is an NFS client underneath, which keeps a "no such file" answer until the directory's time moves, so a name brought back by a restore point stayed hidden for a while.
+**Fix:** A directory reports when its entries last changed, and a restore moves the time of every directory.
+**Verification:** `test_restore_points.py` checks the times. The stale answer was seen once on macOS and not reproduced; the macOS job, now required, runs the mounted restore.
+
+---
+
+### 368. A killed Driver left files in the cache that were never removed
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** A process that ended between publishing an object and indexing it, or while copying one in, left a file that no eviction counts, so it used disk space for good.
+**Fix:** `Cache.sweep` removes temporary files whose writer is gone and old unindexed objects (`rules/leftovers`, Lean `DriverSweep`), at runtime start and with `av driver doctor --fix`.
+**Verification:** `tests/driver/cache/test_cache_kill.py` stops a real process at each point and finds nothing left.
+
+---
+
+### 367. After a crash during a commit, committing the same changes again was refused
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** A Driver stopped just after an overlay commit, before the folder took note of it, still showed the changes, and committing them was refused as "branch moved"; a checkpoint folder in the same state tried again every second for good.
+**Fix:** A branch that already holds exactly these changes on the same base is returned as it is, and the checkpoint folder adopts it.
+**Verification:** `tests/driver/filesystem/test_mount_kill.py` fails at three points without the fix and passes with it.
+
+---
+
 ### 366. The release would have refused its own packages
 
 **Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-27)

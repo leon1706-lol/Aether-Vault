@@ -7,7 +7,7 @@ Usage:
 import json
 from pathlib import Path
 
-from ._shared import GpuSaver, commit_scoped, push_pending, resolve_repo_root
+from ._shared import GpuSaver, commit_scoped, push_pending, require_main, resolve_repo_root
 
 try:
     from transformers import TrainerCallback
@@ -29,6 +29,7 @@ class AetherVaultTrainerCallback(TrainerCallback):
     """
 
     def __init__(self, dataset_paths: str | list[str] | None = None, tag: str | None = None):
+        require_main("AetherVaultTrainerCallback")
         if isinstance(dataset_paths, str):
             dataset_paths = [dataset_paths]
         self.dataset_paths = dataset_paths

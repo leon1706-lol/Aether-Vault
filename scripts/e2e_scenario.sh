@@ -29,7 +29,8 @@ SERVER_LOG="$WORK/server.log"
 SERVER_PID=""
 DB_URL_ASYNC="${AV_TEST_DATABASE_URL:?AV_TEST_DATABASE_URL must point at the live Postgres}"
 REDIS_URL="${AV_TEST_REDIS_URL:?AV_TEST_REDIS_URL must point at the live Redis}"
-API="http://localhost:8000"
+PORT="${AV_E2E_PORT:-8000}"
+API="http://localhost:$PORT"
 PSQL_URL="${E2E_PSQL_URL:-${DB_URL_ASYNC/postgresql+asyncpg:\/\//postgresql://}}"
 
 cleanup() {
@@ -65,7 +66,7 @@ start_server() { # start_server <name> [ENV=VAL ...]
   cd "$REPO_ROOT"
   (
     export DATABASE_URL="$DB_URL_ASYNC" REDIS_URL="$REDIS_URL" AV_DATA_DIR="$WORK/data" "$@"
-    exec "$PY" -m uvicorn av_server.server:app --host 0.0.0.0 --port 8000
+    exec "$PY" -m uvicorn av_server.server:app --host 0.0.0.0 --port "$PORT"
   ) >>"$SERVER_LOG" 2>&1 &
   SERVER_PID=$!
   cd "$_caller_cwd"
@@ -736,6 +737,19 @@ cd "$REPO_ROOT"
 [[ "$(api_status "$API/api/commits/$DR_HASH")" == "200" ]] \
   || die "Phase U: setup commit did not land on the server before the drill started"
 
+# An organisation migration that was interrupted: its job is leased and nothing carried it out before the backup.
+git init -q -b main "$WORK/dr-source"
+echo "row 1" > "$WORK/dr-source/data.csv"
+git -C "$WORK/dr-source" add data.csv
+git -C "$WORK/dr-source" -c user.name=drill -c user.email=drill@example.invalid commit -qm one
+api_post() { curl -sf -H 'Content-Type: application/json' -d "$2" "$API$1"; }
+DR_BATCH="$(api_post /api/migration/batches '{"name":"drill"}' | jsonget "d['id']")"
+DR_JOB_JSON="$(api_post /api/migration/jobs "{\"batch\":\"$DR_BATCH\",\"source\":\"$WORK/dr-source\",\"target_project\":\"drill-moved\",\"plan\":{\"adapter\":\"git\"}}")"
+DR_JOB="$(echo "$DR_JOB_JSON" | jsonget "d['id']")"
+api_post "/api/migration/jobs/$DR_JOB/approve" "{\"plan_hash\":\"$(echo "$DR_JOB_JSON" | jsonget "d['plan_hash']")\"}" >/dev/null
+[[ "$(api_post /api/migration/lease '{"worker":"drill"}' | jsonget "d['job']['id']")" == "$DR_JOB" ]] \
+  || die "Phase U: the drill job was not leased"
+
 DB_CONTAINER_ARGS=()
 if [[ -n "${E2E_DB_CONTAINER:-aether-vault-db}" ]] \
    && docker inspect "${E2E_DB_CONTAINER:-aether-vault-db}" >/dev/null 2>&1; then
@@ -793,6 +807,11 @@ DR_PROJECT="$(project_of "$WORK/repoU")"
 DR_REF="$(curl -sf "$API/api/refs?project_id=$DR_PROJECT" | jsonget "d['$DR_PROJECT/main']")"
 [[ "$DR_REF" == "$DR_HASH" ]] \
   || die "Phase U: restored refs/main ($DR_REF) does not resolve to the pre-destruction commit ($DR_HASH)"
+AV_API_TOKEN="${AV_API_TOKEN:-drill}" AV_MIGRATION_LOCAL_ROOTS="$WORK" command av migrate worker --server "$API" --name drill --work "$WORK/dr-moved" --once \
+  >"$WORK/dr-worker.out" 2>&1 || { cat "$WORK/dr-worker.out" >&2; die "Phase U: the worker failed after the restore"; }
+[[ "$(curl -sf "$API/api/migration/jobs/$DR_JOB" | jsonget "d['state']")" == "finished" ]] \
+  || { cat "$WORK/dr-worker.out" >&2; die "Phase U: the interrupted migration job did not finish from the backup"; }
+pass "Phase U: an interrupted migration batch went on from the restored backup"
 pass "Phase U: DR drill complete — real destroy + restore, pre-destruction commit and its ref read back byte-identical, restore took ${DR_RESTORE_SECS}s (this run's measured RTO — see docs/operations/dr.md)"
 
 fi  # AV_E2E_DR

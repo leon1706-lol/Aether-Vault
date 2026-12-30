@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checksum lists against the real AV 1.14: a 1.14 registry and a 1.14 client must take, hand out and verify commits that
 # carry them. Everything runs in containers on a network of its own, with no published port, and is removed afterwards.
-#   docker build --target engine -t aether-vault-engine:1.15.0 --build-arg AV_VERSION=1.15.0 .
+#   docker build --target engine -t aether-vault-engine:1.15.0 --build-arg AV_VERSION=1.16.0.dev0 .
 #   bash scripts/compat_114.sh
 set -euo pipefail
 export MSYS_NO_PATHCONV=1

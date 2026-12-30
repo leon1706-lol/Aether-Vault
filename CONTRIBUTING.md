@@ -19,6 +19,7 @@ source in a dev install), and optionally **Docker Desktop** for the registry/web
 ```bash
 git clone https://github.com/leon1706-lol/Aether-Vault
 cd Aether-Vault
+pip install -e packaging/aether-vault-plugin-sdk   # AV Lite requires it
 pip install -e .[dev]          # compiles the C++ core, installs `av` + pytest (this is AV Lite)
 pip install --no-deps -e packaging/aether-vault   # makes the checkout AV Main
 

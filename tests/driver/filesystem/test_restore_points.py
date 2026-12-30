@@ -12,6 +12,7 @@ from av_cli import main
 from av_driver.errors import DriverError
 from av_driver.fs.manager import MountManager
 from av_driver.fs.overlay import Overlay
+from av_driver.fs.tree import ROOT
 from av_driver.rules import restorepoint
 from av_sdk import storage
 
@@ -156,3 +157,20 @@ def test_the_command_asks_before_going_back(monkeypatch):
     assert out["data"]["points"][0]["id"] == 1
     monkeypatch.setattr(api, "restore_points", lambda *a, **k: {"path": "x", "points": []})
     assert "No restore point" in runner.invoke(main.cli, ["fs", "restore-point", "list", "x"]).output
+
+
+def test_a_folder_shows_when_its_names_change_and_after_a_restore(folder):  # noqa: F811
+    _, overlay, _, _ = folder
+    root = overlay.getattr(ROOT).mtime
+    assert root == overlay.snapshot.timestamp  # untouched: the version's time
+    put(overlay, "a.bin", b"x")
+    made = overlay.getattr(ROOT).mtime
+    assert made > root
+    point = overlay.save_point("one")
+    time.sleep(0.02)
+    overlay.unlink(ROOT, "a.bin")
+    gone = overlay.getattr(ROOT).mtime
+    assert gone > made
+    time.sleep(0.02)
+    overlay.restore_point(point["id"], overlay.snapshot)
+    assert overlay.lookup(ROOT, "a.bin") and overlay.getattr(ROOT).mtime > gone

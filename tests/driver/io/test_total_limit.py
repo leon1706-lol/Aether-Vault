@@ -13,6 +13,8 @@ from av_driver.io.limiter import Limiter
 from av_sdk.storage import StorageError
 from tests.driver.io.faultsource import FaultySource
 
+pytestmark = pytest.mark.usefixtures("traced")
+
 
 def test_two_transfers_together_stay_under_the_one_limit():
     now = [0.0]

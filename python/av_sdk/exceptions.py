@@ -25,6 +25,8 @@ EXIT_CODES = {
     "edition_required": 27,
     "driver_required": 28,
     "mount_failed": 29,
+    "migration_incomplete": 30,
+    "plugin_refused": 31,
 }
 
 
@@ -126,6 +128,14 @@ class MountFailedError(SDKError):
     code = "mount_failed"
 
 
+class MigrationIncompleteError(SDKError):
+    code = "migration_incomplete"
+
+
+class PluginRefusedError(SDKError):
+    code = "plugin_refused"
+
+
 _CODE_TO_CLASS: dict[str, type[SDKError]] = {
     "not_a_repo": NotARepoError,
     "nothing_to_commit": NothingToCommitError,
@@ -147,6 +157,8 @@ _CODE_TO_CLASS: dict[str, type[SDKError]] = {
     "edition_required": EditionRequiredError,
     "driver_required": DriverRequiredError,
     "mount_failed": MountFailedError,
+    "migration_incomplete": MigrationIncompleteError,
+    "plugin_refused": PluginRefusedError,
 }
 
 

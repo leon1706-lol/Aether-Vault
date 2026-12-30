@@ -9,6 +9,7 @@ import threading
 import time
 from collections.abc import Callable, Container, Iterator
 from dataclasses import dataclass
+from itertools import accumulate
 from pathlib import Path
 from typing import Any
 
@@ -24,11 +25,27 @@ from av_driver.fs.readahead import ReadAhead
 from av_driver.cache.hot import HotCopies
 from av_driver.fs.passthrough import Passthrough
 from av_driver.fs.receipts import Receipt
+from av_driver.fs.mountindex import IndexTree
 from av_driver.fs.tree import DIR, FILE, ROOT, Node, Tree
 from av_driver.rules import fastpath, hotcopy, mountstate, readplan
 from av_sdk.storage import FileEntry, Snapshot, StorageError
 
 WRITE_FLAGS = 0o3 | 0o100 | 0o1000 | 0o2000  # O_WRONLY|O_RDWR, O_CREAT, O_TRUNC, O_APPEND (POSIX values)
+
+
+_LAYOUTS: dict[int, tuple[tuple[Any, ...], list[int], list[int]]] = {}  # id(pieces) -> (pieces, sizes, starts)
+_LAYOUTS_KEPT = 1024
+
+
+def layout(pieces: tuple[Any, ...]) -> tuple[list[int], list[int]]:
+    """The sizes of the pieces and where each begins; kept, because it is asked for at every read."""
+    known = _LAYOUTS.get(id(pieces))
+    if known is None or known[0] is not pieces:
+        sizes = [p.size for p in pieces]
+        if len(_LAYOUTS) >= _LAYOUTS_KEPT:
+            _LAYOUTS.clear()
+        known = _LAYOUTS[id(pieces)] = (pieces, sizes, [0, *accumulate(sizes)][:-1])
+    return known[1], known[2]
 
 
 def read_entry(entry: FileEntry, service: ObjectService, ranged: RangedReader | None, offset: int, length: int,
@@ -37,7 +54,8 @@ def read_entry(entry: FileEntry, service: ObjectService, ranged: RangedReader | 
     pieces = entry.pieces
     out: list[bytes] = []
     try:
-        for index, start, count in readplan.plan_read([p.size for p in pieces], offset, length):
+        sizes, starts = layout(pieces)
+        for index, start, count in readplan.plan_read(sizes, offset, length, starts):
             piece = pieces[index]
             if touched is not None:
                 touched(index)
@@ -53,6 +71,30 @@ def read_entry(entry: FileEntry, service: ObjectService, ranged: RangedReader | 
     except StorageError as error:
         raise as_driver_error(error) from error
     return out[0] if len(out) == 1 else b"".join(out)  # one piece, the usual case, is not copied again
+
+
+def read_entry_into(entry: FileEntry, service: ObjectService, ranged: RangedReader | None, offset: int, view: memoryview,
+                    touched: Callable[[int], None] | None = None) -> int:
+    """`read_entry` into the caller's memory. Returns how many bytes were written: fewer than asked only at the end."""
+    pieces = entry.pieces
+    done = 0
+    try:
+        sizes, starts = layout(pieces)
+        for index, start, count in readplan.plan_read(sizes, offset, len(view), starts):
+            piece = pieces[index]
+            if touched is not None:
+                touched(index)
+            listed = piece.blocks or (entry.blocks if len(pieces) == 1 else None)
+            into = view[done:done + count]
+            if ranged is not None and listed and not service.cache.may_read(service.scope, piece.digest):
+                data = ranged.read(piece.digest, piece.size, start, count, listed, 0)
+                into[:len(data)] = data
+                done += len(data)
+            else:
+                done += service.read_into(piece.digest, piece.size, start, into)
+    except StorageError as error:
+        raise as_driver_error(error) from error
+    return done
 
 
 @dataclass(frozen=True)
@@ -80,13 +122,13 @@ class MountHost:
     wants_passthrough = False
 
     def __init__(self, snapshot: Snapshot, service: ObjectService, ranged: RangedReader | None = None,
-                 on_idle: Callable[[], None] | None = None) -> None:
+                 on_idle: Callable[[], None] | None = None, tree: Tree | IndexTree | None = None) -> None:
         self.snapshot, self.service, self.ranged = snapshot, service, ranged
         self.receipt: Receipt | None = None
         self.trace: learn.Trace | None = None
         self.readahead: ReadAhead | None = None
         self.times: dict[str, why.FileTimes] = {}
-        self.tree = Tree.from_snapshot(snapshot)
+        self.tree = tree if tree is not None else Tree.from_snapshot(snapshot)
         self.seen: dict[str, dict[tuple[int, str], tuple[bool, float]]] = {}
         self.served = 0
         self.archives: Archives | None = None  # set by `--archives`
@@ -204,7 +246,7 @@ class MountHost:
 
     def total_size(self) -> int:
         """The bytes this mount shows, for the volume's size."""
-        return sum(n.size for n in self.tree._nodes.values())
+        return self.tree.total_size()
 
     def entry_count(self) -> int:
         return len(self.tree)

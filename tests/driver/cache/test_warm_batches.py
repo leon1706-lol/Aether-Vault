@@ -10,6 +10,8 @@ from av_driver.io.engine import Engine
 from av_sdk.storage import Capabilities, StorageError
 from tests.driver.io.faultsource import FaultySource
 
+pytestmark = pytest.mark.usefixtures("traced")
+
 
 class Batching(FaultySource):
     offered, refuse, skip = True, False, 0

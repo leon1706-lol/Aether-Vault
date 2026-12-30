@@ -1,0 +1,184 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 18,
+  "referenced": 2,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-azureml-data-d": [
+   {
+    "files": [
+     [
+      "runs/data-d-1/artifacts/data/d/1/x.avref.json",
+      "a1040736479a5d44cafb0bd246370ad022d8a4d20147be839d58d5a0e6d4d913"
+     ],
+     [
+      "runs/data-d-1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/data-d-1/run.json",
+      "ec719b02080cc7f04b01ef12256d17d54e9f7cb23c3fb69df5cd706347ed2748"
+     ],
+     [
+      "runs/data-d-2/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/data-d-2/run.json",
+      "efaa50b24ad712c12f1d830f4db4256f44f0c4b64e59a8f3100d6f94f9a83289"
+     ]
+    ],
+    "message": "Run d/2 of data:d"
+   },
+   {
+    "files": [
+     [
+      "runs/data-d-1/artifacts/data/d/1/x.avref.json",
+      "a1040736479a5d44cafb0bd246370ad022d8a4d20147be839d58d5a0e6d4d913"
+     ],
+     [
+      "runs/data-d-1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/data-d-1/run.json",
+      "ec719b02080cc7f04b01ef12256d17d54e9f7cb23c3fb69df5cd706347ed2748"
+     ]
+    ],
+    "message": "Run d/1 of data:d"
+   }
+  ],
+  "refs/heads/imported-azureml-environment-env": [
+   {
+    "files": [
+     [
+      "runs/environment-env-4/artifacts/environments/env/4.json",
+      "524f225032a695ae2d0cd72ef3af492f5e3eb414b19cf5610770dd7c048a3a8f"
+     ],
+     [
+      "runs/environment-env-4/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/environment-env-4/run.json",
+      "c2d709ccfc7ba02ad5b774191fe271c1536d851a0914d355a04e344422a550c3"
+     ]
+    ],
+    "message": "Run env/4 of environment:env"
+   }
+  ],
+  "refs/heads/imported-azureml-exp": [
+   {
+    "files": [
+     [
+      "runs/r1/artifacts/log.txt",
+      "836ff184e7b41b1e13cb5fd89fa1de98dbbab99e9d2918913ff43b86a5c7c213"
+     ],
+     [
+      "runs/r1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/r1/run.json",
+      "c6c771ef92a51b7afefa471e10c90af1c8cd939082d985735e35c3c223b39ce7"
+     ]
+    ],
+    "message": "Run one of exp"
+   }
+  ],
+  "refs/heads/imported-azureml-model-m": [
+   {
+    "files": [
+     [
+      "runs/model-m-1/artifacts/model/m/1/train.csv",
+      "1eb7c54d52831bbfe8942af0b1c56b7409523a59ed6ca99c1174fef7eb32c1b5"
+     ],
+     [
+      "runs/model-m-1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/model-m-1/run.json",
+      "f6c6f8e96f005e90ffd4814fc4483ea248022e71efecb03dbf6e60e243d8bc9a"
+     ],
+     [
+      "runs/model-m-2/artifacts/model/m/2/train.csv",
+      "1eb7c54d52831bbfe8942af0b1c56b7409523a59ed6ca99c1174fef7eb32c1b5"
+     ],
+     [
+      "runs/model-m-2/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/model-m-2/run.json",
+      "dede2e0e1a5a0b1872f9562171d525b919f3dee1b64683232764f1bce4c3e90b"
+     ],
+     [
+      "runs/model-m-3/artifacts/model/m/3/o.avref.json",
+      "96ea7d2a6bd00aa286143a89bb9dd392a10acefa39ea5cfee16f8cfe2137c726"
+     ],
+     [
+      "runs/model-m-3/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/model-m-3/run.json",
+      "8747b316c84fa3ff0439bb609067c4c44506fb47ad6412e4c7dcb492e6556c94"
+     ]
+    ],
+    "message": "Run m/3 of model:m"
+   },
+   {
+    "files": [
+     [
+      "runs/model-m-1/artifacts/model/m/1/train.csv",
+      "1eb7c54d52831bbfe8942af0b1c56b7409523a59ed6ca99c1174fef7eb32c1b5"
+     ],
+     [
+      "runs/model-m-1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/model-m-1/run.json",
+      "f6c6f8e96f005e90ffd4814fc4483ea248022e71efecb03dbf6e60e243d8bc9a"
+     ],
+     [
+      "runs/model-m-2/artifacts/model/m/2/train.csv",
+      "1eb7c54d52831bbfe8942af0b1c56b7409523a59ed6ca99c1174fef7eb32c1b5"
+     ],
+     [
+      "runs/model-m-2/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/model-m-2/run.json",
+      "dede2e0e1a5a0b1872f9562171d525b919f3dee1b64683232764f1bce4c3e90b"
+     ]
+    ],
+    "message": "Run m/2 of model:m"
+   },
+   {
+    "files": [
+     [
+      "runs/model-m-1/artifacts/model/m/1/train.csv",
+      "1eb7c54d52831bbfe8942af0b1c56b7409523a59ed6ca99c1174fef7eb32c1b5"
+     ],
+     [
+      "runs/model-m-1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/model-m-1/run.json",
+      "f6c6f8e96f005e90ffd4814fc4483ea248022e71efecb03dbf6e60e243d8bc9a"
+     ]
+    ],
+    "message": "Run m/1 of model:m"
+   }
+  ]
+ },
+ "state": "finalised"
+}

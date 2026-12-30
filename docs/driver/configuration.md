@@ -40,8 +40,10 @@ A single choice can be set by hand with `av driver configure --set tune.NAME=VAL
 
 ## Block checksums
 
-The 1 MiB block checksums of large files are **off by default** (staging is about 10% slower with them). `av config --blocklists on` turns them on for new commits of this repository; `AV_BLOCKLISTS` overrides it.
-Those files are then downloaded whole before the first byte can be read.
+The 1 MiB block checksums of large files are **on by default**: they come from the reads `av add` makes anyway and add a few
+percent at most. With them, a part of a large file can be checked without downloading the rest. `av config --blocklists off`
+turns them off for new commits of a repository; `AV_BLOCKLISTS` overrides it. Files committed without them are downloaded
+whole before the first byte can be read.
 
 ## Environment variables
 
@@ -50,6 +52,7 @@ Those files are then downloaded whole before the first byte can be read.
 | `AV_DRIVER_HOME` | Where settings, cache and state live (default `~/.aether-vault/driver`) |
 | `AV_DRIVER=off` | As if switched off |
 | `AV_DRIVER_CPU=scalar` | Portable processor kernels only |
+| `AV_DRIVER_CORE` | `auto`, `native` or `python`: which [core](architecture.md#compiled-core) serves mounts; wins over the `core` setting |
 | `AV_DRIVER_FASTREAD=off` | Every mount read is answered by Python, not by the compiled read path |
 | `AV_DRIVER_PASSTHROUGH=1` | Linux: the kernel reads whole cached files itself (as `fs.passthrough=true`) |
 | `AV_DRIVER_GPU` | `off` loads on the processor; `cuda` or `hip` picks the backend; `auto` is the default |

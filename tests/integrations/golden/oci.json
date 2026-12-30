@@ -1,0 +1,59 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 8,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/tags/v1": [
+   {
+    "files": [
+     [
+      "config.json",
+      "015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862"
+     ],
+     [
+      "layers/*",
+      "72b33a1cb0bfc9cdd3db0102962414c7a0d85aad94eba64cd8c33265242f7f9f"
+     ],
+     [
+      "layers/*",
+      "ab5aa97074c454a0632057e704220d9a6678fbf773a0a5806fc09b8173b07309"
+     ],
+     [
+      "manifest.json",
+      "30b60e3249cf5f8d3b0ca274ae1cee149fd982383fb1622ca4fdfcd7fc76e962"
+     ],
+     [
+      "model.gguf",
+      "1333fecd12640fb14a1602358f3e1ac54f39104ceed8f73e44b2e51d36dd337b"
+     ]
+    ],
+    "message": "team/model v1"
+   }
+  ],
+  "refs/tags/v2": [
+   {
+    "files": [
+     [
+      "config.json",
+      "015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862"
+     ],
+     [
+      "layers/*",
+      "ab5aa97074c454a0632057e704220d9a6678fbf773a0a5806fc09b8173b07309"
+     ],
+     [
+      "manifest.json",
+      "669c044c14590636a87401abadff6ab97643415a9db3eb094f5ad9324486f1fd"
+     ]
+    ],
+    "message": "team/model v2"
+   }
+  ]
+ },
+ "state": "finalised"
+}

@@ -1,5 +1,5 @@
 """When a mount's compiled read path may answer a read without the interpreter, and which parts of which verified pieces it
-copies. The C++ side is `native/src/fastread.cpp`, tested against these. Modelled in `formal/AetherVaultFormal/DriverFastPath.lean`."""
+copies. The C++ side is `native/src/core/fastread.cpp`, tested against these. Modelled in `formal/AetherVaultFormal/DriverFastPath.lean`."""
 from __future__ import annotations
 
 from collections.abc import Sequence

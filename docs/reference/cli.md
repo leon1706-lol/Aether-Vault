@@ -387,7 +387,8 @@ Commands:
 Edition: AV Main
 
 ```text
-Usage: av alerts add [OPTIONS] {failed_run|metric_change|budget|storage|weekly_report}
+Usage: av alerts add [OPTIONS] {failed_run|metric_change|budget|storage|weekly_report|migration_appr
+                     oval|migration_finished|migration_failed|sync_conflict}
 
   Add a rule. A Slack or Teams address is a secret: better pass it in AV_ALERT_URL than on the
   command line.
@@ -1120,6 +1121,92 @@ Options:
   --help        Show this message and exit.
 ```
 
+## `av bridge`
+
+Edition: AV Lite
+
+```text
+Usage: av bridge [OPTIONS] COMMAND [ARGS]...
+
+  Git LFS, DVC and MLflow storing in AV: setup, serve, status, remove.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  remove  Put the tool's settings back.
+  serve   The local server DVC pushes to and pulls from.
+  setup   Store the files of TOOL in AV.
+  status  What this project's tools store in AV.
+```
+
+### `av bridge lfs-agent`
+
+Edition: AV Lite
+
+```text
+Usage: av bridge lfs-agent [OPTIONS]
+
+  Run by git-lfs, not by hand.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av bridge remove`
+
+Edition: AV Lite
+
+```text
+Usage: av bridge remove [OPTIONS] {dvc|git-lfs|mlflow}
+
+  Put the tool's settings back. The stored files stay in AV.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av bridge serve`
+
+Edition: AV Lite
+
+```text
+Usage: av bridge serve [OPTIONS]
+
+  The local server DVC pushes to and pulls from. Stop it with Ctrl+C.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av bridge setup`
+
+Edition: AV Lite
+
+```text
+Usage: av bridge setup [OPTIONS] {dvc|git-lfs|mlflow}
+
+  Store the files of TOOL in AV.
+
+Options:
+  --repo DIRECTORY  AV repository that keeps the files (default: this project).
+  --yes             Do not ask.
+  --help            Show this message and exit.
+```
+
+### `av bridge status`
+
+Edition: AV Lite
+
+```text
+Usage: av bridge status [OPTIONS]
+
+  What this project's tools store in AV.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av budget`
 
 Edition: AV Main
@@ -1679,6 +1766,116 @@ Options:
   --blocklists [on|off]   Store 1 MiB block checksums for large files, so a part can be verified on
                           its own (default: off).
   --help                  Show this message and exit.
+```
+
+## `av connection`
+
+Edition: AV Lite
+
+```text
+Usage: av connection [OPTIONS] COMMAND [ARGS]...
+
+  Sign-ins to other systems: add, import, list, show, test, remove.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  add     Store a connection under NAME.
+  import  Use a sign-in another tool already keeps on this PC.
+  list    Every connection, without secrets.
+  remove  Forget a connection.
+  show    One connection, without its secret.
+  test    Can the secret be read, is the address allowed, does it answer? The sign-in itself is...
+```
+
+### `av connection add`
+
+Edition: AV Lite
+
+```text
+Usage: av connection add [OPTIONS] NAME
+
+  Store a connection under NAME.
+
+Options:
+  --kind TEXT         What it connects to, such as s3, mlflow, huggingface or github.  [required]
+  --url TEXT          Address of the service, when it is not the usual one.
+  --secret-ref TEXT   Where the secret is: env:NAME, file:PATH or command:PROGRAM ARGS.
+  --secret-stdin      Read the secret from the first line of standard input.
+  --no-secret         The service needs no sign-in, or uses the one of its own tool.
+  --option KEY=VALUE  Further setting, such as region=eu-central-1.
+  --allow-private     The address is inside your own network.
+  --replace           Change a connection that already exists.
+  --help              Show this message and exit.
+```
+
+### `av connection import`
+
+Edition: AV Lite
+
+```text
+Usage: av connection import [OPTIONS]
+
+  Use a sign-in another tool already keeps on this PC. The secret stays where it is.
+
+Options:
+  --use-login NAME  Take this sign-in without being asked.
+  --list            Only say which sign-ins are there.
+  --help            Show this message and exit.
+```
+
+### `av connection list`
+
+Edition: AV Lite
+
+```text
+Usage: av connection list [OPTIONS]
+
+  Every connection, without secrets.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av connection remove`
+
+Edition: AV Lite
+
+```text
+Usage: av connection remove [OPTIONS] NAME
+
+  Forget a connection. The other system's own sign-in is not touched.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av connection show`
+
+Edition: AV Lite
+
+```text
+Usage: av connection show [OPTIONS] NAME
+
+  One connection, without its secret.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av connection test`
+
+Edition: AV Lite
+
+```text
+Usage: av connection test [OPTIONS] NAME
+
+  Can the secret be read, is the address allowed, does it answer? The sign-in itself is checked at
+  first use.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ## `av context`
@@ -4128,6 +4325,8 @@ Options:
   --branch TEXT       Branch to commit to (default: overlay-<mount name>).
   --push              Push to the registry right away.
   --allow-open        Commit although files are open in the mount.
+  --into REPO         For a mount of a registry's project: the repository that takes the commit (a
+                      clone of it, or an empty folder).
   --help              Show this message and exit.
 ```
 
@@ -4177,7 +4376,7 @@ Options:
   --settle FLOAT RANGE            With --checkpoints: seconds a file must be unchanged.  [x>=0]
   --diff A..B                     Show only what changed between two versions.
   --source URL                    Mount data that is not in a repository (s3://, az://, gs://,
-                                  https://, or a folder).
+                                  https://, hf://, lakefs://, oci://, ollama:// or a folder).
   --allow-private                 With --source: the address may be an internal one.
   --layout [huggingface|comfyui|ollama]
                                   Show the version the way an app expects it.
@@ -4589,6 +4788,80 @@ Options:
   --help  Show this message and exit.
 ```
 
+## `av hold`
+
+Edition: AV Main
+
+```text
+Usage: av hold [OPTIONS] COMMAND [ARGS]...
+
+  Legal hold: protect a project's data from deletion.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  list     The holds of this workspace.
+  release  Release the hold on PROJECT.
+  set      Hold PROJECT (name or id).
+  show     The hold history of PROJECT.
+```
+
+### `av hold list`
+
+Edition: AV Main
+
+```text
+Usage: av hold list [OPTIONS]
+
+  The holds of this workspace.
+
+Options:
+  --released  Released holds too.
+  --help      Show this message and exit.
+```
+
+### `av hold release`
+
+Edition: AV Main
+
+```text
+Usage: av hold release [OPTIONS] PROJECT
+
+  Release the hold on PROJECT.
+
+Options:
+  --reason TEXT  Why the hold ends. Recorded in the audit log.  [required]
+  --help         Show this message and exit.
+```
+
+### `av hold set`
+
+Edition: AV Main
+
+```text
+Usage: av hold set [OPTIONS] PROJECT
+
+  Hold PROJECT (name or id).
+
+Options:
+  --reason TEXT  Why the data is held. Recorded in the audit log.  [required]
+  --help         Show this message and exit.
+```
+
+### `av hold show`
+
+Edition: AV Main
+
+```text
+Usage: av hold show [OPTIONS] PROJECT
+
+  The hold history of PROJECT.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av idp`
 
 Edition: AV Main
@@ -4693,7 +4966,7 @@ Options:
 
 ## `av import-lightning`
 
-Edition: AV Main
+Edition: AV Lite
 
 ```text
 Usage: av import-lightning [OPTIONS] CHECKPOINT_PATH
@@ -4707,7 +4980,7 @@ Options:
 
 ## `av import-mlflow`
 
-Edition: AV Main
+Edition: AV Lite
 
 ```text
 Usage: av import-mlflow [OPTIONS] RUN_ID
@@ -4722,7 +4995,7 @@ Options:
 
 ## `av import-pytorch`
 
-Edition: AV Main
+Edition: AV Lite
 
 ```text
 Usage: av import-pytorch [OPTIONS] CHECKPOINT_PATH
@@ -4736,7 +5009,7 @@ Options:
 
 ## `av import-transformers`
 
-Edition: AV Main
+Edition: AV Lite
 
 ```text
 Usage: av import-transformers [OPTIONS] CHECKPOINT_DIR
@@ -5450,20 +5723,150 @@ Options:
 
 ## `av migrate`
 
-Edition: AV Main
+Edition: AV Lite (needs AV Main: export, import, org, worker)
 
 ```text
 Usage: av migrate [OPTIONS] COMMAND [ARGS]...
 
-  Carry this project to a new machine: export, import, verify.
+  Bring a project from another tool (`av migrate PATH_OR_URL`), or carry one to a new machine.
 
 Options:
   --help  Show this message and exit.
 
 Commands:
-  export  Copy everything git does not carry (ignored state, user config, Claude memory) plus a...
-  import  Verify every file's sha256, then place repo files, user config and Claude memory...
-  verify  Re-hash every placed file (repo, user config, Claude memory) against the manifest.
+  cancel       Give up an unfinished migration and remove what it added.
+  certificate  Migration Integrity Certificates: what a migration preserved, signed.
+  cutover      One last sync and check, then stop reading the source.
+  discover     Which tools' data is in PATH and the folders right below it.
+  export       Copy everything git does not carry (ignored state, user config, Claude memory)...
+  from         Import from a named source: av migrate from mlflow ./mlruns
+  history      Every migration of this repository; with an ID, every round of its syncs.
+  hydrate      Fetch the files that were only referenced (all, or those below PATH) into the...
+  import       Verify every file's sha256, then place repo files, user config and Claude memory...
+  inspect      Branches, files, sizes and warnings of a source.
+  org          Organisation-wide migration on the registry.
+  pause        Ask a running migration to stop after the revision it is copying.
+  plan         Make a plan from a source, show one, or check a plan file.
+  report       The report of a migration.
+  resume       Continue a paused or incomplete migration.
+  rollback     Take a finished migration back: branches and tags return, its commits are removed.
+  run          Run a plan file, or continue a migration.
+  scan         Everything on this computer that could move: each tool's usual place, and FOLDERS.
+  sources      Every source `av migrate` can read.
+  status       Where the migrations of this repository stand.
+  suggest      Write av-setup.patch: what a moved project's scripts, CI and workflow files need.
+  sync         Fetch what is new in the source of a finished migration.
+  to           Write this repository out again, for another tool.
+  verify       Check a finished migration again (MIGRATION_ID), or the files of a new-machine...
+  worker       Run the registry's migration jobs on this computer.
+```
+
+### `av migrate cancel`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate cancel [OPTIONS] MIGRATION_ID
+
+  Give up an unfinished migration and remove what it added.
+
+Options:
+  --into DIRECTORY  Project folder (default: here).
+  --help            Show this message and exit.
+```
+
+### `av migrate certificate`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate certificate [OPTIONS] COMMAND [ARGS]...
+
+  Migration Integrity Certificates: what a migration preserved, signed.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  export  Write a certificate to TARGET for sharing.
+  show    Show a certificate's result, numbers, exceptions and signer.
+  verify  Check that a certificate is unchanged and signed (exit code 26 when not).
+```
+
+#### `av migrate certificate export`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate certificate export [OPTIONS] ID_OR_FILE TARGET
+
+  Write a certificate to TARGET for sharing.
+
+Options:
+  --hide-names  Leave out paths, people and addresses; it still verifies.
+  --html        Write a readable page instead of the certificate.
+  --overwrite   Replace TARGET when it exists.
+  --help        Show this message and exit.
+```
+
+#### `av migrate certificate show`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate certificate show [OPTIONS] ID_OR_FILE
+
+  Show a certificate's result, numbers, exceptions and signer.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av migrate certificate verify`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate certificate verify [OPTIONS] ID_OR_FILE
+
+  Check that a certificate is unchanged and signed (exit code 26 when not).
+
+Options:
+  --key TEXT        Fingerprint the signer must have.
+  --repo            Also check that this repository still holds what it lists.
+  --against-source  Also read the source again and say whether it still matches (needs the migration
+                    in this repository).
+  --help            Show this message and exit.
+```
+
+### `av migrate cutover`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate cutover [OPTIONS] MIGRATION_ID
+
+  One last sync and check, then stop reading the source. Nothing in the source is changed.
+
+Options:
+  --on-secret [exclude|redact|import]
+                                  What to do with a password or key in what is new; remembered for
+                                  later rounds.
+  --into DIRECTORY                Project folder (default: here).
+  --help                          Show this message and exit.
+```
+
+### `av migrate discover`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate discover [OPTIONS] [PATH]
+
+  Which tools' data is in PATH and the folders right below it. Nothing is changed.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ### `av migrate export`
@@ -5474,7 +5877,7 @@ Edition: AV Main
 Usage: av migrate export [OPTIONS]
 
   Copy everything git does not carry (ignored state, user config, Claude memory) plus a git bundle,
-  with a sha256 manifest.
+  with a sha256 manifest. To bring in a project from another tool, use `av migrate PATH`.
 
 Options:
   --dest DIRECTORY   Drive or folder to write av-transfer/ into.  [required]
@@ -5486,6 +5889,118 @@ Options:
                      Docker).
   --dry-run          List what would be copied; write nothing.
   --help             Show this message and exit.
+```
+
+### `av migrate from`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate from [OPTIONS] NAME LOCATION
+
+  Import from a named source: av migrate from mlflow ./mlruns
+
+Options:
+  --package FILE                  Write a signed offline package instead of importing; bring it in
+                                  with `av migrate from package FILE`.
+  --encrypt                       Encrypt the package with the passphrase in $AV_BACKUP_PASSPHRASE.
+  --snapshot                      Only the newest of every branch and tag.
+  --history                       Everything (the default).
+  --reference                     Copy nothing; note where each file is.
+  --hybrid                        Copy the newest, reference older history.
+  --select TEXT                   Take only names that match (repeatable).
+  --since TEXT                    Only what is newer than this time (ISO 8601).
+  --verify [full|sample|none]
+  --connection TEXT               One of your `av connection` entries, for signing in.
+  --rename heads/OLD=NEW          Give a branch or tag another name here (repeatable).
+  --into DIRECTORY                Project folder to import into.
+  -y, --yes                       Approve the plan without asking.
+  --dry-run                       Show the plan and stop.
+  --on-secret [exclude|redact|import]
+                                  What to do with files that hold a password or key. Without it the
+                                  run stops and asks.
+  --if-source-changed [stop|pin|include]
+                                  The source moved after the plan: stop, keep to the planned
+                                  revisions, or take the newer too.
+  --accept-failed TEXT            Finish although these paths failed (patterns).
+  --workers INTEGER RANGE         [1<=x<=32]
+  --limit-rate FLOAT              Bytes a second; 0 is unlimited.
+  --push                          Send the result to the registry when it is done.
+  --progress                      With --output json: one JSON line per step.
+  --preview DIRECTORY             Stop before any branch is moved and mount the result read-only
+                                  here (AV Driver).
+  --isolate [docker]              Run plugins from others in a container (no access to local
+                                  folders).
+  --help                          Show this message and exit.
+```
+
+### `av migrate guided`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate guided [OPTIONS] LOCATIONS...
+
+  Recognise each LOCATION, show the plan, ask, and import it (`av migrate PATH_OR_URL ...`).
+
+Options:
+  --snapshot                      Only the newest of every branch and tag.
+  --history                       Everything (the default).
+  --reference                     Copy nothing; note where each file is.
+  --hybrid                        Copy the newest, reference older history.
+  --select TEXT                   Take only names that match (repeatable).
+  --since TEXT                    Only what is newer than this time (ISO 8601).
+  --verify [full|sample|none]
+  --connection TEXT               One of your `av connection` entries, for signing in.
+  --rename heads/OLD=NEW          Give a branch or tag another name here (repeatable).
+  --into DIRECTORY                Project folder to import into.
+  -y, --yes                       Approve the plan without asking.
+  --dry-run                       Show the plan and stop.
+  --on-secret [exclude|redact|import]
+                                  What to do with files that hold a password or key. Without it the
+                                  run stops and asks.
+  --if-source-changed [stop|pin|include]
+                                  The source moved after the plan: stop, keep to the planned
+                                  revisions, or take the newer too.
+  --accept-failed TEXT            Finish although these paths failed (patterns).
+  --workers INTEGER RANGE         [1<=x<=32]
+  --limit-rate FLOAT              Bytes a second; 0 is unlimited.
+  --push                          Send the result to the registry when it is done.
+  --progress                      With --output json: one JSON line per step.
+  --preview DIRECTORY             Stop before any branch is moved and mount the result read-only
+                                  here (AV Driver).
+  --isolate [docker]              Run plugins from others in a container (no access to local
+                                  folders).
+  --views                         With --dry-run and --output json: what `plan show` can tell, too.
+  --help                          Show this message and exit.
+```
+
+### `av migrate history`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate history [OPTIONS] [MIGRATION_ID]
+
+  Every migration of this repository; with an ID, every round of its syncs.
+
+Options:
+  --into DIRECTORY  Project folder (default: here).
+  --help            Show this message and exit.
+```
+
+### `av migrate hydrate`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate hydrate [OPTIONS] [PATH]
+
+  Fetch the files that were only referenced (all, or those below PATH) into the working tree.
+
+Options:
+  --into DIRECTORY  Project folder (default: here).
+  --help            Show this message and exit.
 ```
 
 ### `av migrate import`
@@ -5507,19 +6022,796 @@ Options:
   --help              Show this message and exit.
 ```
 
-### `av migrate verify`
+### `av migrate inspect`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate inspect [OPTIONS] LOCATION
+
+  Branches, files, sizes and warnings of a source. Nothing is changed.
+
+Options:
+  --from TEXT        Name the source instead of recognising it.
+  --connection TEXT
+  --help             Show this message and exit.
+```
+
+### `av migrate org`
 
 Edition: AV Main
 
 ```text
-Usage: av migrate verify [OPTIONS]
+Usage: av migrate org [OPTIONS] COMMAND [ARGS]...
 
-  Re-hash every placed file (repo, user config, Claude memory) against the manifest.
+  Organisation-wide migration on the registry.
 
 Options:
-  --manifest FILE   [required]
+  --help  Show this message and exit.
+
+Commands:
+  approve       Approve a job's plan.
+  assign        Give a job to OWNER.
+  batch         Groups of jobs with a time window.
+  cancel        Stop a job for good.
+  certificates  The certificates of this organisation's migrations, or one of them.
+  connection    Sign-ins a worker may use.
+  discover      List what an organisation holds: github:ORG, gitlab:GROUP, huggingface:AUTHOR,...
+  dry-run       Every open job in the order it would run, with size, time, users, region and...
+  job           One source moved into one project.
+  permissions   Old access rights turned into suggested AV roles.
+  reject        Refuse a job that waits for approval.
+  report        What a job's last run reported.
+  retry         Run a failed job again.
+  schedule      Change when a batch runs.
+  summary       Progress, data moved and reused, verification, failures and what still depends...
+  users         Which AV user a user of the old system is.
+```
+
+#### `av migrate org approve`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org approve [OPTIONS] JOB_ID
+
+  Approve a job's plan.
+
+Options:
+  --plan-hash TEXT  Approve only if the plan is still this one.
+  --yes             Do not ask.
+  --help            Show this message and exit.
+```
+
+#### `av migrate org assign`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org assign [OPTIONS] JOB_ID OWNER
+
+  Give a job to OWNER.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av migrate org batch`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org batch [OPTIONS] COMMAND [ARGS]...
+
+  Groups of jobs with a time window.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  create  Make a batch.
+  list    Every batch with its job counts.
+  show    One batch: its window, limit and jobs.
+```
+
+##### `av migrate org batch create`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org batch create [OPTIONS] NAME
+
+  Make a batch.
+
+Options:
+  --window TEXT             Run only between these times, HH:MM-HH:MM in UTC.
+  --parallel INTEGER RANGE  Jobs of this batch at once (default 2).  [1<=x<=64]
+  --help                    Show this message and exit.
+```
+
+##### `av migrate org batch list`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org batch list [OPTIONS]
+
+  Every batch with its job counts.
+
+Options:
+  --help  Show this message and exit.
+```
+
+##### `av migrate org batch show`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org batch show [OPTIONS] BATCH_ID
+
+  One batch: its window, limit and jobs.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av migrate org cancel`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org cancel [OPTIONS] JOB_ID
+
+  Stop a job for good.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av migrate org certificates`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org certificates [OPTIONS] [CERTIFICATE_ID]
+
+  The certificates of this organisation's migrations, or one of them.
+
+Options:
+  -o, --output FILE  Write that certificate to a file, to check it with `av migrate certificate
+                     verify`.
+  --help             Show this message and exit.
+```
+
+#### `av migrate org connection`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org connection [OPTIONS] COMMAND [ARGS]...
+
+  Sign-ins a worker may use.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  list    The registry's connections, without secrets.
+  remove  Delete a shared connection.
+  share   Copy one of your `av connection` entries, with its secret, to the registry.
+```
+
+##### `av migrate org connection list`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org connection list [OPTIONS]
+
+  The registry's connections, without secrets.
+
+Options:
+  --help  Show this message and exit.
+```
+
+##### `av migrate org connection remove`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org connection remove [OPTIONS] NAME
+
+  Delete a shared connection.
+
+Options:
+  --help  Show this message and exit.
+```
+
+##### `av migrate org connection share`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org connection share [OPTIONS] NAME
+
+  Copy one of your `av connection` entries, with its secret, to the registry.
+
+Options:
+  --parallel INTEGER RANGE        Jobs that may use it at once (default: no limit).  [1<=x<=64]
+  --workers INTEGER RANGE         Files copied at once by a job (default 4).  [1<=x<=32]
+  --limit-rate INTEGER RANGE      Bytes a second for one job (default: no limit).  [x>=1]
+  --requests-per-second INTEGER RANGE
+                                  Requests to the source.  [1<=x<=10000]
+  --help                          Show this message and exit.
+```
+
+#### `av migrate org discover`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org discover [OPTIONS] ADDRESS
+
+  List what an organisation holds: github:ORG, gitlab:GROUP, huggingface:AUTHOR, wandb:ENTITY,
+  clearml:, mlflow+https://SERVER or a bucket. Nothing is changed.
+
+Options:
+  --connection TEXT  One of your `av connection` entries.
+  --help             Show this message and exit.
+```
+
+#### `av migrate org dry-run`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org dry-run [OPTIONS]
+
+  Every open job in the order it would run, with size, time, users, region and what the rules say.
+  Read only.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av migrate org job`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org job [OPTIONS] COMMAND [ARGS]...
+
+  One source moved into one project.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  add   Add a job; it waits for approval.
+  list  Jobs, oldest first.
+  show  One job with its history.
+```
+
+##### `av migrate org job add`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org job add [OPTIONS]
+
+  Add a job; it waits for approval.
+
+Options:
+  --batch TEXT            [required]
+  --source TEXT           Address of what is moved.  [required]
+  --target TEXT           Project id it goes to.  [required]
+  --connection TEXT       A shared connection.
+  --plan FILE             The migration plan (JSON).
+  --repeat INTEGER RANGE  Run again every N minutes (continuous sync).  [5<=x<=10080]
+  --help                  Show this message and exit.
+```
+
+##### `av migrate org job list`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org job list [OPTIONS]
+
+  Jobs, oldest first.
+
+Options:
+  --batch TEXT
+  --state TEXT
+  --help        Show this message and exit.
+```
+
+##### `av migrate org job show`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org job show [OPTIONS] JOB_ID
+
+  One job with its history.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av migrate org permissions`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org permissions [OPTIONS] COMMAND [ARGS]...
+
+  Old access rights turned into suggested AV roles.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  apply  Grant the suggested roles on the target project.
+  show   The suggested role per user.
+```
+
+##### `av migrate org permissions apply`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org permissions apply [OPTIONS] JOB_ID
+
+  Grant the suggested roles on the target project.
+
+Options:
+  --only TEXT  One user of the old system.
+  --yes        Do not ask.
+  --help       Show this message and exit.
+```
+
+##### `av migrate org permissions show`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org permissions show [OPTIONS] JOB_ID
+
+  The suggested role per user. Nothing is granted.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av migrate org reject`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org reject [OPTIONS] JOB_ID
+
+  Refuse a job that waits for approval.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av migrate org report`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org report [OPTIONS] JOB_ID
+
+  What a job's last run reported.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av migrate org retry`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org retry [OPTIONS] JOB_ID
+
+  Run a failed job again.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av migrate org schedule`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org schedule [OPTIONS] BATCH_ID
+
+  Change when a batch runs.
+
+Options:
+  --window TEXT             HH:MM-HH:MM in UTC; without it the batch may run at any time.
+  --parallel INTEGER RANGE  [1<=x<=64]
+  --help                    Show this message and exit.
+```
+
+#### `av migrate org summary`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org summary [OPTIONS]
+
+  Progress, data moved and reused, verification, failures and what still depends on the old system.
+
+Options:
+  --batch TEXT  Only this batch.
+  --help        Show this message and exit.
+```
+
+#### `av migrate org users`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org users [OPTIONS] COMMAND [ARGS]...
+
+  Which AV user a user of the old system is.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  list  The confirmed matches.
+  map   SOURCE's user FOREIGN_USER is the AV user USERNAME.
+```
+
+##### `av migrate org users list`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org users list [OPTIONS]
+
+  The confirmed matches.
+
+Options:
+  --help  Show this message and exit.
+```
+
+##### `av migrate org users map`
+
+Edition: AV Main
+
+```text
+Usage: av migrate org users map [OPTIONS] SOURCE FOREIGN_USER USERNAME
+
+  SOURCE's user FOREIGN_USER is the AV user USERNAME.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av migrate pause`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate pause [OPTIONS] MIGRATION_ID
+
+  Ask a running migration to stop after the revision it is copying.
+
+Options:
+  --into DIRECTORY  Project folder (default: here).
+  --help            Show this message and exit.
+```
+
+### `av migrate plan`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate plan [OPTIONS] COMMAND [ARGS]...
+
+  Make a plan from a source, show one, or check a plan file.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  show      Show a plan.
+  validate  Check that a plan file is complete and was not edited.
+```
+
+#### `av migrate plan make`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate plan make [OPTIONS] LOCATION
+
+Options:
+  --from TEXT                  Name the source instead of recognising it.
+  -o, --out FILE               Write the plan to this file.
+  --snapshot                   Only the newest of every branch and tag.
+  --history                    Everything (the default).
+  --reference                  Copy nothing; note where each file is.
+  --hybrid                     Copy the newest, reference older history.
+  --select TEXT                Take only names that match (repeatable).
+  --since TEXT                 Only what is newer than this time (ISO 8601).
+  --verify [full|sample|none]
+  --connection TEXT            One of your `av connection` entries, for signing in.
+  --rename heads/OLD=NEW       Give a branch or tag another name here (repeatable).
+  --help                       Show this message and exit.
+```
+
+#### `av migrate plan show`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate plan show [OPTIONS] ID_OR_FILE
+
+  Show a plan.
+
+Options:
+  --into DIRECTORY
+  --tree            The folders each branch and tag will hold.
+  --graph           The history, and what the project holds and needs, as Mermaid graphs.
+  --conflicts       Names that cannot arrive as they are.
+  --impact          Files that still name the old tool.
+  --help            Show this message and exit.
+```
+
+#### `av migrate plan validate`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate plan validate [OPTIONS] FILE
+
+  Check that a plan file is complete and was not edited.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av migrate report`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate report [OPTIONS] MIGRATION_ID
+
+  The report of a migration.
+
+Options:
+  --format [md|json|html]
+  --explain TEXT           Why this file was copied, changed, left out or referenced.
+  --compare                The source and the result side by side.
+  --into DIRECTORY         Project folder (default: here).
+  --help                   Show this message and exit.
+```
+
+### `av migrate resume`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate resume [OPTIONS] [MIGRATION_ID]
+
+  Continue a paused or incomplete migration.
+
+Options:
+  --into DIRECTORY                Project folder to import into.
+  -y, --yes                       Approve the plan without asking.
+  --dry-run                       Show the plan and stop.
+  --on-secret [exclude|redact|import]
+                                  What to do with files that hold a password or key. Without it the
+                                  run stops and asks.
+  --if-source-changed [stop|pin|include]
+                                  The source moved after the plan: stop, keep to the planned
+                                  revisions, or take the newer too.
+  --accept-failed TEXT            Finish although these paths failed (patterns).
+  --workers INTEGER RANGE         [1<=x<=32]
+  --limit-rate FLOAT              Bytes a second; 0 is unlimited.
+  --push                          Send the result to the registry when it is done.
+  --progress                      With --output json: one JSON line per step.
+  --preview DIRECTORY             Stop before any branch is moved and mount the result read-only
+                                  here (AV Driver).
+  --isolate [docker]              Run plugins from others in a container (no access to local
+                                  folders).
+  --help                          Show this message and exit.
+```
+
+### `av migrate rollback`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate rollback [OPTIONS] MIGRATION_ID
+
+  Take a finished migration back: branches and tags return, its commits are removed.
+
+Options:
+  -y, --yes
+  --into DIRECTORY  Project folder (default: here).
+  --help            Show this message and exit.
+```
+
+### `av migrate run`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate run [OPTIONS] [PLAN_OR_ID]
+
+  Run a plan file, or continue a migration.
+
+Options:
+  --into DIRECTORY                Project folder to import into.
+  -y, --yes                       Approve the plan without asking.
+  --dry-run                       Show the plan and stop.
+  --on-secret [exclude|redact|import]
+                                  What to do with files that hold a password or key. Without it the
+                                  run stops and asks.
+  --if-source-changed [stop|pin|include]
+                                  The source moved after the plan: stop, keep to the planned
+                                  revisions, or take the newer too.
+  --accept-failed TEXT            Finish although these paths failed (patterns).
+  --workers INTEGER RANGE         [1<=x<=32]
+  --limit-rate FLOAT              Bytes a second; 0 is unlimited.
+  --push                          Send the result to the registry when it is done.
+  --progress                      With --output json: one JSON line per step.
+  --preview DIRECTORY             Stop before any branch is moved and mount the result read-only
+                                  here (AV Driver).
+  --isolate [docker]              Run plugins from others in a container (no access to local
+                                  folders).
+  --help                          Show this message and exit.
+```
+
+### `av migrate scan`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate scan [OPTIONS] [FOLDERS]...
+
+  Everything on this computer that could move: each tool's usual place, and FOLDERS. Nothing is
+  changed.
+
+Options:
+  --only  Look only in the folders named, not in the tools' usual places.
+  --help  Show this message and exit.
+```
+
+### `av migrate sources`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate sources [OPTIONS]
+
+  Every source `av migrate` can read.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av migrate status`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate status [OPTIONS] [MIGRATION_ID]
+
+  Where the migrations of this repository stand.
+
+Options:
+  --into DIRECTORY  Project folder (default: here).
+  --help            Show this message and exit.
+```
+
+### `av migrate suggest`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate suggest [OPTIONS] MIGRATION_ID
+
+  Write av-setup.patch: what a moved project's scripts, CI and workflow files need. Changes nothing
+  by itself.
+
+Options:
+  --into DIRECTORY  Project folder.
+  --apply           Make the changes, as one commit.
+  -y, --yes         With --apply: do not ask.
+  --help            Show this message and exit.
+```
+
+### `av migrate sync`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate sync [OPTIONS] MIGRATION_ID
+
+  Fetch what is new in the source of a finished migration. Nothing is overwritten without being
+  kept.
+
+Options:
+  --two-way                       Also send what is new here back (Git, Hugging Face, buckets).
+  --conflicts [branch|source|av|ask]
+                                  Changed on both sides: keep the other side on a branch, take the
+                                  source's, take ours, or only say so.  [default: branch]
+  --on-secret [exclude|redact|import]
+                                  What to do with a password or key in what is new; remembered for
+                                  later rounds.
+  --watch INTEGER RANGE           Do it again every N minutes until stopped.  [1<=x<=10080]
+  --into DIRECTORY                Project folder (default: here).
+  --help                          Show this message and exit.
+```
+
+### `av migrate to`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate to [OPTIONS] {git|dvc|filesystem|s3|azure|gcs|huggingface|mlflow|oci} DEST
+
+  Write this repository out again, for another tool. The repository is only read.
+
+  DEST is a folder (git, dvc, filesystem), s3://, az:// or gs://NAME/PREFIX, a Hugging Face
+  ORG/NAME, an MLflow tracking address, or HOST/NAME:TAG of a container registry. A new Hugging Face
+  repository is private.
+
+Options:
+  --ref TEXT         The version or history to write (not for git and dvc).  [default: HEAD]
+  --overwrite        Write into a destination that already holds something.
+  --dry-run          Only say what would be written and what cannot be carried over.
+  --connection TEXT  One of your `av connection` entries, for signing in.
+  --experiment TEXT  MLflow experiment name. [default: the folder's name]
+  --allow-private    Allow a destination on this computer or a private network.
+  --help             Show this message and exit.
+```
+
+### `av migrate verify`
+
+Edition: AV Lite
+
+```text
+Usage: av migrate verify [OPTIONS] [MIGRATION_ID]
+
+  Check a finished migration again (MIGRATION_ID), or the files of a new-machine transfer
+  (--manifest).
+
+Options:
+  --against-source  Also check that the source would give the same plan today.
+  --references      Ask the old place for every file that was only referenced.
+  --manifest FILE   Check a new-machine transfer instead.
   --repo DIRECTORY  Project folder (default: the current directory).
   --home DIRECTORY
+  --help            Show this message and exit.
+```
+
+### `av migrate worker`
+
+Edition: AV Main
+
+```text
+Usage: av migrate worker [OPTIONS]
+
+  Run the registry's migration jobs on this computer. The token comes from $AV_API_TOKEN.
+
+Options:
+  --server TEXT     The registry to take jobs from.  [required]
+  --work DIRECTORY  Folder for the projects being moved.
+  --name TEXT       Name of this worker (default: this computer's).
+  --once            Stop when there is no job left.
+  --region TEXT     Where this computer is, for company region rules.
   --help            Show this message and exit.
 ```
 
@@ -6054,6 +7346,228 @@ Options:
   --help  Show this message and exit.
 ```
 
+## `av plugin`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin [OPTIONS] COMMAND [ARGS]...
+
+  Plugins: search the store, install, check and write them.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  disable   Switch a plugin off and keep its files.
+  docs      Write the plugin's README.md from its manifest.
+  doctor    The store, the installed plugins and what is wrong with them.
+  enable    Switch a disabled plugin on again.
+  info      Everything the store says about one plugin, and what is installed.
+  install   Install plugins from the store, from a lock file, or from a wheel file.
+  list      The installed plugins.
+  new       Start a plugin of your own from the template, in a new folder NAME.
+  remove    Remove a plugin and its files.
+  rollback  Go back to the version installed before.
+  search    Search the Plugin Store.
+  test      Check the manifest of a plugin and run its conformance tests.
+  update    Update installed plugins to the newest version that fits.
+  verify    Check that installed files are still the ones that were installed.
+```
+
+### `av plugin disable`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin disable [OPTIONS] PLUGIN_ID
+
+  Switch a plugin off and keep its files.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av plugin docs`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin docs [OPTIONS] [FOLDER]
+
+  Write the plugin's README.md from its manifest.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av plugin doctor`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin doctor [OPTIONS]
+
+  The store, the installed plugins and what is wrong with them.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av plugin enable`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin enable [OPTIONS] PLUGIN_ID
+
+  Switch a disabled plugin on again.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av plugin info`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin info [OPTIONS] PLUGIN_ID
+
+  Everything the store says about one plugin, and what is installed.
+
+Options:
+  --offline  Use the kept copy of the store.
+  --help     Show this message and exit.
+```
+
+### `av plugin install`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin install [OPTIONS] [PLUGIN_IDS]...
+
+  Install plugins from the store, from a lock file, or from a wheel file.
+
+Options:
+  --version TEXT    This version instead of the newest one that fits.
+  --lock FILE       Exactly the versions and files of a lock file.
+  --allow-unlisted  Allow a wheel file that the store does not list.
+  --yes             Do not ask.
+  --help            Show this message and exit.
+```
+
+### `av plugin list`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin list [OPTIONS]
+
+  The installed plugins.
+
+Options:
+  --lock FILE  Write the installed versions and file hashes here.
+  --help       Show this message and exit.
+```
+
+### `av plugin new`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin new [OPTIONS] NAME
+
+  Start a plugin of your own from the template, in a new folder NAME.
+
+Options:
+  --publisher TEXT  Your name, as the store will show it.
+  --help            Show this message and exit.
+```
+
+### `av plugin remove`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin remove [OPTIONS] PLUGIN_ID
+
+  Remove a plugin and its files.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av plugin rollback`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin rollback [OPTIONS] PLUGIN_ID
+
+  Go back to the version installed before.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av plugin search`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin search [OPTIONS] [TEXT]...
+
+  Search the Plugin Store.
+
+Options:
+  --label [admin|public]          Only Admin · Verified or only Public plugins.
+  --kind [source|destination|storage|framework|workflow]
+  --offline                       Use the kept copy of the store.
+  --help                          Show this message and exit.
+```
+
+### `av plugin test`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin test [OPTIONS] [FOLDER]
+
+  Check the manifest of a plugin and run its conformance tests.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av plugin update`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin update [OPTIONS] [PLUGIN_IDS]...
+
+  Update installed plugins to the newest version that fits.
+
+Options:
+  --yes   Do not ask.
+  --help  Show this message and exit.
+```
+
+### `av plugin verify`
+
+Edition: AV Lite
+
+```text
+Usage: av plugin verify [OPTIONS] [PLUGIN_ID]
+
+  Check that installed files are still the ones that were installed.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av policy`
 
 Edition: AV Main
@@ -6090,6 +7604,7 @@ Commands:
   clear  Remove the company rules.
   set    Replace the company rules.
   show   The rules in force.
+  test   What new rules would say to a migration plan.
 ```
 
 #### `av policy company clear`
@@ -6127,6 +7642,8 @@ Options:
   --driver-cache-gb FLOAT RANGE   [x>0]
   --driver-bandwidth-mbps FLOAT RANGE
                                   [x>0]
+  --migration FILE                Rules for migrations (JSON): sources, targets, regions, max_bytes,
+                                  verify and more.
   --help                          Show this message and exit.
 ```
 
@@ -6141,6 +7658,22 @@ Usage: av policy company show [OPTIONS]
 
 Options:
   --help  Show this message and exit.
+```
+
+#### `av policy company test`
+
+Edition: AV Main
+
+```text
+Usage: av policy company test [OPTIONS] RULES_FILE
+
+  What new rules would say to a migration plan. Nothing is saved.
+
+Options:
+  --plan FILE    A migration plan (JSON).  [required]
+  --source TEXT  Where the plan reads from.
+  --target TEXT  The project it writes to.
+  --help         Show this message and exit.
 ```
 
 ### `av policy list`
@@ -8242,7 +9775,8 @@ Usage: av support-bundle [OPTIONS] [OUTPUT_DIR]
   this module's own docstring.
 
 Options:
-  --help  Show this message and exit.
+  --migration TEXT  Also the plan, journal and log of this migration, names replaced.
+  --help            Show this message and exit.
 ```
 
 ## `av sweep`

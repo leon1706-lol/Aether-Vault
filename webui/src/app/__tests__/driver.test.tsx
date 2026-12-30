@@ -108,6 +108,14 @@ describe("the four states", () => {
 });
 
 describe("working", () => {
+  it("says which core runs and how many mount indexes are saved", async () => {
+    answers["driver status"] = status({ core: { running: "native", why: "built" } });
+    answers["driver cache status"] = { bytes: 0, mount_indexes: 1 };
+    render(<DriverPage />);
+    const line = await screen.findByText(/Core: native \(built\)\./);
+    await waitFor(() => expect(line).toHaveTextContent("1 saved mount index."));
+  });
+
   it("asks before switching off while a mount is in use", async () => {
     render(<DriverPage />);
     await userEvent.click(await screen.findByRole("switch"));
@@ -168,6 +176,16 @@ describe("working", () => {
       "fs sync --wait /mnt/a", "fs refresh /mnt/a", "fs unmount /mnt/a"]) ranLine(line);
     await click("Details of train");
     expect(screen.queryByLabelText("Mount details")).toBeNull();
+  });
+
+  it("commits a registry mount into a chosen folder", async () => {
+    answers["fs mounts"] = { mounts: [{ ...mount, repo: "http://registry/demo" }] };
+    render(<DriverPage />);
+    await click("Details of train");
+    await userEvent.type(await screen.findByLabelText("Commit message"), "fix");
+    await userEvent.type(screen.getByLabelText("Folder that keeps the commit (a clone of the project, or empty)"), "/kept");
+    await click("Commit changes");
+    await waitFor(() => ranLine("fs commit --message=fix --into=/kept /mnt/a"));
   });
 
   it("mounts a version and shows why it failed", async () => {

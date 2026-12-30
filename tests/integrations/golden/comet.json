@@ -1,0 +1,59 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 7,
+  "referenced": 1,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-comet-audio": [
+   {
+    "files": [
+     [
+      "runs/k2/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/k2/run.json",
+      "3f1367459f2d20a4d9bdabedcb640f561c6d1fa90464cac16b2183961fe49bc6"
+     ]
+    ],
+    "message": "Run a of audio"
+   }
+  ],
+  "refs/heads/imported-comet-vision": [
+   {
+    "files": [
+     [
+      "runs/k1/artifacts/k1/a2/img.png",
+      "295cbb667c2d2380418d4c7576c666c4f1690de2a2433f0e301bd5923377f8ed"
+     ],
+     [
+      "runs/k1/artifacts/k1/a3/img.png",
+      "295cbb667c2d2380418d4c7576c666c4f1690de2a2433f0e301bd5923377f8ed"
+     ],
+     [
+      "runs/k1/artifacts/k1/big.tar.avref.json",
+      "454efbc51166edc36507a6d6c4899bc9da5649fb1cc79e5679ff5bdf11bb8e79"
+     ],
+     [
+      "runs/k1/artifacts/k1/model.bin",
+      "295cbb667c2d2380418d4c7576c666c4f1690de2a2433f0e301bd5923377f8ed"
+     ],
+     [
+      "runs/k1/metrics.jsonl",
+      "436f0adeca4ac8f04aa19f4fa2e88d89bc7ab8babc5bef52bc3159eb89467024"
+     ],
+     [
+      "runs/k1/run.json",
+      "6fbbcbe15a65d4fac941ee281ddd8bc18f586baa42e05a897a3a3fb19ff22f63"
+     ]
+    ],
+    "message": "Run first of vision"
+   }
+  ]
+ },
+ "state": "finalised"
+}

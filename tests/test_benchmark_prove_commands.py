@@ -1,6 +1,7 @@
 """`av benchmark` option handling/report paths and `av prove` (lake faked)."""
 import json
 import sys
+from pathlib import Path
 import types
 
 import pytest
@@ -139,8 +140,8 @@ def test_prove_build_and_regen_cases(lean, monkeypatch):
         runs.append(cmd)
         if cmd[1] == "build":
             return types.SimpleNamespace(returncode=codes["build"])
-        (lean / "cases").mkdir(exist_ok=True)
-        (lean / "cases" / "merge.json").write_text(json.dumps({"spec_files": ["AetherVaultFormal/Merge.lean"]}))
+        if not codes["gen"]:
+            (Path(cmd[-1]) / "merge.json").write_text(json.dumps({"spec_files": ["AetherVaultFormal/Merge.lean"]}))
         return types.SimpleNamespace(returncode=codes["gen"])
 
     monkeypatch.setattr(cmd_devtools.subprocess, "run", run) if False else None
@@ -158,4 +159,7 @@ def test_prove_build_and_regen_cases(lean, monkeypatch):
     assert done.exit_code == 0 and "regenerated 1 case files" in done.output
     stamped = json.loads((lean / "cases" / "merge.json").read_text())
     assert len(stamped["spec_sha256"]) == 64
+    written = (lean / "cases" / "merge.json").stat().st_mtime_ns
+    assert av("prove", "--regen-cases").exit_code == 0  # nothing changed, so nothing is rewritten
+    assert (lean / "cases" / "merge.json").stat().st_mtime_ns == written
     assert sys

@@ -15,16 +15,17 @@ CONFIG_KEY = "edition"
 
 # Top-level commands of AV Lite. Everything not listed needs AV Main.
 LITE_COMMANDS = frozenset("""
-    account add auth billing branch capabilities checkout clone cloud commit completion config daemon diff doctor driver
-    edition fetch file fsck fs gc hardware help init list-meta log login logout ls-files ls-tree merge pull push quiet reflog
+    account add auth billing branch bridge capabilities checkout clone cloud commit completion config connection daemon diff doctor driver
+    edition fetch file fsck fs gc hardware help import-lightning import-mlflow import-pytorch import-transformers init list-meta log
+    login logout ls-files ls-tree merge migrate plugin pull push quiet reflog
     remote reset restore revert rm show stash stats status switch tag trial unstage update upgrade verify whoami
 """.split())
 
 # Every other top-level command. Listed so that a new command cannot be added without choosing its edition.
 MAIN_COMMANDS = frozenset("""
     add-user admin aero alerts ask audit backend benchmark blackboard budget canary card comment compare compliance
-    context critique device docs env eval freeze graph handoff idp import-lightning import-mlflow import-pytorch
-    import-transformers improver incident inspect lessons license lineage list-users math migrate owner page physics
+    context critique device docs env eval freeze graph handoff hold idp
+    improver incident inspect lessons license lineage list-users math owner page physics
     plan policy project promote prove quant registry remove-user replay replay-actions repro review role run sandbox
     scheduler scim search secrets storage strategy support support-bundle sweep task tenant test token tools trash
     units user watch webhooks webui
@@ -36,6 +37,7 @@ MAIN_SUBCOMMANDS = {
     "billing": frozenset({"program", "referral", "service", "users"}),
     "driver": frozenset({"kubernetes", "policy"}),
     "driver workload": frozenset({"bind", "bindings", "issuer", "profile", "unbind"}),
+    "migrate": frozenset({"export", "import", "org", "worker"}),  # the new-machine transfer and organisation jobs
 }
 
 # Options of Lite commands that need AV Main, for the docs and the CLI manifest (each command enforces its own).
@@ -51,6 +53,8 @@ CAPABILITIES = {
     "Local storage": "lite",
     "CAS verification": "lite",
     "Remote client": "lite",
+    "Migration and plugins": "lite",
+    "Organisation migration": "main",
     "Registry server": "main",
     "Advanced research tools": "main",
     "Runs and policies": "main",
@@ -63,6 +67,11 @@ EDITION_TABLE = (
     ("Local versioning", "Included", "Included"),
     ("Offline use", "Included", "Included"),
     ("Basic remote client", "Included", "Included"),
+    ("Migration from other tools", "Included", "Included"),
+    ("Plugin Store", "Included", "Included"),
+    ("Training plugins that commit by themselves", "—", "Included"),
+    ("Organisation-wide migration", "—", "Included"),
+    ("Legal hold", "—", "Included"),
     ("Registry server", "—", "Included"),
     ("Advanced research tools", "—", "Included"),
     ("Enterprise administration", "—", "Included"),

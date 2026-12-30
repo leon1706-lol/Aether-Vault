@@ -1,0 +1,24 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 1,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      "iris.arff",
+      "fab6d25d512442fc25ce3b1304a014240c059c6a5f619201fe97681c235a8bbf"
+     ]
+    ],
+    "message": "iris\n\nflowers"
+   }
+  ]
+ },
+ "state": "finalised"
+}

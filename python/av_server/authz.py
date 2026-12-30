@@ -18,7 +18,7 @@ WILDCARD = "*"
 #: Every scope `require_scope()` knows, plus `read`/`scim`, which roles carry.
 KNOWN_SCOPES = frozenset({
     "admin", "eval:write", "improver:write", "policy:write", "review", "scorer",
-    "token:write", "user:write", "scim", "read",
+    "token:write", "user:write", "scim", "read", "migration:write", "hold:manage",
 })
 
 BUILTIN_ROLE_NAMES = frozenset({"owner", "admin", "maintainer", "trainer", "reviewer", "reader"})

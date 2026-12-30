@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { DataView, Section } from "@/components/ui";
 import { runArgv } from "@/lib/cli";
+import { isLite } from "@/lib/config";
+import { useClientValue } from "@/hooks/useClientValue";
 import { bytes } from "@/components/repo/Diff";
 import type { Repo } from "@/components/repo/useRepo";
 
@@ -66,7 +68,41 @@ export function Maintenance({ repo, run }: { repo: string; run: Repo["run"] }) {
         <DataView data={report} />
       </Section>
       <Settings repo={repo} run={run} />
+      <Hold repo={repo} />
     </div>
+  );
+}
+
+/** `av hold`: while a hold is active, nothing may delete this project's data (AV Main). */
+function Hold({ repo }: { repo: string }) {
+  const lite = useClientValue(isLite, false);
+  const [reason, setReason] = useState("");
+  const [shown, setShown] = useState<unknown>(null);
+  if (lite) return null;
+  const ask = async (verb: "show" | "set" | "release") => {
+    const config = (await runArgv(["config"], repo)).data as { project_name?: string } | null;
+    const why = verb === "show" ? [] : ["--reason", reason.trim()];
+    const answer = await runArgv(["hold", verb, config?.project_name ?? "", ...why], repo);
+    setShown(answer.ok ? answer.data : { problem: answer.error });
+  };
+  return (
+    <Section title="Legal hold">
+      <p className="muted">
+        Data of this project cannot be deleted while a hold is active. Copies on people&apos;s own computers are not reached.
+      </p>
+      <label className="field">
+        <span>Reason</span>
+        <input value={reason} onChange={(e) => setReason(e.target.value)} />
+      </label>
+      <div className="button-row">
+        <button type="button" className="btn btn-ghost" onClick={() => void ask("show")}>Show holds</button>
+        <button type="button" className="btn btn-ghost" disabled={!reason.trim()} onClick={() => void ask("set")}>Hold</button>
+        <button type="button" className="btn btn-ghost" disabled={!reason.trim()} onClick={() => void ask("release")}>
+          Release
+        </button>
+      </div>
+      <DataView data={shown} />
+    </Section>
   );
 }
 

@@ -19,6 +19,8 @@ checkout or an installed wheel — `importlib.resources` under the hood).
 | Change set | `change-set-1.0.schema.json` | `GET /api/change-sets/{id}`, each row of `GET /api/change-sets` |
 | Policy pack | `policy-pack-1.0.schema.json` | `GET /api/policy-packs/{id}`, `.../latest`, each row of `GET /api/policy-packs` |
 | Eval suite | `eval-suite-1.0.schema.json` | `GET /api/eval/suites/{id}`, each row of `GET /api/eval/suites` |
+| Migration plan, manifest, report, certificate, events | `migration-*-1.0.schema.json` | `av migrate`; see [file formats](../integrations/formats.md) |
+| Plugin manifest and plugin protocol | `plugin-1.0.schema.json`, `plugin-protocol-1.0.schema.json` | Plugin packages and the process that runs them |
 | Tool manifest | `tool-manifest-1.0.schema.json` | `GET /api/tool-manifests/{id}`, `.../latest` — the index row; the manifest document itself is the referenced CAS object |
 | Action log | `action-log-1.0.schema.json` | `GET /api/action-logs/{id}`, each row of `GET /api/action-logs` — the index row; the action list itself is the referenced CAS object |
 | Backup manifest | `backup-manifest-1.0.schema.json` | `av admin backup create`'s `manifest.json`, read back by `av admin backup verify`/`restore` |

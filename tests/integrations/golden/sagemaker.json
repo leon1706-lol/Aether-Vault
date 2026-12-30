@@ -1,0 +1,99 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 10,
+  "referenced": 1,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-sagemaker-exp": [
+   {
+    "files": [
+     [
+      "runs/trial-component-trial-1/metrics.jsonl",
+      "d36504eaaa0541d3ed959cf753be704f1a83c3fbb1df70ae352a24e98de4e420"
+     ],
+     [
+      "runs/trial-component-trial-1/run.json",
+      "e3a6dc048e50f724835d0bbcc568d0d86e2a242ddb1e70bfd797413a18f0622c"
+     ]
+    ],
+    "message": "Run trial-1 of exp"
+   }
+  ],
+  "refs/heads/imported-sagemaker-model-cats": [
+   {
+    "files": [
+     [
+      "runs/arn-1/artifacts/models/cats/1/0/model.tar.gz",
+      "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c"
+     ],
+     [
+      "runs/arn-1/artifacts/models/cats/1/1/model.avref.json",
+      "8b371eee004fe1f579b5a9728b917d2860442a48cbb1e0e336919c8ea56ae3c1"
+     ],
+     [
+      "runs/arn-1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/arn-1/run.json",
+      "82515f6c5ddcbc584afd232293f682864e264aa3e222e4b6cb1ca418cfbf1fc3"
+     ],
+     [
+      "runs/arn-2/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/arn-2/run.json",
+      "bb31b90983aeef6eb504edb84c33fc1d338222835bf07621e923f1384a42b41a"
+     ]
+    ],
+    "message": "Run cats/2 of model:cats"
+   },
+   {
+    "files": [
+     [
+      "runs/arn-1/artifacts/models/cats/1/0/model.tar.gz",
+      "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c"
+     ],
+     [
+      "runs/arn-1/artifacts/models/cats/1/1/model.avref.json",
+      "8b371eee004fe1f579b5a9728b917d2860442a48cbb1e0e336919c8ea56ae3c1"
+     ],
+     [
+      "runs/arn-1/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/arn-1/run.json",
+      "82515f6c5ddcbc584afd232293f682864e264aa3e222e4b6cb1ca418cfbf1fc3"
+     ]
+    ],
+    "message": "Run cats/1 of model:cats"
+   }
+  ],
+  "refs/heads/imported-sagemaker-training-jobs": [
+   {
+    "files": [
+     [
+      "runs/training-job-job-1/artifacts/jobs/job-1/model.tar.gz",
+      "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c"
+     ],
+     [
+      "runs/training-job-job-1/metrics.jsonl",
+      "e66b28ff0a787a7156da7ab7ff3108184ed37e96b296d14c1f65f00d3f35f7b4"
+     ],
+     [
+      "runs/training-job-job-1/run.json",
+      "bc2ea1398cfc47db4bcb16bdf1ac192a0e258f2a31b1f537e2d512d3b1467909"
+     ]
+    ],
+    "message": "Run job-1 of training-jobs"
+   }
+  ]
+ },
+ "state": "finalised"
+}

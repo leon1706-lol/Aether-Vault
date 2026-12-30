@@ -13,4 +13,7 @@ Each invariant names the code that enforces it and the checks that would fail if
 | Tenancy enforcement never starts on shared storage without an explicit acknowledgement, or with a superuser database role. | `av_server/edition.tenancy_problems`, `database.app_role_problem` | `tests/test_audit_deploy.py` (including a real Postgres role) |
 | The Helm chart refuses anonymous access and memory-backed limits across several replicas. | `deploy/helm/aether-vault/templates/_helpers.tpl` | `tests/test_helm_chart.py` (renders with helm) |
 | The registry token never appears in a URL sent to a server or in browser storage. | `av_cli/docker_runtime._open_browser`, `av_server/handoff.py`, `webui/src/lib/session.ts` | `tests/test_audit_deploy.py`, vitest `TokenGate`, `security-headers` |
+| A migration never runs or unpickles anything from a source, and never writes to it. | `av_integrations/adapters/`, `migration/engine.py` | `tests/migration/`, `tests/integrations/` |
+| A plugin installs only with a valid, newer store index entry and matching file hashes, or with `--allow-unlisted`; a blocked one never. | `av_integrations/plugins/` | `tests/integrations/test_store_scripts.py`, formal `PluginTrust`, `StoreIndex` |
+| A held project's data is not removed by any delete path of the registry. | `av_server/holds.py` | `tests/test_legal_hold.py`, formal `LegalHold` |
 | A failed identity provider refuses the login instead of crashing. | `av_server/sso_oidc.py`, `sso_saml.py` | `tests/live_idp/` (Keycloak live; Okta and Entra when their secrets exist) |

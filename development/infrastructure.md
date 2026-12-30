@@ -80,6 +80,31 @@ AV_RATE_LIMIT_GC  10/minute   (default)
                 Hard cap on the destructive GC endpoint, Anonymous mode included.
 AV_RATE_LIMIT_DEFAULT  (empty = data plane unlimited)
                 Opt-in cap for every other /api route; bulk uploads burst by design.
+AV_MIGRATION_FOUR_EYES  (empty = off)
+                =1 → nobody may approve a migration job they requested themselves, or release a legal hold they set.
+AV_MIGRATION_LOCAL_ROOTS  (empty = none, worker)
+                Folders (separated like PATH) a worker may take jobs from. Without it a job may only name addresses
+                on other computers, so that the registry cannot make a worker read its own files.
+AV_REGION / AV_WORKER_REGION  (empty)
+                Where the registry / a migration worker runs; a company region rule refuses an unknown or unlisted one.
+AV_MIGRATION_WORKER  0  (engine image and compose)
+                =1 → the engine container also runs `av migrate worker` against itself; needs AV_API_TOKEN. Git sources
+                use the image's own git; projects are kept in AV_DATA_DIR/migration-work.
+AV_STORE_URL   https://leon1706-lol.github.io/Aether-Vault/store/   (default, client)
+                Where `av plugin` reads the signed Plugin Store index.
+AV_STORE_ALLOW_PRIVATE  (empty = off)
+                =1 → the store address may be an internal one (a company's own store).
+AV_STORE_KEY_FILE  (empty = the key shipped with AV)
+                Public key that the store index must be signed with (a company's own store).
+AV_PLUGIN_ISOLATE  (empty; docker = run plugins from others in a container)
+AV_SOURCE_ALLOW_PRIVATE  (empty = off)
+                =1 → a mounted `hf://`, `lakefs://` or `oci://` source may be on an internal address.
+AV_OCI_USER    (empty = anonymous)
+                Registry user for `av fs mount --source oci://`.
+AV_OCI_PASSWORD  (empty)
+                Its password or token; never written to logs.
+AV_OCI_PLAIN_HTTP  (empty = https)
+                =1 → the registry has no TLS; credentials still go only to this computer's own address.
 AV_GC_GRACE_SECONDS  3600   (default)
                Shrink for drills/E2E; 0 makes freshly uploaded orphans sweepable.
 AV_EVENT_RETENTION_DAYS  30   (default)
@@ -331,7 +356,7 @@ AV_NO_DAEMON  (unset = normal; CLI-side)
                overriding everything below). The one hard, unconditional escape hatch.
 AV_BLOCKLISTS  (unset = off; CLI-side)
                on → files over 16 MiB get a per-block checksum list at commit, so AV Driver can verify and fetch them in parts.
-               Off by default: staging a 256 MiB file is about 10% slower with lists. Also per repository: `av config --blocklists on`.
+               On by default; `off` stops them. Also per repository: `av config --blocklists off`.
 AV_DAEMON  (unset = per-repo default; CLI-side)
                0/false/no → "use_only" (use an already-running daemon for this repo, but
                never auto-spawn one). 1/true/yes → "auto_spawn" this invocation regardless
@@ -541,7 +566,7 @@ pip install -e .[dev]
 pytest tests/
 ```
 
-Without Docker, live-server tests skip cleanly — `tests/test_server.py` probes TCP reachability of Postgres/Redis (via `AV_TEST_DATABASE_URL` / `AV_TEST_REDIS_URL`) rather than using `importorskip`, so you get a clean skip, not an import error. The CI `server-tests` job provisions both as service containers and runs them for real; the `server-tests-windows` twin installs native PostgreSQL 15 + Memurai via Chocolatey (service containers don't exist on Windows runners).
+Without Docker, live-server tests skip cleanly — `tests/test_server.py` probes TCP reachability of Postgres/Redis (via `AV_TEST_DATABASE_URL` / `AV_TEST_REDIS_URL`) rather than using `importorskip`, so you get a clean skip, not an import error. The CI `server-tests` job provisions both as service containers and runs them for real; the Windows twin starts the runner image's own PostgreSQL (17, so both versions are covered) and installs Memurai via Chocolatey (service containers don't exist on Windows runners).
 
 The `av test` wrapper adds convenience variants:
 
@@ -662,26 +687,36 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 
 | Surface | Job(s) |
 |---|---|
-| Full stack-free suite, py3.10 + 3.14 (Windows build) | `test` matrix |
-| Same, Linux (OS-parity twin of `test`), + slowest-25 report | `test-linux` matrix |
+| A real mount on macOS through FUSE-T and the native launcher there | `macos-native` |
+| Installing and removing on macOS (Lite on two Pythons, the Driver with Lite and Main) | `macos-install` |
+| The same on Windows; Peak-RSS budgets (`AV_MEMORY_GATE=1 tests/test_memory_gate.py`) + `scripts/rss_scoreboard.py` capture as an artifact and run-summary table — warn-only (`continue-on-error`), never a merge gate | `windows-install` |
+| Driver installs on Linux; The `tf.data` adapter with TensorFlow itself, on Python 3.12; Clean install and uninstall on three OSes, Lite and Main; The quick Driver benchmark runs end to end; numbers are kept, and a clear loss against the base commit on the same runner fails | `driver-linux-extra` |
+| The migration and chaos drills; Registered-flaky tests only (`tests/FLAKES.md`), non-gating; Peak RSS of status/add/commit/log against `development/memory-budgets.json`; Lean-free formal tests: differential against the committed model outputs, drift, no sorry, inventory | `linux-small` |
+| Each as its own step: actionlint and shellcheck, ruff, mypy, OpenTofu, Helm charts, repository guards, the contract matrix and the docs build. OpenTofu reference module formatted and valid (`deploy/opentofu`); `ruff check .` (correctness rules, config in `pyproject.toml`); `mypy --strict` on the SDK and the pure decision modules (`scripts/typecheck.py`); Generated docs reference fresh (`scripts/build_docs.py --check`) + `mkdocs build --strict`; Repo guards: docs links, docs facts, module-has-test, verification matrix, CI map, badges | `checks` |
+| Whether a change is pure text, so that the heavy jobs can be left out (`scripts/ci_scope.py`) | `scope` |
+| Full stack-free suite, py3.10 + 3.14 (Windows build) | `test-part` matrix (three parts each), summed up by `test` |
+| The required check over the parts of `test-part` | `test` |
+| Same, Linux (OS-parity twin of `test`), + slowest-25 report | `test-linux-part` matrix (two parts each), summed up by `test-linux` |
+| The required check over the parts of `test-linux-part` | `test-linux` |
 | Combined coverage of every pytest job (`coverage combine`), the `fail_under` gate, the coverage site and badge input | `coverage` |
 | gcov-instrumented native core and launcher; core sources gated at 100% lines | `cpp-coverage` |
-| Registered-flaky tests only (`tests/FLAKES.md`), non-gating | `flaky-quarantine` |
 | Contract matrix + exit codes + CI policy, as their own named check | `contract-matrix` |
-| Peak RSS of status/add/commit/log against `development/memory-budgets.json` | `memory-gate` |
 | Per-revision migration upgrade/downgrade/re-upgrade drill (live Postgres) | `migrations-drill` |
 | Native `av` launcher POSIX (Linux/macOS) build + real subprocess-vs-daemon tests + wheel-injection check — the only place those code paths are ever compiled/run, this project's own dev box being Windows-only | `launcher-native-posix` matrix |
 | `actionlint` + `shellcheck` over every workflow/script | `lint-workflows` |
 | Plugins incl. real Lightning + vanilla-PyTorch training loops + signed-commit gate (`[sign]` extra) | `plugin-tests` |
+| Airflow, Prefect, Dagster and Ray plugins with the real tools, each set in its own environment | `plugin-tests-heavy` |
 | WebUI lint/typecheck/Vitest | `webui-tests` |
-| Server live stack (Postgres+Redis): TestClient + real-wire | `server-tests` |
+| Server live stack (Postgres+Redis): TestClient + real-wire | `server-tests-part` (two parts, each with its own database), summed up by `server-tests` |
+| The required check over the parts of `server-tests-part` | `server-tests` |
 | OIDC login + device flow against a real Keycloak (`docker-compose.keycloak.yml`, `tests/live_idp`) | `live-idp` |
 | A `network: none` sandbox pod cannot reach an in-cluster service on kind + Calico (`tests/live_k8s`) | `sandbox-k8s-live` |
 | OIDC against hosted Okta and Entra tenants (`tests/live_idp/test_hosted_oidc.py`); skips with a warning until the `AV_OKTA_*`/`AV_ENTRA_*` secrets exist | `live-idp-hosted` |
-| OpenTofu reference module formatted and valid (`deploy/opentofu`) | `opentofu` |
-| Same, native Windows services | `server-tests-windows` |
+| Same, native Windows services | `server-tests-windows-part` (two parts), summed up by `server-tests-windows` |
+| The required check over the parts of `server-tests-windows-part` | `server-tests-windows` |
 | Product flows via real CLI: merge collaboration, offline drain, legacy upgrade, per-user auth, GC | `e2e-suite` (`scripts/e2e_scenario.sh`) |
 | Chaos drills: real Redis outage, unwritable storage, genuinely full filesystem, server killed mid-push | `chaos-drills` (`scripts/e2e_scenario.sh`, `AV_E2E_CHAOS=1`) |
+| One build of the engine image, handed to the four jobs that only run it (`driver-k8s-live`, `compat-1-14`, `e2e-engine-smoke`, `preview-env`) | `engine-image` |
 | Engine image smoke: role dispatch + dual healthchecks from ONE container; `/api/ready` degrading independently of `/api/health`, killing one subservice restarts only it; a real SIGTERM drain under concurrent load (20 in-flight uploads) all complete cleanly | `e2e-engine-smoke` |
 | PR preview environment: local image build + `scripts/release_smoke.sh`, results in the run summary | `preview-env` |
 | sdist+wheel build & twine check | `package-build` |
@@ -694,24 +729,16 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | Helm chart schema verification: `helm template \| kubeconform -strict` across 4 value permutations — NOT a real cluster deploy | `helm-lint` |
 | AV Driver on a real kind cluster: two namespaces and projects, pod and node-plugin restarts, wrong token (`scripts/csi_e2e.sh`) | `driver-k8s-live` |
 | The optional Linux module in virtual machines: two long-term kernels and the newest one with KASAN and lockdep, load cycles, refusals, fuzzing, soak, and the Driver serving through it | `driver-kmod` |
+| Line coverage of that module, from a kernel built to record it | `driver-kmod-coverage` |
 | The optional Windows filter driver builds with static analysis (never loaded in CI) | `driver-avfltr` |
 | A real mount on macOS through FUSE-T (not gating; mounts are labelled preview until it passes) | `driver-macos` |
 | The whole Driver suite with real FUSE mounts and a 5-minute soak | `driver-linux` |
 | The same with real Dokany mounts on Windows | `driver-windows` |
 | The Driver suite on ARM Linux | `driver-arm` |
-| The `tf.data` adapter with TensorFlow itself, on Python 3.12 | `driver-tensorflow` |
 | The C ABI client under AddressSanitizer and UBSan | `driver-sanitizers` |
-| Clean install and uninstall on three OSes, Lite and Main | `driver-install` |
-| The quick Driver benchmark runs end to end; numbers are kept, and a clear loss against the base commit on the same runner fails | `driver-bench` |
 | Commits with checksum lists through a real 1.14 registry and client (`scripts/compat_114.sh`) | `compat-1-14` |
 | HA drill: real 2-replica compose topology, killed replica mid-load, webhook double-delivery + rate-limit proofs | `ha-drill` (`scripts/ha_drill.sh`) |
-| Peak-RSS budgets (`AV_MEMORY_GATE=1 tests/test_memory_gate.py`) + `scripts/rss_scoreboard.py` capture as an artifact and run-summary table — warn-only (`continue-on-error`), never a merge gate | `memory-budget` |
 | CI duration/budget dashboard, `.github/ci-budgets.yml`-driven, posts a PR comment | `ci-summary` |
-| `ruff check .` (correctness rules, config in `pyproject.toml`) | `python-lint` |
-| `mypy --strict` on the SDK and the pure decision modules (`scripts/typecheck.py`) | `typecheck` |
-| Generated docs reference fresh (`scripts/build_docs.py --check`) + `mkdocs build --strict` | `docs` |
-| Repo guards: docs links, docs facts, module-has-test, verification matrix, CI map, badges | `meta-guards` |
-| Lean-free formal tests: differential against the committed model outputs, drift, no sorry, inventory | `formal-differential` |
 | `aether_core` built with ASan+UBSan (and TSan for the thread pool), native-core tests under the sanitizer | `cpp-sanitizers` |
 
 **`formal.yml`** — push to `master` on the spec or a modelled file, PR on `formal/**`, monthly cron:
@@ -734,6 +761,7 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | 30 minutes of random mounts, reads, overlays and failures with real mounts (nightly) | `soak` |
 | AV Driver filesystem tests over FUSE-T on macOS, a preview (nightly) | `macos` |
 | AI-app layouts against the newest huggingface_hub, Ollama and ComfyUI (Mondays) | `apps` |
+| 30 minutes of the same with Dokany mounts and then ProjFS mounts on Windows (nightly) | `windows` |
 
 **`mutation.yml`** — weekly cron + dispatch:
 
@@ -747,6 +775,18 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 |---|---|
 | MkDocs site + coverage HTML + test/coverage endpoint badges, built from the tests workflow's artifacts | `build` |
 | Deploy to GitHub Pages | `deploy` |
+
+**`ci-cache.yml`** — Sundays + dispatch:
+
+| Covers | Job |
+|---|---|
+| Deletes Actions cache entries unused for a week or left by closed pull requests (`scripts/ci_cache_prune.py`) | `prune` |
+
+**`ci-rerun.yml`** — after a `Release` or `Tests` run that did not succeed:
+
+| Covers | Job |
+|---|---|
+| Starts the failed jobs once more when GitHub had no machine for one of them (`scripts/ci_rerun.py`) | `rerun` |
 
 **`scorecard.yml`** — push to `master`, weekly cron:
 
@@ -764,6 +804,7 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | Trivy image scan of the built engine image (fails on HIGH/CRITICAL) | `container-image` |
 | `npm audit --omit=dev` (fails on high) | `webui-deps` |
 | The OpenSSL built into the Linux wheels is still the newest of its release line | `bundled-openssl` |
+| Known vulnerabilities in what the Plugin Store's listed plugins install (weekly too) | `store-plugins` |
 | Full-history secret scan, SARIF to the Security tab | `gitleaks` |
 
 **`codeql.yml`** — push:master + PR + weekly cron:

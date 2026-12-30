@@ -1,3 +1,4 @@
+import json
 import threading
 import sys
 import importlib
@@ -60,7 +61,7 @@ except ImportError:  # the `dev` extra is optional for plain test runs
 # live registry stack. `av test --workers N` runs `-m "not serial"` in parallel, then these alone.
 _SERIAL_FILES = {
     "test_server_scim.py", "test_server_rsi_api.py", "test_server_saml.py", "test_server_oidc.py", "test_server_hardening.py", "test_server_gaps.py",
-    "test_server_route_matrix.py", "test_daemon.py", "test_perf_gate.py", "test_memory_gate.py", "test_speedcheck.py", "test_server.py",
+    "test_server_route_matrix.py", "test_daemon.py", "test_migrations_platform.py", "test_audit_deploy.py", "test_scim_live.py", "test_perf_gate.py", "test_memory_gate.py", "test_speedcheck.py", "test_server.py",
     "test_engine_healthcheck.py", "test_launcher_native.py", "test_benchmark_mapping.py",
     "test_server_auth_hardening.py", "test_entitlements.py",  # live database: rows and token caches would race
     "test_benchmark_lowmem.py", "test_lowmem_tests.py",
@@ -69,9 +70,14 @@ _SERIAL_FILES = {
 }
 
 
+# Fixtures of the shared test database (the registry's test client, a real registry): their users never run beside each other,
+# whatever file they are in.
+_DATABASE_FIXTURES = {"client", "make_registry"}
+
+
 def pytest_collection_modifyitems(items):
     for item in items:
-        if os.path.basename(str(item.fspath)) in _SERIAL_FILES:
+        if os.path.basename(str(item.fspath)) in _SERIAL_FILES or _DATABASE_FIXTURES & set(getattr(item, "fixturenames", ())):
             item.add_marker(pytest.mark.serial)
 
 
@@ -288,3 +294,32 @@ def strict_commit_hash(monkeypatch):
         module = sys.modules.get(name)
         if module is not None:
             monkeypatch.setattr(module, "VERIFY_COMMIT_HASH", True)
+
+
+# -- CI parts --------------------------------------------------------------------------------------------------
+def pytest_addoption(parser):
+    group = parser.getgroup("av")
+    group.addoption("--av-part", help="run one part of the tests, as PART/PARTS (scripts/ci_split.py)")
+    group.addoption("--av-split", choices=("file", "test"), default="file", help="keep files together, or divide single tests")
+    group.addoption("--av-ids", help="write what was collected and what this part runs to this file")
+    group.addoption("--av-group", default="tests", help="the name the parts of one run share")
+
+
+@pytest.hookimpl(specname="pytest_collection_modifyitems", trylast=True)  # after `-m` has dropped what this run does not include
+def pytest_run_one_part(config, items):
+    wanted = config.getoption("--av-part")
+    if not wanted:
+        return
+    from scripts import ci_split
+
+    part, parts = (int(number) for number in wanted.split("/"))
+    collected = [item.nodeid for item in items]
+    mine = set(ci_split.select(collected, ci_split.read_durations(), part, parts, config.getoption("--av-split")))
+    dropped = [item for item in items if item.nodeid not in mine]
+    items[:] = [item for item in items if item.nodeid in mine]
+    config.hook.pytest_deselected(items=dropped)
+    target = config.getoption("--av-ids")
+    if target and getattr(config, "workerinput", {}).get("workerid", "gw0") == "gw0":  # every worker collects the same
+        record = {"group": config.getoption("--av-group"), "part": part, "parts": parts, "collected": collected,
+                  "ran": [item.nodeid for item in items]}
+        Path(target).write_text(json.dumps(record), encoding="utf-8")

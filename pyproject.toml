@@ -42,6 +42,7 @@ dependencies = [
     "packaging>=23.0",
     "cryptography>=50.0.0",
     "zstandard>=0.23",
+    "aether-vault-plugin-sdk>=1.0,<2",
 ]
 
 [project.optional-dependencies]
@@ -53,13 +54,28 @@ sign = []
 driver = ["aether-vault-driver>=1,<2"]
 driver-compute = ["aether-vault-driver>=1,<2", "numpy>=1.26", "safetensors>=0.4", "torch>=2.0"]
 driver-container = ["aether-vault-driver>=1,<2", "grpcio>=1.60", "protobuf>=4.25"]
+# What single migration sources need beyond Lite; `migration` is all of them. Mirrored in packaging/aether-vault/deps.json.
+migrate-wandb = ["wandb>=0.17"]
+migrate-neptune = ["pyarrow>=15.0"]
+migrate-gcs = ["google-auth>=2.29"]
+migrate-s3 = ["boto3>=1.34"]
+migrate-azure = ["azure-storage-blob>=12.19"]
+migrate-tables = ["pyarrow>=15.0", "fastavro>=1.9"]
+migrate-dvc = ["PyYAML>=6.0"]
+migrate-huggingface = ["huggingface_hub>=0.30"]
+migration = ["aether-vault-lite[migrate-wandb,migrate-neptune,migrate-gcs,migrate-s3,migrate-azure,migrate-tables,migrate-dvc,migrate-huggingface]"]
 # `build` (PEP 517 frontend): tests/test_wheel_packaging.py shells out to `python -m build --wheel` to inspect the real
 # artifact. `setuptools`/`setuptools-scm` are needed in the persistent environment for that build (`--no-isolation`) and
 # for tests/test_setup_launcher_fallback.py.
 dev = ["pytest>=7.4.0", "pytest-cov>=4.1.0", "httpx>=0.24.0", "jsonschema>=4.0", "PyYAML>=6.0",
        "build>=1.0.0", "setuptools>=70.1", "setuptools-scm>=8", "pytest-xdist>=3.5", "hypothesis>=6.100",
-       "ruff>=0.6", "mypy>=1.10"]
+       "ruff>=0.6", "mypy>=1.10",
+       "huggingface_hub>=0.30"]
 benchmarks = ["dvc>=3.55,<4", "mlflow>=2.16"]
+
+[project.entry-points."mlflow.artifact_repository"]
+# MLflow loads this itself; the package does not depend on MLflow.
+avmlflow = "av_integrations.bridges.mlflow_store:AvArtifactRepository"
 
 [project.scripts]
 # V1.6.0: `av` is deliberately NOT a `[project.scripts]` entry here -- it is injected
@@ -136,7 +152,7 @@ ignore = ["F403", "F405", "B008", "B904", "B905", "B007", "B017"]
 
 [tool.mypy]
 python_version = "3.10"
-mypy_path = "python"
+mypy_path = ["python", "packaging/aether-vault-plugin-sdk"]
 explicit_package_bases = true
 ignore_missing_imports = true
 follow_imports = "silent"
@@ -158,13 +174,13 @@ module = ["av_driver.container.csi.csi_pb2", "av_driver.container.csi.csi_pb2_gr
 ignore_errors = true
 
 [[tool.mypy.overrides]]
-module = "av_driver.container.csi.driver"
+module = ["av_driver.container.csi.driver", "av_integrations.bridges.mlflow_store"]
 disallow_untyped_calls = false
 disallow_subclassing_any = false
 disable_error_code = ["attr-defined"]  # the message classes are built at run time
 
 [tool.coverage.run]
-source = ["python", "scripts", "packaging/aether-vault-driver/av_driver"]
+source = ["python", "scripts", "packaging/aether-vault-driver/av_driver", "packaging/aether-vault-plugin-sdk/av_plugin_sdk"]
 # Branch coverage is measured and ratcheted; line coverage is the gate (see `fail_under`).
 branch = true
 # The server awaits the database through greenlets; without this the older tracer (Python < 3.14) loses those lines.
@@ -188,6 +204,7 @@ omit = [
 python = ["python/", "*/python/", "*\\python\\"]
 scripts = ["scripts/", "*/scripts/", "*\\scripts\\"]
 driver = ["packaging/aether-vault-driver/av_driver/", "*/packaging/aether-vault-driver/av_driver/", "*\\packaging\\aether-vault-driver\\av_driver\\"]
+sdk = ["packaging/aether-vault-plugin-sdk/av_plugin_sdk/", "*/packaging/aether-vault-plugin-sdk/av_plugin_sdk/", "*\\packaging\\aether-vault-plugin-sdk\\av_plugin_sdk\\"]
 
 [tool.coverage.report]
 # Data from other checkouts can still name generated files that do not exist here; keep them out of the reports.
@@ -209,6 +226,7 @@ include-package-data = true
 [tool.setuptools.package-data]
 av_cli = ["docker/*.yml"]
 av_server = ["plans.json", "license_keys.json", "mail_templates/*.txt"]
+av_integrations = ["plugins/store_key.pub"]
 
 [tool.setuptools_scm]
 write_to = "python/av_cli/_version.py"

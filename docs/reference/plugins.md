@@ -2,6 +2,34 @@
 
 # Plugins
 
+## av_plugins.accelerate
+
+::: av_plugins.accelerate
+
+## av_plugins.airflow
+
+::: av_plugins.airflow
+
+## av_plugins.dagster
+
+::: av_plugins.dagster
+
+## av_plugins.jax
+
+::: av_plugins.jax
+
+## av_plugins.jupyter
+
+::: av_plugins.jupyter
+
+## av_plugins.keras
+
+::: av_plugins.keras
+
+## av_plugins.lightgbm
+
+::: av_plugins.lightgbm
+
 ## av_plugins.lightning
 
 ::: av_plugins.lightning
@@ -10,10 +38,38 @@
 
 ::: av_plugins.mlflow
 
+## av_plugins.peft
+
+::: av_plugins.peft
+
+## av_plugins.prefect
+
+::: av_plugins.prefect
+
 ## av_plugins.pytorch
 
 ::: av_plugins.pytorch
 
+## av_plugins.ray
+
+::: av_plugins.ray
+
+## av_plugins.sklearn
+
+::: av_plugins.sklearn
+
+## av_plugins.trackers
+
+::: av_plugins.trackers
+
 ## av_plugins.transformers
 
 ::: av_plugins.transformers
+
+## av_plugins.trl
+
+::: av_plugins.trl
+
+## av_plugins.xgboost
+
+::: av_plugins.xgboost

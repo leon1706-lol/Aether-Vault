@@ -144,3 +144,22 @@ def test_the_company_policy_of_a_registry(monkeypatch):
     client.session.get = lambda url, timeout: Response(500)
     with pytest.raises(storage.StorageError):
         storage._driver_policy(client)
+
+
+def test_a_remote_ref_is_named_without_reading_its_commit():
+    class Client:
+        class session:
+            headers = {"Authorization": "Bearer avw_token"}
+
+        def get_ref_full(self, name):
+            if name.endswith("gone"):
+                raise ConnectionError("no route")
+            return {"commit_hash": "a" * 64} if name == "p1/main" else None
+
+    remote = storage.RemoteRepository(Client(), {"project_id": "p1"}, {})
+    assert remote.commit_of("main") == "a" * 64 and Client.session.headers["X-AV-Commit"] == "a" * 64
+    assert remote.commit_of("b" * 64) == "b" * 64 and remote.has_commit("b" * 64)
+    with pytest.raises(storage.StorageError, match="no branch or tag"):
+        remote.commit_of("nope")
+    with pytest.raises(storage.StorageError):
+        remote.commit_of("gone")

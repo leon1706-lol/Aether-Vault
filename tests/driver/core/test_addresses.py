@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import struct
 from pathlib import Path
 
 import pytest
@@ -181,3 +182,37 @@ def test_a_read_registers_only_the_pieces_it_touches(project, monkeypatch):
         for _ in range(3):
             assert version.read(longer, 0, 100) == DATA[:100]
         assert set(granted) <= {piece.digest, piece.blocks} and granted.count(piece.digest) <= 1
+
+
+def test_reading_into_memory_gives_what_reading_gives(project, tmp_path, monkeypatch):
+    repo, name, _commit = project
+    monkeypatch.chdir(repo)
+    big = os.urandom(20 << 20)
+    (repo / "data" / "big.safetensors").write_bytes(
+        struct.pack("<Q", len(header := json.dumps({"w": {"dtype": "U8", "shape": [len(big)], "data_offsets": [0, len(big)]}}).encode()))
+        + header + big)
+    (repo / "data" / "cdc.bin").write_bytes(os.urandom(12 << 20))
+    run("add", "data")
+    run("commit", "-m", "big", "--no-upload")
+    for path in ("data/big.safetensors", "data/cdc.bin"):
+        source = (repo / path).read_bytes()
+        with Driver.open() as driver, driver.address(f"av://{name}@main/{path}") as opened:
+            version, entry = opened.version, opened.entry
+            buffer = bytearray(3 << 20)
+            for offset in (0, 5, len(source) - (1 << 20), len(source) - 7, len(source) + 9, 9 << 20, 5):
+                got = version.read_into(entry, offset, buffer)
+                assert bytes(buffer[:got]) == source[offset:offset + len(buffer)] == version.read(entry, offset, len(buffer))
+            first, second = bytearray(100), bytearray(200)
+            assert version.read_many(entry, [(3, first), (1000, second)]) == 300
+            assert bytes(first) == source[3:103] and bytes(second) == source[1000:1200]
+    with Driver.open() as driver, driver.address(f"av://{name}@main/data/big.safetensors") as opened:
+        tensors = opened.version.tensors("data/big.safetensors")
+        start = tensors.tensors["w"].offset
+        view = memoryview(bytearray(4 << 20))
+        tensors.fill(start + 123, view)
+        assert bytes(view) == big[123:123 + len(view)]
+        with pytest.raises(DriverError, match="ended before"):
+            tensors.fill(opened.entry.size - 10, view)
+        tensors.into = None
+        tensors.fill(start, view)
+        assert bytes(view) == big[:len(view)]

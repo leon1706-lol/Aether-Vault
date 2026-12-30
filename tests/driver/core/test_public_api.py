@@ -28,7 +28,7 @@ def calls(tmp_path, monkeypatch):
     monkeypatch.setattr(api, "mounts", lambda: [{"id": "1", "path": "/m", "name": "n"}])
     for name in ("overlay_diff", "overlay_discard", "cache_clear", "cache_verify", "status", "capabilities", "start", "stop"):
         monkeypatch.setattr(api, name, lambda *a, _n=name: {"called": _n, "args": list(a)})
-    monkeypatch.setattr(api, "overlay_commit", lambda *a: {"commit": "x", "args": list(a)})
+    monkeypatch.setattr(api, "overlay_commit", lambda *a, **named: {"commit": "x", "args": list(a), **named})
     monkeypatch.setattr(api, "doctor", lambda fix=False: {"fix": fix})
     monkeypatch.setattr(api, "configure", lambda profile=None, sets=None: {"profile": profile, "sets": sets})
     monkeypatch.setattr(api, "cache_stats", lambda: {"objects": 2, "bytes": 5, "budget_bytes": 9, "hot_bytes": 0})
@@ -97,6 +97,7 @@ def test_answers_and_limits(calls):
     assert driver.fs.unmount("/m").to_dict()["extra_thing"] == 1
     assert driver.fs.diff("/m")["called"] == "overlay_diff" and driver.fs.discard("/m")["called"] == "overlay_discard"
     assert driver.fs.commit("/m", "msg", "b", True)["args"] == ["/m", "msg", "b", True]
+    assert driver.fs.commit("/m", "msg", into="/kept")["into"] == "/kept"
     stats = driver.cache.stats()
     assert stats.objects == 2 and stats.to_dict() == {"objects": 2, "bytes": 5, "budget_bytes": 9, "hot_bytes": 0}
     assert driver.cache.clear()["called"] == "cache_clear" and driver.cache.verify()["called"] == "cache_verify"

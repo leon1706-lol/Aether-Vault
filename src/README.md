@@ -138,4 +138,4 @@ pytest tests/test_core.py -q                      # binding-level sanity
 ## AV Driver
 
 The Driver's own native code is not here: it lives in `packaging/aether-vault-driver/native/`. The GGUF split and the hashing
-shared with it stay in `src/`.
+shared with it stay in `src/`; the Driver compiles none of these files and calls `aether_core` from Python.

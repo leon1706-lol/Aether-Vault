@@ -22,6 +22,7 @@
 <section id="editions"><div class="wrap">
   <p class="eyebrow">Editions</p><h2 class="reveal">What it adds to Lite and Main.</h2>
   {{driver_table}}
+  <p class="muted">Data folders also open <code>hf://</code>, <code>lakefs://</code>, <code>oci://</code> and <code>ollama://</code> addresses, read-only and pinned to a revision.</p>
 </div></section>
 
 <section id="models"><div class="wrap">
@@ -39,7 +40,7 @@
   <p class="eyebrow">Trust</p><h2 class="reveal">Verified before it is served.</h2>
   <div class="grid" data-stagger>
     <div class="card"><h4>Hashes first</h4><p>Nothing is served before its hash matches the commit.</p></div>
-    <div class="card"><h4>Proven rules</h4><p>The decision rules are proven in Lean 4. The proofs do not cover operating system calls or drivers.</p></div>
+    <div class="card"><h4>Proven rules</h4><p>The decision rules are proven in Lean 4, and the C++ and Python cores must give identical answers. The proofs do not cover operating system calls or drivers.</p></div>
     <div class="card"><h4>Stays out of the way</h4><p>When nothing is mounted, nothing runs. <code>av driver off</code> switches it off completely.</p></div>
     <div class="card"><h4>Adapts to the machine</h4><p>It uses only what passes its self-test and measures faster, and says why. AMD loading has only run on a built-in Radeon.</p></div>
   </div>
@@ -50,7 +51,7 @@
   <div class="scroll"><table class="bench"><thead><tr><th scope=col>System</th><th scope=col>Mounts through</th><th scope=col>State</th></tr></thead><tbody>
   <tr><td>Windows</td><td>Dokany, or the built-in Projected File System (read-only)</td><td>Tested</td></tr>
   <tr><td>Linux</td><td>FUSE; optional open kernel module</td><td>Tested</td></tr>
-  <tr><td>macOS</td><td>macFUSE or FUSE-T</td><td>Preview</td></tr>
+  <tr><td>macOS</td><td>macFUSE or FUSE-T</td><td>Tested in CI</td></tr>
   <tr><td>Docker, Podman, Kubernetes</td><td>Bind, helper container, staged copies, CSI driver</td><td>Tested in CI</td></tr>
   </tbody></table></div>
 </div></section>
@@ -64,6 +65,6 @@
 <section id="licence"><div class="wrap narrow">
   <p class="eyebrow">Licence and limits</p><h2 class="reveal">What to know first.</h2>
   <p class="muted">The same licence as AV Lite and AV Main: source available under PolyForm Noncommercial 1.0.0, free for noncommercial use and for companies of up to 3 people; larger commercial use needs a licence, which every paid plan includes. It is not open source and not a separate subscription. The optional Linux kernel module is GPL-2.0. Hosted prices and support are on the <a href="pricing.html">pricing page</a>.</p>
-  <p class="muted">macOS is a preview, the Windows filter driver is not released, and agent rules cannot stop a program of your own user from opening a mounted folder. <a href="docs/driver/limitations/">All limitations</a>.</p>
+  <p class="muted">The Windows filter driver is not released, and agent rules cannot stop a program of your own user from opening a mounted folder. <a href="docs/driver/limitations/">All limitations</a>.</p>
 </div></section>
 </main>

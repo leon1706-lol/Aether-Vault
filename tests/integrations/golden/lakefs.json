@@ -1,0 +1,110 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 8,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      "data/a.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ],
+     [
+      "data/multi.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ]
+    ],
+    "message": "message m1"
+   },
+   {
+    "files": [
+     [
+      "data/a.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ],
+     [
+      "data/multi.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ]
+    ],
+    "message": "message c2"
+   },
+   {
+    "files": [
+     [
+      "data/a.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ],
+     [
+      "data/multi.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ]
+    ],
+    "message": "message c1"
+   }
+  ],
+  "refs/heads/side": [
+   {
+    "files": [
+     [
+      "data/a.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ],
+     [
+      "data/multi.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ]
+    ],
+    "message": "message s1"
+   },
+   {
+    "files": [
+     [
+      "data/a.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ],
+     [
+      "data/multi.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ]
+    ],
+    "message": "message c1"
+   }
+  ],
+  "refs/tags/v1": [
+   {
+    "files": [
+     [
+      "data/a.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ],
+     [
+      "data/multi.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ]
+    ],
+    "message": "message c2"
+   },
+   {
+    "files": [
+     [
+      "data/a.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ],
+     [
+      "data/multi.bin",
+      "49d53cf12804d93e5d16b1e58ecdd49ada262f8752ca0a1a6185eea70ea486c4"
+     ]
+    ],
+    "message": "message c1"
+   }
+  ]
+ },
+ "state": "finalised"
+}

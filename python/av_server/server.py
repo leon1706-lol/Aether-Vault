@@ -40,6 +40,7 @@ from . import audit_signing
 from .billing import service as billing_service
 from . import edition
 from . import gc_run
+from . import holds
 from . import jobs
 from . import plan_state
 from . import trials
@@ -1075,9 +1076,15 @@ async def get_metrics(db: AsyncSession = Depends(get_session)) -> Response:
 
     from . import sysres as _sysres
 
+    try:
+        migration = await migration_routes.stats(db)
+    except Exception:
+        migration = None
+
     body = metrics.render_prometheus_text(
         webhook_queue_depth=queue_depth, db_pool_stats=pool_stats,
         process_rss_bytes=_sysres.current_rss_bytes(), process_peak_rss_bytes=_sysres.peak_rss_bytes(),
+        migration=migration,
     )
     return Response(content=body, media_type="text/plain; version=0.0.4; charset=utf-8")
 
@@ -1745,6 +1752,8 @@ async def update_ref(
             detail={"error": "ref_race", "ref": ref_name, "current": current_hash,
                     "expected": payload.expected_hash},
         )
+    if kind == "tag" and ref is not None and project_id and current_hash != payload.commit_hash:
+        await holds.refuse_if_held(db, ref.tenant_id, project_id, "tag.move", _identity(request) or "anonymous")
     if kind == "branch" and project_id:
         reason = await org_rules.refused_ref_update(db, _principal(request).tenant_id or DEFAULT_TENANT_ID,
                                                     ref_name.split("/", 1)[1], payload.commit_hash, current_hash)
@@ -1795,6 +1804,7 @@ async def delete_ref(ref_name: str, request: Request, db: AsyncSession = Depends
         raise HTTPException(status_code=404, detail="Ref not found")
     if (ref.kind or "branch") != "tag":
         raise HTTPException(status_code=422, detail="only tag refs can be deleted")
+    await holds.refuse_if_held(db, ref.tenant_id, project_id, "ref.delete", _identity(request) or "anonymous")
     await db.delete(ref)
     await _emit_event(db, project_id, "ref", {"ref": ref_name, "deleted": True, "kind": "tag"})
     _audit(db, _identity(request), "ref.delete", project_id, {"ref": ref_name, "commit_hash": ref.commit_hash}, status_code=200)
@@ -2558,6 +2568,10 @@ AUDIT_EXEMPT_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/account/refresh"),
     # Read-only multi-object download; the single-object GET is likewise unaudited.
     ("POST", "/api/sync/batch-download"),
+    # A worker's heartbeat every few seconds; taking the job and its result are audited.
+    ("POST", "/api/migration/jobs/{job_id}/progress"),
+    # Says what given rules would answer; saves nothing.
+    ("POST", "/api/org-rules/test"),
     # Both device-code endpoints mutate only an ephemeral Redis record; the
     # security-relevant event is the login itself, audited as `auth.oidc_login`.
     ("POST", "/api/auth/device/code"),
@@ -2644,11 +2658,12 @@ async def prune_events(request: Request, before_days: int = QUERY_BEFORE_DAYS_DE
     from datetime import timedelta
 
     cutoff = utcnow_naive() - timedelta(days=max(before_days, 0))
-    result = await db.execute(delete(DBEvent).where(DBEvent.ts < cutoff))
+    pairs = await holds.held_pairs(db)
+    result = await db.execute(delete(DBEvent).where(DBEvent.ts < cutoff, *holds.removable_events(pairs)))
     await db.commit()
     _audit(db, _identity(request), "events.prune", None, {"deleted": result.rowcount, "before_days": before_days}, status_code=200)
     await db.commit()
-    return {"deleted": result.rowcount}
+    return {"deleted": result.rowcount, "held_projects": len(pairs)}
 
 
 @app.post("/api/runs")
@@ -4987,12 +5002,13 @@ async def prune_audit_log(request: Request, before_days: int = Query(AUDIT_RETEN
     dry_run=true reports the count that WOULD be deleted without touching anything --
     no audit row is written for a dry run either."""
     cutoff = utcnow_naive() - timedelta(days=max(before_days, 0))
+    removable = (DBAuditLog.ts < cutoff, *holds.removable_audit(await holds.held_pairs(db)))
     if dry_run:
-        count = (await db.execute(
-            select(func.count()).select_from(DBAuditLog).where(DBAuditLog.ts < cutoff)
-        )).scalar_one()
+        count = (await db.execute(select(func.count()).select_from(DBAuditLog).where(*removable))).scalar_one()
         return {"deleted": 0, "would_delete": count, "dry_run": True}
-    deleted = await gc_run.prune_audit(db, DBAuditLog.ts < cutoff)
+    await holds.refuse_if_held(db, _principal(request).tenant_id or DEFAULT_TENANT_ID, None, "audit.prune",
+                               _identity(request) or "anonymous")
+    deleted = await gc_run.prune_audit(db, *removable)
     await db.commit()
     _audit(db, _identity(request), "audit.prune", None,
            {"deleted": deleted, "before_days": before_days}, status_code=200)
@@ -6006,6 +6022,15 @@ app.include_router(licenses.router)
 from . import fabric_routes  # noqa: E402
 
 app.include_router(fabric_routes.router)
+
+from . import migration_routes  # noqa: E402
+
+app.include_router(migration_routes.router)
+app.include_router(holds.router)
+
+from . import store_routes  # noqa: E402
+
+app.include_router(store_routes.router)
 
 from . import platform_admin, support  # noqa: E402
 

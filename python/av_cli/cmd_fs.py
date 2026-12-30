@@ -62,7 +62,7 @@ def fs() -> None:
 @click.option("--checkpoints", default=None, metavar="BRANCH", help="An overlay that commits each finished checkpoint to BRANCH.")
 @click.option("--settle", type=click.FloatRange(min=0), default=None, help="With --checkpoints: seconds a file must be unchanged.")
 @click.option("--diff", default=None, metavar="A..B", help="Show only what changed between two versions.")
-@click.option("--source", default=None, metavar="URL", help="Mount data that is not in a repository (s3://, az://, gs://, https://, or a folder).")
+@click.option("--source", default=None, metavar="URL", help="Mount data that is not in a repository (s3://, az://, gs://, https://, hf://, lakefs://, oci://, ollama:// or a folder).")
 @click.option("--allow-private", is_flag=True, help="With --source: the address may be an internal one.")
 @click.option("--layout", type=click.Choice(["huggingface", "comfyui", "ollama"]), default=None, help="Show the version the way an app expects it.")
 @click.option("--layout-name", default=None, help="With --layout: the model's name in the app (Hugging Face: org--model).")
@@ -357,10 +357,12 @@ def fs_diff(target) -> None:
 @click.option("--branch", default=None, help="Branch to commit to (default: overlay-<mount name>).")
 @click.option("--push", is_flag=True, help="Push to the registry right away.")
 @click.option("--allow-open", is_flag=True, help="Commit although files are open in the mount.")
-def fs_commit(target, message, branch, push, allow_open) -> None:
+@click.option("--into", default=None, metavar="REPO",
+              help="For a mount of a registry's project: the repository that takes the commit (a clone of it, or an empty folder).")
+def fs_commit(target, message, branch, push, allow_open, into) -> None:
     """Turn an overlay's changes into one commit; the overlay then starts clean on it."""
     api = require_driver()
-    data = _guard(lambda: api.overlay_commit(target, message, branch, push, allow_open))
+    data = _guard(lambda: api.overlay_commit(target, message, branch, push, allow_open, into))
     _show(data, "fs commit", [f"[{data['commit'][:7]}] {message}  ->  {data['branch']}"])
 
 

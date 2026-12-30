@@ -31,13 +31,20 @@ def bare(tmp_path):
 
 
 def test_the_writer_waits_for_a_held_queue_and_gives_up_on_a_stuck_one(bare):
-    lock = RepoLock(bare, "queue.lock").acquire()
-    release = threading.Timer(0.3, lock.release)
-    release.start()
+    held = threading.Event()
+
+    def hold() -> None:  # the thread that takes the lock is the one that may release it
+        with RepoLock(bare, "queue.lock"):
+            held.set()
+            time.sleep(0.3)
+
+    holder = threading.Thread(target=hold)
+    holder.start()
+    assert held.wait(10)
     started = time.monotonic()
     persist(bare, [("p/main", "origin")])
     assert time.monotonic() - started >= 0.2
-    release.join()
+    holder.join()
 
     lock = RepoLock(bare, "queue.lock").acquire()
     try:

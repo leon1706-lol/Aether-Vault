@@ -1,0 +1,32 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 3,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      "models/checkpoints/base.safetensors",
+      "9c07872cd8e11d018ba66b23b74e0c2359d3f5d68f4b2bbef59d16e3d39229af"
+     ],
+     [
+      "models/loras/style.safetensors",
+      "1c47fedbca6fde29c990f1fb716f706a36dac207c7572c151653ea2308db0acf"
+     ],
+     [
+      "user/default/workflows/draw.json",
+      "da0a25afe00d965eb12e071fdd63157fd2c9d67afe8a82096383f97cd4f2e254"
+     ]
+    ],
+    "message": "Files of ComfyUI"
+   }
+  ]
+ },
+ "state": "finalised"
+}

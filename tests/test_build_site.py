@@ -400,3 +400,77 @@ def test_the_driver_page_and_table(built):
         assert rows == [tuple(row) for row in site.editions.DRIVER_TABLE]
     assert "open source and not a separate subscription" in page and "<b>AV Driver</b> — open any version" in built["index.html"]
     assert "<b>New</b>" not in built["index.html"] and 'id="driver"' in built["index.html"]
+
+
+# --- Plugin Store (v1.16.0) --------------------------------------------------------------------------------------
+
+def test_the_store_lists_every_plugin_with_its_own_page(tmp_path):
+    site.build(tmp_path, version="v1")
+    entries = site.store_entries(site.ROOT)
+    listing = (tmp_path / "store.html").read_text(encoding="utf-8")
+    assert listing.count('<article class="plugin"') == len(entries)
+    assert "Admin · Verified" in listing and 'href="store/git.html"' in listing
+    for entry in entries:
+        text = (tmp_path / "store" / f'{entry["id"]}.html').read_text(encoding="utf-8")
+        assert "{{" not in text
+        for target in re.findall(r'(?:href|src)="([^"]*)"', re.sub(r"<code>.*?</code>", "", text)):
+            path = target.partition("#")[0].partition("?")[0]
+            if not path or path.startswith(("http", "mailto:")) or path.startswith("../docs/"):
+                continue
+            assert (tmp_path / "store" / path).exists(), (entry["id"], target)
+    git_page = (tmp_path / "store" / "git.html").read_text(encoding="utf-8")
+    assert "What comes over" in git_page and "With the real tool" in git_page
+    assert "needs AV Main" in (tmp_path / "store" / "keras.html").read_text(encoding="utf-8")
+    assert (tmp_path / "sitemap.xml").read_text(encoding="utf-8").count("store/") == len(entries)
+
+
+def test_a_public_plugin_is_labelled_and_a_blocked_one_left_out(tmp_path):
+    root = tmp_path / "repo"
+    (root / "store" / "plugins").mkdir(parents=True)
+    (root / "store" / "admin.json").write_text('{"ids": []}', encoding="utf-8")
+    entry = {"id": "csv-registry", "name": "CSV <registry>", "description": "Reads a list.", "label": "public",
+             "kind": "source", "publisher": "Someone", "license": "MIT", "repository": "https://example.org/x",
+             "status": "deprecated", "reason": "old & unused", "added": "2026-12-29",
+             "versions": [{"version": "1.0.0", "sdk": ">=1,<2", "permissions": {"network": ["example.org"]},
+                           "files": [{"name": "a.whl", "url": "https://example.org/a.whl", "sha256": "0" * 64}]}]}
+    blocked = dict(entry, id="bad", status="blocked")
+    for item in (entry, blocked):
+        (root / "store" / "plugins" / f'{item["id"]}.json').write_text(json.dumps(item), encoding="utf-8")
+    found = {e["id"]: e for e in site.store_entries(root)}
+    assert "bad" not in found
+    cards = site.store_cards([found["csv-registry"]])
+    assert "Public" in cards and "av plugin install csv-registry" in cards and "CSV &lt;registry&gt;" in cards
+    detail = site.store_detail(found["csv-registry"])
+    assert "Rebuilt from source" not in detail
+    newer = dict(found["csv-registry"]["versions"][0], version="1.1.0", attested=True, rebuilt=False)
+    both = site.store_detail(dict(found["csv-registry"], versions=[*found["csv-registry"]["versions"], newer]))
+    assert "1.1.0" in both and "Attested by its repository" in both and "Rebuilt from source" in both
+    assert "network: example.org" in detail and "Deprecated: old &amp; unused" in detail and "What comes over" not in detail
+    (root / "store" / "plugins" / "broken.json").write_text("{", encoding="utf-8")
+    with pytest.raises(ValueError, match="plugin store has problems"):
+        site.store_entries(root)
+
+
+
+def test_every_migration_source_is_in_exactly_one_group_of_the_integrations_page(built):
+    from av_integrations.plugins import builtin
+
+    listed = [i for _, ids in site.SOURCE_GROUPS for i in ids]
+    assert sorted(listed) == sorted(e["id"] for e in builtin.entries() if e["kind"] == "source")
+    page = built["integrations.html"]
+    for i in listed:
+        assert f'href="store/{i}.html"' in page, i
+    for e in builtin.entries():
+        if e["kind"] == "framework":
+            assert f'href="store/{e["id"]}.html"' in page, e["id"]
+    assert "{{" not in page
+
+
+def test_the_migrate_page_is_reachable_and_complete(built):
+    page = built["migrate.html"]
+    for text in ("Move in without starting over.", "Not a certification by an independent authority",
+                 "av migrate certificate verify", "Referenced, not copied"):
+        assert text in page
+    assert "{{" not in page
+    for name in ("index.html", "integrations.html", "lite.html"):
+        assert 'href="migrate.html"' in built[name], name

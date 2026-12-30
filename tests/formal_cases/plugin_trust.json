@@ -1,0 +1,89 @@
+{
+ "target": "plugin_trust",
+ "spec_files": [
+  "AetherVaultFormal/PluginTrust.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "listed": false,
+    "blocked": false,
+    "allow": false
+   },
+   "expected": {
+    "verdict": "unlisted"
+   }
+  },
+  {
+   "input": {
+    "listed": false,
+    "blocked": false,
+    "allow": true
+   },
+   "expected": {
+    "verdict": "install"
+   }
+  },
+  {
+   "input": {
+    "listed": false,
+    "blocked": true,
+    "allow": false
+   },
+   "expected": {
+    "verdict": "blocked"
+   }
+  },
+  {
+   "input": {
+    "listed": false,
+    "blocked": true,
+    "allow": true
+   },
+   "expected": {
+    "verdict": "blocked"
+   }
+  },
+  {
+   "input": {
+    "listed": true,
+    "blocked": false,
+    "allow": false
+   },
+   "expected": {
+    "verdict": "install"
+   }
+  },
+  {
+   "input": {
+    "listed": true,
+    "blocked": false,
+    "allow": true
+   },
+   "expected": {
+    "verdict": "install"
+   }
+  },
+  {
+   "input": {
+    "listed": true,
+    "blocked": true,
+    "allow": false
+   },
+   "expected": {
+    "verdict": "blocked"
+   }
+  },
+  {
+   "input": {
+    "listed": true,
+    "blocked": true,
+    "allow": true
+   },
+   "expected": {
+    "verdict": "blocked"
+   }
+  }
+ ],
+ "spec_sha256": "1a459015ce4f9b6505d7b9c341e9a89e6299333bb107f0e5bf4494ddce4e55ce"
+}

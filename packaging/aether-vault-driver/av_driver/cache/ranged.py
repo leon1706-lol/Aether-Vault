@@ -14,6 +14,10 @@ from av_driver.errors import DriverError
 from av_driver.rules import blocks
 from av_sdk.storage import ObjectSource, StorageError
 
+# This many blocks from the start of a file mean it is being read through: the parallel download of the whole object is then
+# several times faster than one request per block, and the blocks need not be kept in memory.
+WHOLE_AFTER = 2
+
 
 def parse_list(data: bytes, object_id: str, size: int) -> tuple[int, list[str]] | None:
     """(block size, hashes) when `data` is a well-formed list for exactly this object, else None."""
@@ -36,6 +40,14 @@ class RangedReader:
         self.service, self.source = service, source
         self.memory = memory if memory is not None else service.memory
         self._lists: dict[tuple[str, str], tuple[int, list[str]]] = {}
+        self._start: dict[str, set[int]] = {}  # which of the first blocks of an object have been asked for
+
+    def _read_through(self, object_id: str, first: int, last: int) -> bool:
+        if first >= WHOLE_AFTER:
+            return object_id in self._start and len(self._start[object_id]) == WHOLE_AFTER
+        seen = self._start.setdefault(object_id, set())
+        seen.update(range(first, min(last + 1, WHOLE_AFTER)))
+        return len(seen) == WHOLE_AFTER
 
     def _list(self, object_id: str, size: int, list_digest: str, list_size: int) -> tuple[int, list[str]] | None:
         key = (object_id, list_digest)
@@ -73,6 +85,8 @@ class RangedReader:
         block, hashes = parsed
         layout = blocks.layout(size, block)
         first, last = offset // block, (offset + length - 1) // block
+        if self._read_through(object_id, first, last):
+            return self.service.read(object_id, size, offset, length)
         out = bytearray()
         for index in range(first, last + 1):
             start, count = layout[index]

@@ -1,0 +1,106 @@
+{
+ "body": {
+  "approvals": [
+   "#3"
+  ],
+  "checked_how": "read from disk",
+  "commitments": {
+   "#1": "18654624eec0c8cf30f72f160a3314654b5c4e190fb7afb0aca4e6100f63a5d2",
+   "#2": "507a9d073754c56c9236ee7162f2654d39c9e3133fd40a8ed58e11769178a577",
+   "#3": "146c215970a7cf5dbbb38821b66c0aee26a8fb512d6fd603e8716cccaef913f5"
+  },
+  "conversions": {
+   "secrets blanked": 0
+  },
+  "exceptions": [],
+  "hash_methods": [
+   "sha256"
+  ],
+  "manifest": {
+   "counts": {
+    "files": 2,
+    "links": 0,
+    "metadata": 1,
+    "references": 1,
+    "revisions": 1
+   },
+   "plain_root": "#2",
+   "roots": {
+    "files": "b445045f5049a917eff66c6f07533c0b58bfa90404fc4fa9252bbf9141792d86",
+    "links": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "metadata": "0164c9b92e9baa59db06101dfb2bb9becabeb7c6718042154429a3e3f625ea66",
+    "references": "b1a12f19991d2befb7f4c8b24f867cebb7547301e3258dd156ae0cfb16117dbf",
+    "revisions": "3ea9d4d1333e0936bf7b2193a7b4f59d42991f5a0afeab1db270b7f5be4c5d85"
+   }
+  },
+  "meaning": {
+   "done": 2,
+   "total": 2
+  },
+  "open": [],
+  "options": {
+   "connection": "",
+   "mode": "history",
+   "on_secret": "stop",
+   "rename": {},
+   "select": [],
+   "since": "",
+   "verify": "full"
+  },
+  "plan_hash": "3bf3deccf391b3e58233c4e5ecb8da7ef7e01bde47c90a8d96557319daff3c82",
+  "result": "complete",
+  "signer": {
+   "fingerprint": "d389:953b:3c98:2a4d",
+   "name": "anonymous"
+  },
+  "source": {
+   "address": "#1",
+   "platform": "folder",
+   "revisions": 1,
+   "version": ""
+  },
+  "target": {
+   "commits": 1,
+   "refs": {
+    "refs/heads/main": "c332a1990836d6c2fafd5459380996f4a3badf10d18b980dabd4eed03164cdd6"
+   }
+  },
+  "times": {
+   "finished": "2026-12-29T21:20:45+00:00"
+  },
+  "transfer": {
+   "done": 2,
+   "total": 2
+  },
+  "verification": {
+   "done": 2,
+   "total": 2
+  },
+  "versions": {
+   "adapter": "1.0.0",
+   "av": "1.15.1.dev75+g930fe33.d20261228",
+   "sdk": "1.0.0"
+  }
+ },
+ "certificate_version": 1,
+ "names": {
+  "#1": {
+   "salt": "016316da863ee3e7295db2ee338371ef",
+   "value": "C:\\avfix\\sample"
+  },
+  "#2": {
+   "salt": "7ea0858d6a6066092c272cf0b342d347",
+   "value": "efb6d441b18daa9d6af23ca49c4571677d5001f09d5a6b6f793aa62de883a566"
+  },
+  "#3": {
+   "salt": "6863ac446be766d03fea0235fa3f317b",
+   "value": "anonymous"
+  }
+ },
+ "signature": {
+  "algo": "ed25519",
+  "public_key": "929448d0b4838eb4f619d08b74aad3b7cab33dce9bbc11f0874dc09750722c46",
+  "sig": "xnlhR/1qTSj0UAjFsZmlRrdADrbLVUvwyfeZKsBgQQAyRxCVk5nUgpwZiM0XxQ+K7iHxvHf+QepH/lMnX6fOCA==",
+  "signed_at": "2026-12-29T21:20:45.559752+00:00"
+ }
+}

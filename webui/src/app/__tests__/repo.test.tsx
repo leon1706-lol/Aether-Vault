@@ -298,6 +298,27 @@ describe("repository screen", () => {
   });
 });
 
+describe("legal hold", () => {
+  it("shows, sets and releases a hold for the folder's project", async () => {
+    window.localStorage.setItem("av.edition", "main");
+    const ran = fakeAv({
+      config: envelope({ project_name: "vision" }),
+      "hold show": envelope({ history: [] }),
+      "hold set": envelope({ project_id: "p" }),
+      "hold release": envelope(null, false),
+    });
+    await openRepo();
+    await view("Maintenance");
+    await click("Show holds");
+    expect(screen.getByRole("button", { name: "Hold" })).toBeDisabled();
+    await userEvent.setup().type(screen.getByLabelText("Reason"), "a case");
+    await click("Hold");
+    await click("Release");
+    await waitFor(() => expect(ran).toContain("hold release vision --reason a case"));
+    expect(ran).toEqual(expect.arrayContaining(["hold show vision", "hold set vision --reason a case"]));
+  });
+});
+
 describe("editions", () => {
   it("asks av which edition it is and remembers it", async () => {
     fakeAv();
@@ -363,11 +384,11 @@ describe("editions", () => {
     await waitFor(() => expect(assign).toHaveBeenCalledWith("/"));
   });
 
-  it("lists the three editions and the Driver add-on with copy buttons", async () => {
+  it("lists the three editions and the add-ons with copy buttons", async () => {
     const write = vi.fn();
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: write } });
     render(<InstallPanel />);
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
     await click("Copy AV Lite with AV Driver command");
     expect(write).toHaveBeenCalledWith('pip install "aether-vault-lite[driver]"');
     await click("Copy AV Lite command");

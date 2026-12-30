@@ -41,6 +41,7 @@ Contract section for that path.
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import functools
 import hashlib
@@ -49,8 +50,10 @@ import json
 import os
 import re as _re
 import sys
+from collections import OrderedDict
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 import click
 
@@ -1084,23 +1087,34 @@ def queue_pending_push(repo_root: Path, commit_hash: str, ref_name: str | None, 
     """Append a commit/ref pair to the pending-push queue, once per (commit, remote):
     `_finalize_commit` queues ahead of the ref move and its failure paths may queue again.
     An entry for the default remote carries no `remote` key, so old queues read unchanged."""
-    def queued(entries: list[dict]) -> bool:
-        return any(e.get("commit_hash") == commit_hash and _entry_remote(e) == remote for e in entries)
+    queue_pending_pushes(repo_root, [(commit_hash, ref_name)], remote)
+
+
+def queue_pending_pushes(repo_root: Path, pairs: list[tuple[str, str | None]], remote: str = ORIGIN) -> None:
+    """`queue_pending_push` for many `(commit, ref)` pairs in one write of the queue."""
+    def missing(entries: list[dict]) -> list[tuple[str, str | None]]:
+        have = {e.get("commit_hash") for e in entries if _entry_remote(e) == remote}
+        wanted: dict[str, str | None] = {}
+        for commit_hash, ref_name in pairs:
+            if commit_hash not in have:
+                wanted.setdefault(commit_hash, ref_name)
+        return list(wanted.items())
 
     if not applying() and journal.pending(repo_root):
-        if queued(load_pending_push(repo_root)):
+        if not missing(load_pending_push(repo_root)):
             return
         # Before the queue lock: the commit writer takes the repository lock first, then this one.
         journal.checkpoint(repo_root)
     with RepoLock(repo_root, "queue.lock"):
         pending = load_pending_push(repo_root)
-        if queued(pending):
-            return
-        entry = {"commit_hash": commit_hash, "ref_name": ref_name}
-        if remote != ORIGIN:
-            entry["remote"] = remote
-        pending.append(entry)
-        save_pending_push(repo_root, pending)
+        new = missing(pending)
+        for commit_hash, ref_name in new:
+            entry = {"commit_hash": commit_hash, "ref_name": ref_name}
+            if remote != ORIGIN:
+                entry["remote"] = remote
+            pending.append(entry)
+        if new:
+            save_pending_push(repo_root, pending)
 
 
 def remove_pending_push(repo_root: Path, commit_hashes: set[str], remote: str = ORIGIN) -> list[dict]:
@@ -1309,12 +1323,14 @@ def _publish_inline(repo_root: Path, fpath: Path) -> str | None:
     return file_hash
 
 
-def hash_and_publish_whole_file(repo_root: Path, fpath: Path) -> str:
+def hash_and_publish_whole_file(repo_root: Path, fpath: Path, block_hashes: list | None = None) -> str:
     """Hashes `fpath` and, if its content isn't already in the CAS, publishes it there --
     in one read where possible, instead of hash_file_safe() reading the whole file once to
     learn its hash and then a second full read via shutil.copy2 to actually store it (the
     dominant I/O cost for a repo of many small files, which is exactly the shape of the
     commit/add benchmark's own fixture). Returns the whole-file SHA-256.
+
+    Into `block_hashes`, when given, go the hashes of the file's 1 MiB blocks from the same read, where the native module can.
 
     Files up to `_INLINE_PUBLISH_MAX_BYTES` take `_publish_inline`. A larger file's destination
     name isn't known until it is hashed, so it is written to a temp file first and kept only if
@@ -1335,7 +1351,11 @@ def hash_and_publish_whole_file(repo_root: Path, fpath: Path) -> str:
         scratch = obj_dir / f".stage-tmp.{uuid.uuid4().hex[:12]}"
         obj_dir.mkdir(parents=True, exist_ok=True)
         try:
-            file_hash = aether_core.hash_and_copy(str(fpath), str(scratch))
+            if block_hashes is not None and hasattr(aether_core, "hash_and_copy_blocks"):
+                file_hash, listed = aether_core.hash_and_copy_blocks(str(fpath), str(scratch))
+                block_hashes.extend(listed)
+            else:
+                file_hash = aether_core.hash_and_copy(str(fpath), str(scratch))
         except Exception as exc:
             print(
                 f"Warning: aether_core.hash_and_copy failed, using Python fallback: {exc}",
@@ -1812,7 +1832,10 @@ def _compute_stage_result(
 
         aether_core = _get_aether_core()
         kind = {".safetensors": "safetensors", ".gguf": "gguf"}.get(Path(rel_path).suffix.lower())
-        pending_layers = _start_layer_blocklists(repo_root, fpath) if kind == "safetensors" else {}
+        from . import blocklist
+
+        listing = blocklist.wanted(meta["size"], load_config(repo_root).get("blocklists"))
+        pending_layers: dict = {}
         if kind and "no-layer-split" not in attr_flags and aether_core:
             stage_layers = getattr(aether_core, f"stage_{kind}", None)
             split_layers = getattr(aether_core, f"split_and_hash_{kind}", None)
@@ -1821,8 +1844,9 @@ def _compute_stage_result(
                 try:
                     objects_dir = repo_root / ".av" / "objects"
                     stage_result = stage_layers(
-                        str(fpath), str(objects_dir), _stage_buffer_cap_bytes()
+                        str(fpath), str(objects_dir), _stage_buffer_cap_bytes(), blocklist.MIN_SIZE if listing else 0
                     )
+                    pending_layers = {(p["offset"], p["size"]): _Done(p["blocks"]) for p in stage_result["parts"] if "blocks" in p}
                     file_hash = stage_result["whole_hash"]
                     layers = [
                         {"name": p["name"], "hash": p["hash"], "size": p["size"]}
@@ -1834,6 +1858,8 @@ def _compute_stage_result(
                     layers = []
                     file_hash = None  # must fall through to hash_file_safe() below
 
+            if not layers and listing and kind == "safetensors":
+                pending_layers = _start_layer_blocklists(repo_root, fpath)  # no fused pass: a second read beside the split
             if not layers and split_layers:
                 logger.info(f"Splitting {kind} layers for {rel_path}...")
                 try:
@@ -1921,7 +1947,14 @@ def _compute_stage_result(
 
         # The block hashes of a whole file are read in the pool while this thread hashes and copies the same bytes, so the list costs
         # almost no wall time.
-        pending_blocks = _start_blocklist(repo_root, fpath, meta["size"]) if not layers and not chunks else None
+        pending_blocks = None
+        if file_hash is None and not layers and not chunks:
+            listed: list | None = [] if listing else None
+            file_hash = hash_and_publish_whole_file(repo_root, fpath, listed)  # one read: the object, its hash and its list
+            if listing:
+                pending_blocks = _Done(listed) if listed else _start_blocklist(repo_root, fpath, meta["size"])
+        elif not layers and not chunks:
+            pending_blocks = _start_blocklist(repo_root, fpath, meta["size"])
         if file_hash is None:
             file_hash = hash_file_safe(str(fpath))
 
@@ -1953,13 +1986,27 @@ def _compute_stage_result(
     # Plain code/small-artifact file: no split candidate, so this is exactly the case
     # hash_and_publish_whole_file exists for -- one read instead of hash_file_safe's read
     # followed by a second full read via shutil.copy2.
-    file_hash = hash_and_publish_whole_file(repo_root, fpath)
+    from . import blocklist
+
+    listed: list | None = [] if blocklist.wanted(meta["size"], load_config(repo_root).get("blocklists")) else None
+    file_hash = hash_and_publish_whole_file(repo_root, fpath, listed)
     return {
         "rel_path": rel_path, "hash": file_hash, "size": meta["size"],
         "mtime_ns": meta["mtime_ns"], "file_type": file_type, "pointer": None,
-        "layers": [], "chunks": [], "blocks": _attach_blocklists(repo_root, fpath, file_hash, meta["size"], [], []),
+        "layers": [], "chunks": [], "blocks": _attach_blocklists(repo_root, fpath, file_hash, meta["size"], [], [],
+                                                                 _Done(listed) if listed else None),
         "message": f"Staged [{file_type.upper()}] {rel_path}",
     }
+
+
+class _Done:
+    """A value where a caller takes a computation still running. `concurrent.futures` costs an import that a small `add` feels."""
+
+    def __init__(self, value) -> None:
+        self.value = value
+
+    def result(self):
+        return self.value
 
 
 def _start_blocklist(repo_root: Path, fpath: Path, size: int):
@@ -2211,6 +2258,7 @@ def _finalize_commit(
     outcome_sink=None,
     changed_paths: set[str] | None = None,
     on_persisted=None,
+    batch: list | None = None,
 ) -> str:
     """Everything `av commit` does after its tree snapshot and parents are resolved: hash
     the payload deterministically over sorted JSON, persist atomically (commit object
@@ -2232,6 +2280,9 @@ def _finalize_commit(
     process killed at any point never strands it: a ref pointing at a commit `av push` doesn't
     know about would never reach the server, and later commits upload only their own changes.
     `on_persisted` runs once the local state is durable, before any network call.
+
+    With `batch`, the finished payload is only appended to it: `import_history` writes a whole batch with one fsync,
+    moves no branch and uploads nothing.
     """
     metrics = metrics or {}
     message = commit_data.get("message", "")
@@ -2263,6 +2314,9 @@ def _finalize_commit(
     from . import objstore
 
     objstore.compress_tree_objects(repo_root, tree, changed_paths)
+    if batch is not None:
+        batch.append(commit_data)
+        return commit_hash
 
     # Refs are namespaced as "<project_id>/<branch>" on the shared registry so two projects
     # can each have a branch named "main" without overwriting each other's ref.
@@ -2640,7 +2694,9 @@ def commit_tree_changes(
     """Commit `changes` on top of the commit `base` onto `branch`: THE seam for writers that do not own a working tree (the
     Driver's overlay). `changes` maps a repository path to the file holding its new content, or None to delete it. Still the single
     commit writer: staging is `_compute_stage_result`, the commit is `_finalize_commit`; the user's index is never read or written.
-    Raises BranchMovedError when `branch` no longer points at `base` (a new branch is always allowed) and nothing was written."""
+    Raises BranchMovedError when `branch` no longer points at `base` (a new branch is always allowed) and no ref is moved.
+    A branch that already holds exactly these changes on top of `base` is returned as it is: a caller stopped after its commit
+    may ask again."""
     from . import sync as _sync
     from . import refs as _refs
 
@@ -2659,8 +2715,11 @@ def commit_tree_changes(
         cfg = load_config(repo_root)
         ref_path = repo_root / ".av" / "refs" / "heads" / branch
         tip = ref_path.read_text(encoding="utf-8").strip() if ref_path.is_file() else ""
-        if tip and tip != (base or ""):
-            raise BranchMovedError(f"branch '{branch}' moved since the mount saw it; commit to another branch with --branch NAME")
+        moved = bool(tip and tip != (base or ""))
+        refusal = f"branch '{branch}' moved since the mount saw it; commit to another branch with --branch NAME"
+        there = (_sync.load_local_commit(repo_root, tip) or {}) if moved else {}
+        if moved and there.get("parents") != ([base] if base else []):
+            raise BranchMovedError(refusal)
         head = (repo_root / ".av" / "HEAD").read_text(encoding="utf-8").strip() if (repo_root / ".av" / "HEAD").exists() else ""
         checked_out = head == f"ref: refs/heads/{branch}"
         work_idx = Index(repo_root) if checked_out else None
@@ -2700,6 +2759,10 @@ def commit_tree_changes(
             changed.add(rel)
         if tree == ((base_commit or {}).get("tree") or {}):
             raise NothingChangedError("the changes leave the tree as it was")
+        if moved:
+            if there.get("tree") != tree:
+                raise BranchMovedError(refusal)
+            return tip
         import datetime as _dt
 
         commit_data: dict = {
@@ -2730,6 +2793,202 @@ def commit_tree_changes(
         return commit_hash
     finally:
         lock.release()
+
+
+@dataclass(frozen=True)
+class Content:
+    """File content named by the source. `open` is only called when this `key` has not been stored yet."""
+
+    key: str
+    open: Callable[[], Path]
+
+
+@dataclass(frozen=True)
+class ImportedCommit:
+    """One revision of another tool. `changes` are against the first parent, as in `commit_tree_changes`; a value may
+    also be `Content`. `timestamp` carries a time zone."""
+
+    source_id: str
+    parents: tuple[str, ...]
+    changes: dict
+    author: str
+    timestamp: str
+    message: str
+    imported_from: dict
+    tags: tuple = ()
+    metrics: dict = field(default_factory=dict)
+
+
+IMPORT_BATCH = 200
+
+
+def import_history(repo_root: Path, revisions, *, migration_id: str, result_sink=None, known=None) -> dict[str, str]:
+    """Writes `revisions` (parents first) as commits and returns source id -> commit hash. The index, the working tree,
+    the branches and the registry are not touched: the caller sets `refs/migrations/<id>/*`. The same input gives the
+    same hashes, so a run that was stopped is simply repeated. `result_sink(source_id, commit_hash)` per revision."""
+    import datetime as _dt
+
+    if not _re.fullmatch(r"mig_[0-9a-f]{8}", migration_id):
+        raise ValidationError(f"invalid migration id '{migration_id}'")
+    folder = repo_root / ".av" / "migrations" / migration_id
+    pieces = folder / "history"
+    with RepoLock(repo_root):
+        pieces.mkdir(parents=True, exist_ok=True)
+        cfg = load_config(repo_root)
+        _restore_imported(repo_root, pieces)
+        from .attributes import flags_for, load_attributes
+        from .client import VaultClient
+
+        client = VaultClient(*resolve_remote(repo_root, cfg))  # never used: a batched commit sends nothing
+        rules, idx = load_attributes(repo_root), _MemoryIndex(repo_root, {})
+        threshold_bytes = cfg.get("lfs_threshold_mb", 50) * 1024 * 1024
+        stored: dict[tuple, dict] = {}
+        trees: OrderedDict[str, dict] = OrderedDict()
+        hashes: dict[str, str] = {}
+        batch: list = []
+
+        def tree_of(commit_hash: str) -> dict:
+            if commit_hash not in trees:
+                _flush_imported(repo_root, pieces, batch)
+                from . import sync as _sync
+
+                trees[commit_hash] = _sync.load_local_commit(repo_root, commit_hash)["tree"]
+            trees.move_to_end(commit_hash)
+            while len(trees) > 32:
+                trees.popitem(last=False)
+            return trees[commit_hash]
+
+        for revision in revisions:
+            if revision.source_id in hashes:
+                raise ValidationError(f"revision {revision.source_id} comes twice")
+            if known and revision.source_id in known:
+                hashes[revision.source_id] = known[revision.source_id]
+                continue
+            try:
+                parents = [hashes[parent] for parent in revision.parents]
+            except KeyError as exc:
+                raise ValidationError(f"revision {revision.source_id} comes before its parent {exc.args[0]}") from None
+            when = _dt.datetime.fromisoformat(revision.timestamp.replace("Z", "+00:00"))
+            if when.tzinfo is None:
+                raise ValidationError(f"revision {revision.source_id}: the time has no time zone")
+            tree = dict(tree_of(parents[0])) if parents else {}
+            changed: set[str] = set()
+            for rel, value in revision.changes.items():
+                validate_tree_paths([rel])
+                if value is None:
+                    tree.pop(rel, None)
+                    continue
+                if isinstance(value, dict):  # a tree entry taken over as it is (a rename or another parent's file)
+                    tree[rel] = dict(value["__entry__"])
+                    continue
+                kind, flags = idx.classify_file(rel), flags_for(rules, rel)
+                key = (value.key, kind, tuple(sorted(flags))) if isinstance(value, Content) else None
+                entry = stored.get(key) if key else None
+                if entry is None:
+                    source = Path(value.open() if isinstance(value, Content) else value)
+                    found = _compute_stage_result(repo_root, threshold_bytes, source, rel, kind, None, flags,
+                                                  write_pointer=False)
+                    if found is None:
+                        raise ValidationError(f"{rel} is a pointer file, not content")
+                    entry = {"hash": found["hash"], "size": found["size"], "type": found["file_type"],
+                             "layers": found["layers"], "chunks": found["chunks"],
+                             **({"blocks": found["blocks"]} if found.get("blocks") else {})}
+                    if key:
+                        stored[key] = entry
+                tree[rel] = entry
+                changed.add(rel)
+            commit_data = {
+                "parents": parents, "author": revision.author, "timestamp": when.astimezone(_dt.timezone.utc).isoformat(),
+                "message": revision.message, "tree": tree, "tags": list(revision.tags), "metrics": dict(revision.metrics),
+                "project_id": cfg["project_id"], "project_name": cfg["project_name"],
+                "imported_from": dict(revision.imported_from, migration=migration_id),
+            }
+            commit_hash = _finalize_commit(
+                repo_root, cfg, client, commit_data=commit_data, tree=tree, ref_path=None, head_path=repo_root / ".av" / "HEAD",
+                idx=idx, changed_paths=changed, batch=batch,
+            )
+            hashes[revision.source_id] = commit_hash
+            trees[commit_hash] = tree
+            if len(batch) >= IMPORT_BATCH:
+                _flush_imported(repo_root, pieces, batch)
+            if result_sink is not None:
+                result_sink(revision.source_id, commit_hash)
+        _flush_imported(repo_root, pieces, batch)
+        _settle_imported(repo_root, folder)
+    return hashes
+
+
+def imported_commits(repo_root: Path, migration_id: str) -> list[str]:
+    """The commits this migration added to the repository (not those that were there before): what a rollback removes."""
+    folder = repo_root / ".av" / "migrations" / migration_id
+    found: list[str] = []
+    done = folder / "created.txt"
+    if done.is_file():
+        found += done.read_text(encoding="utf-8").split()
+    for piece in sorted((folder / "history").glob("*.jsonl")) if (folder / "history").is_dir() else []:
+        found += _piece_hashes(piece)
+    return list(dict.fromkeys(found))
+
+
+def _piece_hashes(piece: Path) -> list[str]:
+    """Only the hashes: the commits of a long history, held all at once, take gigabytes."""
+    return [commit["hash"] for commit in _read_piece(piece)]
+
+
+def _read_piece(piece: Path) -> list[dict]:
+    """The commits of one batch file; a torn last line is left out (its batch is simply imported again)."""
+    commits = []
+    for line in piece.read_bytes().splitlines():
+        try:
+            commit = json.loads(line)
+        except ValueError:
+            break
+        if not isinstance(commit, dict) or not _re.fullmatch(r"[0-9a-f]{64}", str(commit.get("hash"))):
+            break
+        commits.append(commit)
+    return commits
+
+
+def _write_imported(repo_root: Path, commits: list[dict]) -> None:
+    with replaying():  # the batch file holds them durably
+        for commit in commits:
+            atomic_write_json(repo_root / ".av" / "commits" / f"{commit['hash']}.json", commit)
+
+
+def _flush_imported(repo_root: Path, pieces: Path, batch: list) -> None:
+    """One new batch file, one fsync, then the commit files."""
+    from .integrity import commit_state
+
+    new = [c for c in batch if commit_state(repo_root / ".av" / "commits" / f"{c['hash']}.json")[0] != "ok"]
+    batch.clear()
+    if not new:
+        return
+    number = max((int(p.stem) for p in pieces.glob("*.jsonl")), default=-1) + 1
+    with open(pieces / f"{number:08d}.jsonl", "wb") as handle:
+        handle.write(b"".join(json.dumps(c, separators=(",", ":")).encode() + b"\n" for c in new))
+        handle.flush()
+        os.fsync(handle.fileno())
+    _write_imported(repo_root, new)
+
+
+def _restore_imported(repo_root: Path, pieces: Path) -> None:
+    """Rewrites commit files that a crash left missing or torn."""
+    from .integrity import commit_state
+
+    for piece in sorted(pieces.glob("*.jsonl")):
+        _write_imported(repo_root, [c for c in _read_piece(piece)
+                                    if commit_state(repo_root / ".av" / "commits" / f"{c['hash']}.json")[0] != "ok"])
+
+
+def _settle_imported(repo_root: Path, folder: Path) -> None:
+    """Makes the commit files durable and replaces the batch files by the list of what was added."""
+    added = imported_commits(repo_root, folder.name)
+    for commit_hash in added:
+        with contextlib.suppress(FileNotFoundError), open(repo_root / ".av" / "commits" / f"{commit_hash}.json", "r+b") as handle:
+            os.fsync(handle.fileno())
+    atomic_write_text(folder / "created.txt", "".join(f"{h}\n" for h in added))
+    for piece in (folder / "history").glob("*.jsonl"):
+        piece.unlink()
 
 
 def parse_metric_args(raw_metrics: tuple) -> dict:
@@ -3154,6 +3413,8 @@ EXIT_INTEGRITY_FAILED = 26        # stored or received data does not match its h
 EXIT_EDITION_REQUIRED = 27        # the command needs AV Main
 EXIT_DRIVER_REQUIRED = 28         # AV Driver, one of its modules or the filesystem driver is missing or off
 EXIT_MOUNT_FAILED = 29            # a mount could not be made or kept
+EXIT_MIGRATION_INCOMPLETE = 30    # a migration paused or left items failed; it can be resumed
+EXIT_PLUGIN_REFUSED = 31          # a plugin was refused: signature, trust, permission or compatibility
 
 _EXIT_CODES = {
     "not_a_repo": EXIT_NOT_A_REPO,
@@ -3176,6 +3437,8 @@ _EXIT_CODES = {
     "edition_required": EXIT_EDITION_REQUIRED,
     "driver_required": EXIT_DRIVER_REQUIRED,
     "mount_failed": EXIT_MOUNT_FAILED,
+    "migration_incomplete": EXIT_MIGRATION_INCOMPLETE,
+    "plugin_refused": EXIT_PLUGIN_REFUSED,
 }
 
 

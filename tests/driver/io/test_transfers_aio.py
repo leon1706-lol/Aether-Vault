@@ -11,6 +11,8 @@ from av_driver.io.limiter import Limiter
 from av_driver.io.transfers import fetch_batch
 from tests.driver.io.faultsource import FaultySource, digest_of
 
+pytestmark = pytest.mark.usefixtures("traced")
+
 
 class FakeClient:
     """Stores the bytes it is given, like the registry client does after verifying each frame."""

@@ -15,8 +15,8 @@ from sqlalchemy import func, select
 from . import audit_signing, authz, org_rules, plan_state
 from .audit_chain import compute_chain_hash
 from .database import get_session, system_session_factory
-from .models import (DBApiToken, DBAuditLog, DBCommit, DBCritique, DBEvent, DBReview, DBRole, DBRoleBinding, DBRun,
-                     DBUser, DEFAULT_TENANT_ID, utcnow_naive)
+from .models import (DBApiToken, DBAuditLog, DBCommit, DBCritique, DBEvent, DBLegalHold, DBMigrationCertificate, DBMigrationJob, DBReview,
+                     DBRole, DBRoleBinding, DBRun, DBUser, DEFAULT_TENANT_ID, utcnow_naive)
 
 router = APIRouter()
 MARK = "av-evidence-v1"
@@ -93,9 +93,18 @@ async def collect(db, tenant_id: str, who: str) -> dict[str, bytes]:
     tokens = [_row(t, "name", "prefix", "user_id", "scopes", "expires_at", "last_used_at", "created_at", "revoked_at")
               for t in await rows(DBApiToken, order=DBApiToken.created_at)]
 
+    holds = [_row(h, "project_id", "reason", "set_by", "created_at", "released_at", "released_by", "release_reason")
+             for h in await rows(DBLegalHold)]
+    migrations = [_row(j, "id", "batch_id", "source", "target_project", "owner", "state", "plan_hash", "requested_by",
+                       "approved_by", "report", "created_at") for j in await rows(DBMigrationJob, order=DBMigrationJob.created_at)]
+    certificates = [{**_row(c, "id", "job_id", "project", "result", "signer", "organisation_signature", "created_at"),
+                     "certificate": c.document}
+                    for c in await rows(DBMigrationCertificate, order=DBMigrationCertificate.created_at)]
+
     broken = broken_row(audit)
     counts = {"audit_entries": len(audit), "commits": len(commits), "runs": len(runs), "reviews": len(reviews),
-              "promotions": len(promotions), "users": len(users), "tokens": len(tokens)}
+              "promotions": len(promotions), "users": len(users), "tokens": len(tokens), "holds": len(holds),
+              "migrations": len(migrations), "certificates": len(certificates)}
     summary = {"workspace": tenant_id, "generated_at": utcnow_naive().isoformat(), "generated_by": who,
                "audit_chain_ok": broken is None, "audit_chain_broken_at": broken, "counts": counts,
                "statement": STATEMENT}
@@ -108,7 +117,9 @@ async def collect(db, tenant_id: str, who: str) -> dict[str, bytes]:
             "lineage.json": _json({"commits": commits, "runs": runs}),
             "approvals.json": _json({"reviews": reviews, "critiques": critiques, "promotions": promotions,
                                      "company_rules": await org_rules.of(db, tenant_id)}),
-            "access.json": _json({"users": users, "role_bindings": bindings, "tokens": tokens})}
+            "access.json": _json({"users": users, "role_bindings": bindings, "tokens": tokens}),
+            "holds.json": _json(holds), "migrations.json": _json(migrations),
+            "certificates.json": _json(certificates)}
 
 
 def _audit(db, who: str, action: str, tenant_id: str, details: dict) -> None:

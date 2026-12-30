@@ -2,6 +2,7 @@
 import os
 import random
 import shutil
+from types import SimpleNamespace
 
 import pytest
 
@@ -91,9 +92,29 @@ def test_it_falls_back_to_the_full_scan_when_the_watcher_cannot_be_trusted(repo,
     assert "new.txt" in compute_status(repo, idx)[3]
     mon.valid = True
     monkeypatch.setattr(fswatch, "COOKIE_TIMEOUT", 0.0)
-    monkeypatch.setattr(mon, "record", lambda *a: None)  # events stop arriving: the cookie is never seen
+    # events stop arriving: the cookie is never seen, however late one that was already on its way comes in
+    monkeypatch.setattr(mon, "_cookie_seen", SimpleNamespace(clear=lambda: None, set=lambda: None, wait=lambda _: False))
     (repo / "later.txt").write_text("2")
     assert "later.txt" in compute_status(repo, idx)[3] and mon.valid is False
+
+
+def test_a_late_event_of_the_last_cookie_does_not_end_the_next_wait(repo, monkeypatch):
+    compute_status(repo, index_for(repo))
+    mon = fswatch.monitor_for(repo)
+    assert mon.sync()
+    last = repo / ".av" / mon._cookie_name
+    real = fswatch.Path.write_bytes
+
+    def only_the_old_one_arrives(path, data):
+        if path.name.startswith(fswatch.COOKIE):
+            monkeypatch.setattr(mon, "record", lambda *a: None)
+            type(mon).record(mon, str(last))
+            return len(data)
+        return real(path, data)
+
+    monkeypatch.setattr(fswatch.Path, "write_bytes", only_the_old_one_arrives)
+    monkeypatch.setattr(fswatch, "COOKIE_TIMEOUT", 0.05)
+    assert mon.sync() is False
 
 
 def test_without_the_env_flags_nothing_is_started(repo, monkeypatch):

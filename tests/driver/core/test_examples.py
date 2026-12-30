@@ -43,7 +43,8 @@ def project(repo, tmp_path_factory, monkeypatch):
         assert CliRunner().invoke(cli, args).exit_code == 0
     api.enable(["fs", "data"])
     opened = storage.open_repository(repo)
-    return repo, f"av://{opened.project_id or repo.name}@main", opened.resolve("HEAD").commit
+    yield repo, f"av://{opened.project_id or repo.name}@main", opened.resolve("HEAD").commit
+    api.stop()  # the recipes leave the runtime running, as they would on a desk
 
 
 def test_training_loop(project, capsys):

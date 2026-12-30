@@ -164,6 +164,22 @@ read_in() { $K -n "$1" exec reader -- sh -c "$2"; }
 if read_in team-a 'echo x > /data/data.txt' >/dev/null 2>&1; then fail "a volume could be written"; fi
 ok "each team reads its own project, verified and read-only"
 
+# -- a project brought over by `av migrate` is mounted like any other -----------------------------------------------------
+M="$(inside 'set -e; rm -rf /tmp/src /tmp/moved; git init -q -b main /tmp/src; cd /tmp/src
+             echo migrated-from-git > data.txt; git add data.txt
+             git -c user.name=e2e -c user.email=e2e@example.invalid commit -qm one
+             av migrate from git /tmp/src --into /tmp/moved --yes --push >/dev/null
+             python -c "import json; print(json.load(open(\"/tmp/moved/.av/config\"))[\"project_id\"])"' | tail -1)"
+[ -n "$M" ] || fail "the migration left no project"
+inside "cd /tmp/a; av driver workload bind --issuer kind --namespace team-m --service-account trainer --project $M >/dev/null"
+$K create namespace team-m >/dev/null
+$K -n team-m create serviceaccount trainer >/dev/null
+pod team-m reader trainer
+$K -n team-m wait pod/reader --for=condition=Ready --timeout=240s >/dev/null || fail "the migrated project did not mount"
+[ "$(read_in team-m 'cat /data/data.txt')" = migrated-from-git ] || fail "wrong data in the migrated project"
+$K -n team-m delete pod reader --wait=true --timeout=120s >/dev/null
+ok "a migrated project is mounted through the driver"
+
 refused() {  # namespace, pod, service account, extra attributes, what it shows
   pod "$1" "$2" "$3" "${4:-}"
   for _ in $(seq 60); do

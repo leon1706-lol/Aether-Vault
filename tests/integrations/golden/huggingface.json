@@ -1,0 +1,72 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 5,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      "README.md",
+      "d0629d8487c101b5d74e2b775c991b516f3a3c929cb523c1d8576e8e6734f1f4"
+     ],
+     [
+      "model/w.bin",
+      "4345361085c730756d843f13849c50a996fe2f1fac3a7ac05fb063bb743a423e"
+     ]
+    ],
+    "message": "commit 2\n\nbody"
+   },
+   {
+    "files": [
+     [
+      "README.md",
+      "8367cd66fdd136bba8ba23f8805bb050dd6289401c8ec3b0be44a3c233eef90d"
+     ]
+    ],
+    "message": "commit 1"
+   }
+  ],
+  "refs/heads/side": [
+   {
+    "files": [
+     [
+      "README.md",
+      "8367cd66fdd136bba8ba23f8805bb050dd6289401c8ec3b0be44a3c233eef90d"
+     ],
+     [
+      "extra.txt",
+      "ea7bf4bb723041e7d63fe6c74dc46c048c617eb49a454a1cd6edbf34d05a418e"
+     ]
+    ],
+    "message": "commit 3"
+   },
+   {
+    "files": [
+     [
+      "README.md",
+      "8367cd66fdd136bba8ba23f8805bb050dd6289401c8ec3b0be44a3c233eef90d"
+     ]
+    ],
+    "message": "commit 1"
+   }
+  ],
+  "refs/tags/v1": [
+   {
+    "files": [
+     [
+      "README.md",
+      "8367cd66fdd136bba8ba23f8805bb050dd6289401c8ec3b0be44a3c233eef90d"
+     ]
+    ],
+    "message": "commit 1"
+   }
+  ]
+ },
+ "state": "finalised"
+}

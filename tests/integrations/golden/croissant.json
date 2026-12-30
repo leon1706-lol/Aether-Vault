@@ -1,0 +1,28 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 2,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      "croissant.json",
+      "a50ee128e6f2606ee0b9448304b68e9a408bd9601109d069ba32da297ea56b5c"
+     ],
+     [
+      "data.csv",
+      "e7a95e1e7e02c1a2e260e409d8257f5d9e2e1230c13d8155c46dcf0e8ed4bddb"
+     ]
+    ],
+    "message": "tiny"
+   }
+  ]
+ },
+ "state": "finalised"
+}

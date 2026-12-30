@@ -28,6 +28,7 @@ you run by hand, occasionally, while working on the codebase.
 - `csi_sanity.py` - the CSI project's `csi-sanity` suite against the CSI driver, with a scratch repository and a stand-in registry (Linux, FUSE).
 - `driver_bench_scenarios.py` - benchmark cases that need a remote and a narrow line (some layers, training hint, archive member).
 - `driver_bench_compare.py` - fails when a Driver benchmark is clearly worse than the base commit's on the same machine.
+- `driver_game_check.py` - records the Driver's memory, graphics memory and quiet mode while a game runs.
 - `driver_apps_check.py` - asks Hugging Face, a real Ollama and ComfyUI's source whether `--layout` still reads as they expect.
 - `driver_bench_fabric.py` - the cache fabric with 1 to 5 node processes: registry traffic and time, also after a node died.
 - `driver_soak.py` - random mounts, reads, edits, commits, damaged objects and killed runtimes, checking every byte. `watchdog_drill.py` - kills or freezes the runtime under load and measures how soon the folder is free, checking that no change is lost.
@@ -35,6 +36,10 @@ you run by hand, occasionally, while working on the codebase.
 - `mutation_check.py` - one AST change at a time over the safety modules; survivors are compared with `development/mutation-baseline.json`.
 - `typecheck.py` - `mypy --strict` over the SDK and the pure decision modules.
 - `best_practices.py` - the OpenSSF Best Practices answers; `--write` regenerates `.bestpractices.json` and `docs/operations/best-practices.md`, `--check` fails on drift; `set_best_practices_badge.py <id>` puts the badge into the README once the site assigned an id.
+- `store_rebuild.py` - whether a wheel rebuilt from a plugin's source holds the same files as the published one (`store-submit.yml`).
+- `store_watch.py` - runs a submitted plugin's tests and fails on anything its manifest does not declare (`store-submit.yml`).
+- `bench_migration.py` - migration speed, checking share, peak memory and stored bytes, in the shape `bench_gate.py` compares; run by `benchmarks.yml` for base and candidate.
+- `integrations_drift.py` - run weekly by `integrations-drift.yml`: names tool releases newer than the lock files test, and public answers that lost a field an adapter reads (`development/integration-shapes.json`).
 - `compile_requirements.py` - compiles the hash-locked CI requirement files in `requirements/ci/` with `uv pip compile` (`--check` fails when one is missing or stale after a `pyproject.toml` change).
 - `apply_repo_settings.py` - dry-run-by-default GitHub settings: the two `master` rulesets, private vulnerability reporting, Dependabot security updates; `--apply` executes (needs admin).
 - `backfill_attestations.py` - dry-run-by-default: attaches `aether-vault-<tag>.intoto.jsonl` provenance bundles to existing releases so Scorecard's Signed-Releases check sees them.

@@ -1,0 +1,69 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 6,
+  "referenced": 1,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-clearml-vision-cats": [
+   {
+    "files": [
+     [
+      "runs/model-loose-one/artifacts/models/uploaded-loose-on/w.pt.avref.json",
+      "*"
+     ],
+     [
+      "runs/model-loose-one/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/model-loose-one/run.json",
+      "066a21bbe21085cef2e5a7d73c6c27b2b58d026888e1ab8b83fc695f5a6526ce"
+     ],
+     [
+      "runs/t1/artifacts/artifacts/table/table.csv",
+      "492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470"
+     ],
+     [
+      "runs/t1/artifacts/models/catnet-model-on/model.bin",
+      "c0ab742f68a24ef362b5529351eb13561e746b70a0f815efe7b64b570b477851"
+     ],
+     [
+      "runs/t1/metrics.jsonl",
+      "76bb4db9446047bf305bef247e382125e9452e4abf1315de60562f42dc3a496c"
+     ],
+     [
+      "runs/t1/run.json",
+      "3993c135eac707ce400d425d4cb8347dd72a91634bbb3e0ce4d78a4099b7fca2"
+     ]
+    ],
+    "message": "Run uploaded of vision/cats"
+   },
+   {
+    "files": [
+     [
+      "runs/t1/artifacts/artifacts/table/table.csv",
+      "492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470"
+     ],
+     [
+      "runs/t1/artifacts/models/catnet-model-on/model.bin",
+      "c0ab742f68a24ef362b5529351eb13561e746b70a0f815efe7b64b570b477851"
+     ],
+     [
+      "runs/t1/metrics.jsonl",
+      "76bb4db9446047bf305bef247e382125e9452e4abf1315de60562f42dc3a496c"
+     ],
+     [
+      "runs/t1/run.json",
+      "3993c135eac707ce400d425d4cb8347dd72a91634bbb3e0ce4d78a4099b7fca2"
+     ]
+    ],
+    "message": "Run base of vision/cats"
+   }
+  ]
+ },
+ "state": "finalised"
+}

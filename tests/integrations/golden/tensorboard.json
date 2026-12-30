@@ -1,0 +1,73 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 8,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-tensorboard-logs": [
+   {
+    "files": [
+     [
+      "*",
+      "*"
+     ],
+     [
+      "*",
+      "*"
+     ],
+     [
+      "runs/a-eval/metrics.jsonl",
+      "*"
+     ],
+     [
+      "runs/a-eval/run.json",
+      "*"
+     ],
+     [
+      "*",
+      "*"
+     ],
+     [
+      "runs/a/artifacts/model.txt",
+      "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c"
+     ],
+     [
+      "runs/a/metrics.jsonl",
+      "*"
+     ],
+     [
+      "runs/a/run.json",
+      "*"
+     ]
+    ],
+    "message": "Run a/eval of logs"
+   },
+   {
+    "files": [
+     [
+      "*",
+      "*"
+     ],
+     [
+      "runs/a/artifacts/model.txt",
+      "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c"
+     ],
+     [
+      "runs/a/metrics.jsonl",
+      "*"
+     ],
+     [
+      "runs/a/run.json",
+      "*"
+     ]
+    ],
+    "message": "Run a of logs"
+   }
+  ]
+ },
+ "state": "finalised"
+}

@@ -1,0 +1,60 @@
+{
+ "manifest_version": 1,
+ "plain_root": "efb6d441b18daa9d6af23ca49c4571677d5001f09d5a6b6f793aa62de883a566",
+ "rows": {
+  "files": [
+   {
+    "row": {
+     "path": "data.csv",
+     "revision": "snapshot-436e04a6efdb588b",
+     "sha256": "492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470",
+     "size": 8,
+     "state": "preserved"
+    },
+    "salt": "9e6e25d0ab3d4f9b15a088e8dcd422ac"
+   },
+   {
+    "row": {
+     "path": "model.bin",
+     "revision": "snapshot-436e04a6efdb588b",
+     "sha256": "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c",
+     "size": 7,
+     "state": "preserved"
+    },
+    "salt": "663967d80162f03eec62b7d306e116f0"
+   }
+  ],
+  "links": [],
+  "metadata": [
+   {
+    "row": {
+     "author": "anonymous",
+     "message": "Files of sample",
+     "metrics": {},
+     "source": "snapshot-436e04a6efdb588b",
+     "time": "2026-12-29T21:20:45.025908+00:00"
+    },
+    "salt": "c8f5de575ba31f30e7ee9bfb577436f3"
+   }
+  ],
+  "references": [
+   {
+    "row": {
+     "ref": "refs/heads/main",
+     "source": "heads/main"
+    },
+    "salt": "1443444151b99db97069203dac28d2cc"
+   }
+  ],
+  "revisions": [
+   {
+    "row": {
+     "commit": "c332a1990836d6c2fafd5459380996f4a3badf10d18b980dabd4eed03164cdd6",
+     "parents": [],
+     "source": "snapshot-436e04a6efdb588b"
+    },
+    "salt": "9699fc4e24f8737877add2df0332bc3a"
+   }
+  ]
+ }
+}

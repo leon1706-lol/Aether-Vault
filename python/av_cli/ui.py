@@ -7,6 +7,7 @@ consistently instead of each hand-rolling their own click.secho color/emoji pref
 from __future__ import annotations
 
 import importlib.util
+import os
 import sys
 
 import click
@@ -205,3 +206,20 @@ def is_interactive() -> bool:
     whether to prompt at all.
     """
     return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def can_ask() -> bool:
+    """True when a person can answer. Windows calls NUL a terminal, so only a real console counts there."""
+    if not sys.stdin.isatty():
+        return False
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+        import msvcrt
+
+        mode = ctypes.c_ulong()
+        handle = msvcrt.get_osfhandle(sys.stdin.fileno())
+        return bool(ctypes.windll.kernel32.GetConsoleMode(ctypes.c_void_p(handle), ctypes.byref(mode)))
+    except (OSError, ValueError, AttributeError):  # no descriptor behind it: a stand-in that says it is a terminal
+        return True

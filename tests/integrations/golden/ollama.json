@@ -1,0 +1,86 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 13,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/tags/ann-own-v1": [
+   {
+    "files": [
+     [
+      "config.json",
+      "ab57e42cd24934bbe57e6210b51fcd37e19b6accc4e257704311a8b86853bb45"
+     ],
+     [
+      "manifest.json",
+      "83132a9d56098826765d53f85d20829b61efaea144815e256dce2dbe4e21485e"
+     ],
+     [
+      "model.gguf",
+      "e25f61fb86572cdc22b883e6d345c25ab51b617a0f3928e4084b9d2258ac9fdc"
+     ]
+    ],
+    "message": "Ollama model ann/own:v1"
+   }
+  ],
+  "refs/tags/hf.co-org-repo-q4": [
+   {
+    "files": [
+     [
+      "config.json",
+      "ab57e42cd24934bbe57e6210b51fcd37e19b6accc4e257704311a8b86853bb45"
+     ],
+     [
+      "manifest.json",
+      "83132a9d56098826765d53f85d20829b61efaea144815e256dce2dbe4e21485e"
+     ],
+     [
+      "model.gguf",
+      "e25f61fb86572cdc22b883e6d345c25ab51b617a0f3928e4084b9d2258ac9fdc"
+     ]
+    ],
+    "message": "Ollama model hf.co/org/repo:q4"
+   }
+  ],
+  "refs/tags/tiny-latest": [
+   {
+    "files": [
+     [
+      "config.json",
+      "ab57e42cd24934bbe57e6210b51fcd37e19b6accc4e257704311a8b86853bb45"
+     ],
+     [
+      "layer-other",
+      "990cb8ebd0afb7150da453a213036a92f2c05e091df0d803e62d257ea7796c27"
+     ],
+     [
+      "license-2.txt",
+      "87ec4027e1c873944291bdd61ee07ed30d74d45cbb418c85ae256e0a18e9e2cc"
+     ],
+     [
+      "license.txt",
+      "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+     ],
+     [
+      "manifest.json",
+      "a664a360f46602ce6080d5d0efc89586a968c1a579917a6d7c3705132666b0bd"
+     ],
+     [
+      "model.gguf",
+      "e25f61fb86572cdc22b883e6d345c25ab51b617a0f3928e4084b9d2258ac9fdc"
+     ],
+     [
+      "template.txt",
+      "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     ]
+    ],
+    "message": "Ollama model tiny:latest"
+   }
+  ]
+ },
+ "state": "finalised"
+}

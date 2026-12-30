@@ -1,0 +1,32 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 3,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      ".avignore",
+      "cd626bd30aa3875cc7c01d50050e4f88e84d4691457209871f27494ffd5f4ab4"
+     ],
+     [
+      "data/a.bin",
+      "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9"
+     ],
+     [
+      "train.py",
+      "cc42155088fca5730758db72b2a5bca33112a941dfaa2d43098ec422ce4ea213"
+     ]
+    ],
+    "message": "Files of sample"
+   }
+  ]
+ },
+ "state": "finalised"
+}

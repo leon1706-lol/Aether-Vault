@@ -83,7 +83,7 @@ class ObjectService:
             except (DriverError, StorageError) as error:
                 self._refused(error)
                 raise
-            self.cache.adopt(path, digest, self.scope, move=True)
+            self._take_over(path, digest)
         lease = self.cache.open(self.scope, digest)
         if lease is None:
             raise DriverError("integrity_failed", f"object {digest[:12]} could not be read back from the cache")
@@ -180,6 +180,37 @@ class ObjectService:
             self._keep_open(digest)
         return data
 
+    def read_into(self, digest: str, size: int, offset: int, view: memoryview) -> int:
+        """`read`, into the caller's memory: from a piece that is open already no new object is made, which for reads of a
+        megabyte is most of their cost. Returns how many bytes were written; fewer than the view holds only at the end."""
+        offset = max(0, offset)
+        if self.memory is None:
+            done = self._into_open(digest, offset, view)
+            if done is None and self.cache.verify != "always":
+                self._keep_open(digest)  # a cached piece is read straight from its file, not through a new object first
+                done = self._into_open(digest, offset, view)
+            if done is not None:
+                return done
+        data = self.read(digest, size, offset, len(view))
+        view[:len(data)] = data
+        return len(data)
+
+    def _into_open(self, digest: str, offset: int, view: memoryview) -> int | None:
+        with self._open_lock:
+            found = self._open.get(digest)
+            if found is None:
+                return None
+            self._open.move_to_end(digest)
+        _lease, handle, lock = found
+        if not self.cache.may_read(self.scope, digest):
+            return None
+        with lock:
+            if handle.closed:
+                return None
+            handle.seek(offset)
+            self.hits += 1
+            return handle.readinto(view) or 0
+
     def _read_open(self, digest: str, offset: int, length: int) -> bytes | None:
         """From a piece that is open already, or None. The right to read is asked every time."""
         with self._open_lock:
@@ -237,6 +268,8 @@ class ObjectService:
         """Starts downloads without waiting; each completed one is adopted into the cache by its callback. Many small pieces
         from a registry are asked for in batches."""
         missing = {d: n for d, n in pieces.items() if n <= self.cache.budget and not self.cache.may_read(self.scope, d)}
+        if cls == admission.READAHEAD:
+            self.cache.expect(pieces)
         futures: list[Future[str]] = []
         with self._batch_lock:
             already = [self._batched[d] for d in missing if d in self._batched]
@@ -263,13 +296,18 @@ class ObjectService:
     def _adopt_when_done(self, inner: Future[Path], digest: str, outer: Future[str]) -> None:
         def done(finished: Future[Path]) -> None:
             try:
-                self.cache.adopt(finished.result(), digest, self.scope, move=True)
+                self._take_over(finished.result(), digest)
                 outer.set_result(digest)
             except BaseException as exc:
                 self._refused(exc)
                 outer.set_exception(exc)
 
         inner.add_done_callback(done)
+
+    def _take_over(self, path: Path, digest: str) -> None:
+        """Into the cache, without hashing again what the engine hashed while it arrived."""
+        take = getattr(self.engine, "take_hash", None)
+        self.cache.adopt(path, digest, self.scope, move=True, hashed=take is not None and take(path))
 
     def _batch_over(self, digest: str) -> None:
         with self._batch_lock:

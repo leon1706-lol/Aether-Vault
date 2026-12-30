@@ -219,10 +219,17 @@ def test_a_killed_runtime_leaves_no_dead_folder(repository, tmp_path):  # noqa: 
         while safemode.status()["crashes"] == 0 and time.time() < deadline:
             time.sleep(0.2)
         assert safemode.status()["crashes"] == 1
+
+        def there() -> bool:
+            try:
+                return (point / "sub").exists()
+            except OSError:  # counted as a crash, not yet released: the dead mount answers "not connected"
+                return True
+
         end = time.time() + 15
-        while (point / "sub").exists() and time.time() < end:
+        while there() and time.time() < end:
             time.sleep(0.2)
-        assert not (point / "sub").exists() and runtime.running() is None
+        assert not there() and runtime.running() is None
     finally:
         runtime.stop_runtime()
 

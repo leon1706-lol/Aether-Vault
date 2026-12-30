@@ -2,9 +2,9 @@
 """Soak test of AV Driver: random mounts, reads, edits, commits, damage and a killed runtime, checking every byte.
 
 Works in a scratch repository with a Driver folder of its own, so the user's cache, mounts and registry are never
-touched. Needs a filesystem driver (FUSE or Dokany).
+touched. Needs a filesystem driver (FUSE, Dokany or ProjFS). ProjFS mounts are read-only, so its run has no edits.
 
-    python scripts/driver_soak.py --minutes 30 [--seed N] [--json FILE]
+    python scripts/driver_soak.py --minutes 30 [--adapter dokany|projfs|fuse] [--core native|python] [--seed N] [--json FILE]
 """
 from __future__ import annotations
 
@@ -22,11 +22,20 @@ from collections import Counter
 from pathlib import Path
 
 
+def _written(path: Path) -> int:
+    """When the file was last written; 0 while there is none."""
+    try:
+        return path.stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
 class Soak:
-    def __init__(self, base: Path, seed: int) -> None:
+    def __init__(self, base: Path, seed: int, adapter: str | None = None) -> None:
         from av_driver.bench import workloads as w
 
         self.w, self.base, self.rng = w, base, random.Random(seed)
+        self.adapter = None if adapter == "fuse" else adapter  # FUSE is the default of its platforms
         self.repo = base / "repo"
         self.done: Counter[str] = Counter()
         self.branches = 0
@@ -48,7 +57,8 @@ class Soak:
         self.mounted += 1
         point = self.base / f"m{self.mounted}"
         point.mkdir(exist_ok=True)
-        return str(api.mount(str(point), repo_root=str(self.repo), repo=str(self.repo), ref="main", mode=mode)["path"])
+        return str(api.mount(str(point), repo_root=str(self.repo), repo=str(self.repo), ref="main", mode=mode,
+                             adapter=self.adapter)["path"])
 
     def _check(self, root: Path, name: str, expected: bytes) -> None:
         offset = self.rng.randrange(max(1, len(expected)))
@@ -151,7 +161,7 @@ class Soak:
     def kill(self) -> None:
         """The runtime dies with a mount up; the next start repairs what is left."""
         from av_driver import api
-        from av_driver.core import ipc
+        from av_driver.core import ipc, safemode
 
         point = self._mount()
         name = self.rng.choice(sorted(self.files))
@@ -160,7 +170,14 @@ class Soak:
         if found is None:
             self.fail("a mount is up and no runtime is recorded")
             return
+        before = _written(safemode.path())
         os.kill(int(found["pid"]), signal.SIGTERM if os.name == "nt" else signal.SIGKILL)
+        # the watchdog, a process of its own, records the crash; under load that takes a while
+        late = time.monotonic() + 120
+        while _written(safemode.path()) == before:
+            if time.monotonic() > late:
+                self.fail("the watchdog did not record the crash")
+            time.sleep(0.2)
         time.sleep(2)
         api.doctor(fix=True)
         if api.safe_mode()["safe"]:  # three crashes in ten minutes: what only the user may leave
@@ -188,6 +205,8 @@ class Soak:
         self.prepare()
         api.enable(["core", "io", "security", "cache", "data", "fs"])
         actions = [(self.read, 6), (self.edit, 4), (self.damage, 1), (self.kill, 1)]
+        if self.adapter == "projfs":  # read-only: more reads, damage and kills instead of edits
+            actions = [(self.read, 8), (self.damage, 2), (self.kill, 2)]
         end, reported = time.monotonic() + minutes * 60, time.monotonic()
         try:
             while time.monotonic() < end or any(not self.done[a.__name__] for a, _ in actions):
@@ -215,15 +234,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--minutes", type=float, default=30)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--json", type=Path)
+    parser.add_argument("--adapter", choices=("dokany", "projfs", "fuse"), default=None)
+    parser.add_argument("--core", choices=("native", "python"), default=None)
     args = parser.parse_args(argv)
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1 << 31)
     print(f"seed {seed}", flush=True)
     base = Path(tempfile.mkdtemp(prefix="av-soak-"))
-    before = {name: os.environ.get(name) for name in ("AV_DRIVER_HOME", "AV_DRIVER_TRACE")}
+    before = {name: os.environ.get(name) for name in ("AV_DRIVER_HOME", "AV_DRIVER_TRACE", "AV_DRIVER_CORE")}
     os.environ["AV_DRIVER_HOME"] = str(base / "home" / "driver")
-    os.environ["AV_DRIVER_TRACE"] = str(base / "trace.jsonl")  # what the cache did, replayed against the proven rule
+    os.environ["AV_DRIVER_TRACE"] = str(base / "trace.jsonl")  # what the Driver did, replayed against the proven models
+    if args.core:
+        os.environ["AV_DRIVER_CORE"] = args.core
     try:
-        result = Soak(base, seed).run(args.minutes, say=lambda text: print(text, flush=True))
+        result = Soak(base, seed, args.adapter).run(args.minutes, say=lambda text: print(text, flush=True))
     except BaseException:
         print(f"FAILED with seed {seed}; the scratch folder is kept: {base}", file=sys.stderr)
         raise

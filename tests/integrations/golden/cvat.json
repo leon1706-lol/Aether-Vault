@@ -1,0 +1,40 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 5,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/My-pets": [
+   {
+    "files": [
+     [
+      "project.json",
+      "6c485e0cffdb975097f8bf9241152dde56103bfb119b23310f159a5fc77786be"
+     ],
+     [
+      "task_0/annotations.json",
+      "3f59084f01ac280d4293a6f11b203274aeb284b22469fea88531eb0039d385c8"
+     ],
+     [
+      "task_0/data/a.jpg",
+      "9b554a3f994bef8c61ee20a13102b48d164c49b0efc4a7892d59dd2dadecd7ad"
+     ],
+     [
+      "task_0/task.json",
+      "030e78dc3925ef086bbcf60f3e2b587d8072aa2bfb804fc11b12a892b95a704d"
+     ],
+     [
+      "task_1/task.json",
+      "a13faa70c0bf5e3986ca800ab87d8a37ebf7902cbd46936f86fe106bac32f9b9"
+     ]
+    ],
+    "message": "CVAT project My pets!"
+   }
+  ]
+ },
+ "state": "finalised"
+}

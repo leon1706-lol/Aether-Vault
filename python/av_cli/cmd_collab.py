@@ -8,7 +8,8 @@ from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, fail, resolve_remote
 from . import admin_http
 
-_KINDS = ("failed_run", "metric_change", "budget", "storage", "weekly_report")
+_KINDS = ("failed_run", "metric_change", "budget", "storage", "weekly_report", "migration_approval",
+          "migration_finished", "migration_failed", "sync_conflict")
 
 
 def _call(command: str, method: str, path: str, body: dict | None = None, missing: str = "Not found."):
@@ -161,8 +162,10 @@ def company_show() -> None:
 @click.option("--driver-audit", is_flag=True, help="AV Driver reports mounts to the registry.")
 @click.option("--driver-cache-gb", type=click.FloatRange(min=0, min_open=True))
 @click.option("--driver-bandwidth-mbps", type=click.FloatRange(min=0, min_open=True))
+@click.option("--migration", "migration_file", type=click.Path(exists=True, dir_okay=False),
+              help="Rules for migrations (JSON): sources, targets, regions, max_bytes, verify and more.")
 def company_set(require_review, require_canaries, require_signature, checks, branches, driver_modes, driver_signed_only,
-                driver_audit, driver_cache_gb, driver_bandwidth_mbps) -> None:
+                driver_audit, driver_cache_gb, driver_bandwidth_mbps, migration_file) -> None:
     """Replace the company rules."""
     promotion = []
     for text in checks:
@@ -184,8 +187,35 @@ def company_set(require_review, require_canaries, require_signature, checks, bra
                                ("cache_gb", driver_cache_gb), ("bandwidth_mbps", driver_bandwidth_mbps)) if v}
     if block:
         rules["driver"] = block
+    if migration_file:
+        rules["migration"] = _rules_file("policy company set", migration_file)
     data = _call("policy company set", "PUT", "/api/org-rules", {"rules": rules})
     _done("policy company set", data, "Company rules saved. Projects can add to them, not loosen them.")
+
+
+def _rules_file(command: str, path: str) -> dict:
+    try:
+        data = _json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        fail(None, "validation", f"cannot read {path}: {exc}", command=command)
+    if not isinstance(data, dict):
+        fail(None, "validation", f"{path} must hold a JSON object", command=command)
+    return data
+
+
+@company.command(name="test")
+@click.argument("rules_file", type=click.Path(exists=True, dir_okay=False))
+@click.option("--plan", "plan_file", required=True, type=click.Path(exists=True, dir_okay=False),
+              help="A migration plan (JSON).")
+@click.option("--source", default="", help="Where the plan reads from.")
+@click.option("--target", default="", help="The project it writes to.")
+def company_test(rules_file: str, plan_file: str, source: str, target: str) -> None:
+    """What new rules would say to a migration plan. Nothing is saved."""
+    command = "policy company test"
+    data = _call(command, "POST", "/api/org-rules/test",
+                 {"rules": {"migration": _rules_file(command, rules_file)}, "plan": _rules_file(command, plan_file),
+                  "source": source, "target": target})
+    _done(command, data, "\n".join(data["refusals"]) or "These rules allow the plan.")
 
 
 @company.command(name="clear")

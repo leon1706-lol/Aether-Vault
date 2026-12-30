@@ -47,7 +47,7 @@ def test_each_request_reaches_the_runtime_with_its_words(runtime, tmp_path):
     assert api.hint("m", "sequential") == {"done": "hint"}
     assert api.unmount("m", discard=True) == {"done": "unmount"}
     assert [method for method, _ in runtime.calls] == ["diff", "commit", "sync", "refresh", "adopt", "discard", "hint", "unmount"]
-    assert runtime.calls[1][1] == {"target": "m", "message": "msg", "branch": "b", "push": True, "allow_open": True}
+    assert runtime.calls[1][1] == {"target": "m", "message": "msg", "branch": "b", "push": True, "allow_open": True, "into": None}
 
 
 def test_without_a_runtime_there_is_nothing_to_ask(monkeypatch):

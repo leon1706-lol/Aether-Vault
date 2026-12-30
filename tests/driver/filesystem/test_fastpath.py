@@ -24,7 +24,12 @@ from av_sdk import storage
 
 from .test_history import repository  # noqa: F401
 
-native = pytest.importorskip("av_driver._fastread", reason="the compiled read path was not built here")
+native = pytest.importorskip("av_driver._core", reason="the compiled read path was not built here")
+
+
+@pytest.fixture(autouse=True)
+def compiled_core_chosen(monkeypatch):
+    monkeypatch.delenv("AV_DRIVER_CORE", raising=False)  # these tests are about the compiled core
 
 
 def test_the_compiled_plan_is_the_rule():
@@ -214,8 +219,8 @@ def test_it_can_be_switched_off(monkeypatch):
     monkeypatch.setenv("AV_DRIVER_FASTREAD", "off")
     assert fastpath.native() is None
     monkeypatch.delenv("AV_DRIVER_FASTREAD")
-    monkeypatch.delattr(av_driver, "_fastread")
-    monkeypatch.setitem(sys.modules, "av_driver._fastread", None)
+    monkeypatch.delattr(av_driver, "_core")
+    monkeypatch.setitem(sys.modules, "av_driver._core", None)
     assert fastpath.native() is None
 
 
@@ -324,3 +329,29 @@ def test_reads_on_many_threads_while_pieces_are_dropped_and_the_mount_ends(mount
         for thread in threads:
             thread.join(20)
     assert not wrong and native.read(host.fast.mount, 1, 0, 10) is None
+
+def test_the_pieces_after_a_read_are_asked_for_too(mounted, monkeypatch):
+    host = mounted.host
+    handle = host.open(host.lookup(1, "data.bin"))
+    asked = []
+    monkeypatch.setattr(host, "fast_pieces", lambda entry, offset, length, have, room: asked.append((offset, length)) or iter([]))
+    host.fast.after(3, handle, 100, 10)  # a reader in order is then answered without Python up to here
+    assert asked == [(100, 10 + fastpath.AHEAD)] and fastpath.AHEAD >= 1 << 20
+
+
+
+def test_pieces_read_without_python_still_count_as_hits(mounted):
+    host = mounted.host
+    handle = host.open(host.lookup(1, "data.bin"))
+    python_read(mounted, 9, handle, 0, 100)
+    counted = host.service.hits + host.service.misses
+    native.read(host.fast.mount, 9, 200, 100)
+    host.fast.before(9)
+    assert host.service.hits + host.service.misses == counted  # the same piece, asked of Python already
+    host.fast._armed[9].counted.clear()
+    native.read(host.fast.mount, 9, 200, 100)
+    host.fast.before(9)
+    native.read(host.fast.mount, 9, 300, 100)
+    host.fast.before(9)
+    assert host.service.hits + host.service.misses == counted + 1
+    assert fastpath.touched({0: 10, 10: 10}, 9, 2) == [0, 10] and fastpath.touched({0: 10}, 10, 5) == []

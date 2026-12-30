@@ -1,0 +1,41 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 2,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/tags/1": [
+   {
+    "files": [
+     [
+      "data.csv",
+      "fab6d25d512442fc25ce3b1304a014240c059c6a5f619201fe97681c235a8bbf"
+     ]
+    ],
+    "message": "Set\n\nd"
+   }
+  ],
+  "refs/tags/2": [
+   {
+    "files": [
+     [
+      "data.csv",
+      "fab6d25d512442fc25ce3b1304a014240c059c6a5f619201fe97681c235a8bbf"
+     ]
+    ],
+    "message": "Set\n\nd"
+   }
+  ],
+  "refs/tags/3": [
+   {
+    "files": [],
+    "message": "Set\n\nd"
+   }
+  ]
+ },
+ "state": "finalised"
+}

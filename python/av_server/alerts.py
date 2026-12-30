@@ -18,7 +18,8 @@ from .sso_crypto import decrypt_value, encrypt_value
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
-KINDS = ("failed_run", "metric_change", "budget", "storage", "weekly_report")
+KINDS = ("failed_run", "metric_change", "budget", "storage", "weekly_report", "migration_approval",
+         "migration_finished", "migration_failed", "sync_conflict")
 CHANNELS = ("email", "slack", "teams")
 #: kinds that repeat while their condition lasts, and how long a rule stays quiet after firing
 QUIET = {"budget": timedelta(hours=1), "storage": timedelta(hours=24), "weekly_report": timedelta(days=6)}

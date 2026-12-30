@@ -1,0 +1,4 @@
+{"protocol": {"minReaderVersion": 1, "minWriterVersion": 2}}
+{"metaData": {"format": {"provider": "parquet"}, "id": "t", "partitionColumns": [], "schemaString": "{}"}}
+{"add": {"dataChange": true, "modificationTime": 0, "partitionValues": {}, "path": "p0.parquet", "size": 3}}
+{"commitInfo": {"operation": "WRITE", "timestamp": 1600000000000}}

@@ -114,9 +114,21 @@ def recover(repo_root: Path) -> int:
             if current in (record["old"], "") and current != commit["hash"]:
                 fsutil.atomic_write_text(ref_file, commit["hash"])
                 append_reflog(repo_root, ref or "HEAD", record["old"] or None, commit["hash"], "recovered commit")
-        if records:
-            _recover_index(repo_root, records[-1]["commit"]["tree"])
+        checked_out = _checked_out(repo_root)
+        # the index describes what is checked out: a commit made on another branch says nothing about it
+        mine = [r for r in records if r["ref"] == checked_out]
+        if mine:
+            _recover_index(repo_root, mine[-1]["commit"]["tree"])
     return len(records)
+
+
+def _checked_out(repo_root: Path) -> str | None:
+    """The branch ref HEAD names, or None when it names a commit."""
+    try:
+        head = (repo_root / ".av" / "HEAD").read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return head[len("ref: "):] if head.startswith("ref: ") else None
 
 
 def recover_on_open(repo_root: Path) -> None:

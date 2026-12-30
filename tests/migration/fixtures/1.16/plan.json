@@ -1,0 +1,76 @@
+{
+ "adapter": {
+  "name": "folder",
+  "version": "1.0.0"
+ },
+ "advice": {
+  "adapter": "folder: a plugin (tested: by its author)",
+  "confidence": [
+   {
+    "confidence": "exact",
+    "what": "file contents",
+    "why": "every copied file is compared by hash"
+   }
+  ],
+  "downtime": "none: the source stays usable while it is copied",
+  "mode": "snapshot",
+  "needs": [
+   "read access to the source; nothing is written there"
+  ],
+  "network_bytes": 0,
+  "not_taken": [],
+  "requests": 0,
+  "why": "the source holds one state, so there is no history to keep"
+ },
+ "bytes": 15,
+ "data_path": [
+  {
+   "encrypted": null,
+   "step": "source",
+   "where": "C:\\avfix\\sample"
+  },
+  {
+   "encrypted": null,
+   "step": "temporary and target",
+   "where": "this computer"
+  }
+ ],
+ "encrypted": true,
+ "estimate": {
+  "sample_bytes_per_second": 8000,
+  "seconds": [
+   0,
+   1
+  ]
+ },
+ "files": 2,
+ "format": "migration-plan/1.0",
+ "hash": "3bf3deccf391b3e58233c4e5ecb8da7ef7e01bde47c90a8d96557319daff3c82",
+ "id": "mig_3bf3decc",
+ "ids": [
+  "snapshot-436e04a6efdb588b"
+ ],
+ "left_out": [],
+ "listing": "fb7f531e738f87af4c0140a4a60a887d476f770be844a5bf18b562d6d6dfc773",
+ "options": {
+  "connection": "",
+  "mode": "history",
+  "rename": {},
+  "select": [],
+  "since": "",
+  "verify": "full"
+ },
+ "refs": [
+  "heads/main"
+ ],
+ "revisions": 1,
+ "source": {
+  "location": "C:\\avfix\\sample",
+  "platform": "folder",
+  "version": ""
+ },
+ "tips": {
+  "heads/main": "snapshot-436e04a6efdb588b"
+ },
+ "warnings": []
+}

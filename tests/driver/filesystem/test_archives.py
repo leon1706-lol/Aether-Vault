@@ -260,7 +260,7 @@ def test_warming_keeps_the_member_list_of_older_versions(home, repo):  # noqa: F
         raise AssertionError("the list was read from the archive again")
 
     kept = archives.Archives(never, lambda e: archives.saved(e.hash))
-    assert kept.index(entry).folders[()] == ["d", "two.txt"]
+    assert list(kept.index(entry).folders[()]) == ["d", "two.txt"]
     archives.saved_path(entry.hash).write_text("{damaged")
     assert archives.saved(entry.hash) is None
     archives.save(entry.hash, kept.index(entry))

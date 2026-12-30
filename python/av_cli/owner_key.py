@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from .exceptions import ReportedValidationError
+from .fsutil import module_command
 
 FILE_NAME = "Aether-Vault-Admin-Key.txt"
 _ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no look-alikes
@@ -77,7 +78,7 @@ def install_on_server(email: str, key: str, container: str | None, device: dict)
     """Runs the server's owner tool with the request on standard input; `container` None runs it with this Python."""
     from av_server.passwords import hash_password
 
-    command = ([sys.executable, "-m", "av_server.owner_tool", "set"] if container is None
+    command = ([*module_command("av_server.owner_tool"), "set"] if container is None
                else ["docker", "exec", "-i", container, "python", "-m", "av_server.owner_tool", "set"])
     request = json.dumps({"email": email, "key_hash": hash_password(key), **device})
     try:

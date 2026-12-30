@@ -124,6 +124,8 @@ Every failure — CLI exit code, JSON envelope `error.code`, and a matching
 | `edition_required` | 27 | `EditionRequiredError` | The command needs AV Main: `av edition --set main`. |
 | `driver_required` | 28 | `DriverRequiredError` | AV Driver, one of its modules, or the filesystem driver is missing, disabled or switched off. The message names the command that fixes it. |
 | `mount_failed` | 29 | `MountFailedError` | A mount could not be made or kept (bad mount point, name taken, adapter error). Nothing was changed in the repository. |
+| `migration_incomplete` | 30 | `MigrationIncompleteError` | A migration paused, or some items failed. The source is unchanged and the run can be resumed. |
+| `plugin_refused` | 31 | `PluginRefusedError` | A plugin was refused because of its signature, trust, permissions or compatibility. Nothing was installed or run. |
 | — | 0 | — | Success, **including a queued commit** — see below |
 | — | 2 | — | Click's own usage error (missing/bad CLI argument) — not part of this registry |
 

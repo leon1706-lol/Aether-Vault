@@ -1,0 +1,73 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 7,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-trackio-demo": [
+   {
+    "files": [
+     [
+      "runs/r1/artifacts/artifacts/model-v0/w.bin",
+      "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c"
+     ],
+     [
+      "runs/r1/artifacts/media/demo/first/0/a.png",
+      "8f8cbb7dcf46e0bc7d53265749a6c17d116093a6ba95e442764060c76fd4a86c"
+     ],
+     [
+      "runs/r1/artifacts/project-files/train.py",
+      "5694d08a2e53ffcae0c3103e5ad6f6076abd960eb1f8a56577040bc1028f702b"
+     ],
+     [
+      "runs/r1/metrics.jsonl",
+      "3a6b060a06d233572cbebd7363f74970e667b452336300f4c68a95fe1d6a6b33"
+     ],
+     [
+      "runs/r1/run.json",
+      "927da38fbb3d3690dfef6bd5e0ce3bad443e07af60a783d4d76d84cb01f17f72"
+     ],
+     [
+      "runs/r2/metrics.jsonl",
+      "b7d743d4de5ad61c3d981d7d48d60911e9c5a7984af74e393288d0488541e51a"
+     ],
+     [
+      "runs/r2/run.json",
+      "0001f3da59fb79a59435700ca1858fd5aa507a31c16c68b1aca2fe6d27c0058b"
+     ]
+    ],
+    "message": "Run second of demo"
+   },
+   {
+    "files": [
+     [
+      "runs/r1/artifacts/artifacts/model-v0/w.bin",
+      "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c"
+     ],
+     [
+      "runs/r1/artifacts/media/demo/first/0/a.png",
+      "8f8cbb7dcf46e0bc7d53265749a6c17d116093a6ba95e442764060c76fd4a86c"
+     ],
+     [
+      "runs/r1/artifacts/project-files/train.py",
+      "5694d08a2e53ffcae0c3103e5ad6f6076abd960eb1f8a56577040bc1028f702b"
+     ],
+     [
+      "runs/r1/metrics.jsonl",
+      "3a6b060a06d233572cbebd7363f74970e667b452336300f4c68a95fe1d6a6b33"
+     ],
+     [
+      "runs/r1/run.json",
+      "927da38fbb3d3690dfef6bd5e0ce3bad443e07af60a783d4d76d84cb01f17f72"
+     ]
+    ],
+    "message": "Run first of demo"
+   }
+  ]
+ },
+ "state": "finalised"
+}

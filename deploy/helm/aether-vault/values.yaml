@@ -28,6 +28,8 @@ engine:
   limitConcurrency: ""
   nodeHeapMb: 256
   maxUploadBytes: 0
+  # Organisation migration (AV Main): true lets this container carry out approved jobs.
+  migrationWorker: false
 
 service:
   type: ClusterIP

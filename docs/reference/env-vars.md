@@ -22,6 +22,31 @@ AV_RATE_LIMIT_GC  10/minute   (default)
                 Hard cap on the destructive GC endpoint, Anonymous mode included.
 AV_RATE_LIMIT_DEFAULT  (empty = data plane unlimited)
                 Opt-in cap for every other /api route; bulk uploads burst by design.
+AV_MIGRATION_FOUR_EYES  (empty = off)
+                =1 → nobody may approve a migration job they requested themselves, or release a legal hold they set.
+AV_MIGRATION_LOCAL_ROOTS  (empty = none, worker)
+                Folders (separated like PATH) a worker may take jobs from. Without it a job may only name addresses
+                on other computers, so that the registry cannot make a worker read its own files.
+AV_REGION / AV_WORKER_REGION  (empty)
+                Where the registry / a migration worker runs; a company region rule refuses an unknown or unlisted one.
+AV_MIGRATION_WORKER  0  (engine image and compose)
+                =1 → the engine container also runs `av migrate worker` against itself; needs AV_API_TOKEN. Git sources
+                use the image's own git; projects are kept in AV_DATA_DIR/migration-work.
+AV_STORE_URL   https://leon1706-lol.github.io/Aether-Vault/store/   (default, client)
+                Where `av plugin` reads the signed Plugin Store index.
+AV_STORE_ALLOW_PRIVATE  (empty = off)
+                =1 → the store address may be an internal one (a company's own store).
+AV_STORE_KEY_FILE  (empty = the key shipped with AV)
+                Public key that the store index must be signed with (a company's own store).
+AV_PLUGIN_ISOLATE  (empty; docker = run plugins from others in a container)
+AV_SOURCE_ALLOW_PRIVATE  (empty = off)
+                =1 → a mounted `hf://`, `lakefs://` or `oci://` source may be on an internal address.
+AV_OCI_USER    (empty = anonymous)
+                Registry user for `av fs mount --source oci://`.
+AV_OCI_PASSWORD  (empty)
+                Its password or token; never written to logs.
+AV_OCI_PLAIN_HTTP  (empty = https)
+                =1 → the registry has no TLS; credentials still go only to this computer's own address.
 AV_GC_GRACE_SECONDS  3600   (default)
                Shrink for drills/E2E; 0 makes freshly uploaded orphans sweepable.
 AV_EVENT_RETENTION_DAYS  30   (default)
@@ -273,7 +298,7 @@ AV_NO_DAEMON  (unset = normal; CLI-side)
                overriding everything below). The one hard, unconditional escape hatch.
 AV_BLOCKLISTS  (unset = off; CLI-side)
                on → files over 16 MiB get a per-block checksum list at commit, so AV Driver can verify and fetch them in parts.
-               Off by default: staging a 256 MiB file is about 10% slower with lists. Also per repository: `av config --blocklists on`.
+               On by default; `off` stops them. Also per repository: `av config --blocklists off`.
 AV_DAEMON  (unset = per-repo default; CLI-side)
                0/false/no → "use_only" (use an already-running daemon for this repo, but
                never auto-spawn one). 1/true/yes → "auto_spawn" this invocation regardless

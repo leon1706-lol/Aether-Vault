@@ -5,6 +5,7 @@ import subprocess  # V1.6.0 (WS2.1): core.py no longer re-exports this via `impo
                     # module's own `taskkill` call needs it explicitly.
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+from .fsutil import module_command
 from .core import current_output_mode, emit_json  # noqa: E402
 
 
@@ -76,7 +77,7 @@ def daemon_start(idle_timeout: float | None, foreground: bool) -> None:
             return
         lock_path.unlink(missing_ok=True)  # stale -- clear it and fall through to spawn
 
-    args = [sys.executable, "-m", "av_cli.daemon", str(repo_root), cli_version]
+    args = [*module_command("av_cli.daemon"), str(repo_root), cli_version]
     if idle_timeout is not None:
         args.append(str(idle_timeout))
     daemon_client.spawn_detached(args)  # the daemon removes the lock once it is listening

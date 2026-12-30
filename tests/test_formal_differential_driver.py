@@ -1,6 +1,8 @@
 """AV Driver's pure rules against their Lean models: every generated case runs through the Python rule."""
 from __future__ import annotations
 
+import pytest
+
 from av_cli.formal import load_cases
 
 
@@ -194,6 +196,27 @@ def test_eviction_matches_the_lean_model():
     assert any(c["expected"]["dropped"] for c in cases) and any(not c["expected"]["dropped"] for c in cases)
 
 
+def test_the_two_segments_match_the_lean_model():
+    from av_driver.rules import eviction
+
+    cases = load_cases("driver_segments")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g = case["input"]
+        assert eviction.stay(g["sizes"], g["budget"]) == case["expected"]["stay"], (index, g)
+    assert {case["expected"]["stay"] < len(case["input"]["sizes"]) for case in cases} == {True, False}
+
+
+def test_the_drop_order_matches_the_lean_model():
+    from av_driver.rules import eviction
+
+    cases = load_cases("driver_droporder")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        first, second = (eviction.order_key(*key) for key in case["input"]["pair"])
+        assert (first < second) == case["expected"]["before"], (index, case["input"])
+
+
 def test_grants_match_the_lean_model():
     from av_driver.rules import grants
 
@@ -248,6 +271,79 @@ def test_cacheindex_and_protect_match_the_lean_model():
         assert protect.kept(g["now"], [tuple(h) for h in g["holds"]]) == case["expected"]["kept"], (index, g)
 
 
+def test_concurrent_steps_match_the_lean_model():
+    from av_driver.rules import trace
+
+    cases = load_cases("driver_concurrent")["cases"]
+    assert len(cases) >= 2000
+    leased = 0
+    for index, case in enumerate(cases):
+        slots, mounted = {0: trace.EMPTY_SLOT, 1: trace.EMPTY_SLOT}, True
+        for op in case["input"]["ops"]:
+            if op[0] == "unmount":
+                mounted = False
+                continue
+            event = tuple(op[2]) if op[0] == "net" else ()
+            slots[op[1]] = trace.slot_step(op[1], slots[op[1]], mounted, op[0], event)
+            leased += op[0] == "acquire" and slots[op[1]][1] > 0
+        got = [[serve[0], serve[1], leases] for serve, leases in (slots[0], slots[1])]
+        assert (got, mounted) == (case["expected"]["slots"], case["expected"]["mounted"]), (index, case["input"])
+    assert leased > 100  # the cases really reach the state the theorems speak of
+
+
+def test_progress_steps_match_the_lean_model():
+    from av_driver.rules import trace
+
+    cases = load_cases("driver_progress")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g = case["input"]
+        waiting, running = list(g["waiting"]), []
+        for name, at, taken in g["ops"]:
+            after = trace.progress_step(g["workers"], g["limit"], waiting, running, name, at)
+            assert (after is not None) is taken, (index, g)
+            waiting, running = after or (waiting, running)
+        assert (waiting, running) == (case["expected"]["waiting"], case["expected"]["running"]), (index, g)
+
+
+def test_crash_steps_match_the_lean_model():
+    from av_driver.rules import trace
+
+    cases = load_cases("driver_crash")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        repo = ([], [], [], [])
+        for name, value in case["input"]["ops"]:
+            repo = trace.crash_step(repo, name, value)
+        want = case["expected"]
+        assert repo == (want["objects"], want["tip"], want["checked"], want["parts"]), (index, case["input"])
+
+
+def test_mount_index_search_matches_the_lean_model():
+    from av_driver.rules import mountindex
+
+    cases = load_cases("driver_mountindex")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        found = mountindex.search(g["names"].__getitem__, g["wanted"], g["low"], g["high"])
+        assert found == want["found"], (index, g)
+        assert mountindex.inside(g["at"], g["length"], g["size"]) is want["inside"], (index, g)
+        assert mountindex.children_inside(g["first"], g["count"], g["total"]) is want["children"], (index, g)
+    assert any(c["expected"]["found"] is not None for c in cases)
+
+
+def test_leftovers_match_the_lean_model():
+    from av_driver.rules import leftovers
+
+    cases = load_cases("driver_sweep")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g = case["input"]
+        got = leftovers.remove(g["temporary"], g["indexed"], g["alive"], g["age"], g["min_age"])
+        assert got is case["expected"]["remove"], (index, g)
+
+
 def test_hotcopy_matches_the_lean_model():
     from av_driver.rules import hotcopy
 
@@ -280,6 +376,17 @@ def test_readahead_pinned_unmount_match_the_lean_model():
         assert mountstate.may_start_read(g["state"]) is want["read"], (index, g)
         assert mountstate.begin_unmount(g["state"], g["dirty"], g["discard"]) == want["begin"], (index, g)
         assert list(mountstate.finish_unmount(g["state"], g["running"], g["deadline"])) == want["finish"], (index, g)
+
+
+def test_the_compiled_unmount_rules_match_the_lean_model():
+    core = pytest.importorskip("av_driver._core", reason="the compiled core was not built here")
+    cases = load_cases("driver_unmount")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert core.may_start_read(g["state"]) is want["read"], (index, g)
+        assert core.begin_unmount(g["state"], g["dirty"], g["discard"]) == want["begin"], (index, g)
+        assert list(core.finish_unmount(g["state"], g["running"], g["deadline"])) == want["finish"], (index, g)
 
 
 def test_overlay_matches_the_lean_model():
@@ -889,3 +996,42 @@ def test_driver_fastpath_matches_the_lean_model():
         assert fastpath.expired(given["age"] / 1000) == expected["expired"], (index, given)
         assert fastpath.way(given["enabled"], given["armable"], given["allowed"], given["one"], given["cached"],
                             given["handed"], given["others"]) == expected["way"], (index, given)
+
+
+def test_the_hashing_window_matches_the_lean_model():
+    from av_driver.rules import window
+
+    cases = load_cases("driver_window")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g = case["input"]
+        done = [tuple(r) for r in g["done"]]
+        assert window.reach(reversed(done), g["hashed"]) == case["expected"]["reach"], (index, g)
+
+
+def test_the_hand_over_of_hashes_matches_the_lean_model():
+    from av_driver.rules import handover
+
+    cases = load_cases("driver_handover")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        held: set[int] = set()
+        taken = []
+        for kind, path in case["input"]["events"]:
+            if kind == 2:
+                taken.append(handover.take(held, path))
+            else:
+                handover.arrived(held, path, "a", "a" if kind == 0 else "b")
+        assert taken == case["expected"]["taken"] and sorted(held) == case["expected"]["held"], (index, case["input"])
+
+
+def test_planning_from_kept_offsets_is_the_same_plan():
+    from itertools import accumulate
+
+    from av_driver.rules import readplan
+
+    for index, case in enumerate(load_cases("driver_read_plan")["cases"]):
+        g = case["input"]
+        starts = [0, *accumulate(g["sizes"])][:-1]
+        assert (readplan.plan_read(g["sizes"], g["offset"], g["length"], starts)
+                == readplan.plan_read(g["sizes"], g["offset"], g["length"])), (index, g)

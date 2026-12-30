@@ -8,6 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from av_driver.core import faults
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.rules import repair as rule
 from av_sdk import storage
@@ -117,7 +118,9 @@ def run_pass(cache: Any = None, roots: list[str] | None = None, throttle: float 
             if not any(held.is_file() and storage.verify_file(held, digest) for held in spare):
                 borrowed = from_neighbour(repository.project_id, digest)
                 spare += [borrowed] if borrowed else []
+            faults.point("repair.before-replace")
             found = repository.repair_object(digest, spare)
+            faults.point("repair.after-replace")
             if borrowed:
                 borrowed.unlink(missing_ok=True)
             report["repaired" if found else "lost"].append({"repository": str(root), "object": digest, "used_by": users.get(digest, [])})

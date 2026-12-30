@@ -1,0 +1,202 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 6,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/feature-x": [
+   {
+    "files": [
+     [
+      "a.txt",
+      "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+     ],
+     [
+      "b.txt",
+      "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+     ],
+     [
+      "run.sh",
+      "a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf"
+     ],
+     [
+      "weights.bin",
+      "373b808f5428ad4c85d557ee3b74f216f46ae4e665919e97277ebf9e7a200298"
+     ]
+    ],
+    "message": "side"
+   },
+   {
+    "files": [
+     [
+      "a.txt",
+      "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+     ],
+     [
+      "run.sh",
+      "a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf"
+     ],
+     [
+      "weights.bin",
+      "373b808f5428ad4c85d557ee3b74f216f46ae4e665919e97277ebf9e7a200298"
+     ]
+    ],
+    "message": "start\n\nwith a body"
+   }
+  ],
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      "a.txt",
+      "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+     ],
+     [
+      "b.txt",
+      "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+     ],
+     [
+      "c.txt",
+      "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776"
+     ],
+     [
+      "run.sh",
+      "a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf"
+     ],
+     [
+      "weights.bin",
+      "373b808f5428ad4c85d557ee3b74f216f46ae4e665919e97277ebf9e7a200298"
+     ]
+    ],
+    "message": "join"
+   },
+   {
+    "files": [
+     [
+      "a.txt",
+      "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+     ],
+     [
+      "c.txt",
+      "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776"
+     ],
+     [
+      "run.sh",
+      "a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf"
+     ],
+     [
+      "weights.bin",
+      "373b808f5428ad4c85d557ee3b74f216f46ae4e665919e97277ebf9e7a200298"
+     ]
+    ],
+    "message": "main work"
+   },
+   {
+    "files": [
+     [
+      "a.txt",
+      "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+     ],
+     [
+      "run.sh",
+      "a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf"
+     ],
+     [
+      "weights.bin",
+      "373b808f5428ad4c85d557ee3b74f216f46ae4e665919e97277ebf9e7a200298"
+     ]
+    ],
+    "message": "start\n\nwith a body"
+   }
+  ],
+  "refs/tags/v1": [
+   {
+    "files": [
+     [
+      "a.txt",
+      "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+     ],
+     [
+      "run.sh",
+      "a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf"
+     ],
+     [
+      "weights.bin",
+      "373b808f5428ad4c85d557ee3b74f216f46ae4e665919e97277ebf9e7a200298"
+     ]
+    ],
+    "message": "start\n\nwith a body"
+   }
+  ],
+  "refs/tags/v2": [
+   {
+    "files": [
+     [
+      "a.txt",
+      "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+     ],
+     [
+      "b.txt",
+      "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+     ],
+     [
+      "c.txt",
+      "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776"
+     ],
+     [
+      "run.sh",
+      "a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf"
+     ],
+     [
+      "weights.bin",
+      "373b808f5428ad4c85d557ee3b74f216f46ae4e665919e97277ebf9e7a200298"
+     ]
+    ],
+    "message": "join"
+   },
+   {
+    "files": [
+     [
+      "a.txt",
+      "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+     ],
+     [
+      "c.txt",
+      "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776"
+     ],
+     [
+      "run.sh",
+      "a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf"
+     ],
+     [
+      "weights.bin",
+      "373b808f5428ad4c85d557ee3b74f216f46ae4e665919e97277ebf9e7a200298"
+     ]
+    ],
+    "message": "main work"
+   },
+   {
+    "files": [
+     [
+      "a.txt",
+      "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+     ],
+     [
+      "run.sh",
+      "a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf"
+     ],
+     [
+      "weights.bin",
+      "373b808f5428ad4c85d557ee3b74f216f46ae4e665919e97277ebf9e7a200298"
+     ]
+    ],
+    "message": "start\n\nwith a body"
+   }
+  ]
+ },
+ "state": "finalised"
+}

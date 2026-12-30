@@ -13,7 +13,8 @@ shared drives). The goal is one honest write-up, not a sale.
 ## Week 1: install and mirror
 
 1. `pip install aether-vault`, then `docker compose up -d` for the registry ([15-minute path](../getting-started/15-minute-path.md)).
-2. `av init`, add the current checkpoints, commit with `--metric` values they already track.
+2. `av migrate .` to bring the project with its history; for loose checkpoints `av init`, add them and commit with `--metric` values
+   they already track.
 3. Record the baseline: size on disk, time to clone, time to commit a changed checkpoint, today's tooling versus `av`.
 
 ## Weeks 2-3: use it for real

@@ -15,6 +15,7 @@ from collections.abc import Callable
 from functools import cmp_to_key
 from typing import Any
 
+from av_driver.core import nativecore
 from av_driver.errors import DriverError
 from av_driver.fs.adapters.windows import ATTR_DIRECTORY, ATTR_READONLY, to_filetime
 from av_driver.fs.host import MountHost
@@ -87,13 +88,16 @@ class StartOptions(ctypes.Structure):
 class Provider:
     """What the callbacks answer, independent of ctypes: names, sizes and bytes of one host."""
 
-    def __init__(self, host: MountHost) -> None:
+    compiled: tuple[Any, int] | None = None  # (core, number) while compiled callbacks stand in front
+
+    def __init__(self, host: MountHost, compiled: bool = False) -> None:
         self.host = host
         self.added: set[str] = set()  # files programs created in the folder; they are not part of the version
         self.draining = False  # unmounting: every new request for data is refused
         self.last_call = time.monotonic()
         self._lock = threading.Lock()
-        self.lazy = bool(getattr(host, "lazy", False))  # versions that load when opened are not walked in advance
+        # versions that load when opened, and those the index describes, are not walked in advance
+        self.lazy = compiled or bool(getattr(host, "lazy", False))
         self._folded: dict[str, tuple[str, int]] = ({"": ("", ROOT)} if self.lazy else
                                                     {path.casefold(): (path, ino) for path, ino in self._walk(ROOT, "")})
 
@@ -106,13 +110,21 @@ class Provider:
         """Refuses new data and waits until Windows has stopped asking. Stopping ProjFS with a read still pending completes that
         read with zeros, so this comes first; False when programs were still asking at `limit`."""
         self.draining = True
+        if self.compiled is not None:
+            self.compiled[0].projfs_drain(self.compiled[1])
         end = time.monotonic() + limit
         self.last_call = max(self.last_call, time.monotonic())
-        while time.monotonic() - self.last_call < quiet:
+        while time.monotonic() - self._last_call() < quiet:
             if time.monotonic() >= end:
                 return False
             sleep(quiet / 10)
         return True
+
+    def _last_call(self) -> float:
+        if self.compiled is None:
+            return self.last_call
+        core, number = self.compiled
+        return max(self.last_call, time.monotonic() - float(core.projfs_idle(number)))
 
     def find(self, path: str) -> tuple[str, int]:
         """(the version's own spelling, inode) of a Windows path, ignoring case."""
@@ -142,7 +154,16 @@ class Provider:
         return spelled, child
 
     def paths(self) -> list[str]:
-        return [path for path, ino in self._folded.values() if ino != ROOT]
+        """Every path of the version that may be in the folder by now: what an unmount removes."""
+        found = [path for path, ino in self._folded.values() if ino != ROOT]
+        if self.compiled is None:
+            return found
+        core, number = self.compiled
+        placed = set(found)
+        for path in core.projfs_placed(number):
+            parts = path.split("\\")
+            placed.update("\\".join(parts[:i]) for i in range(1, len(parts) + 1))
+        return sorted(placed)
 
     def basic(self, ino: int) -> BasicInfo:
         attributes = self.host.getattr(ino)
@@ -269,7 +290,8 @@ class ProjfsAdapter:
         if getattr(host, "writable", False):
             raise DriverError("mount_failed", "ProjFS mounts are read-only: use the Dokany adapter for an overlay")
         lib = ctypes.WinDLL("ProjectedFSLib.dll")
-        provider = Provider(host)
+        core = nativecore.core() if hasattr(host, "table") else None  # a host with an index
+        provider = Provider(host, compiled=core is not None)
         session = _Session(lib, provider)
         context = ctypes.c_void_p()
         renew(point)  # a folder that kept a program's file at the last unmount still carries the old mark
@@ -283,8 +305,11 @@ class ProjfsAdapter:
         options = StartOptions(0, 0, 0, ctypes.pointer(mapping), 1)
         lib.PrjStartVirtualizing.argtypes = [ctypes.c_wchar_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
         lib.PrjStartVirtualizing.restype = HRESULT
-        result = lib.PrjStartVirtualizing(point, ctypes.byref(session.table), None, ctypes.byref(options), ctypes.byref(context))
+        number = session.compile(host, core) if core is not None else 0
+        result = lib.PrjStartVirtualizing(point, ctypes.byref(session.table), number or None, ctypes.byref(options), ctypes.byref(context))
         if result != S_OK:
+            if core is not None:
+                core.projfs_detach(number)
             renew(point)
             raise DriverError("mount_failed", f"ProjFS refused the mount (0x{result & 0xFFFFFFFF:08x}); is the Windows feature "
                                               "'Projected File System' on?")
@@ -299,6 +324,8 @@ class ProjfsAdapter:
             lib.PrjStopVirtualizing.restype = None
             lib.PrjStopVirtualizing(context)
             remove_ours(point, provider.paths())
+            if core is not None:
+                core.projfs_detach(number)
             renew(point)
             gone.set()
             self._stops.pop(point, None)
@@ -336,6 +363,22 @@ class _Session:  # pragma: no cover - ctypes glue around `Provider`, run by the 
                  "Notify": (cb(HRESULT, P, ctypes.c_ubyte, U32, W, V), self.notification)}  # type: dict[str, tuple[Any, Callable[..., int]]]
         self.keep = {name: kind(self._guarded(function)) for name, (kind, function) in kinds.items()}
         self.table = Table(**{name: ctypes.cast(callback, V) for name, callback in self.keep.items()})
+
+    def compile(self, host: Any, core: Any) -> int:
+        """Puts the compiled listing and placeholder callbacks in front of these; returns the number ProjFS must hand back
+        to them as the instance context."""
+        def address(function: Any) -> int:
+            return ctypes.cast(function, ctypes.c_void_p).value or 0
+
+        fallbacks = {name: address(self.keep[name]) for name in ("End", "Get", "Placeholder")}
+        functions = {name: address(getattr(self.lib, f"Prj{name}"))
+                     for name in ("FileNameMatch", "FileNameCompare", "FillDirEntryBuffer", "WritePlaceholderInfo")}
+        number, made = core.projfs_attach(host.table, host.index, to_filetime(host.tree.timestamp),
+                                          getattr(host, "archives", None) is None, fallbacks, functions)
+        for name, entry in made.items():
+            setattr(self.table, name, entry)
+        self.provider.compiled = (core, int(number))
+        return int(number)
 
     def _guarded(self, function: Callable[..., int]) -> Callable[..., int]:
         def call(*args: Any) -> int:

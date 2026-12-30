@@ -6,7 +6,7 @@ CSS and JavaScript with no framework and no runtime dependencies.
 ```
 site.config.json   address, switches (cloud_live, downloads_live), contact mailbox, legal details
 templates/   layout.html (navbar, footer) + page bodies, filled with {{placeholders}}; legal/ holds DE+EN drafts
-assets/      site.css, site.js, pricing.js (calculator), logo and icons, self-hosted Inter and Geist Mono (OFL-1.1)
+assets/      site.css, site.js, pricing.js (calculator), store.js (plugin search), logo and icons, self-hosted Inter and Geist Mono (OFL-1.1)
 ```
 
 `python scripts/build_site.py --out site` renders the pages into `site/`: the version is the newest `CHANGELOG.md`
@@ -34,3 +34,8 @@ server's formula and both are tested against `tests/pricing_cases.json`.
 legal details. The build fails when `cloud_live` is true while a legal gap remains.
 
 `assets/app/` holds screenshots of the web UI with a demo project (1600 px wide WebP). Retake them when those screens change.
+
+`migrate.html` and the source table of `integrations.html` come from the adapters, so the pages cannot differ from the code.
+
+`store.html` and `store/<id>.html` list the plugins: AV's own from the code, public ones from `store/plugins/`. A blocked
+entry is left out.

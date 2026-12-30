@@ -1,0 +1,34 @@
+# Include this file, then let a job extend `.aether-vault`:
+#
+#   include: { remote: "https://raw.githubusercontent.com/leon1706-lol/Aether-Vault/master/integrations/gitlab/aether-vault.yml" }
+#   train:
+#     extends: .aether-vault
+#     variables: { AV_PROJECT: my-project, AV_REMOTE_URL: "https://registry.example", AV_OUTPUTS: "model.pt" }
+#     script: [!reference [.aether-vault, script], "python train.py"]
+#
+# Keep AV_API_TOKEN as a masked CI/CD variable of the project.
+.aether-vault:
+  variables:
+    AV_INSTALL: aether-vault-lite
+    AV_DIRECTORY: av-data
+    AV_PROJECT: ""
+    AV_REF: ""
+    AV_OUTPUTS: ""
+    AV_MESSAGE: "CI outputs"
+  before_script:
+    - if [ -n "$AV_INSTALL" ]; then python -m pip install "$AV_INSTALL"; fi
+  script:
+    - |
+      set -eu
+      if [ -n "$AV_PROJECT" ]; then av clone "$AV_PROJECT" "$AV_DIRECTORY"; fi
+      mkdir -p "$AV_DIRECTORY"
+      if [ ! -d "$AV_DIRECTORY/.av" ]; then (cd "$AV_DIRECTORY" && av init --mode local --yes --no-repl); fi
+      if [ -n "$AV_REF" ]; then (cd "$AV_DIRECTORY" && av checkout "$AV_REF"); fi
+  after_script:
+    # AV_OUTPUTS: files or folders below AV_DIRECTORY, separated by spaces. Nothing is committed after a failed job.
+    - |
+      if [ "${CI_JOB_STATUS:-success}" = success ] && [ -n "$AV_OUTPUTS" ]; then
+        cd "$AV_DIRECTORY"
+        for path in $AV_OUTPUTS; do av add "$path"; done
+        if [ -n "${AV_REMOTE_URL:-}" ]; then av commit -m "$AV_MESSAGE"; else av commit -m "$AV_MESSAGE" --no-upload; fi
+      fi

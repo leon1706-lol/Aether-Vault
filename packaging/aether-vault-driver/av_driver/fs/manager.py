@@ -21,15 +21,15 @@ from typing import Any
 from av_driver import kernel_windows
 from av_driver.cache.hot import HotCopies
 from av_driver.cache.hydrate import source_of
-from av_driver.fabric import client as fabric
-from av_driver.peer import cluster
 from av_driver.cache.memory import MemoryCache
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
 from av_driver.cache.store import Cache
 from av_driver.core import config as config_mod
+from av_driver.core import nativecore
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
-from av_driver.core import safemode
+from av_driver.core import faults, safemode, trace
+from av_driver.core import state as state_mod
 from av_driver.compute import pools, topology
 from av_driver.compute.pools import Placement
 from av_driver.errors import DriverError
@@ -37,7 +37,7 @@ from av_driver.rules import refresh as refresh_rule
 from av_driver.cache.area import open_area
 from av_driver.cache.store import ROLLING
 from av_driver.core import workloads
-from av_driver.fs import checkpoints, difftree, layouts, learn, mountpoint, naming, programs, repair, writeback
+from av_driver.fs import checkpoints, difftree, indexcache, layouts, learn, mountpoint, naming, nativehost, programs, repair, writeback
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.adapters.kernel import KernelAdapter
 from av_driver.fs.history import HistoryHost
@@ -218,6 +218,29 @@ def refuse_system(spec: dict[str, Any], adapter: Adapter) -> None:
                                            "(av driver stop), then mount from an elevated terminal or with sudo")
 
 
+INDEX_AFTER = 1.0  # seconds: the mount call has answered by then; building the index holds the interpreter lock
+
+
+def _index_later(leaving: threading.Event, *index: Any) -> None:
+    """Writes a mount index shortly after the mount is up, or at once when it is taken down before that."""
+    leaving.wait(INDEX_AFTER)
+    indexcache.save(*index)
+
+
+def _with_neighbours(objects: Any, repository: Any, commit: str) -> Any:
+    """Other nodes of a cluster, then the fabric group, in front of the source. Imported only where one of the two can apply:
+    they bring certificates and TLS with them, which an idle runtime has no use for."""
+    if os.environ.get("AV_PEER_CLUSTER"):
+        from av_driver.peer import cluster
+
+        objects = cluster.around(objects, repository, commit)
+    if "fabric" in state_mod.load()["modules"]:
+        from av_driver.fabric import client as fabric
+
+        objects = fabric.around(objects, repository.project_id, commit)
+    return objects
+
+
 class Mounted:
     def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
@@ -230,6 +253,8 @@ class Mounted:
         self.workload = ""
         self.predicted: list[str] = []
         self.thread: threading.Thread | None = None
+        self.indexer: threading.Thread | None = None  # writes the mount index for the next mount of this version
+        self.leaving = threading.Event()  # set when the mount is being taken down
         self.error: BaseException | None = None
         self.ready = threading.Event()
         self.abandoned = False  # given up on while still coming up: it is taken down the moment it arrives
@@ -375,6 +400,9 @@ class MountManager:
             ref = str(branch) if str(branch) in repository.branches() else spec.get("ref") or "HEAD"
         snapshot, renamed = None, 0
         made: dict[str, bytes] = {}
+        indexable = indexcache.usable(every=every, compared=compared, layout=layout, branch=branch, back=back, mode=mode,
+                                      on_demand=promise == guarantee.ON_DEMAND)
+        indexed, from_index = None, ""  # the tree of a mount index and the object it is mapped from
         if not every:
             allowed = bool(spec.get("allow_unverified_commit"))
 
@@ -386,6 +414,13 @@ class MountManager:
             if compared:
                 arranged = difftree.build(str(compared), pinned)
                 snapshot, made, ref = arranged.snapshot, arranged.made, str(compared)
+            elif indexable:
+                commit = repository.commit_of(ref)
+                found = indexcache.load(commit, scope, ref, system) if repository.has_commit(commit) else None
+                if found is not None:
+                    snapshot, indexed, from_index = found
+                else:
+                    snapshot = replace(pinned(commit), requested=ref)
             else:
                 snapshot = pinned(ref)
             if repo.get("kind") == "remote" and not guarantee.accepts_commit(promise, snapshot.verified, allowed):
@@ -396,8 +431,9 @@ class MountManager:
                 name = spec.get("layout_name") or Path(repo.get("root") or repo.get("project") or "model").name
                 arranged = layouts.arrange(snapshot, str(layout), str(name), path)
                 snapshot, made = arranged.snapshot, arranged.made
-            with without_collecting():
-                snapshot, renamed = _showable(snapshot, system, rename, mode)
+            if indexed is None:  # an index is only used by a system it was saved for
+                with without_collecting():
+                    snapshot, renamed = _showable(snapshot, system, rename, mode)
         company = company_rules(repository, mode, "" if snapshot is None else snapshot.commit) if repo.get("kind") == "remote" else {}
         config = config_mod.load()
         limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
@@ -410,13 +446,13 @@ class MountManager:
                                                    limits.get("bandwidth_mbps"))
         if company.get("bandwidth_mbps") is not None:
             rate = policy.limit(None if rate is None else int(rate), int(company["bandwidth_mbps"] * 125_000))
+        reader = scope
         if cache_bytes is not None:  # its own reader, so the cap counts only what this mount or workload reads
             scope = f"{scope}{ROLLING}{spec.get('workload') or mount_id}"
             cache.set_quota(scope, cache_bytes)
         objects = source_of(repository, guarantee.may_fetch(promise))
         if snapshot is not None and guarantee.may_fetch(promise):
-            objects = cluster.around(objects, repository, snapshot.commit)
-            objects = fabric.around(objects, repository.project_id, snapshot.commit)
+            objects = _with_neighbours(objects, repository, snapshot.commit)
         engine = Engine(objects, cache.partial_dir(), workers=config_mod.engine_workers(limits), inflight_bytes=int(limits["inflight_mb"]) << 20,
                         bytes_per_second=rate, decoders=pools.decoders(limits),
                         total=limiter.total(limits.get("bandwidth_mbps")))
@@ -448,10 +484,20 @@ class MountManager:
             root = driver_home() / "overlays" / folder
             if not (spec.get("name") or branch or back or temporary):
                 root = folder_for(root.parent, str(spec["path"]), "|".join(str(repo.get(k) or "") for k in ("root", "url", "project")), mount_id)
-            host = Overlay(snapshot, service, root, ranged, temporary=temporary, adopt=bool(branch or back))
+            base = None
+            if nativecore.core() is not None and not (renamed or branch or back or layout or compared):
+                saved = indexcache.load(snapshot.commit, reader, ref, system)
+                if saved is None:
+                    base = nativehost.index_tree(snapshot)
+                else:
+                    base, from_index = saved[1], saved[2]
+            if base is None:
+                host = Overlay(snapshot, service, root, ranged, temporary=temporary, adopt=bool(branch or back))
+            else:
+                host = nativehost.NativeOverlay(nativecore.core(), base, snapshot, service, root, ranged, temporary=temporary)
         else:
             with without_collecting():
-                host = MountHost(snapshot, service, ranged)
+                host = nativehost.plain_host(snapshot, service, ranged, indexed, indexable and not renamed)
         host.every_open = strict
         host.wants_passthrough = settings["fs.passthrough"] or os.environ.get("AV_DRIVER_PASSTHROUGH") == "1"
         absent: list[str] = []
@@ -498,6 +544,8 @@ class MountManager:
             host.shared = True
         mounted = Mounted(record, host, engine, cache, repository, adapter)
         mounted.close_cache = close_cache
+        if from_index:
+            cache.pin(indexcache.pin_name(mount_id), from_index, indexcache.PIN_SECONDS)  # not evicted while mounted
         workload = workloads.load().get(spec.get("workload") or "", {})
         budget = 0 if self.quiet else int(limits.get("prefetch_mb", 0)) << 20
         if not every and not safemode.active():
@@ -511,6 +559,10 @@ class MountManager:
         mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")
 
         self.serve(mounted)
+        if indexable and indexed is None and not renamed:  # written after the mount is up: the first one does not wait for it
+            mounted.indexer = threading.Thread(target=_index_later, args=(mounted.leaving, cache, snapshot, host.tree, reader, system),
+                                               name=f"avix-{mount_id}", daemon=True)
+            mounted.indexer.start()
         if sys.platform == "win32" and promise == guarantee.COMPLETE and snapshot is not None and not getattr(host, "writable", False):
             self._kernel_filter(mounted)
         if record.get("audited"):
@@ -694,9 +746,11 @@ class MountManager:
             mounted.committer.stop(final=not discard)
             if hasattr(mounted.committer, "sync_file"):
                 left = mounted.committer.pending()
+        faults.point("unmount.before-drain")
         mounted.host.unmount(discard=discard)
         while mounted.host.finish_unmount(time.time() >= end) != 2:  # pragma: no branch - ends by the deadline at the latest
             time.sleep(0.05)
+        faults.point("unmount.after-drain")
         mounted.adapter.unmount(mounted.record["path"])
         if mounted.thread is not None:
             mounted.thread.join(deadline)
@@ -717,13 +771,19 @@ class MountManager:
         host.discard()
         return mounted.record
 
-    def commit(self, key: str, message: str, branch: str | None = None, push: bool = False, allow_open: bool = False) -> dict[str, Any]:
-        """One commit of the overlay's changes through the single commit writer, then the overlay starts clean on the new commit."""
+    def commit(self, key: str, message: str, branch: str | None = None, push: bool = False, allow_open: bool = False,
+               into: str | None = None) -> dict[str, Any]:
+        """One commit of the overlay's changes through the single commit writer, then the overlay starts clean on the new
+        commit. `into` is the local repository that takes it, for a mount of a registry's project."""
         mounted, host = self._overlay(key)
         if mounted.record.get("layout"):
             raise DriverError("validation", "a layout shows other names than the version has: its changes cannot be committed, only discarded")
-        if not mounted.local_root:
-            raise DriverError("validation", "committing needs a local repository: clone the project (`av clone`) and mount that"
+        registry = isinstance(mounted.repository, storage.RemoteRepository)
+        if into and not registry:
+            raise DriverError("validation", "--into is for a mount of a registry's project")
+        if not (into or mounted.local_root):
+            raise DriverError("validation", "committing a registry's project needs a local repository to hold the commit: add --into FOLDER "
+                              "(a clone of the project, or an empty folder)"
                               if mounted.repository is not None else "a data folder has no commits: use `av fs adopt PATH --into REPO`")
         if host.open_count() and not allow_open:
             raise DriverError("validation", f"{host.open_count()} file(s) are still open in {mounted.record['path']}{_holders(host)}: "
@@ -732,7 +792,12 @@ class MountManager:
         if not sources:
             raise DriverError("validation", "there is nothing to commit")
         target = branch or _own_branch("overlay", mounted.record)
-        local = storage.open_repository(mounted.local_root)
+        if into:
+            local = storage.repository_beside(into, mounted.repository, host.snapshot.commit)
+            mounted.local_root = str(local.root)
+        else:
+            local = storage.open_repository(mounted.local_root)
+        faults.point("commit.before-freeze")
         host.save_point("before commit")
         try:
             result = storage.commit_changes(local, host.snapshot.commit, target, sources, message, push)
@@ -740,10 +805,33 @@ class MountManager:
             if error.reason == "branch_moved":
                 raise DriverError("branch_moved", str(error)) from error
             raise
-        host.rebase(local.resolve(result.commit))
+        faults.point("commit.after-commit")
+        fresh = local.resolve(result.commit)
+        trace.committed(local.objects, fresh, sources)
+        if registry:
+            self._keep_written(mounted, local, fresh, sources)
+        faults.point("commit.before-adopt")
+        host.rebase(fresh)
         mounted.record.update(commit=result.commit, ref=target)
         update_records(lambda r: r.get("id") != mounted.record["id"], mounted.record)
         return {"commit": result.commit, "branch": target, "base": result.base, "mount": mounted.record["path"]}
+
+    def _keep_written(self, mounted: Mounted, local: Any, fresh: Any, sources: dict[str, Any]) -> None:
+        """What was just committed is not on the registry the mount reads from, at least not yet: its objects go into the
+        cache and stay there while the folder is mounted."""
+        cache, scope = mounted.host.service.cache, mounted.host.service.scope
+        for path in sources:
+            entry = fresh.files.get(path)
+            for piece in entry.pieces if entry is not None else ():
+                raw = local.objects.raw_path_or_none(piece.digest)
+                if raw is not None:
+                    cache.adopt_local(raw, piece.digest, scope)
+                elif local.objects.has(piece.digest):  # stored compressed: unpack it first
+                    part = local.objects.fetch(piece.digest, cache.partial_dir() / f"{piece.digest}.written")
+                    cache.adopt(part, piece.digest, scope, move=True)
+                else:
+                    continue  # an unchanged piece: the registry has it
+                cache.pin(f"written-{mounted.record['id']}", piece.digest)
 
     def adopt(self, key: str, into: str, message: str, branch: str | None = None, push: bool = False) -> dict[str, Any]:
         """A data folder as it is now becomes one commit of the repository `into`, through the single commit writer. What is
@@ -798,7 +886,16 @@ class MountManager:
         if action == "create":
             host.save_point("asked for")
         elif action == "restore":
-            snapshot = host.snapshot if mounted.repository is None else mounted.repository.resolve(host.point_commit(number))
+            commit = host.point_commit(number)
+            if mounted.repository is None or commit == host.snapshot.commit:
+                snapshot = host.snapshot
+            else:
+                try:
+                    snapshot = mounted.repository.resolve(commit)
+                except storage.StorageError:  # a commit made from this folder that was not pushed
+                    if not mounted.local_root:
+                        raise
+                    snapshot = storage.open_repository(mounted.local_root).resolve(commit)
             host.restore_point(number, snapshot)
             mounted.record["commit"] = snapshot.commit
             update_records(lambda r: r.get("id") != mounted.record["id"], mounted.record)
@@ -922,6 +1019,11 @@ class MountManager:
                 self._retired[name] = self._retired.get(name, 0) + value
         mounted.cache.unpin(f"layout-{mounted.record['id']}")
         mounted.cache.unpin(f"complete-{mounted.record['id']}")
+        mounted.cache.unpin(f"written-{mounted.record['id']}")
+        mounted.leaving.set()
+        if mounted.indexer is not None:
+            mounted.indexer.join()
+        mounted.cache.unpin(indexcache.pin_name(mounted.record["id"]))
         if mounted.limit_scope.endswith(mounted.record["id"]):  # a workload's cap stays with the workload's reader
             mounted.cache.set_quota(mounted.limit_scope, None)
         mounted.close_cache()

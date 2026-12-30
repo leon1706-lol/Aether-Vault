@@ -1,0 +1,9 @@
+artifact_uri: mlruns/1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/artifacts
+end_time: 1600000005000
+experiment_id: '1'
+lifecycle_stage: active
+run_id: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+run_name: first
+start_time: 1600000000000
+status: 3
+user_id: bo

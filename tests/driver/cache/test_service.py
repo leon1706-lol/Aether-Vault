@@ -14,6 +14,8 @@ from av_driver.errors import DriverError
 from av_driver.io.engine import Engine
 from tests.driver.io.faultsource import FaultySource
 
+pytestmark = pytest.mark.usefixtures("traced")
+
 
 @pytest.fixture
 def parts(tmp_path):

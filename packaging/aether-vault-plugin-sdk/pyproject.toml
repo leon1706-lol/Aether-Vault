@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=70.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-vault-plugin-sdk"
+version = "1.0.0"
+description = "Write plugins for Aether-Vault: migration sources, export destinations and their conformance tests."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Leon Schwarzkopf (Aether Quant)" }]
+keywords = ["machine-learning", "version-control", "plugin", "migration"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+certificate = ["cryptography>=42"]
+
+[project.urls]
+Homepage = "https://github.com/leon1706-lol/Aether-Vault"
+Repository = "https://github.com/leon1706-lol/Aether-Vault"
+Issues = "https://github.com/leon1706-lol/Aether-Vault/issues"
+
+[tool.setuptools]
+packages = ["av_plugin_sdk", "av_plugin_sdk._template", "av_plugin_sdk._template.av_plugin_example",
+            "av_plugin_sdk._template.tests"]
+
+[tool.setuptools.package-dir]
+av_plugin_sdk = "av_plugin_sdk"
+"av_plugin_sdk._template" = "template"
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.toml", "*.md"]

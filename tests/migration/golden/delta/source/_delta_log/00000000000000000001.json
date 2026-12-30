@@ -1,0 +1,3 @@
+{"add": {"dataChange": true, "modificationTime": 0, "partitionValues": {}, "path": "p1.parquet", "size": 4}}
+{"remove": {"path": "p0.parquet"}}
+{"commitInfo": {"operation": "OVERWRITE", "timestamp": 1600000100000}}

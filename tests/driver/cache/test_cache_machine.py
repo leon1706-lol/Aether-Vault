@@ -2,6 +2,7 @@
 only the right bytes are served to somebody allowed to have them, and nothing that is held is thrown away."""
 from __future__ import annotations
 
+import pytest
 import hashlib
 import os
 import shutil
@@ -15,6 +16,8 @@ from hypothesis.stateful import RuleBasedStateMachine, initialize, invariant, ru
 from av_driver.cache.store import Cache
 from av_driver.core import trace
 from av_driver.errors import DriverError
+
+pytestmark = pytest.mark.usefixtures("traced")
 
 SCOPES = st.sampled_from(["ann", "bob"])
 NUMBERS = st.integers(0, 5)

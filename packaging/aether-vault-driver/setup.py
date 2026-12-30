@@ -1,18 +1,20 @@
 """`aether-vault-driver`: AV Driver. Its own version (the `VERSION` file) and release lifecycle, `driver-v*` tags.
 Depends on AV Lite; never on AV Main."""
+import importlib.util
 import os
 from pathlib import Path
 
 from setuptools import setup
+from setuptools.command.build_ext import build_ext
 from setuptools.command.sdist import sdist
 
 HERE = Path(__file__).resolve().parent
-RELEASED_FLOOR = "1.15"  # the first AV Lite with `av_sdk.storage`
+RELEASED_FLOOR = "1.16"  # the first AV Lite whose `av_sdk.storage` names a version without reading it
 
 
 def lite_floor() -> str:
-    """The oldest AV Lite this build accepts. Inside the monorepo an unreleased AV Lite (a dev version below 1.15) is accepted at its
-    own version, so checkouts and images built before the tag install; a release, or a build from the sdist, asks for 1.15."""
+    """The oldest AV Lite this build accepts. Inside the monorepo an unreleased AV Lite (a dev version below 1.16) is accepted at its
+    own version, so checkouts and images built before the tag install; a release, or a build from the sdist, asks for 1.16."""
     recorded = HERE / "LITE_FLOOR"  # written into the sdist, so a wheel built from it asks for what the checkout asked for
     if recorded.is_file():
         return recorded.read_text(encoding="utf-8").strip()
@@ -40,11 +42,26 @@ def native_modules() -> list:
     flags = ["/O2", "/W3"] if os.name == "nt" else ["-O3", "-Wall", "-Wextra"]
     extra = os.environ.get("AV_NATIVE_SANITIZE_FLAGS", "").split()
     if os.environ.get("AV_COVERAGE") == "1" and os.name != "nt":
-        extra += ["--coverage", "-O0"]
-    module = Pybind11Extension("av_driver._fastread", ["native/src/fastread.cpp"], cxx_std=17, extra_compile_args=flags + extra,
-                               extra_link_args=extra)
+        extra += ["--coverage", "-fprofile-update=atomic", "-O0"]  # atomic: threaded counters must not go negative
+    sources = sorted(path.relative_to(HERE).as_posix() for path in (HERE / "native" / "src" / "core").glob("*.cpp"))
+    module = Pybind11Extension("av_driver._core", sources, cxx_std=17, extra_compile_args=flags + extra, extra_link_args=extra,
+                               include_dirs=["native/src/core"], depends=sorted(
+                                   path.relative_to(HERE).as_posix() for path in (HERE / "native" / "src" / "core").glob("*.h")))
     module.optional = not required
     return [module]
+
+
+class BuildExt(build_ext):
+    """Compiles the source files at once, with the repository's `scripts/native_parallel.py` (a build from the sdist has none)."""
+
+    def build_extensions(self):
+        path = HERE.parents[1] / "scripts" / "native_parallel.py"
+        if path.is_file():
+            spec = importlib.util.spec_from_file_location("av_native_parallel", path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            module.compile_in_parallel(self.compiler)
+        super().build_extensions()
 
 
 class SdistWithFloor(sdist):
@@ -57,4 +74,4 @@ if __name__ == "__main__":
     version = (HERE / "VERSION").read_text(encoding="utf-8").strip()
     # mfusepy: the FUSE binding of the Linux and macOS adapter; it loads the system's libfuse at run time
     setup(version=version, install_requires=[f"aether-vault-lite>={lite_floor()},<2", "mfusepy>=3.1,<4; sys_platform != 'win32'"],
-          cmdclass={"sdist": SdistWithFloor}, ext_modules=native_modules())
+          cmdclass={"sdist": SdistWithFloor, "build_ext": BuildExt}, ext_modules=native_modules())

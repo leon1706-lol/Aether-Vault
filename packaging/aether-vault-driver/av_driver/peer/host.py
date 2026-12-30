@@ -5,6 +5,7 @@ import ipaddress
 import platform
 import subprocess
 import sys
+import threading
 import time
 
 from av_driver.core import safemode, state
@@ -17,19 +18,28 @@ _network: tuple[float, bool] = (0.0, False)
 
 
 def public_network() -> bool:
-    """True on a Windows network marked "public": neighbours are not answered there."""
+    """True on a Windows network marked "public": neighbours are not answered there. Asking Windows takes about a second,
+    far longer than a neighbour waits, so only the first question is answered in line; later ones refresh in the background."""
     global _network
     if sys.platform != "win32":
         return False
-    if time.monotonic() - _network[0] < NETWORK_CHECK_SECONDS and _network[0]:  # pragma: no cover - Windows only
-        return _network[1]
-    try:  # pragma: no cover - Windows only
+    checked, public = _network
+    if not checked:
+        _ask_windows()
+    elif time.monotonic() - checked >= NETWORK_CHECK_SECONDS:
+        _network = (time.monotonic(), public)  # one refresh at a time
+        threading.Thread(target=_ask_windows, daemon=True).start()
+    return _network[1]
+
+
+def _ask_windows() -> None:
+    global _network
+    try:
         answer = subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-NetConnectionProfile).NetworkCategory"],
                                 capture_output=True, text=True, timeout=10, creationflags=0x08000000).stdout
         _network = (time.monotonic(), "Public" in answer)
-    except (OSError, subprocess.SubprocessError):  # pragma: no cover - no PowerShell: assume the cautious case
+    except (OSError, subprocess.SubprocessError):  # no PowerShell: assume the cautious case
         _network = (time.monotonic(), True)
-    return _network[1]  # pragma: no cover - Windows only
 
 
 def paused_for(address: str) -> bool:
@@ -57,7 +67,8 @@ class Host:
     def tick(self) -> bool:
         """Starts or stops the listener to match the settings; True while it is needed."""
         address = wanted()
-        if address != self.address:
+        renewed = self.server is not None and self.server.identity.fingerprint != client.my_identity().fingerprint
+        if address != self.address or renewed:
             self.stop()
             self.address = address or ""
             if address:

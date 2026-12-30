@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/migration-plan-1.0.schema.json",
+  "title": "Migration plan, version 1",
+  "description": "What a source holds and what will happen to it. Same source and options give the same hash and id.",
+  "type": "object",
+  "required": [
+    "format",
+    "source",
+    "adapter",
+    "options",
+    "revisions",
+    "ids",
+    "tips",
+    "files",
+    "bytes",
+    "refs",
+    "left_out",
+    "warnings",
+    "listing",
+    "hash",
+    "id"
+  ],
+  "properties": {
+    "format": {
+      "const": "migration-plan/1.0"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "platform",
+        "location"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "required": [
+        "mode",
+        "verify"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "history",
+            "snapshot",
+            "reference",
+            "hybrid"
+          ]
+        },
+        "verify": {
+          "enum": [
+            "full",
+            "sample",
+            "none"
+          ]
+        },
+        "select": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "since": {
+          "type": "string"
+        },
+        "connection": {
+          "type": "string"
+        }
+      }
+    },
+    "revisions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tips": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "left_out": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "reason"
+        ]
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "listing": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^mig_[0-9a-f]{8}$"
+    },
+    "estimate": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

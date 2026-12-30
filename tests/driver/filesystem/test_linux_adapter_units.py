@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import errno
+import stat
 import sys
 import types
 
@@ -53,7 +54,9 @@ def test_callbacks(ops):
     attrs = operations.getattr("/models/a.bin")
     assert attrs["st_size"] == 2507 and attrs["st_mode"] & 0o170000 == 0o100000 and attrs["st_mtime"] == int(1_700_000_000.0 * 1e9)
     assert operations.getattr("/")["st_mode"] & 0o170000 == 0o040000
-    assert list(operations.readdir("/")) == [".", "..", "README.md", "empty", "models"]
+    dots, rest = list(operations.readdir("/"))[:2], list(operations.readdir("/"))[2:]
+    assert dots == [".", ".."] and [(name, stat.S_ISDIR(attrs["st_mode"]), offset) for name, attrs, offset in rest] == [
+        ("README.md", False, 0), ("empty", False, 0), ("models", True, 0)]
     handle = operations.open("/README.md", 0)
     assert operations.read("/README.md", 5, 6, handle) == b"world"
     assert operations.release("/README.md", handle) == 0 and host.open_count() == 0
@@ -110,6 +113,13 @@ def test_the_kernel_keeps_pages_only_where_content_cannot_change(host, kept):
     assert linux.cache_options(types.SimpleNamespace(**host)) == ({"auto_cache": True} if kept else {})
 
 
+def test_a_writable_fuse_t_mount_keeps_no_attributes():
+    writable, read_only = types.SimpleNamespace(writable=True), types.SimpleNamespace()
+    assert linux.cache_options(writable, "/usr/local/lib/libfuse-t.dylib") == {"noattrcache": True}
+    assert linux.cache_options(read_only, "/usr/local/lib/libfuse-t.dylib") == {"auto_cache": True}
+    assert linux.cache_options(writable, "/usr/local/lib/libfuse.2.dylib") == {}  # macFUSE refuses options it does not know
+
+
 def test_with_every_compiled_entry_taken_the_mount_answers_in_python(monkeypatch):
     import ctypes
     import types
@@ -132,3 +142,9 @@ def test_with_every_compiled_entry_taken_the_mount_answers_in_python(monkeypatch
     mfusepy.fuse_main_real(0, None, types.SimpleNamespace(contents=table), 0, None)
     assert host.fast is None and closed == [before] and kept == []
     assert ctypes.cast(table.read, ctypes.c_void_p).value == before
+
+
+def test_another_fuse_version_keeps_the_python_callbacks():
+    keep: list = []
+    linux.with_compiled_metadata(types.SimpleNamespace(fuse_version_major=9), None, None, None, keep)  # nothing is touched
+    assert keep == []

@@ -668,12 +668,22 @@ class Repository:
                 target.unlink()
         return _fetch_from_registry(self.root, digest, target)
 
-    def resolve(self, ref: str) -> Snapshot:
-        """The commit `ref` names (branch, tag, hash, prefix, `HEAD~2`...), read once and pinned."""
+    def commit_of(self, ref: str) -> str:
+        """The commit `ref` names, without reading it."""
         try:
-            commit_hash = refs.resolve_rev(self.root, ref)
+            return refs.resolve_rev(self.root, ref)
         except AetherVaultException as exc:
             raise _fail("validation", str(exc), "unknown_revision") from exc
+
+    def has_commit(self, commit: str) -> bool:
+        try:
+            return fsutil.find_commit_file(self.root, commit).is_file()
+        except (FileNotFoundError, AetherVaultException):
+            return False
+
+    def resolve(self, ref: str) -> Snapshot:
+        """The commit `ref` names (branch, tag, hash, prefix, `HEAD~2`...), read once and pinned."""
+        commit_hash = self.commit_of(ref)
         try:
             path = fsutil.find_commit_file(self.root, commit_hash)
         except (FileNotFoundError, AetherVaultException) as exc:
@@ -1055,6 +1065,21 @@ class RemoteRepository:
         except Exception as exc:
             raise _remote_error(exc) from exc
 
+    def commit_of(self, ref: str) -> str:
+        """The commit `ref` names, without reading it."""
+        try:
+            commit_hash = ref if _is_full_hash(ref) else self._ref_target(ref)
+        except StorageError:
+            raise
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+        if self._workload:
+            self.client.session.headers["X-AV-Commit"] = commit_hash
+        return commit_hash
+
+    def has_commit(self, commit: str) -> bool:
+        return True  # whoever built something from it had it from here; rights are checked by the cache
+
     def _ref_target(self, ref: str) -> str:
         for name in (f"{self.project_id}/{ref}", f"{self.project_id}/tags/{ref}"):
             found = self.client.get_ref_full(name)
@@ -1215,6 +1240,42 @@ class CommitResult:
     commit: str
     branch: str
     base: str | None
+
+
+def repository_beside(path: str | Path, remote: RemoteRepository, commit: str) -> Repository:
+    """The local repository that takes a commit made on top of `commit` of a registry project: the one at `path`, which must
+    hold that project, or a new one in an empty folder, without files and without a stored credential. The record of
+    `commit` is fetched into it; the files of the version stay on the registry."""
+    from av_cli import core, sync
+
+    target = Path(path).resolve()
+    made = target / ".av"
+    # `HEAD` is written last: without it, and with nothing stored, a setup that was cut off is made again.
+    half_made = made.is_dir() and not (made / "HEAD").is_file() and not any(
+        next((made / kind).glob("*"), None) for kind in ("commits", "objects"))
+    if half_made or not made.is_dir():
+        if target.exists() and (not target.is_dir() or any(child.name != ".av" for child in target.iterdir())):
+            raise _fail("validation", f"{target} is neither an AV repository nor an empty folder", "not_a_repo")
+        target.mkdir(parents=True, exist_ok=True)
+        core._init_repo_structure(target, {"remote_url": remote.client.server_url, "login_mode": "local",
+                                           "project_id": remote.project_id, "project_name": remote.name})
+    repository = open_repository(target)
+    if repository.project_id != remote.project_id:
+        held = repository.config.get("project_name") or repository.project_id
+        raise _fail("validation", f"{target} holds project {held}, the mount shows {remote.name or remote.project_id}", "other_project")
+    if sync.load_local_commit(target, commit) is None:
+        try:
+            row = remote.client.get_commit(commit)
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+        if row is None:
+            raise _fail("validation", f"the registry has no commit {commit[:12]}", "unknown_revision")
+        try:
+            record = sync.normalize_commit_row(row)  # the record as it was hashed, checked against its id
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+        sync.write_fetched_commit(target, record)
+    return repository
 
 
 def commit_changes(repo: Repository, base: str | None, branch: str, changes: Mapping[str, Path | None], message: str,

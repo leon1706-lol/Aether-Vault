@@ -1,0 +1,72 @@
+<main class="product">
+<section class="hero page-hero"><div class="wrap">
+  <p class="eyebrow reveal">Migrate</p>
+  <h1 class="reveal">Move in without starting over.</h1>
+  <p class="lead reveal">Bring files, versions, runs and models from the tools you use now, checked file by file.</p>
+  <p><a class="btn primary" href="docs/integrations/migrate/">First migration</a> <a class="btn" href="integrations.html#sources">All sources</a></p>
+</div></section>
+
+<section id="steps"><div class="wrap">
+  <p class="eyebrow">Three steps</p><h2 class="reveal">Look, plan, move.</h2>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>Look</h4><p>Aether-Vault reads the project. Nothing is changed.</p></div>
+    <div class="card"><h4>Plan</h4><p>You see what is kept, converted or left out, and how much space it needs.</p></div>
+    <div class="card"><h4>Move</h4><p>Copied file by file, and resumable.</p></div>
+    <div class="card"><h4>Check</h4><p>Compared with the source a second time, then certified.</p></div>
+  </div>
+</div></section>
+
+<section id="project"><div class="wrap">
+  <p class="eyebrow">One command</p><h2 class="reveal">One command for the whole project.</h2>
+  <p class="muted">Git, Git LFS, DVC and your experiment tracker are read together, and each run is linked to the commit that made it.</p>
+  <div class="feature reveal"><div class="art" data-title="project"><b>$ av migrate .</b></div></div>
+</div></section>
+
+<section id="proof"><div class="wrap">
+  <p class="eyebrow">Verification</p><h2 class="reveal">Proof, not a promise.</h2>
+  <p class="muted">A second, separate check compares the result with the source: files, history, runs and their links. You get a Migration Integrity Certificate: one signed file that lists what was preserved, what was changed and what is still open.</p>
+  <div class="feature reveal"><div class="art" data-title="certificate"><b>$ av migrate certificate verify project.avcert.json</b></div></div>
+  <p class="muted">Signed by you or your organisation. Not a certification by an independent authority.</p>
+</div></section>
+
+<section id="secrets"><div class="wrap">
+  <p class="eyebrow">Privacy</p><h2 class="reveal">Careful with secrets.</h2>
+  <p class="muted">Aether-Vault looks for passwords and keys before it copies, and asks what to do. The search is a help, not a guarantee.</p>
+</div></section>
+
+<section id="switch"><div class="wrap">
+  <p class="eyebrow">At your pace</p><h2 class="reveal">No big switch.</h2>
+  <p class="muted">Git LFS, DVC and MLflow can go on working and store their files in Aether-Vault. After a migration, AV proposes the changes to your scripts and CI files as a patch that you apply or not.</p>
+  <div class="feature reveal"><div class="art" data-title="switch"><b>$ av bridge setup git-lfs</b><br><b>$ av migrate suggest ID</b></div></div>
+</div></section>
+
+<section id="report"><div class="wrap">
+  <p class="eyebrow">The report</p><h2 class="reveal">What you get.</h2>
+  <p class="muted">Every file, run and revision gets one of six answers, and nothing is called complete before it was checked.</p>
+  <ul><li>Fully preserved</li><li>Converted</li><li>Partially preserved</li><li>Referenced, not copied</li><li>Unsupported</li><li>Failed</li></ul>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <p class="eyebrow">Honest limits</p><h2 class="reveal">What does not come over.</h2>
+  <ul><li>Permissions: AV suggests roles, an administrator applies them</li><li>Live dashboards of the old tool</li><li>Workflow files are kept as they are; AV suggests a matching recipe where it can</li></ul>
+</div></section>
+
+<section id="teams"><div class="wrap">
+  <p class="eyebrow">AV Main</p><h2 class="reveal">Teams.</h2>
+  <p class="muted">Find, plan, approve and move many projects, with owners, rules, a second approval and reports.</p>
+  <p><a class="btn" href="docs/integrations/organisation/">Organisation migration</a></p>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <p class="eyebrow">Install</p><h2 class="reveal">Start now.</h2>
+  <div class="feature reveal"><div class="art" data-title="install"><b>$ pip install aether-vault-lite</b><br><b>$ av migrate .</b></div></div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <p class="eyebrow">Questions</p><h2 class="reveal">Short answers.</h2>
+  <details><summary>Does it work without internet?</summary><p class="answer">Yes, with a signed offline package.</p></details>
+  <details><summary>Is my old project changed?</summary><p class="answer">No.</p></details>
+  <details><summary>Can I go back?</summary><p class="answer">Yes, by rollback and export.</p></details>
+  <details><summary>Do I need an account?</summary><p class="answer">No.</p></details>
+</div></section>
+</main>

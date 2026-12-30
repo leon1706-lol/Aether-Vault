@@ -1,0 +1,28 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 2,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      "sub/config.json",
+      "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+     ],
+     [
+      "w.bin",
+      "4345361085c730756d843f13849c50a996fe2f1fac3a7ac05fb063bb743a423e"
+     ]
+    ],
+    "message": "Snapshot from the Hugging Face cache"
+   }
+  ]
+ },
+ "state": "finalised"
+}

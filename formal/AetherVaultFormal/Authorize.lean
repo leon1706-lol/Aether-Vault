@@ -58,7 +58,8 @@ def tenantAllowed (caller : Option String) (status : Option String) : Bool :=
 def lastAdminBlocks (isAdmin : Bool) (otherActive : Nat) : Bool := isAdmin && otherActive == 0
 
 def knownScopes : List String :=
-  ["admin", "eval:write", "improver:write", "policy:write", "review", "scorer", "token:write", "user:write", "scim", "read"]
+  ["admin", "eval:write", "improver:write", "policy:write", "review", "scorer", "token:write", "user:write", "scim", "read",
+   "migration:write", "hold:manage"]
 
 /-- Permissions outside the scope vocabulary (the wildcard is not grantable by a custom role). -/
 def unknownScopes (perms : List String) : List String := perms.filter (fun p => !knownScopes.contains p)

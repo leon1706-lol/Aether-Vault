@@ -4,7 +4,7 @@ only parses flags and renders. See docs/getting-started/new-machine.md."""
 import json
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+from .core import EditionGroup, current_output_mode, emit_json
 
 
 def _json() -> bool:
@@ -24,9 +24,21 @@ def _git_toplevel() -> Path:
     return Path(out.strip())
 
 
-@click.group()
+class _MigrateGroup(EditionGroup):
+    """`av migrate PATH_OR_URL`: a word that is no subcommand but a path or an address is a source."""
+
+    accepts_shorthand = True
+
+    def resolve_command(self, ctx, args):
+        if args and self.get_command(ctx, args[0]) is None and (
+                "://" in args[0] or ":" in args[0][:12] or Path(args[0]).exists()):
+            args = ["guided", *args]
+        return super().resolve_command(ctx, args)
+
+
+@click.group(cls=_MigrateGroup)
 def migrate() -> None:
-    """Carry this project to a new machine: export, import, verify."""
+    """Bring a project from another tool (`av migrate PATH_OR_URL`), or carry one to a new machine."""
 
 
 @migrate.command("export")
@@ -38,7 +50,8 @@ def migrate() -> None:
 @click.option("--registry-backup", is_flag=True, help="Also run `av admin backup create` against the compose containers (needs Docker).")
 @click.option("--dry-run", is_flag=True, help="List what would be copied; write nothing.")
 def migrate_export(dest, include_secrets, no_claude, only, allow_dirty, registry_backup, dry_run) -> None:
-    """Copy everything git does not carry (ignored state, user config, Claude memory) plus a git bundle, with a sha256 manifest."""
+    """Copy everything git does not carry (ignored state, user config, Claude memory) plus a git bundle, with a sha256
+    manifest. To bring in a project from another tool, use `av migrate PATH`."""
     from . import machine
 
     root = _git_toplevel()
@@ -91,14 +104,66 @@ def migrate_import(source, repo, home, yes, dry_run) -> None:
     click.echo("next: av migrate verify --manifest <transfer>/manifest.json, av doctor, av hardware verify")
 
 
+def _verify_references(migration_id: str, repo: str | None) -> None:
+    from av_integrations.migration import engine
+    from av_integrations.migration.state import MigrationError
+    from av_plugin_sdk.errors import PluginError
+
+    root = Path(repo) if repo else ensure_repo()
+    try:
+        result = engine.references(root, migration_id)
+    except (MigrationError, PluginError, OSError) as error:
+        fail(None, "validation", str(error), command="migrate verify")
+    if result["missing"]:
+        first = result["missing"][0]
+        fail(None, "integrity_failed", f"{len(result['missing'])} of {result['total']} referenced files cannot be had; "
+             f"the first is {first['path']} ({first['why']})", command="migrate verify", data=result)
+    if _json():
+        emit_json(None, "migrate verify", data=result)
+        return
+    click.echo(f"all {result['total']} referenced files are still at the old place" if result["total"]
+               else "nothing is only referenced")
+
+
+def _verify_migration(migration_id: str, repo: str | None, against_source: bool) -> None:
+    from av_integrations.migration import engine
+    from av_integrations.migration.state import MigrationError
+    from av_plugin_sdk.errors import PluginError
+
+    root = Path(repo) if repo else ensure_repo()
+    try:
+        result = engine.verify(root, migration_id, against_source=against_source)
+    except (MigrationError, PluginError, OSError) as error:
+        fail(None, "validation", str(error), command="migrate verify")
+    if result["problems"] or result.get("source_unchanged") is False:
+        why = (f"{len(result['problems'])} of {result['total']} files differ" if result["problems"]
+               else "the source gives another plan today")
+        fail(None, "integrity_failed", why, command="migrate verify", data=result)
+    if _json():
+        emit_json(None, "migrate verify", data=result)
+        return
+    click.echo(f"{result['checked']} of {result['total']} files are as at the source ({result['how']})")
+
+
 @migrate.command("verify")
-@click.option("--manifest", required=True, type=click.Path(exists=True, dir_okay=False))
+@click.argument("migration_id", required=False)
+@click.option("--against-source", is_flag=True, help="Also check that the source would give the same plan today.")
+@click.option("--references", is_flag=True, help="Ask the old place for every file that was only referenced.")
+@click.option("--manifest", type=click.Path(exists=True, dir_okay=False), help="Check a new-machine transfer instead.")
 @click.option("--repo", default=None, type=click.Path(file_okay=False), help="Project folder (default: the current directory).")
 @click.option("--home", default=None, type=click.Path(file_okay=False))
-def migrate_verify(manifest, repo, home) -> None:
-    """Re-hash every placed file (repo, user config, Claude memory) against the manifest."""
+def migrate_verify(migration_id, against_source, references, manifest, repo, home) -> None:
+    """Check a finished migration again (MIGRATION_ID), or the files of a new-machine transfer (--manifest)."""
     from . import machine
 
+    if bool(migration_id) == bool(manifest):
+        raise click.UsageError("give a MIGRATION_ID or --manifest FILE")
+    if migration_id and references:
+        _verify_references(migration_id, repo)
+        return
+    if migration_id:
+        _verify_migration(migration_id, repo, against_source)
+        return
     try:
         result = machine.verify_transfer(Path(manifest), Path(repo) if repo else Path.cwd(),
                                          home=Path(home) if home else None)

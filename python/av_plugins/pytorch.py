@@ -13,7 +13,7 @@ Usage:
 import itertools
 from pathlib import Path
 
-from ._shared import commit_scoped, push_pending, resolve_repo_root
+from ._shared import commit_scoped, push_pending, require_main, resolve_repo_root
 
 try:
     import torch
@@ -54,6 +54,7 @@ class AetherVaultCheckpointer:
         filename_template: str = "epoch{epoch}.pt",
         repo_root: Path | None = None,
     ):
+        require_main("AetherVaultCheckpointer")
         if isinstance(dataset_paths, str):
             dataset_paths = [dataset_paths]
         self.checkpoint_dir = Path(checkpoint_dir)

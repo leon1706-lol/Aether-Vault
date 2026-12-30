@@ -1,0 +1,3309 @@
+{
+ "target": "store_index",
+ "spec_files": [
+  "AetherVaultFormal/StoreIndex.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "serial": 2,
+    "seen": 4,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 5,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 4,
+    "now": 4,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 3,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 1,
+    "now": 4,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 4,
+    "now": 4,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 4,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 3,
+    "now": 3,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 0,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 4,
+    "now": 5,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 4,
+    "now": 5,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 5,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 1,
+    "now": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 1,
+    "now": 5,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 4,
+    "now": 3,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 5,
+    "now": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 4,
+    "now": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 3,
+    "now": 5,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 1,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 2,
+    "now": 3,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 2,
+    "now": 5,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 5,
+    "now": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 2,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 5,
+    "now": 4,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 4,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 4,
+    "now": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 5,
+    "now": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 4,
+    "now": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 0,
+    "now": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 5,
+    "now": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 3,
+    "now": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 3,
+    "now": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 3,
+    "now": 5,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 0,
+    "now": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 4,
+    "now": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 4,
+    "now": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 4,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 1,
+    "now": 5,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 3,
+    "now": 3,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 4,
+    "now": 4,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 1,
+    "now": 3,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 4,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 0,
+    "now": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 4,
+    "now": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 3,
+    "now": 4,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 5,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 4,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 1,
+    "now": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 3,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 4,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 3,
+    "now": 5,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 4,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 5,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 3,
+    "now": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 3,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 4,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 5,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 2,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 5,
+    "now": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 3,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 2,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 1,
+    "now": 3,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 2,
+    "now": 5,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 4,
+    "now": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 0,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 4,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 1,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 4,
+    "now": 5,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 4,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 1,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 4,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 0,
+    "now": 5,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 2,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 1,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 0,
+    "now": 3,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 4,
+    "now": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 3,
+    "now": 3,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 3,
+    "now": 5,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 2,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 1,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 3,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 4,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 4,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 4,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 0,
+    "now": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 1,
+    "now": 4,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 3,
+    "now": 3,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 4,
+    "now": 3,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 2,
+    "now": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 1,
+    "now": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 5,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 4,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 3,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 4,
+    "now": 3,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 2,
+    "now": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 1,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 3,
+    "now": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 0,
+    "now": 4,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 0,
+    "now": 4,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 1,
+    "now": 3,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 1,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 4,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 1,
+    "now": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 4,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 5,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 2,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 4,
+    "now": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 3,
+    "now": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 4,
+    "now": 3,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 1,
+    "now": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 1,
+    "now": 3,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 3,
+    "now": 3,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 1,
+    "now": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 3,
+    "now": 3,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 4,
+    "now": 5,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 5,
+    "now": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 4,
+    "now": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 4,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 3,
+    "now": 5,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 5,
+    "now": 3,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 2,
+    "now": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 1,
+    "now": 4,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 3,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 4,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 0,
+    "now": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 5,
+    "now": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 3,
+    "now": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 2,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 3,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 5,
+    "now": 4,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 3,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 5,
+    "now": 5,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 4,
+    "now": 4,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 5,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 5,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 1,
+    "now": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 1,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 0,
+    "now": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 2,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 4,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 4,
+    "now": 4,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 2,
+    "now": 3,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 4,
+    "now": 4,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 5,
+    "now": 5,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 3,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 2,
+    "now": 4,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 1,
+    "now": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 5,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 1,
+    "now": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 5,
+    "now": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 2,
+    "now": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 4,
+    "now": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 4,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 3,
+    "now": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 2,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 3,
+    "now": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 4,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 4,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 3,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 0,
+    "now": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 1,
+    "now": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 5,
+    "now": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 0,
+    "now": 5,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 3,
+    "now": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 3,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 1,
+    "now": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 3,
+    "now": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 3,
+    "now": 3,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 2,
+    "now": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 5,
+    "now": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 5,
+    "now": 4,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 2,
+    "now": 4,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 1,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 4,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 1,
+    "now": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 0,
+    "now": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 5,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 5,
+    "now": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 1,
+    "now": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 5,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 2,
+    "now": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 3,
+    "now": 3,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 3,
+    "now": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 3,
+    "now": 5,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 5,
+    "now": 4,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 4,
+    "now": 5,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 1,
+    "now": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 2,
+    "now": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 1,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 5,
+    "now": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 3,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 5,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 5,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 1,
+    "now": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 4,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 4,
+    "now": 4,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 5,
+    "now": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 4,
+    "now": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 4,
+    "now": 3,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 3,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 3,
+    "now": 3,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 4,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 5,
+    "now": 5,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 3,
+    "now": 3,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 1,
+    "now": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 1,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 1,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 1,
+    "now": 5,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 0,
+    "now": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 3,
+    "now": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 5,
+    "now": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 5,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 4,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 5,
+    "now": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 2,
+    "now": 5,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 2,
+    "now": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 1,
+    "now": 3,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 1,
+    "now": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 3,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 5,
+    "now": 4,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 1,
+    "now": 4,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 0,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 3,
+    "now": 4,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 3,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 4,
+    "now": 4,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 4,
+    "now": 4,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 4,
+    "now": 4,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 3,
+    "now": 4,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 5,
+    "now": 4,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 0,
+    "now": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 4,
+    "now": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 3,
+    "now": 3,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 4,
+    "seen": 5,
+    "now": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 4,
+    "now": 4,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 4,
+    "now": 5,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 4,
+    "now": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 2,
+    "now": 3,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 0,
+    "now": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 4,
+    "now": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 1,
+    "now": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 4,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 5,
+    "now": 3,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 1,
+    "seen": 5,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 0,
+    "seen": 3,
+    "now": 5,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 3,
+    "now": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  },
+  {
+   "input": {
+    "serial": 5,
+    "seen": 5,
+    "now": 3,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 5,
+    "now": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 3,
+    "now": 4,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "older"
+   }
+  },
+  {
+   "input": {
+    "serial": 2,
+    "seen": 0,
+    "now": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "ok"
+   }
+  },
+  {
+   "input": {
+    "serial": 3,
+    "seen": 3,
+    "now": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "expired"
+   }
+  }
+ ],
+ "spec_sha256": "0efbeb1b13d04f447c91c0302880d73f0cbce3dea21a0ee48ddfa3ccbf76e3e9"
+}

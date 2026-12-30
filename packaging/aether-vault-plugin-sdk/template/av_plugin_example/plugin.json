@@ -1,0 +1,15 @@
+{
+  "manifest_version": 1,
+  "id": "example-folder",
+  "name": "Example: a folder",
+  "version": "0.1.0",
+  "sdk": ">=1.0,<2",
+  "kind": "source",
+  "entry": "av_plugin_example",
+  "capabilities": ["snapshot", "resume"],
+  "level": 1,
+  "permissions": {"read_paths": ["<the folder you name>"]},
+  "license": "Apache-2.0",
+  "publisher": "your name",
+  "tested_with": ["live"]
+}

@@ -1,0 +1,24 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 3,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "platform": "ollama",
+ "refs": {
+  "tags/tiny:latest": [
+   {
+    "files": {
+     "config.json": "7e8410b4d77ea3878d6353ebeea8f9abf886c8ce67c28cc10904512de7424325",
+     "manifest.json": "31069a021492bee13b8225d18d73578ed5e0460d55f4d48a95886bf9592773ed",
+     "model.gguf": "c760c0ff4c8d54ee77c6f876a80eaca1913fe1f1378c2816c06a5c014e5f212b"
+    },
+    "message": "Ollama model tiny:latest"
+   }
+  ]
+ },
+ "state": "finalised"
+}

@@ -11,6 +11,8 @@ AV Lite and AV Main share one engine. The difference is what is installed.
 | Runs, sweeps, policies and promotion | AV Main |
 | Framework plugins | AV Main |
 | Users, roles, single sign-on and audit | AV Main |
+| Migration from other tools and source plugins | AV Lite |
+| Migration of a whole organisation, legal hold | AV Main |
 
 A command from AV Main stops with exit code 27 and tells you how to install it.
 
@@ -22,6 +24,9 @@ A command from AV Main stops with exit code 27 and tells you how to install it.
 | `av billing` | `program`, `referral`, `service`, `users` |
 | `av diff` | `--content` |
 | `av gc` | `(no flag: remote registry garbage collection)` |
+| `av driver` | `kubernetes`, `policy`, `workload` |
+| `av fs` | `mount --profile-name` |
+| `av migrate` | `export`, `import` (moving to a new machine), `org`, `worker` |
 
 ## Compatibility
 

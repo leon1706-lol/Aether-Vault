@@ -10,6 +10,7 @@ can never silently drift from the docs again.
 
 import json
 
+import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli
@@ -654,3 +655,17 @@ def test_entitlement_denied_is_reported_as_a_plan_limit_with_exit_20(repo, monke
     result = invoke_json("tenant", "entitlements", "show", "acme")
     assert result.exit_code == 20, result.output
     assert "plan does not allow" in json.loads(result.output)["error"]["message"]
+
+
+# The commands that raise these two arrive with `av migrate` and `av plugin`; this checks the envelope and status.
+@pytest.mark.parametrize("code,status", [("migration_incomplete", 30), ("plugin_refused", 31)])
+def test_migration_and_plugin_failures_exits_30_and_exits_31(code, status, capsys):
+    import types
+
+    from python.av_cli import core
+
+    ctx = types.SimpleNamespace(obj={"output": "json"}, command=None)
+    with pytest.raises(SystemExit) as stop:
+        core.fail(ctx, code, "stopped here")
+    out = json.loads(capsys.readouterr().out)
+    assert stop.value.code == status and out["ok"] is False and out["error"]["code"] == code

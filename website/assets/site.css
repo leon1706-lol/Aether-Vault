@@ -290,3 +290,12 @@ h2+.art,h2+.scroll{margin-top:2.5rem}
 .product section:not(.page-hero){padding:clamp(3rem,6vw,4.5rem) 0}
 .product .feature{padding:3.5rem 0}
 .product .feature+.grid{margin-top:2rem}
+/* Plugin Store */
+.plugins{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1rem;margin-top:1.5rem}
+.plugin{display:flex;flex-direction:column;align-items:flex-start;padding:1.5rem;border:1px solid var(--border);border-radius:1rem;background:var(--card)}
+.plugin[hidden]{display:none}.plugin h3{margin:0 0 .5rem;font-size:16px}.plugin p{margin:.6rem 0 0;font-size:14px;color:var(--muted-fg)}.plugin .meta{font-size:12px}
+.badge{display:inline-block;padding:.1rem .55rem;border:1px solid var(--border);border-radius:999px;font-size:11px;color:var(--muted-fg)}.badge.admin{border-color:var(--accent);color:var(--accent)}
+.bench.sources tbody th{text-transform:none;letter-spacing:0;font-family:inherit;font-size:inherit;color:var(--fg);min-width:9rem}
+.bench.sources tbody th a{color:inherit}
+#sources h3{margin-top:2.5rem}
+@media(min-width:700px){#sources .bench th:first-child{width:28%}#sources .bench td:last-child{width:28%}}

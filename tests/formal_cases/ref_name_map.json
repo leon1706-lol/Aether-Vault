@@ -1,0 +1,5847 @@
+{
+ "target": "ref_name_map",
+ "spec_files": [
+  "AetherVaultFormal/RefNameMap.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a-2",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a-2",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a-2",
+     "a-2",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "a-2-2",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "A",
+     "Main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "A-2",
+     "Main",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a",
+     "A",
+     "a-2",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a",
+     "A-2",
+     "a-2-2",
+     "A-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2",
+     "A-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "dev",
+     "main",
+     "a-2",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "dev",
+     "main",
+     "a-2-2",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a-2",
+     "a-2",
+     "a-2",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a-2-2",
+     "a-2-3",
+     "a-2-4",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "A",
+     "main",
+     "main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "A",
+     "main",
+     "main-2",
+     "main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "main",
+     "dev",
+     "main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "main-2",
+     "dev",
+     "main-3",
+     "Main-4"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "A",
+     "main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "A-2",
+     "main",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a",
+     "a",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a",
+     "a-2",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "A",
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "A-2",
+     "A-3",
+     "A-4"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "main",
+     "a-2",
+     "a-2",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "main-2",
+     "a-2",
+     "a-2-2",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "A",
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "A",
+     "Main-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a-2",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "Main",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev",
+     "A",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev",
+     "A",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "dev",
+     "A",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "dev",
+     "A",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a-2",
+     "A",
+     "main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a-2-2",
+     "A",
+     "main",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "dev",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "dev-2",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "A",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "A",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main",
+     "a-2",
+     "dev",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main",
+     "a-2-2",
+     "dev",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "A",
+     "a-2",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "A",
+     "a-2-2",
+     "dev",
+     "a-2-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "main",
+     "dev",
+     "a",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "main-2",
+     "dev",
+     "a",
+     "Main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a",
+     "dev",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a",
+     "dev",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "dev",
+     "A",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "dev",
+     "A-2",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "main",
+     "A",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "main-2",
+     "A",
+     "main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a",
+     "main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a",
+     "main",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "A",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main",
+     "main",
+     "main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main",
+     "main-2",
+     "main-3",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev",
+     "dev",
+     "Main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev",
+     "dev-2",
+     "Main-2",
+     "Main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "A",
+     "A",
+     "dev",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "A",
+     "A-3",
+     "dev",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "main",
+     "main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "main",
+     "main-2",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main",
+     "Main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main",
+     "Main-2",
+     "Main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "A",
+     "Main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "A-2",
+     "Main",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "main",
+     "a",
+     "Main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "main-2",
+     "a",
+     "Main-3",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "main",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "A",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev",
+     "A",
+     "main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev",
+     "A",
+     "main-2",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "Main",
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "Main-2",
+     "A",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a-2",
+     "a",
+     "a-2",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a-2-2",
+     "a",
+     "a-2-3",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "main",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a",
+     "a-2",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a",
+     "a-2-2",
+     "a-3",
+     "A-4"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "Main",
+     "a",
+     "main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "Main",
+     "a",
+     "main-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "Main",
+     "a-2",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "Main-2",
+     "a-2",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "a",
+     "A",
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "a",
+     "A-2",
+     "Main-2",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "A",
+     "a",
+     "a-2",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "A",
+     "a-3",
+     "a-2-2",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "A",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "A",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2",
+     "A-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "A",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a",
+     "dev",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "dev",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "dev",
+     "a-2",
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "dev",
+     "a-2",
+     "a-3",
+     "a-4"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a-2",
+     "Main",
+     "Main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a-2",
+     "Main-2",
+     "Main-3",
+     "Main-4"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "dev",
+     "main",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "dev",
+     "main",
+     "dev-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a",
+     "dev",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a",
+     "dev-2",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "main",
+     "dev",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "main",
+     "dev-2",
+     "dev-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "main",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "dev",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "dev",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "A",
+     "A",
+     "Main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "A",
+     "A-2",
+     "Main-2",
+     "main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a-2",
+     "Main",
+     "main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a-2",
+     "Main-2",
+     "main-3",
+     "main-4"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a-2",
+     "dev",
+     "a-2",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a-2",
+     "dev-2",
+     "a-2-2",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "A",
+     "main",
+     "Main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "A-2",
+     "main",
+     "Main-2",
+     "Main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "dev",
+     "A",
+     "a-2",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "dev",
+     "A-2",
+     "a-2-2",
+     "A-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "dev",
+     "main",
+     "a",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "dev",
+     "main-2",
+     "a",
+     "main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main",
+     "main",
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main",
+     "main-2",
+     "Main-3",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a-2",
+     "Main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "Main",
+     "A-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "dev",
+     "Main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "dev",
+     "Main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "dev",
+     "a-2",
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "dev-2",
+     "a-2",
+     "A",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "Main",
+     "a-2",
+     "dev",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "Main-2",
+     "a-2",
+     "dev",
+     "Main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "Main",
+     "A",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "Main-2",
+     "A",
+     "a-2",
+     "A-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "A",
+     "a-2",
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "A-2",
+     "a-2-2",
+     "Main",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "main",
+     "dev",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "main",
+     "dev-2",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "A",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "A",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a-2",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a-2-2",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "dev",
+     "dev",
+     "main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "dev",
+     "dev-2",
+     "main",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a-2",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a-2",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a-2",
+     "A",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a-2",
+     "A",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "Main",
+     "dev",
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "Main",
+     "dev-2",
+     "Main-2",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a",
+     "Main",
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a",
+     "Main-2",
+     "a-2",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a-2",
+     "a",
+     "a",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a-2",
+     "a",
+     "a-3",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "dev",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "dev",
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "dev-2",
+     "Main",
+     "dev-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a-2",
+     "dev",
+     "A",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a-2-2",
+     "dev",
+     "A",
+     "a-2-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev",
+     "A",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev",
+     "A",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a-2",
+     "a-2",
+     "dev",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a-2",
+     "a-2-2",
+     "dev-2",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "main",
+     "main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "main",
+     "main-2",
+     "Main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "Main",
+     "dev",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "Main",
+     "dev-2",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "dev",
+     "main",
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "dev",
+     "main-2",
+     "Main-3",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "A",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "A",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "main",
+     "dev",
+     "a",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "main",
+     "dev",
+     "a-2",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "Main-2",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "main",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "dev",
+     "A",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "dev",
+     "A",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "Main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "Main-2",
+     "main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "A",
+     "a-2",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "A",
+     "a-2",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a-2",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a-2-2",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "dev",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "dev",
+     "a-2",
+     "a",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "dev",
+     "a-2",
+     "a-3",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a",
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2",
+     "Main",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "A",
+     "dev",
+     "Main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "A",
+     "dev",
+     "Main-2",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "dev",
+     "A",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "dev",
+     "A",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "main",
+     "a-2",
+     "main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "main",
+     "a-2",
+     "main-2",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "main",
+     "a",
+     "Main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "main",
+     "a",
+     "Main-2",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "Main",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "Main-2",
+     "dev",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "main",
+     "Main",
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "main",
+     "Main-2",
+     "Main-3",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "main-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a-2",
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a-2",
+     "a",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a",
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a",
+     "Main-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "main",
+     "main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "main-2",
+     "main-3",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "A",
+     "a-2",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "A",
+     "a-2",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "Main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "Main-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main",
+     "a-2",
+     "main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main",
+     "a-2",
+     "main-2",
+     "main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a-2",
+     "a-2",
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "a-2-2",
+     "Main",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "a",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "a",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a-2",
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a-2",
+     "A",
+     "A-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "main-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a-2",
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a-2",
+     "Main",
+     "dev-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "Main",
+     "a",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "Main",
+     "a",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a",
+     "a-2",
+     "Main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a",
+     "a-2-2",
+     "Main",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "a-2",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "a-2",
+     "dev",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "main-2",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "main",
+     "main",
+     "a-2",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "main",
+     "main-2",
+     "a-2",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "A",
+     "A",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "A-2",
+     "A-3",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "Main",
+     "a",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "Main",
+     "a",
+     "dev-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev",
+     "dev",
+     "main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev",
+     "dev-2",
+     "main-2",
+     "dev-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a",
+     "Main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "Main",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "main",
+     "dev",
+     "a-2",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "main",
+     "dev",
+     "a-2",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a-2",
+     "A",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a-2-2",
+     "A",
+     "a-2-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev",
+     "dev",
+     "Main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev",
+     "dev-2",
+     "Main-2",
+     "main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "dev",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "A",
+     "A",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "A-2",
+     "A-3",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a",
+     "dev",
+     "dev",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a",
+     "dev",
+     "dev-2",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a-2",
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a-2",
+     "Main-2",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "dev",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "dev",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "A-2",
+     "A-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a-2",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a",
+     "a",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2",
+     "a-3",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "A",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "A",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "dev",
+     "main",
+     "main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "dev-2",
+     "main",
+     "main-2",
+     "Main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "A",
+     "A",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "A",
+     "A-2",
+     "dev-2",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main",
+     "main",
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main",
+     "main-2",
+     "a-2",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "main-2",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a-2",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a-2-2",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "dev",
+     "a-2",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "dev",
+     "a-2-2",
+     "a-2-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "a",
+     "dev",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "a",
+     "dev",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "A",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "A-2",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "a",
+     "Main",
+     "a-2",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "a",
+     "Main-2",
+     "a-2",
+     "Main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "dev",
+     "Main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "dev",
+     "Main-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a-2",
+     "Main",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2",
+     "Main",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "Main",
+     "a",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "Main-2",
+     "a",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "Main",
+     "a-2",
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "Main",
+     "a-2",
+     "A",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "main-2",
+     "main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "a-2",
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "a-2",
+     "A",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "dev",
+     "a",
+     "a-2",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "dev",
+     "a",
+     "a-2-2",
+     "a-2-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a",
+     "dev-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "dev",
+     "a-2",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "dev",
+     "a-2",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "A-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "A",
+     "main",
+     "dev",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "A",
+     "main",
+     "dev-2",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a",
+     "main",
+     "Main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a",
+     "main",
+     "Main-2",
+     "main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "dev",
+     "Main",
+     "a",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "dev-2",
+     "Main",
+     "a",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "dev",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "dev",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "A",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "A-2",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main",
+     "A",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main",
+     "A-2",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "main",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "main",
+     "a",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "main",
+     "a-2",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "Main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main",
+     "main",
+     "dev",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main",
+     "main-2",
+     "dev",
+     "Main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a",
+     "a",
+     "a-2",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a",
+     "a-3",
+     "a-2-2",
+     "main"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "a-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "Main",
+     "main",
+     "a",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "Main",
+     "main-2",
+     "a-2",
+     "main-3"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "main",
+     "Main",
+     "Main",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "main",
+     "Main-2",
+     "Main-3",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "a",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev",
+     "Main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev",
+     "Main",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "A",
+     "a",
+     "a-2",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "A",
+     "a-2",
+     "a-2-2",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "dev"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "dev"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "Main",
+     "main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "Main",
+     "main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a",
+     "A-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "a-2",
+     "a"
+    ]
+   },
+   "expected": {
+    "names": [
+     "a-2",
+     "a"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "a",
+     "a",
+     "main",
+     "a-2"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "a",
+     "a-2",
+     "main-2",
+     "a-2-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": [
+     "Main",
+     "Main"
+    ]
+   },
+   "expected": {
+    "names": [
+     "Main",
+     "Main-2"
+    ]
+   }
+  },
+  {
+   "input": {
+    "bases": []
+   },
+   "expected": {
+    "names": []
+   }
+  }
+ ],
+ "spec_sha256": "bfcea44be3f21f57d6c822edf1e6b6d64328436cb13d336b30ae82da93e0513d"
+}

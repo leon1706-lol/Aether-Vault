@@ -28,6 +28,7 @@ SETTINGS: dict[str, tuple[type, Any, tuple[str, ...]]] = {
     "io.use_for_cli": (bool, False, ()),
     "start_at_login": (bool, False, ()),
     "fs.passthrough": (bool, False, ()),  # Linux, with CAP_SYS_ADMIN: the kernel reads whole cached files itself
+    "core": (str, "auto", ("auto", "native", "python")),  # the compiled core or the Python one (`AV_DRIVER_CORE` wins)
     "cpu.affinity": (bool, False, ()),  # transfer threads stay on one cache group, background work on small cores
     "profile": (str, "balanced", ("minimal", "balanced", "performance", "custom")),
     # a tuned choice set by hand; "auto" leaves it to `av driver hardware --tune`

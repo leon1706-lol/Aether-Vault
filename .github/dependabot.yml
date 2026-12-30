@@ -26,7 +26,7 @@ updates:
       minor-and-patch:
         update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories: ["/", "/.github/actions/python"]
     schedule:
       interval: "weekly"
       day: "wednesday"

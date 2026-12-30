@@ -4,6 +4,7 @@
 #define _GNU_SOURCE
 #include <dirent.h>
 #include <errno.h>
+#include <limits.h>
 #include <fcntl.h>
 #include <linux/fsverity.h>
 #include <pthread.h>
@@ -188,6 +189,21 @@ static void as_somebody_else(uint64_t size, int shared)
 
 static unsigned char content[SIZE];
 
+/* The mount table names who may add files and whether others may read. */
+static void shows_its_options(void)
+{
+	static char table[8192];
+	int fd = open("/proc/mounts", O_RDONLY);
+	ssize_t got;
+
+	CHECK(fd >= 0);
+	got = read(fd, table, sizeof(table) - 1);
+	CHECK(got > 0 && close(fd) == 0);
+	table[got] = 0;
+	CHECK(strstr(table, "/mnt avfs_lite ro,") && strstr(table, ",uid=0 0 0"));
+	CHECK(strstr(table, "/mnt2 avfs_lite ro,") && strstr(table, ",uid=0,shared 0 0"));
+}
+
 static void behaviour(void)
 {
 	struct statfs fs;
@@ -222,6 +238,7 @@ static void behaviour(void)
 	open_to_all = open("/mnt2", O_RDONLY | O_DIRECTORY);
 	CHECK(add_file(open_to_all, "empty", "/tmp/empty", 0) == 0);
 	close(open_to_all);
+	shows_its_options();
 	CHECK(mount("/mnt2", "/mnt", NULL, MS_BIND, NULL) == 0);
 	as_somebody_else(SIZE, 1);
 	CHECK(umount("/mnt") == 0 && umount("/mnt2") == 0);
@@ -546,6 +563,40 @@ static void modules_again_and_again(int times)
 	CHECK(syscall(SYS_init_module, image, (unsigned long)size, "") == 0);
 }
 
+/* The kernel's line counters for the module, printed as hexadecimal for run.sh (only in a kernel with GCOV). */
+static int dump_counters(const char *folder, int depth)
+{
+	DIR *dir = opendir(folder);
+	struct dirent *entry;
+	int found = 0;
+
+	while (dir && !found && (entry = readdir(dir))) {
+		char path[PATH_MAX];
+
+		if (entry->d_name[0] == '.' || depth > 16)
+			continue;
+		snprintf(path, sizeof(path), "%s/%s", folder, entry->d_name);
+		if (entry->d_type == DT_DIR) {
+			found = dump_counters(path, depth + 1);
+		} else if (!strcmp(entry->d_name, AVFS_MODULE ".gcda")) {
+			unsigned char bytes[32];
+			int fd = open(path, O_RDONLY);
+			ssize_t got;
+
+			while (fd >= 0 && (got = read(fd, bytes, sizeof(bytes))) > 0) {
+				printf("GCDA ");
+				for (ssize_t i = 0; i < got; i++)
+					printf("%02x", bytes[i]);
+				printf("\n");
+				found = 1;
+			}
+		}
+	}
+	if (dir)
+		closedir(dir);
+	return found;
+}
+
 int main(void)
 {
 	char line[512] = "";
@@ -581,6 +632,13 @@ int main(void)
 	}
 	where = "kernel log";
 	CHECK(syscall(SYS_delete_module, AVFS_MODULE, O_NONBLOCK) == 0);
+	if (strstr(line, "avfs.gcov=1")) {
+		mkdir("/sys", 0755);
+		mount("sysfs", "/sys", "sysfs", 0, NULL);
+		mount("debugfs", "/sys/kernel/debug", "debugfs", 0, NULL);
+		where = "line counters";
+		CHECK(dump_counters("/sys/kernel/debug/gcov", 0));
+	}
 	printf("AVFS: PASS\n");
 	fflush(stdout);
 	sync();

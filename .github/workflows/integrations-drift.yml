@@ -1,0 +1,90 @@
+name: Integrations drift
+
+# Once a week: have the tools AV reads from released something newer than the tests use, or changed an answer the
+# adapters read? A difference opens (or updates) one issue.
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: integrations-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Compare
+        id: compare
+        run: |
+          if python scripts/integrations_drift.py --out drift.md; then echo "differs=false" >> "$GITHUB_OUTPUT"
+          else echo "differs=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Open or update the issue
+        if: steps.compare.outputs.differs == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          title="Integrations: a source has moved on"
+          number="$(gh issue list --repo "$REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --repo "$REPOSITORY" --body-file drift.md
+          else
+            gh issue create --repo "$REPOSITORY" --title "$title" --body-file drift.md
+          fi
+
+  # The packages of listed plugins, against known vulnerabilities. A finding opens (or updates) one issue; blocking a
+  # plugin stays the maintainer's decision (store/INCIDENTS.md).
+  plugins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check the listed plugins
+        id: audit
+        run: |
+          python scripts/store_audit.py --out pins.txt
+          echo "found=false" >> "$GITHUB_OUTPUT"
+          [ -s pins.txt ] || exit 0
+          python -m pip install --require-hashes -r requirements/ci/tools-security.txt
+          pip-audit --no-deps --disable-pip --desc -r pins.txt > audit.md 2>&1 || echo "found=true" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the issue
+        if: steps.audit.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          title="Plugin Store: a listed plugin has a known vulnerability"
+          number="$(gh issue list --repo "$REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --repo "$REPOSITORY" --body-file audit.md
+          else
+            gh issue create --repo "$REPOSITORY" --title "$title" --body-file audit.md
+          fi

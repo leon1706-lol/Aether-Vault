@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver import errors
+from av_driver.core import nativecore
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
 from av_driver.fs import fastpath
@@ -171,7 +172,8 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None,
     w = ctypes.WINFUNCTYPE
     P = ctypes.POINTER(FileInfo)
     LL, U32, W, S = ctypes.c_int64, ctypes.c_uint32, ctypes.c_wchar_p, ctypes.c_long
-    contexts: dict[int, int] = {}
+    native = getattr(host, "contexts", None)  # a `NativeHost`: the handle itself is the context number
+    contexts: Any = {} if native is None else native
     counter = [0]
     lock = threading.Lock()
     writable = bool(getattr(host, "writable", False))
@@ -184,6 +186,8 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None,
             return status_of(exc)
 
     def put(handle: int) -> int:
+        if native is not None:
+            return handle
         with lock:
             counter[0] += 1
             contexts[counter[0]] = handle
@@ -423,6 +427,19 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None,
     return operations, keep
 
 
+COMPILED = ("ZwCreateFile", "Cleanup", "CloseFile", "GetFileInformation", "FindFiles")
+
+
+def attach(operations: Any, host: Any, module: Any, number: int) -> None:
+    """Puts the compiled callbacks of a `NativeHost` in front of the Python ones, which stay as their fallback. `number` is
+    the mount's number in the compiled core, which Dokany carries in `GlobalContext`."""
+    kinds = dict(operations._fields_)
+    fallbacks = {name: ctypes.cast(getattr(operations, name), ctypes.c_void_p).value or 0 for name in COMPILED}
+    for name, address in module.dokan_attach(number, host.table, host.index, to_filetime(host.tree.timestamp),
+                                             host.archives is None, host.writable, fallbacks).items():
+        setattr(operations, name, kinds[name](address))
+
+
 class Libraries:
     """One copy of `dokan2.dll` for each mount that is up at the same time. Dokany 2.3 answers only the first mount of a loaded
     library while its several pull threads run (every later one gets "invalid parameter"), so each further concurrent mount
@@ -481,10 +498,11 @@ class DokanAdapter:
     def serve(self, host: MountHost, point: str, ready: Callable[[], None]) -> None:  # pragma: no cover - needs the Dokan driver; run by the Windows mount tests
         lib = _libraries.take()
         lib.DokanInit()
+        compiled, number = None, 0
+        options = Options()
         try:
             lib.DokanResetTimeout.argtypes = [ctypes.c_uint32, ctypes.POINTER(FileInfo)]
             operations, keep = operations_for(host, ready, reset=lambda info: lib.DokanResetTimeout(TIMEOUT_MS, info))
-            options = Options()
             options.Version = DOKAN_VERSION
             options.Options = mount_options(host)
             options.MountPoint = point
@@ -493,6 +511,11 @@ class DokanAdapter:
                 host.fast = fastpath.FastPath(host, module, ctypes.cast(operations.ReadFile, ctypes.c_void_p).value or 0)
                 options.GlobalContext = host.fast.mount
                 operations.ReadFile = dict(operations._fields_)["ReadFile"](module.dokan_read_address())
+            compiled = nativecore.core() if hasattr(host, "table") else None
+            if compiled is not None:
+                if host.fast is None:  # the compiled read path is off: the mount still needs a number
+                    number = options.GlobalContext = compiled.mount(0)
+                attach(operations, host, compiled, options.GlobalContext)
             options.Timeout = TIMEOUT_MS
             options.AllocationUnitSize = options.SectorSize = 4096
             instance = ctypes.c_void_p()
@@ -505,6 +528,10 @@ class DokanAdapter:
             lib.DokanCloseHandle(instance)
             del keep
         finally:
+            if compiled is not None:
+                compiled.dokan_detach(options.GlobalContext)
+                if number:
+                    compiled.unmount(number)
             if host.fast is not None:
                 host.fast.close()
             lib.DokanShutdown()

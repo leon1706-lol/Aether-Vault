@@ -6,6 +6,7 @@
 | Companies of up to three people | an added permission for commercial use, [draft](docs/legal/small-company-exception.md) |
 | Larger companies | a paid plan or a [commercial license](docs/legal/commercial-license.md) (draft) |
 | `packaging/aether-vault-kmod/` (the optional Linux module `avfs_lite`, its own DKMS package; not part of the Python packages) | GPL-2.0-only; `avfs_rules.h` and `avfs_uapi.h` may also be used under the licence of the rest |
+| `packaging/aether-vault-plugin-sdk/` and the plugin template | Apache-2.0 |
 | `src/json.hpp` (nlohmann/json 3.11.2, vendored, unmodified) | MIT, Niels Lohmann; the header carries its own SPDX tags |
 | The logo (`development/logo.png`, `docs/assets/logo.png`) | the same PolyForm Noncommercial license as the rest |
 
@@ -38,6 +39,16 @@ and FAQ pages of the website, and the `licenses` field of the PyPI metadata. A c
 
 AV Lite (`aether-vault-lite`) is under the same PolyForm Noncommercial 1.0.0 license as AV Main. It has no software
 paywall and no usage limits. Roadmap: evaluate a permissive license for the shared engine after the legal review.
+
+## Plugins
+
+You may write, publish and sell plugins under a licence of your choice. The plugin SDK and template are Apache-2.0 so that
+nothing of AV's own licence reaches your plugin. Running AV itself still follows AV's licence. You are responsible for what
+your plugin depends on. (Draft, waiting for legal review.)
+
+AV's own built-in adapters and framework plugins are part of AV and follow AV's licence. An integration made for one company
+under a separate agreement follows that agreement. The plugin store labels who maintains a plugin; the label says nothing about
+its licence.
 
 ## AV Driver
 

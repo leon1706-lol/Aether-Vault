@@ -1,8 +1,9 @@
 """Opening an `av://` address: the pinned version it names and verified reads of its files, without a mount."""
 from __future__ import annotations
 
+import time
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -16,12 +17,13 @@ from av_driver.data.gguf import open_gguf
 from av_driver.data.safetensors import open_tensors
 from av_driver.data.tensorfile import TensorFile
 from av_driver.errors import DriverError
-from av_driver.fs.host import read_entry
+from av_driver.fs.host import read_entry, read_entry_into
 from av_driver.io.engine import Engine
-from av_driver.rules import readplan, urls
+from av_driver.rules import urls
 from av_sdk import storage
 
 BLOCK = 4 << 20
+KNOWN_FOR = 60.0  # seconds; a right lasts far longer, and a piece that lost it is simply fetched again
 
 
 class Version:
@@ -39,18 +41,38 @@ class Version:
                              inflight_bytes=int(limits["inflight_mb"]) << 20)
         self.service = ObjectService(self.cache, self.engine, scope)
         self.ranged = RangedReader(self.service, objects)
+        self._known: dict[str, float] = {}  # digest -> until when the right to read it need not be asked about again
 
     def read(self, entry: storage.FileEntry, offset: int = 0, length: int | None = None) -> bytes:
         offset = max(0, offset)
         length = entry.size if length is None else max(0, length)
+        return read_entry(entry, self.service, self.ranged, offset, length, self._touching(entry))
+
+    def read_into(self, entry: storage.FileEntry, offset: int, buffer: Any) -> int:
+        """Fills `buffer` (anything writable: a bytearray, an array, pinned memory) with the file from `offset`, and returns
+        how many bytes were written, which is fewer than it holds only at the end of the file."""
+        view = memoryview(buffer).cast("B")
+        return read_entry_into(entry, self.service, self.ranged, max(0, offset), view, self._touching(entry))
+
+    def read_many(self, entry: storage.FileEntry, ranges: Sequence[tuple[int, Any]]) -> int:
+        """`read_into` for many (offset, buffer) pairs of one file; returns the bytes written in all."""
+        return sum(self.read_into(entry, offset, buffer) for offset, buffer in ranges)
+
+    def _touching(self, entry: storage.FileEntry) -> Callable[[int], None]:
         # Found in a version this caller resolved, so cached bytes need no second download. Only the pieces this read
         # touches: doing it for every piece of the file on every read made a large file slower the larger it was.
-        for index, _start, _count in readplan.plan_read([p.size for p in entry.pieces], offset, length):
+        def touched(index: int) -> None:
             piece = entry.pieces[index]
-            self.service.know(piece.digest)
+            self._know(piece.digest)
             if piece.blocks:
-                self.service.know(piece.blocks)
-        return read_entry(entry, self.service, self.ranged, offset, length)
+                self._know(piece.blocks)
+
+        return touched
+
+    def _know(self, digest: str) -> None:
+        now = time.monotonic()
+        if self._known.get(digest, 0.0) <= now and self.service.know(digest):
+            self._known[digest] = now + KNOWN_FOR
 
     def blocks(self, entry: storage.FileEntry) -> Iterator[bytes]:
         for offset in range(0, entry.size, BLOCK):
@@ -70,9 +92,16 @@ class Version:
             self.service.know(entry.blocks or "")
             return self.ranged.stored_index(entry.hash, entry.size, entry.blocks or "", "gguf")
 
+        def into(digest: str, size: int, offset: int, view: memoryview) -> int:
+            self.service.know(digest)
+            return self.service.read_into(digest, size, offset, view)
+
         if path.lower().endswith(".gguf"):
-            return open_gguf(self.snapshot, path, read, stored)
-        return open_tensors(self.snapshot, path, read)
+            file = open_gguf(self.snapshot, path, read, stored)
+        else:
+            file = open_tensors(self.snapshot, path, read)
+        file.into = into
+        return file
 
     def close(self) -> None:
         self.engine.close()

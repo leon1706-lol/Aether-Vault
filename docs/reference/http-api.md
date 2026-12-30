@@ -2,7 +2,7 @@
 
 # HTTP API
 
-The registry's 317 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
+The registry's 349 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
 
 ## account
 
@@ -253,6 +253,15 @@ The registry's 317 operations, from the OpenAPI document (`av_server.server.app.
 |---|---|---|
 | GET | `/api/health` | Health Check |
 
+## holds
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/holds` | List Holds |
+| GET | `/api/holds/{project_id}` | Show Hold |
+| POST | `/api/holds/{project_id}` | Set Hold |
+| POST | `/api/holds/{project_id}/release` | Release Hold |
+
 ## improver-promotions
 
 | Method | Path | Summary |
@@ -301,6 +310,36 @@ The registry's 317 operations, from the OpenAPI document (`av_server.server.app.
 |---|---|---|
 | GET | `/api/metrics` | Get Metrics |
 
+## migration
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/migration/batches` | Batches |
+| POST | `/api/migration/batches` | Add Batch |
+| POST | `/api/migration/batches/{batch_id}/schedule` | Schedule Batch |
+| GET | `/api/migration/certificates` | List Certificates |
+| GET | `/api/migration/certificates/{certificate_id}` | Show Certificate |
+| GET | `/api/migration/connections` | Connections |
+| POST | `/api/migration/connections` | Add Connection |
+| DELETE | `/api/migration/connections/{name}` | Remove Connection |
+| GET | `/api/migration/dry-run` | Dry Run |
+| GET | `/api/migration/identities` | Identities |
+| POST | `/api/migration/identities` | Map Identity |
+| GET | `/api/migration/jobs` | Jobs |
+| POST | `/api/migration/jobs` | Add Job |
+| GET | `/api/migration/jobs/{job_id}` | Show Job |
+| POST | `/api/migration/jobs/{job_id}/approve` | Approve |
+| POST | `/api/migration/jobs/{job_id}/cancel` | Cancel |
+| POST | `/api/migration/jobs/{job_id}/change` | Change Job |
+| GET | `/api/migration/jobs/{job_id}/permissions` | Permissions |
+| POST | `/api/migration/jobs/{job_id}/permissions/apply` | Apply Permissions |
+| POST | `/api/migration/jobs/{job_id}/progress` | Progress |
+| POST | `/api/migration/jobs/{job_id}/reject` | Reject |
+| POST | `/api/migration/jobs/{job_id}/report` | Report |
+| POST | `/api/migration/jobs/{job_id}/retry` | Retry |
+| POST | `/api/migration/lease` | Take |
+| GET | `/api/migration/summary` | Summary |
+
 ## objects
 
 | Method | Path | Summary |
@@ -316,6 +355,7 @@ The registry's 317 operations, from the OpenAPI document (`av_server.server.app.
 | DELETE | `/api/org-rules` | Clear Rules |
 | GET | `/api/org-rules` | Show |
 | PUT | `/api/org-rules` | Set Rules |
+| POST | `/api/org-rules/test` | Test Rules |
 
 ## plans
 
@@ -524,6 +564,13 @@ The registry's 317 operations, from the OpenAPI document (`av_server.server.app.
 | POST | `/api/storage/disconnect` | Disconnect |
 | POST | `/api/storage/migrate` | Migrate |
 | POST | `/api/storage/test` | Test Connection |
+
+## store
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/store/events` | Plugin Event |
+| GET | `/api/store/index` | Store Index |
 
 ## strategy
 

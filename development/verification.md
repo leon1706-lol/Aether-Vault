@@ -51,6 +51,10 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_admission | DriverAdmission | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/admission.py | mutation |
 | driver_coalesce | DriverCoalesce | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/coalesce.py | mutation |
 | driver_evict | DriverEvict | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/eviction.py | mutation |
+| driver_segments | DriverEvict | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/eviction.py | mutation |
+| driver_droporder | DriverEvict | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/eviction.py | mutation |
+| driver_window | DriverRangeWindow | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/window.py | mutation |
+| driver_handover | DriverHashOnce | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/handover.py | mutation |
 | driver_grants | DriverGrants | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/grants.py | mutation |
 | driver_blocks | DriverBlocks | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/blocks.py | mutation |
 | driver_verifylevel | DriverVerifyLevel | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/verifylevel.py | mutation |
@@ -101,6 +105,33 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_unmount | DriverUnmount | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountstate.py | mutation |
 | driver_overlay | DriverOverlay | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/overlay.py | mutation |
 | driver_journal | DriverJournal | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/ovjournal.py | mutation |
+| driver_sweep | DriverSweep | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/leftovers.py | mutation |
+| driver_concurrent | DriverConcurrent | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/trace.py | mutation |
+| driver_progress | DriverProgress | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/trace.py | mutation |
+| driver_crash | DriverCrash | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/trace.py | mutation |
+| driver_mountindex | DriverMountIndex | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountindex.py | mutation |
+| import_order | ImportOrder | test_formal_differential_import.py | python/av_integrations/rules/history.py | boundary + mutation |
+| ref_name_map | RefNameMap | test_formal_differential_import.py | python/av_integrations/rules/refnames.py | boundary + mutation |
+| import_path | ImportPath | test_formal_differential_import.py | python/av_integrations/rules/paths.py | boundary + mutation |
+| plugin_hosts | PluginTrust | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary |
+| migration_order | MigrationOrder | test_formal_differential_import.py | python/av_integrations/rules/order.py | boundary |
+| plugin_trust | PluginTrust | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary + mutation |
+| store_index | StoreIndex | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary + mutation |
+| plugin_compat | PluginCompat | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary + mutation |
+| migration_lease | MigrationLease | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
+| migration_approval | MigrationApproval | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
+| migration_window | MigrationWindow | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
+| permission_map | PermissionMap | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
+| migration_fair | MigrationFair | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
+| migration_rules | MigrationRules | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | boundary + mutation |
+| legal_hold | LegalHold | test_formal_differential_legal_hold.py | python/av_server/holds_rules.py | - |
+| migration_manifest | MigrationManifest | test_formal_differential_migration_certificate.py | python/av_integrations/rules/manifest.py | boundary + mutation |
+| migration_certificate | MigrationCertificate | test_formal_differential_migration_certificate.py | packaging/aether-vault-plugin-sdk/av_plugin_sdk/certificate.py | - |
+| migration_status | MigrationStatus | test_formal_differential_import.py | python/av_integrations/rules/health.py | - |
+| sync_decision | SyncDecision | test_formal_differential_import.py | python/av_integrations/rules/sync.py | - |
+| migration_compose | MigrationCompose | test_formal_differential_import.py | python/av_integrations/rules/compose.py | - |
+| migration_resume | MigrationResume | test_formal_differential_import.py | python/av_integrations/rules/journal.py | mutation |
+| migration_finalize | MigrationFinalize | test_formal_differential_import.py | python/av_integrations/rules/journal.py | mutation |
 <!-- /AV:MATRIX -->
 
 AV Driver: the proofs cover decision logic, not kernel drivers, OS calls or thread timing, which tests cover. The
@@ -123,7 +154,7 @@ license signatures, the PIN lock and row-level security are tested, not proven; 
 
 Every target in `fuzz/targets.py` has a seed corpus in `fuzz/corpus/<target>/` and runs in `.github/workflows/fuzz.yml`:
 pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json, casobj_verify, audit_export_verify,
-policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse, safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message, source_listing, av_address, overlay_journal, safetensors_view, gguf_view, archive_index, job_bundle, access_rules, volume_attributes, mount_path. C++ libFuzzer harnesses: `fuzz/cpp/`.
+policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse, safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message, source_listing, av_address, overlay_journal, safetensors_view, gguf_view, archive_index, job_bundle, access_rules, volume_attributes, mount_path, mount_index, tensorboard_events, dvc_files, ollama_manifest, delta_log, iceberg_table, annex_keys, label_files, notebook, croissant. C++ libFuzzer harnesses: `fuzz/cpp/`.
 
 ## Workflows
 

@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/migration-certificate-1.0.schema.json",
+  "title": "Migration Integrity Certificate, version 1",
+  "description": "What a migration preserved, signed with ed25519 over the body as JSON with sorted keys. Values that may be hidden are `#n` in the body; `names` holds them with their salts.",
+  "type": "object",
+  "required": [
+    "certificate_version",
+    "body",
+    "names",
+    "signature"
+  ],
+  "properties": {
+    "certificate_version": {
+      "const": 1
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "source",
+        "target",
+        "manifest",
+        "hash_methods",
+        "conversions",
+        "checked_how",
+        "transfer",
+        "verification",
+        "meaning",
+        "open",
+        "exceptions",
+        "result",
+        "plan_hash",
+        "options",
+        "approvals",
+        "versions",
+        "times",
+        "signer",
+        "commitments"
+      ],
+      "properties": {
+        "source": {
+          "type": "object"
+        },
+        "target": {
+          "type": "object"
+        },
+        "manifest": {
+          "type": "object",
+          "required": [
+            "roots",
+            "counts",
+            "plain_root"
+          ]
+        },
+        "hash_methods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "conversions": {
+          "type": "object"
+        },
+        "checked_how": {
+          "type": "string"
+        },
+        "transfer": {
+          "type": "object",
+          "required": [
+            "done",
+            "total"
+          ],
+          "properties": {
+            "done": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "verification": {
+          "type": "object",
+          "required": [
+            "done",
+            "total"
+          ],
+          "properties": {
+            "done": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "meaning": {
+          "type": "object",
+          "required": [
+            "done",
+            "total"
+          ],
+          "properties": {
+            "done": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "item": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "item": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "result": {
+          "enum": [
+            "complete",
+            "complete_with_exceptions"
+          ]
+        },
+        "plan_hash": {
+          "type": "string"
+        },
+        "options": {
+          "type": "object"
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "versions": {
+          "type": "object"
+        },
+        "times": {
+          "type": "object"
+        },
+        "signer": {
+          "type": "object",
+          "required": [
+            "name",
+            "fingerprint"
+          ]
+        },
+        "commitments": {
+          "type": "object"
+        },
+        "withdrawn": {
+          "type": "object",
+          "required": [
+            "at"
+          ]
+        }
+      }
+    },
+    "names": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "value",
+          "salt"
+        ]
+      }
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "algo",
+        "public_key",
+        "sig"
+      ],
+      "properties": {
+        "algo": {
+          "const": "ed25519"
+        }
+      }
+    }
+  }
+}

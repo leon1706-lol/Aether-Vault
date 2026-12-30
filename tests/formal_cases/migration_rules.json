@@ -1,0 +1,6942 @@
+{
+ "target": "migration_rules",
+ "spec_files": [
+  "AetherVaultFormal/MigrationRules.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": "r3",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 1,
+    "region": null,
+    "limit": null,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r1",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": null,
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r2",
+    "limit": 3,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r3",
+    "limit": 4,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": null,
+    "region": "r3",
+    "limit": 5,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": null,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r0",
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r2",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 0,
+    "region": "r0",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": "r2",
+    "limit": 2,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r0",
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": null,
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": null,
+    "limit": 5,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": null,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": null,
+    "limit": 2,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r0",
+    "limit": 4,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r2",
+    "limit": 4,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r0",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r1",
+    "limit": null,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": null,
+    "region": "r1",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": null,
+    "limit": 2,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r3",
+    "limit": null,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": "r3",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 2,
+    "region": null,
+    "limit": 2,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r1",
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r2",
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r0",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r2",
+    "limit": 1,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 1,
+    "region": "r2",
+    "limit": 5,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 2,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r3",
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r2",
+    "limit": 3,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r3",
+    "limit": 0,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r1",
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 2,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": null,
+    "limit": 3,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": null,
+    "region": "r3",
+    "limit": null,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r2",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 1,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r0",
+    "limit": 4,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r3",
+    "limit": null,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": "r2",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r0",
+    "limit": 4,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": null,
+    "limit": 5,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r1",
+    "limit": null,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r1",
+    "limit": 5,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r1",
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": null,
+    "limit": 2,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 2,
+    "region": "r3",
+    "limit": 5,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": null,
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r0",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r1",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": null,
+    "region": null,
+    "limit": null,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r2",
+    "limit": 4,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r3",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r1",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 2,
+    "region": "r1",
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r2",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r0",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 2,
+    "region": "r0",
+    "limit": 1,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r3",
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r1",
+    "limit": null,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r3",
+    "limit": 5,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r2",
+    "limit": 1,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r0",
+    "limit": 0,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r0",
+    "limit": 0,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r0",
+    "limit": 0,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r0",
+    "limit": 1,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": null,
+    "limit": 1,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": null,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": null,
+    "limit": 5,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r1",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r0",
+    "limit": 5,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 2,
+    "region": null,
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r1",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": null,
+    "limit": 1,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r3",
+    "limit": 5,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 1,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 0,
+    "region": "r1",
+    "limit": 1,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r1",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r0",
+    "limit": 1,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": null,
+    "limit": 3,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 2,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r2",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r3",
+    "limit": null,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": null,
+    "region": "r1",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r0",
+    "limit": 1,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r0",
+    "limit": 4,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r3",
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r2",
+    "limit": 1,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": null,
+    "limit": 3,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r2",
+    "limit": 1,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r2",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r0",
+    "limit": 0,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": null,
+    "region": null,
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 2,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 0,
+    "region": "r3",
+    "limit": 2,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 1,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r2",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 2,
+    "region": null,
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r0",
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r3",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 2,
+    "region": null,
+    "limit": 2,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r0",
+    "limit": 0,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": "r3",
+    "limit": null,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": "r0",
+    "limit": 2,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r2",
+    "limit": 5,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r1",
+    "limit": 4,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 0,
+    "region": null,
+    "limit": null,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": null,
+    "limit": null,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r0",
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": null,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r0",
+    "limit": 3,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r2",
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 0,
+    "region": "r3",
+    "limit": 2,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": null,
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": null,
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": null,
+    "region": "r0",
+    "limit": 1,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r1",
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": null,
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 2,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": "r3",
+    "limit": 3,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": null,
+    "region": "r1",
+    "limit": 5,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": "r3",
+    "limit": 3,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r0",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r2",
+    "limit": 4,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r1",
+    "limit": 5,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 2,
+    "region": "r2",
+    "limit": 5,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r2",
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 1,
+    "region": "r3",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r0",
+    "limit": 0,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r0",
+    "limit": null,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": null,
+    "limit": 1,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 2,
+    "region": "r0",
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r0",
+    "limit": null,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r3",
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": null,
+    "region": "r0",
+    "limit": 1,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 2,
+    "region": "r2",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r1",
+    "limit": null,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r2",
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r3",
+    "limit": 5,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": null,
+    "limit": 5,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r3",
+    "limit": 5,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 2,
+    "region": null,
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r0",
+    "limit": 1,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 0,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r0",
+    "limit": 1,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 2,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r0",
+    "limit": 5,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r0",
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r0",
+    "limit": 1,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 1,
+    "region": "r1",
+    "limit": 4,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 1,
+    "region": "r0",
+    "limit": 2,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": null,
+    "limit": 5,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": null,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": null,
+    "region": "r0",
+    "limit": 3,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r3",
+    "limit": 1,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r0",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r3",
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r0",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r3",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r3",
+    "limit": null,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r1",
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 0,
+    "region": "r0",
+    "limit": 1,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r3",
+    "limit": 4,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": "r0",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 2,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r1",
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 1,
+    "region": "r3",
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 1,
+    "region": "r3",
+    "limit": 1,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": "r2",
+    "limit": null,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r2",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": null,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r1",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": null,
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r0",
+    "limit": 5,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r1",
+    "limit": 0,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r2",
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r1",
+    "limit": 1,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r2",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r1",
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": null,
+    "limit": 0,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": "r2",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 2,
+    "region": "r1",
+    "limit": null,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r3",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": null,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r3",
+    "limit": 5,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r1",
+    "limit": 4,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": null,
+    "limit": 1,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": null,
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 2,
+    "region": null,
+    "limit": 3,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": "r3",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r2",
+    "limit": 1,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r1",
+    "limit": null,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": null,
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r3",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 1,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r3",
+    "limit": null,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r0",
+    "limit": 3,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r3",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 2,
+    "region": "r1",
+    "limit": 4,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r2",
+    "limit": null,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 2,
+    "region": null,
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": null,
+    "region": "r0",
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": null,
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r0",
+    "limit": 5,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 1,
+    "region": null,
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 0,
+    "region": null,
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": null,
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r1",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r2",
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 0,
+    "region": null,
+    "limit": null,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": "r1",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r1",
+    "limit": 5,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r3",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r2",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r2",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": null,
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r0",
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 2,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r3",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": null,
+    "limit": 5,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 1,
+    "region": "r1",
+    "limit": 5,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": null,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r2",
+    "limit": 4,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": null,
+    "limit": 4,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r3",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": null,
+    "region": null,
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r2",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r3",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r0",
+    "limit": 1,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": null,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": "r1",
+    "limit": 1,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 2,
+    "region": null,
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 1,
+    "region": "r0",
+    "limit": null,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r3",
+    "limit": 3,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": null,
+    "region": "r1",
+    "limit": 0,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": null,
+    "region": "r2",
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r2",
+    "limit": 5,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 2,
+    "region": "r1",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r0",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": null,
+    "region": "r0",
+    "limit": 3,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r1",
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": null,
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": null,
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": null,
+    "limit": 5,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 1,
+    "region": "r3",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r3",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r0",
+    "limit": 0,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r1",
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": null,
+    "region": null,
+    "limit": 1,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 2,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": null,
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": "r1",
+    "limit": 5,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r2",
+    "limit": 5,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 0,
+    "region": "r3",
+    "limit": 5,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": null,
+    "limit": 3,
+    "allowed": null,
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 1,
+    "region": "r1",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": "r0",
+    "limit": 0,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 1,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": "r0",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r0",
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": null,
+    "region": "r2",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r3",
+    "limit": 0,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r3",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": "r3",
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 1,
+    "region": "r2",
+    "limit": 5,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r0",
+    "limit": 4,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": "r2",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": "r0",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 1,
+    "region": "r2",
+    "limit": 2,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r1",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r0",
+    "limit": 4,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": null,
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 1,
+    "region": null,
+    "limit": 2,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r0",
+    "limit": 4,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 0,
+    "region": "r3",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 2,
+    "required": 2,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r2",
+    "limit": null,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": null,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r1"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 2,
+    "region": "r2",
+    "limit": 3,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 2,
+    "region": null,
+    "limit": null,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": 0,
+    "region": "r3",
+    "limit": 3,
+    "allowed": null,
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 1,
+    "region": "r3",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 2,
+    "region": "r3",
+    "limit": 0,
+    "allowed": [
+     "r1",
+     "r0"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r3",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": "r0",
+    "limit": 2,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r1",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": null,
+    "region": "r2",
+    "limit": 0,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 0,
+    "region": "r1",
+    "limit": 0,
+    "allowed": [
+     "r2",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 1,
+    "region": "r0",
+    "limit": 1,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r1",
+    "limit": 3,
+    "allowed": [
+     "r0",
+     "r2"
+    ],
+    "actual": 2
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 1,
+    "region": null,
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": "r1",
+    "limit": null,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 1,
+    "required": 0,
+    "region": "r2",
+    "limit": 0,
+    "allowed": [
+     "r0",
+     "r0"
+    ],
+    "actual": 1
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": null,
+    "required": null,
+    "region": null,
+    "limit": null,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 3,
+    "required": 2,
+    "region": "r1",
+    "limit": 0,
+    "allowed": [
+     "r2",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 5,
+    "required": 2,
+    "region": null,
+    "limit": 4,
+    "allowed": [
+     "r1",
+     "r2"
+    ],
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": false,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 0,
+    "required": 0,
+    "region": null,
+    "limit": 1,
+    "allowed": [
+     "r1",
+     "r1"
+    ],
+    "actual": 0
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": false
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": null,
+    "region": "r1",
+    "limit": 2,
+    "allowed": null,
+    "actual": null
+   },
+   "expected": {
+    "within": false,
+    "verify": true,
+    "region": true
+   }
+  },
+  {
+   "input": {
+    "value": 4,
+    "required": 0,
+    "region": "r3",
+    "limit": null,
+    "allowed": null,
+    "actual": 2
+   },
+   "expected": {
+    "within": true,
+    "verify": true,
+    "region": true
+   }
+  }
+ ],
+ "spec_sha256": "ec2875a5fba5c9f8058c46f7b1635aabf2822b513e8fdb58194e5c597f93b2d8"
+}

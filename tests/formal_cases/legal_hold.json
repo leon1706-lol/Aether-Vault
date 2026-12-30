@@ -1,0 +1,6302 @@
+{
+ "target": "legal_hold",
+ "spec_files": [
+  "AetherVaultFormal/LegalHold.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p0",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p1",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p2",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p1",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p2",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p0",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p0",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p2",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p2",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p2",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p2",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p1",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p1",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p1",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p0",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p2",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p2",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p2",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p3",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p2",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p2",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p0",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p3",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p1",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p0",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p1",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p3",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p2",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p2",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p3",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p3",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p1",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p2",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p3",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p2",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p2",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p3",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p2",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p1",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p2",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p1",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p2",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p3",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p3",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p2",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p3",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p2",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p1",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p2",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p3",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p2",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p1",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p1",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p3",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p2",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p1",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p3",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p1",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": false,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p1",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p0",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": [
+     "p1",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p0",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p1",
+     "p1"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": "p2",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 2,
+    "releaser": 2,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": "p1",
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 2,
+    "reason": true,
+    "project": "p1",
+    "held": [
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 2,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p2",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p3",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": true,
+    "project": null,
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0",
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 0,
+    "releaser": 0,
+    "reason": false,
+    "project": null,
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 2,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p3",
+    "held": [
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 1,
+    "reason": true,
+    "project": "p0",
+    "held": [
+     "p2",
+     "p3"
+    ]
+   },
+   "expected": {
+    "remove": true,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 2,
+    "releaser": 1,
+    "reason": true,
+    "project": "p2",
+    "held": [
+     "p0",
+     "p2"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": true
+   }
+  },
+  {
+   "input": {
+    "two_person": false,
+    "setter": 1,
+    "releaser": 0,
+    "reason": false,
+    "project": "p0",
+    "held": []
+   },
+   "expected": {
+    "remove": true,
+    "release": false
+   }
+  },
+  {
+   "input": {
+    "two_person": true,
+    "setter": 0,
+    "releaser": 1,
+    "reason": false,
+    "project": null,
+    "held": [
+     "p0"
+    ]
+   },
+   "expected": {
+    "remove": false,
+    "release": false
+   }
+  }
+ ],
+ "spec_sha256": "06184ae28bd77e3acdf5cb14d4f9414636e84670cb4762bd2e72d8d86a2a333c"
+}

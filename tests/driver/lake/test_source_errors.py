@@ -291,3 +291,16 @@ def test_listings_skip_what_is_no_entry(monkeypatch):
     odd = web(monkeypatch, "http://host/dir/", lambda *a, **k: Answer(content=listing))
     assert list(odd.entries()) == []
     assert len(lake.fingerprint("s3://bucket/x")) == 16
+
+
+def test_a_broken_listing_page_is_refused(monkeypatch):
+    class Answer:
+        content = b"<![\x00"
+
+    def feed(_parser, _text):  # what html.parser does with this page before Python 3.13
+        raise AssertionError("expected name token")
+
+    monkeypatch.setattr(lake._Links, "feed", feed)
+    with pytest.raises(lake.SourceError) as caught:
+        lake.HttpSource._listed(Answer(), "http://host/dir/")
+    assert caught.value.reason == "invalid"

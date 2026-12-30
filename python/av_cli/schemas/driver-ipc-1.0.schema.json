@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aether-vault.dev/schemas/driver-ipc-1.0.json",
   "title": "AV Driver runtime IPC (v1.15.0): one request and one answer frame",
-  "description": "Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \\n canonical params \\n nonce \\n ts` for a request and over `id \\n ok \\n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.",
+  "description": "Length-prefixed JSON frames (the daemon's framing) over a local socket (a named pipe on Windows). `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \\n canonical params \\n nonce \\n ts` for a request and over `id \\n ok \\n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.",
   "$defs": {
     "request": {
       "type": "object",

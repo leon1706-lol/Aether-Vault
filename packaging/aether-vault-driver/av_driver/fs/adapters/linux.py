@@ -14,15 +14,20 @@ from typing import Any
 
 from av_driver import errors
 from av_driver.errors import DriverError
+from av_driver.core import nativecore
 from av_driver.fs import fastpath
 from av_driver.fs.host import MountHost
 from av_driver.fs.passthrough import Passthrough
 from av_driver.fs.tree import DIR, ROOT
 
 
-def cache_options(host: Any) -> dict[str, bool]:
+def cache_options(host: Any, library: str = "") -> dict[str, bool]:
     """A read-only mount's content never changes, so the kernel may keep what it has read (`auto_cache` drops a file whose size or
     date differs, as a provenance page's does). Not where every open must be checked again, and not where files are written."""
+    # FUSE-T is an NFS client: it believes a cached "no such file" until the folder's attributes expire, so a restore point
+    # or an incoming change would stay invisible for seconds. `library` is the FUSE library in use.
+    if "fuse-t" in library and getattr(host, "writable", False):
+        return {"noattrcache": True}
     # A file the kernel reads itself may not also be kept by it: the two exclude each other.
     keep = not (getattr(host, "writable", False) or getattr(host, "every_open", False) or getattr(host, "passthrough", None))
     return {"auto_cache": True} if keep else {}
@@ -78,12 +83,12 @@ def build_operations(host: MountHost) -> Any:
             result: dict[str, Any] = self._wrap(go)
             return result
 
-        def readdir(self, path: str, fh: Any = None) -> Iterator[str]:
+        def readdir(self, path: str, fh: Any = None) -> Iterator[Any]:
             entries = self._wrap(lambda: host.readdir(resolve(host, path)))
             yield "."
             yield ".."
-            for name, _ino, _kind in entries:
-                yield name
+            for name, _ino, kind in entries:  # with its type, so that a scan needs no `stat` for each name
+                yield name, {"st_mode": stat.S_IFDIR if kind == DIR else stat.S_IFREG}, 0
 
         def open(self, path: str, flags: int) -> int:
             handle = int(self._wrap(lambda: host.open(resolve(host, path), flags)))
@@ -232,9 +237,37 @@ def _replace(table: Any, name: str, make: Callable[[Any, Any], Any], keep: list[
         setattr(table, name, new)
 
 
-def with_compiled_reads(mfusepy: Any, host: MountHost, module: Any) -> list[Any]:
+def with_compiled_metadata(mfusepy: Any, table: Any, host: Any, core: Any, keep: list[Any]) -> None:
+    """Puts the compiled callbacks of a mount with an index in front of the Python ones for attributes, listings, opening
+    and releasing. They are built for libfuse 3 on Linux and for the version 2 API on macOS; anything else keeps Python's."""
+    if getattr(mfusepy, "fuse_version_major", 0) != (2 if sys.platform == "darwin" else 3):
+        return
+    kinds = dict(field[:2] for field in type(table)._fields_)
+    names = ["getattr", "readdir", "open", "release"]
+    originals = {name: kinds[name](ctypes.cast(getattr(table, name), ctypes.c_void_p).value) for name in names}
+    fallbacks = {name: ctypes.cast(function, ctypes.c_void_p).value or 0 for name, function in originals.items()}
+    library = ctypes.CDLL(mfusepy._libfuse._name)  # a handle of its own, so that mfusepy's types stay as they are
+    number = host.fast.mount if host.fast is not None else core.mount(0)
+    if host.fast is None:
+        host.compiled_mount = number  # nothing else would give the number back
+    made = core.fuse_attach(number, host.table, host.index, host.tree.timestamp, os.getuid(), os.getgid(),
+                            mfusepy.fuse_file_info.fh.offset, getattr(host, "archives", None) is None,
+                            bool(getattr(host, "writable", False)),
+                            ctypes.cast(library.fuse_get_context, ctypes.c_void_p).value or 0, fallbacks)
+    if host.passthrough is not None:  # closing also ends the kernel's own reading, which Python does
+        made.pop("release", None)
+    keep.append(dict(getattr(table, "_objects", None) or {}))  # the only references to the originals, before they are replaced
+    keep.extend(originals.values())
+    for name, address in made.items():
+        replacement = kinds[name](address)
+        keep.append(replacement)
+        setattr(table, name, replacement)
+
+
+def with_compiled_reads(mfusepy: Any, host: MountHost, module: Any, core: Any = None) -> list[Any]:
     """Arranges that the mount this thread starts next hands whole files to the kernel where it may, and answers other
-    reads through the compiled path first. Returns a list that keeps what the table points at alive while the mount runs."""
+    reads through the compiled path first; `core` adds the compiled callbacks of a mount with an index. Returns a list
+    that keeps what the table points at alive while the mount runs."""
     keep: list[Any] = []
 
     def reads(kind: Any, original: Any) -> Any:
@@ -265,6 +298,8 @@ def with_compiled_reads(mfusepy: Any, host: MountHost, module: Any) -> list[Any]
     def change(table: Any) -> None:
         if module is not None:
             _replace(table, "read", reads, keep)
+        if core is not None:
+            with_compiled_metadata(mfusepy, table, host, core, keep)
         if host.passthrough is not None:
             _replace(table, "open", opens, keep)
 
@@ -330,13 +365,21 @@ class FuseAdapter:
         writable = getattr(host, "writable", False)
         if host.wants_passthrough and sys.platform.startswith("linux") and not writable:
             host.passthrough = Passthrough(host)
-        keep = [] if writable or (module is None and host.passthrough is None) else with_compiled_reads(mfusepy, host, module)
+        core = nativecore.core() if hasattr(host, "table") else None
+        reads = None if writable else module
+        plain = reads is None and host.passthrough is None and core is None
+        keep = [] if plain else with_compiled_reads(mfusepy, host, reads, core)
         try:
             mfusepy.FUSE(build_operations(host), point, foreground=True, ro=not getattr(host, "writable", False), nosuid=True,
-                         nodev=True, fsname="aether-vault", allow_other=shared, nothreads=False, **cache_options(host))
+                         nodev=True, fsname="aether-vault", allow_other=shared, nothreads=False,
+                         **cache_options(host, str(getattr(getattr(mfusepy, "_libfuse", None), "_name", ""))))
         finally:
             ended.set()
             _starting.change = None
+            if core is not None:
+                core.fuse_detach(host.fast.mount if host.fast is not None else host.compiled_mount)
+                if host.fast is None and host.compiled_mount:
+                    core.unmount(host.compiled_mount)
             if host.fast is not None:
                 host.fast.close()
             if host.passthrough is not None:

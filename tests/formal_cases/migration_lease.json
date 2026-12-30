@@ -1,0 +1,3309 @@
+{
+ "target": "migration_lease",
+ "spec_files": [
+  "AetherVaultFormal/MigrationLease.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 3,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 5,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": null,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 5,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 3,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 5,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": null,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": null,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 5,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": null,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 3,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 3,
+    "holder": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": null,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": null,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 3,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 5,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": null,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 3,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 1,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 3,
+    "holder": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": null,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 3,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": null,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 5,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 5,
+    "holder": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": null,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": null,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": 2,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": 1,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 5,
+    "holder": 0,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 3,
+    "holder": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 0,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 0,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 4,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 1,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 5,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 0,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": null,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 5,
+    "holder": null,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 0,
+    "holder": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 3,
+    "holder": 1,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 1,
+    "holder": 2,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 2,
+    "expires": 1
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 2,
+    "holder": 1,
+    "expires": 2
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 0,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 1,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": null,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": null,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 3,
+    "holder": null,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 2,
+    "expires": 0
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 4,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 1,
+    "now": 2,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 0,
+    "holder": null,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "take"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 2,
+    "holder": 1,
+    "expires": 3
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 1,
+    "holder": 2,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 0,
+    "now": 0,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 3,
+    "holder": 2,
+    "expires": 4
+   },
+   "expected": {
+    "verdict": "renew"
+   }
+  },
+  {
+   "input": {
+    "worker": 2,
+    "now": 4,
+    "holder": 0,
+    "expires": 5
+   },
+   "expected": {
+    "verdict": "refuse"
+   }
+  }
+ ],
+ "spec_sha256": "a0af955b9ffe3f737634ef1a5fab64681a905cf443d712a1ca95cd4409ad3831"
+}

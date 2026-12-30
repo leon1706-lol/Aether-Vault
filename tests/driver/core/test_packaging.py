@@ -40,8 +40,8 @@ def test_main_requires_lite_at_its_own_version_and_the_driver_in_its_range():
 
 def test_the_driver_requires_lite_only_and_takes_its_version_from_its_own_file(monkeypatch):
     text = (DRIVER / "setup.py").read_text(encoding="utf-8")
-    assert 'RELEASED_FLOOR = "1.15"' in text and "aether-vault-lite>={lite_floor()},<2" in text and "aether-vault>=" not in text and "aether-vault==" not in text
-    assert (DRIVER / "VERSION").read_text(encoding="utf-8").strip() == "1.0.0"
+    assert 'RELEASED_FLOOR = "1.16"' in text and "aether-vault-lite>={lite_floor()},<2" in text and "aether-vault>=" not in text and "aether-vault==" not in text
+    assert (DRIVER / "VERSION").read_text(encoding="utf-8").strip() == "1.1.0"
     project = tomllib.loads((DRIVER / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert project["name"] == "aether-vault-driver" and "version" in project.get("dynamic", [])
 
@@ -80,10 +80,10 @@ def test_doctor_names_the_driver_when_it_is_installed(monkeypatch):
     from av_cli import cmd_edition, cmd_maintenance, editions
 
     lines = []
-    monkeypatch.setattr(cmd_edition, "package_versions", lambda: {"aether-vault-lite": "1.15.0", "aether-vault": None, "aether-vault-driver": "1.0.0"})
+    monkeypatch.setattr(cmd_edition, "package_versions", lambda: {"aether-vault-lite": "1.15.0", "aether-vault": None, "aether-vault-driver": "1.1.0"})
     monkeypatch.setattr(editions, "describe", lambda: {"edition": "lite", "source": "test", "main_installed": False, "note": ""})
     cmd_maintenance._edition_checks(Path("."), {}, lines.append, lines.append)
-    assert any("AV Driver 1.0.0 is installed" in line and "av driver enable" in line for line in lines)
+    assert any("AV Driver 1.1.0 is installed" in line and "av driver enable" in line for line in lines)
 
 
 def test_every_folder_with_code_is_part_of_the_distribution():

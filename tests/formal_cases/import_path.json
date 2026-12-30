@@ -1,0 +1,6519 @@
+{
+ "target": "import_path",
+ "spec_files": [
+  "AetherVaultFormal/ImportPath.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "paths": [
+     "a",
+     "Dir/dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a/dir",
+     "dir/Dir/Dir",
+     "x.py",
+     "x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/x.py/x.py",
+     "a/a/A",
+     "b",
+     "a/a/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "x.py/x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/b",
+     "x.py/A/x.py",
+     "dir/a",
+     "dir/b/x.py",
+     "x.py/x.py/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "x.py/Dir/A",
+     "A/x.py",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "a/b",
+     "dir/Dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/Dir/x.py",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/dir/dir",
+     "dir/a/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/a/A",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir/x.py",
+     "A/A",
+     "Dir/Dir",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a",
+     "dir",
+     "a",
+     "x.py/A/Dir",
+     "a/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "x.py/A/Dir",
+      "x.py/a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/b/a",
+     "dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "x.py/dir",
+     "Dir/x.py",
+     "dir/A/dir",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/A/dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/Dir",
+     "x.py",
+     "Dir/Dir",
+     "Dir/a/dir",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "A",
+     "b/A",
+     "Dir",
+     "dir/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/b",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/dir/dir",
+     "b",
+     "Dir/a",
+     "a",
+     "x.py/Dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "A/dir",
+     "b/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py",
+     "dir/dir/x.py",
+     "dir/A/A",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/b",
+     "b/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/b",
+     "x.py/a/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "a/Dir/x.py",
+     "x.py/Dir/a",
+     "Dir",
+     "dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/Dir/x.py",
+      "A"
+     ],
+     [
+      "dir/dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "a/b/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/b/x.py",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/dir/x.py",
+     "x.py/A",
+     "A/A/A",
+     "Dir/dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/A/A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "a/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/a",
+     "dir/dir/b",
+     "b/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/b",
+     "Dir/x.py",
+     "b/Dir/a",
+     "dir",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/x.py",
+      "dir"
+     ],
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/A/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/b/b",
+     "x.py",
+     "dir/a/b",
+     "Dir/x.py",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/x.py",
+      "dir"
+     ],
+     [
+      "a",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/b/dir",
+     "b/x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/b",
+     "Dir/A",
+     "dir/A/a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/A/a",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/b",
+     "dir",
+     "a/dir/x.py",
+     "dir/dir",
+     "dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir/A",
+     "dir/a",
+     "A/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/A/a",
+     "A",
+     "dir/A/x.py",
+     "A/b/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/a",
+     "x.py/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/Dir/A",
+     "dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/Dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "Dir/Dir/x.py",
+     "A/b/a",
+     "A/A/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/b",
+     "dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "Dir/b/b",
+     "A",
+     "x.py/dir",
+     "a/x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/x.py/A",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/A",
+     "b/Dir",
+     "a/x.py",
+     "x.py/a/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/A",
+     "A/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "a/x.py/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/dir/x.py",
+     "dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/Dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "Dir/x.py/x.py",
+     "Dir/Dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/x.py/x.py",
+      "dir"
+     ],
+     [
+      "Dir/Dir/x.py",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/dir",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "a",
+     "x.py/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "A/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/Dir/Dir",
+     "A/dir",
+     "dir",
+     "a/dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/dir/x.py",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a/b",
+     "dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/a",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir",
+     "b",
+     "Dir/dir",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/a/b",
+     "a/a",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "a/a",
+     "a",
+     "a/A/dir",
+     "x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/A/dir",
+      "a/a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/a",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "a",
+     "A",
+     "dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/a",
+     "b/b/dir",
+     "b/A/a",
+     "x.py/a/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/a",
+     "A",
+     "b",
+     "Dir/A/a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "x.py/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "Dir",
+     "Dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "dir/x.py",
+     "A/dir",
+     "a/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/x.py",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "b/dir",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "a/a/Dir",
+     "dir/Dir/Dir",
+     "x.py/a/b",
+     "b/a/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/a/Dir",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/dir/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir",
+     "dir/A/b",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/x.py/A",
+     "x.py",
+     "a",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "a/dir",
+     "A",
+     "dir/a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ],
+     [
+      "dir/a",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/Dir",
+     "dir",
+     "x.py/b",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "dir/x.py",
+     "A/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "a/b/dir",
+     "Dir",
+     "A/a/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/a/b",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/b/dir",
+     "A",
+     "x.py/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/dir",
+     "dir/Dir/Dir",
+     "A",
+     "dir/b/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/Dir/Dir",
+      "Dir"
+     ],
+     [
+      "dir/b/A",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/Dir",
+     "x.py/A/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "dir/A/b",
+     "A/x.py",
+     "a/dir/dir",
+     "x.py/a/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/x.py",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "Dir/A",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/b",
+     "x.py/Dir",
+     "x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/x.py",
+     "a",
+     "Dir/Dir",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a",
+      "A"
+     ],
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir",
+     "A",
+     "b",
+     "b",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "a/dir/b",
+     "dir",
+     "x.py/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "Dir/a",
+     "b/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/a/a",
+     "dir/Dir/a",
+     "Dir/b",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/b",
+      "dir"
+     ],
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/Dir",
+     "a/x.py/b",
+     "dir/b/Dir",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir/Dir",
+     "dir/Dir",
+     "Dir/x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/x.py/A",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/A",
+     "a/dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/a/b",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/b/x.py",
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ],
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/dir/A",
+     "dir/x.py",
+     "dir/dir/dir",
+     "b/A/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/A",
+     "b",
+     "a/Dir/Dir",
+     "a/dir/Dir",
+     "Dir/x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/dir/Dir",
+      "a/Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/b/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py",
+     "a/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/a/b",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "a",
+     "a/Dir/b",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/a/a",
+     "b",
+     "Dir/x.py",
+     "A/a/x.py",
+     "Dir/A/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/A/Dir",
+      "Dir/a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/A/a",
+     "b/a/a",
+     "a/b",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "a/b/x.py",
+     "dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/b/x.py",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/b/a",
+     "x.py",
+     "a/b",
+     "a/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "dir/Dir",
+     "b/a",
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/Dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "dir",
+     "x.py/a",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "x.py/x.py",
+     "dir/b",
+     "Dir/Dir/a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/b",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/b/Dir",
+     "A/a/a",
+     "b",
+     "dir/dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/A/dir",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir/Dir",
+     "b/A/Dir",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir/a",
+     "dir",
+     "b/x.py",
+     "Dir",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir",
+      "dir"
+     ],
+     [
+      "a",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "Dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "b/a",
+     "a",
+     "a/A/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/a/a",
+     "x.py/x.py/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/x.py",
+     "dir",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "x.py/b/b",
+     "Dir/x.py",
+     "dir/Dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/Dir/Dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "x.py/dir/b",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "A",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/A",
+     "b/b/A",
+     "Dir/x.py/x.py",
+     "a/a",
+     "A/x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/x.py/x.py",
+      "dir"
+     ],
+     [
+      "A/x.py/A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/x.py/Dir",
+     "x.py/dir/dir",
+     "dir",
+     "b/a/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "x.py/x.py",
+     "A",
+     "Dir",
+     "b/Dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/b/A",
+     "A/b/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/A/x.py",
+     "x.py/x.py/Dir",
+     "b/x.py/Dir",
+     "x.py/x.py/x.py",
+     "a/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/dir/Dir",
+     "Dir/A",
+     "x.py/Dir",
+     "a/A",
+     "a/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "Dir",
+     "Dir/a",
+     "A/a",
+     "b/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/a",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/Dir",
+     "a/dir",
+     "dir",
+     "dir/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/b/b",
+     "A/A/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/b/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/A/a",
+     "a",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/x.py",
+     "Dir/b/a",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "A/A",
+     "x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "a",
+     "Dir/dir/A",
+     "b/b/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/a",
+     "x.py/b/dir",
+     "a",
+     "a/A",
+     "x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/x.py/x.py",
+     "dir/b",
+     "x.py/a/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/b",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "x.py/a",
+     "dir/A/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a/a",
+     "b/A/x.py",
+     "Dir",
+     "A",
+     "Dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "b",
+     "x.py/x.py/Dir",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/a",
+     "dir/x.py/dir",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/dir/a",
+     "a/Dir/b",
+     "Dir/b/b",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/Dir/b",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/dir/dir",
+     "A/b",
+     "Dir",
+     "Dir/A/a",
+     "dir/dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/dir/x.py",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/A",
+     "x.py/a/x.py",
+     "A",
+     "Dir/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/a/x.py",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/a",
+     "Dir/Dir",
+     "a",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a",
+      "A"
+     ],
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "dir/Dir",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "a/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/A",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "b/Dir",
+     "Dir/dir",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a/b",
+     "x.py/dir/a",
+     "Dir/a",
+     "x.py",
+     "x.py/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "x.py/Dir",
+      "x.py/dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/a",
+     "x.py",
+     "b/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/dir/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/Dir",
+     "x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a/x.py",
+     "b",
+     "b/A/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "x.py",
+     "A",
+     "dir/dir/b",
+     "b/b/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "x.py/Dir/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py/x.py",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/Dir",
+     "b",
+     "Dir",
+     "b/a",
+     "A/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/a/a",
+     "Dir/Dir",
+     "A",
+     "dir/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/A",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "dir",
+     "a/dir/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/dir/b",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "Dir/dir/b",
+     "Dir",
+     "a",
+     "x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir",
+     "x.py/a",
+     "A/dir/A",
+     "Dir/b/a",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/dir/A",
+      "A/Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/a",
+     "b",
+     "x.py/b/A",
+     "dir/a",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "b/b/A",
+     "Dir/A/A",
+     "Dir/a/x.py",
+     "A/a/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/a/x.py",
+      "Dir/A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/b/dir",
+     "Dir",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/A/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "b/dir",
+     "A/x.py",
+     "x.py/x.py",
+     "A/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/Dir/b",
+     "dir/dir",
+     "Dir",
+     "Dir/dir/A",
+     "a/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/dir",
+      "dir/Dir"
+     ],
+     [
+      "Dir",
+      "dir"
+     ],
+     [
+      "Dir/dir/A",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py",
+     "b/a/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "A",
+     "b/x.py/A",
+     "x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir/x.py",
+     "A/b/A",
+     "b/Dir/a",
+     "A/a/b",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/b/A",
+      "a"
+     ],
+     [
+      "A/a/b",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/A/a",
+     "a",
+     "A/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/Dir",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/x.py",
+     "Dir/dir",
+     "A/Dir/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "b/a",
+     "x.py/A/A",
+     "A/a/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/a/Dir",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/dir",
+     "a",
+     "a/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/Dir/b",
+     "x.py/b/a",
+     "x.py/A/x.py",
+     "b/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "Dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/a/a",
+     "b/a/b",
+     "A/Dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/Dir",
+     "dir/A/b",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/A/b",
+      "Dir"
+     ],
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/a",
+     "dir/dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/b",
+     "a/A",
+     "x.py",
+     "a/a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/a",
+      "a/A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/x.py",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py/dir",
+     "b/dir/x.py",
+     "b/b",
+     "a/x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a/b",
+     "a/x.py",
+     "Dir/dir",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "Dir/Dir",
+     "b/dir",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir",
+     "a",
+     "a/b/dir",
+     "a/x.py",
+     "x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a",
+      "A"
+     ],
+     [
+      "a/b/dir",
+      "A"
+     ],
+     [
+      "a/x.py",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/x.py",
+     "Dir/dir",
+     "x.py/dir",
+     "x.py/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "a/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py",
+     "Dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py/a",
+     "Dir/b/A",
+     "A/dir/dir",
+     "dir/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/dir/dir",
+      "a"
+     ],
+     [
+      "dir/A",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "x.py",
+     "x.py/Dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir/A",
+     "dir/dir/a",
+     "a/dir",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/dir",
+      "A"
+     ],
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/a/b",
+     "Dir/dir/x.py",
+     "A/a/A",
+     "Dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/a/A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "A/b",
+     "dir",
+     "dir",
+     "x.py/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "A/a",
+     "Dir",
+     "a/b",
+     "Dir/b/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/b",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/dir",
+     "A",
+     "a/Dir/x.py",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/Dir/x.py",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "x.py/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir",
+     "dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "A/x.py",
+     "Dir",
+     "A/x.py/x.py",
+     "dir/a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/a",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/A/Dir",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "a",
+     "A",
+     "dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "a/dir/Dir",
+     "b",
+     "A/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/dir",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/dir",
+     "b",
+     "x.py/Dir/A",
+     "A/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "b/dir",
+     "A",
+     "a/Dir/A",
+     "Dir/b/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/Dir/A",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/Dir/dir",
+     "a",
+     "b/Dir",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/x.py",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/A/A",
+     "dir/A",
+     "x.py/x.py",
+     "A/a",
+     "Dir/b/a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/a",
+      "a"
+     ],
+     [
+      "Dir/b/a",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/A",
+     "A/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/A/b",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "A/Dir/x.py",
+     "b/Dir",
+     "dir/a/A",
+     "x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/b",
+     "a/A/x.py",
+     "A/dir",
+     "A/b/a",
+     "b/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/dir",
+      "a"
+     ],
+     [
+      "A/b/a",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/x.py/A",
+     "x.py",
+     "a/b",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/Dir/a",
+     "a/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "dir",
+     "Dir/Dir",
+     "x.py/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/x.py/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/b/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/A",
+     "Dir/a/a",
+     "Dir/x.py",
+     "x.py",
+     "b/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/a/a",
+      "Dir/A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "Dir/Dir/dir",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/Dir/dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/x.py",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/b",
+     "b/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/dir",
+     "dir/b",
+     "A/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/b",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/x.py/x.py",
+     "x.py/b",
+     "dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "a/Dir",
+     "Dir/Dir/b",
+     "A/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/Dir",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "b/x.py",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/a",
+     "b",
+     "b/a",
+     "a/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "a/A/b",
+     "a/b/Dir",
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ],
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/b",
+     "dir/A",
+     "Dir",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/A",
+      "Dir"
+     ],
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "b",
+     "x.py/A/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/A/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a",
+     "x.py/b",
+     "dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/dir",
+     "x.py/x.py/a",
+     "dir/b/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/b",
+     "b/Dir/Dir",
+     "x.py/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/Dir/b",
+     "dir/x.py",
+     "dir/Dir",
+     "dir",
+     "A/b/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "Dir/dir/Dir",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/dir/Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir/b",
+     "x.py/A/dir",
+     "dir/dir",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "A/a",
+     "x.py/b/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/a",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/a/dir",
+     "dir",
+     "Dir",
+     "dir/dir/a",
+     "b/x.py/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/dir",
+     "b/dir",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/dir/Dir",
+     "A",
+     "Dir/a/dir",
+     "a/a/a",
+     "b/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/a/a",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/dir",
+     "a/dir/a",
+     "Dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/a",
+     "x.py",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/dir/A",
+     "Dir/A",
+     "a",
+     "b/b/a",
+     "a/a/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir/Dir",
+     "a",
+     "x.py/Dir",
+     "dir/a/b",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/A/a",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "A/b/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/b/A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/a",
+     "a/a/b",
+     "x.py/A",
+     "b/dir/A",
+     "a/dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/x.py/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a",
+     "x.py",
+     "Dir/b",
+     "A/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/A",
+     "a/x.py/dir",
+     "dir/x.py",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/x.py/dir",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/Dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "dir",
+     "b",
+     "A",
+     "dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/b",
+     "Dir",
+     "Dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/dir",
+     "A/b",
+     "Dir/A",
+     "b/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/A",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "A/x.py",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/x.py/a",
+     "A",
+     "x.py/Dir",
+     "dir/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/Dir/b",
+     "Dir/dir",
+     "b/dir",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "b/dir",
+      "b/Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/a",
+     "dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/x.py",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "dir/A/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/Dir/A",
+     "x.py/Dir/A",
+     "dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/x.py",
+     "dir/b/a",
+     "A",
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "dir/x.py/Dir",
+     "Dir/a/a",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/a/a",
+      "dir"
+     ],
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/b",
+     "b",
+     "b",
+     "b/a/a",
+     "b/b/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/x.py/b",
+     "a/A/A",
+     "b/A",
+     "dir/x.py/A",
+     "b/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/Dir",
+     "b/dir",
+     "Dir/b",
+     "A/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "x.py/x.py",
+     "b/A",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "Dir/dir",
+     "A/A/Dir",
+     "dir/b",
+     "A/x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/x.py",
+     "b",
+     "dir/A/a",
+     "Dir/a/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/a/b",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "dir/dir/a",
+     "A",
+     "dir/A",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py",
+     "dir",
+     "x.py",
+     "Dir/dir",
+     "Dir/b/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/dir",
+      "dir"
+     ],
+     [
+      "Dir/b/b",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/a/a",
+     "x.py/b/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/A/a",
+     "x.py/A",
+     "Dir",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "b/dir/a",
+     "A/Dir/dir",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "x.py/b",
+     "Dir/x.py",
+     "Dir/A/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/A",
+     "a/b/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/b",
+     "Dir",
+     "a",
+     "a/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "b/Dir/Dir",
+     "x.py/b/A",
+     "b",
+     "A/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/a/a",
+     "dir/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/dir/A",
+     "dir",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/x.py",
+     "A/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/b/x.py",
+     "Dir/x.py/b",
+     "b/a/Dir",
+     "b",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "dir/x.py",
+     "Dir",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/dir",
+     "dir/b/A",
+     "dir",
+     "x.py/A",
+     "b/x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/b/A",
+      "Dir"
+     ],
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/b",
+     "a/Dir",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/Dir",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/b/x.py",
+     "dir/x.py/Dir",
+     "x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/a",
+     "dir/x.py",
+     "x.py/Dir/A",
+     "dir",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/x.py",
+      "Dir"
+     ],
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/A/A",
+     "dir",
+     "b/Dir/A",
+     "Dir",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/b",
+     "b/dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "b/dir/Dir",
+     "a/b/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/Dir",
+     "a",
+     "x.py/x.py/a",
+     "x.py/a",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "a/A",
+     "dir",
+     "a/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/A",
+      "A"
+     ],
+     [
+      "a/A",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/A",
+     "a/A",
+     "x.py",
+     "a/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/A",
+      "A"
+     ],
+     [
+      "a/x.py",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a",
+     "dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a",
+     "a/b/dir",
+     "a/dir/dir",
+     "a/b/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/b/dir",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/b/a",
+     "a/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir",
+     "b/x.py/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/Dir/b",
+     "dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/dir",
+      "dir/Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "A/x.py/b",
+     "a/a/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/a/Dir",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/Dir",
+     "x.py/Dir/Dir",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py",
+     "Dir/A",
+     "dir",
+     "Dir/b",
+     "x.py/b/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "A",
+     "x.py",
+     "a/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/Dir",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/x.py/a",
+     "A",
+     "A/b/x.py",
+     "A/a/Dir",
+     "A/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/a",
+     "b/dir/A",
+     "x.py/a/a",
+     "b/dir/a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "b/dir/a",
+      "b/dir/A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "dir/b",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "b",
+     "Dir/dir/a",
+     "x.py/a",
+     "dir/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/dir/a",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "x.py/Dir",
+     "x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "dir/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py/dir",
+     "Dir/dir/A",
+     "Dir",
+     "A/A/A",
+     "A/a/a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/A/A",
+      "a"
+     ],
+     [
+      "A/a/a",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "a/x.py",
+     "b/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/x.py",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/A",
+     "a/A",
+     "x.py/b",
+     "Dir/x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/A",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/Dir/A",
+     "Dir/x.py",
+     "b/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/a/A",
+     "b",
+     "a/a",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/dir",
+     "dir/A/a",
+     "b/x.py",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "x.py",
+     "dir/A/x.py",
+     "b/Dir",
+     "a/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/Dir",
+     "dir",
+     "x.py/a/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/Dir/Dir",
+     "b/Dir/x.py",
+     "A/b/b",
+     "dir/A/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/dir/Dir",
+     "dir/b",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/dir/dir",
+     "x.py",
+     "x.py/x.py/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/b/A",
+     "dir/dir/dir",
+     "x.py/Dir",
+     "A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/A/x.py",
+     "Dir/a",
+     "A/dir/A",
+     "A/x.py/A",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/a",
+      "dir"
+     ],
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/x.py",
+     "dir/b/dir",
+     "A/dir/A",
+     "a/dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/b/dir",
+      "Dir"
+     ],
+     [
+      "a/dir/dir",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/a/a",
+     "a/b",
+     "dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "x.py/Dir/a",
+     "Dir/b",
+     "x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "b",
+     "a/b/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir/A/Dir",
+     "Dir/A/dir",
+     "dir/a",
+     "b/Dir/A",
+     "x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/A/dir",
+      "dir"
+     ],
+     [
+      "dir/a",
+      "dir/A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "Dir/Dir",
+     "b/dir",
+     "dir/A/dir",
+     "A/x.py/b"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/A/dir",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "A/a/Dir",
+     "b/Dir",
+     "Dir/Dir",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "A/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/Dir",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "Dir/dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir/dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b",
+     "A/A/Dir",
+     "dir/b/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/b",
+     "dir/dir/x.py",
+     "A/b/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/dir/x.py",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/Dir/a"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "dir/dir/Dir",
+     "x.py/b",
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "Dir",
+      "dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/Dir",
+     "x.py",
+     "b",
+     "A",
+     "a/dir/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/dir/A",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "a/x.py/dir",
+     "b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/a",
+     "x.py",
+     "A",
+     "dir/Dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "Dir/b",
+     "dir/b",
+     "Dir/dir",
+     "Dir/x.py/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/b",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py/A",
+     "A/a/Dir",
+     "b/a/A",
+     "A",
+     "b/a/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "dir",
+     "A",
+     "x.py/dir/A",
+     "dir/dir/Dir",
+     "b/x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a",
+     "x.py",
+     "A/dir/A"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "A/dir/A",
+      "a"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "a/x.py",
+     "a/a",
+     "b/dir"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir",
+     "a/a/x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "b/b/a",
+     "A/b/a",
+     "A/A/x.py",
+     "x.py"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": []
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/A/Dir",
+     "b/x.py",
+     "Dir/a",
+     "a",
+     "x.py/x.py"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "x.py",
+     "a/A/b",
+     "Dir/Dir/x.py",
+     "x.py/dir/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "Dir/b",
+     "Dir/a",
+     "dir/A",
+     "Dir/Dir"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "dir/A",
+      "Dir"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A/dir/x.py",
+     "Dir",
+     "a/b",
+     "a"
+    ]
+   },
+   "expected": {
+    "twins": [
+     [
+      "a/b",
+      "A"
+     ],
+     [
+      "a",
+      "A"
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "paths": [
+     "A",
+     "b",
+     "Dir/a/b"
+    ]
+   },
+   "expected": {
+    "twins": []
+   }
+  }
+ ],
+ "spec_sha256": "2ae2521fcee8da6b636d930d69ac4071803e8dec116615f8259c4ec7376b9227"
+}

@@ -57,9 +57,9 @@ def commit_state(path: Path) -> tuple[str, dict | None]:
 
 
 def ref_targets(repo_root: Path):
-    """(name, commit hash) for every branch, tag and a detached HEAD."""
+    """(name, commit hash) for every branch, tag, ref of a running migration and a detached HEAD."""
     av_dir = repo_root / ".av"
-    for kind in ("heads", "tags"):
+    for kind in ("heads", "tags", "migrations"):
         base = av_dir / "refs" / kind
         for path in sorted(p for p in base.rglob("*") if p.is_file()) if base.is_dir() else []:
             lines = path.read_text(encoding="utf-8").split()

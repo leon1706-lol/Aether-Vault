@@ -1,0 +1,64 @@
+name: Aether-Vault
+description: Fetch a version of an Aether-Vault project and commit what a job produced.
+inputs:
+  install:
+    description: What to pip install. Empty when `av` is already there.
+    default: aether-vault-lite
+  server:
+    description: Registry address. Without it everything stays in the job's own folder.
+    default: ""
+  token:
+    description: Registry token, from a secret.
+    default: ""
+  project:
+    description: Project to clone from the registry.
+    default: ""
+  directory:
+    description: The project folder.
+    default: "."
+  ref:
+    description: Branch, tag or commit to check out after cloning.
+    default: ""
+  outputs:
+    description: Files or folders to commit, relative to `directory`, one per line.
+    default: ""
+  message:
+    description: Commit message.
+    default: "CI outputs"
+runs:
+  using: composite
+  steps:
+    - name: Install Aether-Vault
+      if: inputs.install != ''
+      shell: bash
+      env:
+        AV_INSTALL: ${{ inputs.install }}
+      run: python -m pip install "$AV_INSTALL"
+    # Inputs reach the script as variables only, so that no value is ever read as shell code.
+    - name: Fetch and commit
+      shell: bash
+      env:
+        AV_REMOTE_URL: ${{ inputs.server }}
+        AV_API_TOKEN: ${{ inputs.token }}
+        AV_PROJECT: ${{ inputs.project }}
+        AV_DIRECTORY: ${{ inputs.directory }}
+        AV_REF: ${{ inputs.ref }}
+        AV_OUTPUTS: ${{ inputs.outputs }}
+        AV_MESSAGE: ${{ inputs.message }}
+      run: |
+        set -euo pipefail
+        if [ -n "$AV_PROJECT" ]; then av clone "$AV_PROJECT" "$AV_DIRECTORY"; fi
+        mkdir -p "$AV_DIRECTORY"
+        cd "$AV_DIRECTORY"
+        if [ ! -d .av ]; then av init --mode local --yes --no-repl; fi
+        if [ -n "$AV_REF" ]; then av checkout "$AV_REF"; fi
+        if [ -n "$AV_OUTPUTS" ]; then
+          while IFS= read -r path; do
+            if [ -n "$path" ]; then av add "$path"; fi
+          done <<< "$AV_OUTPUTS"
+          if [ -n "$AV_REMOTE_URL" ]; then
+            av commit -m "$AV_MESSAGE"
+          else
+            av commit -m "$AV_MESSAGE" --no-upload
+          fi
+        fi

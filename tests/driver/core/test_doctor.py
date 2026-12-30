@@ -7,6 +7,7 @@ import time
 
 import pytest
 
+from av_driver import driver_version
 from av_driver import api
 from av_driver.core import ipc, state
 from tests.driver.core.test_cmd_driver import data, run
@@ -59,7 +60,7 @@ def test_a_newer_runtime_than_the_installed_driver_asks_for_a_restart():
     ipc.write_endpoint("nowhere", os.getpid(), "0.9.0")
     row = by_name(api.doctor())["runtime"]
     assert not row["ok"] and row["fix"] == "av driver restart"
-    ipc.write_endpoint("nowhere", os.getpid(), "1.0.0")
+    ipc.write_endpoint("nowhere", os.getpid(), driver_version())
     assert by_name(api.doctor())["runtime"]["ok"]
 
 
@@ -98,7 +99,7 @@ def test_cache_checks_report_disk_and_damaged_entries(driver_home):
 def test_fix_clears_a_stale_endpoint_and_old_partial_downloads_only(driver_home):
     api.enable()
     ipc.load_secret(create=True)
-    ipc.write_endpoint("nowhere", 2**22, "1.0.0")  # nobody lives there
+    ipc.write_endpoint("nowhere", 2**22, driver_version())  # nobody lives there
     partial = driver_home / "cache" / "partial"
     partial.mkdir(parents=True)
     old, fresh = partial / "old", partial / "fresh"

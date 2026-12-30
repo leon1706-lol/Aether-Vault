@@ -40,7 +40,7 @@ class Member:
 @dataclass
 class Index:
     members: dict[tuple[str, ...], Member] = field(default_factory=dict)
-    folders: dict[tuple[str, ...], list[str]] = field(default_factory=lambda: {(): []})
+    folders: dict[tuple[str, ...], dict[str, None]] = field(default_factory=lambda: {(): {}})  # names in order, each once
 
 
 def is_archive(path: str) -> bool:
@@ -147,9 +147,7 @@ class Archives:
                 folder, name = member.parts[:depth], member.parts[depth]
                 if folder in index.members:
                     raise DriverError("validation", f"'{entry.path}' is not shown as a folder: a name is a file and a folder")
-                listed = index.folders.setdefault(folder, [])
-                if name not in listed:
-                    listed.append(name)
+                index.folders.setdefault(folder, {})[name] = None
             index.members[member.parts] = member
         return index
 

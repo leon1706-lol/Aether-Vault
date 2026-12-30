@@ -1,0 +1,7144 @@
+{
+ "target": "migration_status",
+ "spec_files": [
+  "AetherVaultFormal/MigrationStatus.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      7,
+      11
+     ],
+     [
+      30,
+      28
+     ],
+     [
+      31,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 87
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      20,
+      16
+     ],
+     [
+      24,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      29,
+      8
+     ],
+     [
+      3,
+      20
+     ],
+     [
+      30,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 71
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      9,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 47
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      26,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      5,
+      3
+     ],
+     [
+      17,
+      8
+     ],
+     [
+      26,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      18,
+      14
+     ],
+     [
+      27,
+      19
+     ],
+     [
+      11,
+      28
+     ]
+    ]
+   },
+   "expected": {
+    "health": 79
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      18,
+      12
+     ],
+     [
+      28,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      16,
+      3
+     ],
+     [
+      0,
+      7
+     ],
+     [
+      29,
+      24
+     ],
+     [
+      29,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 75
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      24,
+      10
+     ],
+     [
+      20,
+      8
+     ],
+     [
+      24,
+      20
+     ],
+     [
+      31,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      14,
+      5
+     ],
+     [
+      19,
+      25
+     ],
+     [
+      0,
+      15
+     ]
+    ]
+   },
+   "expected": {
+    "health": 58
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      29,
+      28
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      21,
+      2
+     ],
+     [
+      32,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      21,
+      8
+     ],
+     [
+      0,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 50
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      11,
+      2
+     ],
+     [
+      3,
+      24
+     ],
+     [
+      28,
+      22
+     ],
+     [
+      9,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 73
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      12,
+      22
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      30,
+      28
+     ]
+    ]
+   },
+   "expected": {
+    "health": 80
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      24,
+      11
+     ],
+     [
+      3,
+      27
+     ],
+     [
+      6,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 45
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      19
+     ],
+     [
+      21,
+      29
+     ],
+     [
+      14,
+      14
+     ],
+     [
+      3,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 58
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      5,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 31
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      14,
+      1
+     ],
+     [
+      20,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      32,
+      3
+     ],
+     [
+      12,
+      29
+     ],
+     [
+      25,
+      3
+     ],
+     [
+      3,
+      28
+     ]
+    ]
+   },
+   "expected": {
+    "health": 62
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      7,
+      16
+     ],
+     [
+      13,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 52
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      6,
+      8
+     ],
+     [
+      8,
+      6
+     ],
+     [
+      11,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 91
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      6,
+      18
+     ],
+     [
+      9,
+      23
+     ],
+     [
+      25,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 57
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      23,
+      1
+     ],
+     [
+      33,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      15,
+      17
+     ]
+    ]
+   },
+   "expected": {
+    "health": 88
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      32,
+      15
+     ],
+     [
+      22,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      33,
+      14
+     ],
+     [
+      25,
+      5
+     ],
+     [
+      17,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 96
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      3,
+      12
+     ],
+     [
+      33,
+      7
+     ],
+     [
+      11,
+      29
+     ]
+    ]
+   },
+   "expected": {
+    "health": 54
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      8,
+      11
+     ],
+     [
+      28,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "health": 86
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      28,
+      21
+     ],
+     [
+      31,
+      23
+     ],
+     [
+      18,
+      16
+     ],
+     [
+      9,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 42
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      1,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 6
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      8,
+      5
+     ],
+     [
+      13,
+      11
+     ],
+     [
+      25,
+      4
+     ],
+     [
+      19,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      25,
+      29
+     ],
+     [
+      0,
+      24
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      1,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 31
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      9,
+      9
+     ],
+     [
+      4,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 62
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      3
+     ],
+     [
+      17,
+      7
+     ],
+     [
+      17,
+      8
+     ],
+     [
+      17,
+      17
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      26,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      31,
+      7
+     ],
+     [
+      7,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 66
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      17,
+      23
+     ],
+     [
+      0,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 36
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      8,
+      26
+     ],
+     [
+      20,
+      8
+     ],
+     [
+      13,
+      0
+     ],
+     [
+      13,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 73
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      27,
+      3
+     ],
+     [
+      11,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      20,
+      23
+     ],
+     [
+      14,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 93
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      1,
+      7
+     ],
+     [
+      10,
+      22
+     ],
+     [
+      28,
+      24
+     ],
+     [
+      25,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 64
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      6,
+      8
+     ],
+     [
+      25,
+      14
+     ],
+     [
+      27,
+      2
+     ],
+     [
+      5,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "health": 81
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      33,
+      8
+     ],
+     [
+      20,
+      25
+     ],
+     [
+      19,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 93
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      19,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      17,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      13,
+      15
+     ],
+     [
+      19,
+      26
+     ],
+     [
+      13,
+      27
+     ],
+     [
+      3,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 57
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      25,
+      6
+     ],
+     [
+      6,
+      18
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      21,
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "health": 64
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      31,
+      29
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      10,
+      24
+     ],
+     [
+      16,
+      7
+     ],
+     [
+      9,
+      27
+     ],
+     [
+      22,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 68
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      26
+     ],
+     [
+      5,
+      27
+     ],
+     [
+      33,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 44
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      25,
+      27
+     ],
+     [
+      18,
+      5
+     ],
+     [
+      13,
+      0
+     ],
+     [
+      18,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      8,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "health": 50
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      5,
+      1
+     ],
+     [
+      28,
+      14
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      29,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "health": 91
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      7,
+      3
+     ],
+     [
+      12,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 77
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      25,
+      2
+     ],
+     [
+      8,
+      16
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      19,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "health": 73
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      33,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      13,
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      30,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      6,
+      26
+     ],
+     [
+      7,
+      18
+     ],
+     [
+      26,
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "health": 53
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      2,
+      28
+     ]
+    ]
+   },
+   "expected": {
+    "health": 7
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      0,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 0
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      18,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      7,
+      8
+     ],
+     [
+      20,
+      24
+     ],
+     [
+      11,
+      14
+     ],
+     [
+      32,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 87
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      26,
+      13
+     ],
+     [
+      23,
+      26
+     ],
+     [
+      30,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 96
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      21,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      21,
+      14
+     ],
+     [
+      20,
+      22
+     ],
+     [
+      2,
+      15
+     ],
+     [
+      31,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 75
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      2,
+      7
+     ],
+     [
+      7,
+      17
+     ],
+     [
+      26,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 56
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      17,
+      3
+     ],
+     [
+      19,
+      22
+     ],
+     [
+      21,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      15
+     ],
+     [
+      26,
+      29
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      24,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 63
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      29,
+      29
+     ],
+     [
+      20,
+      4
+     ],
+     [
+      20,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      28,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      24,
+      25
+     ],
+     [
+      22,
+      1
+     ],
+     [
+      14,
+      21
+     ],
+     [
+      31,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      2,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 9
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      32,
+      1
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      20,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      0,
+      8
+     ],
+     [
+      24,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 50
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      11,
+      4
+     ],
+     [
+      15,
+      22
+     ],
+     [
+      29,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      27,
+      28
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      30,
+      12
+     ],
+     [
+      23,
+      26
+     ]
+    ]
+   },
+   "expected": {
+    "health": 94
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      10,
+      4
+     ],
+     [
+      27,
+      19
+     ],
+     [
+      26,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      18,
+      27
+     ],
+     [
+      21,
+      9
+     ],
+     [
+      31,
+      25
+     ],
+     [
+      16,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      13,
+      15
+     ]
+    ]
+   },
+   "expected": {
+    "health": 86
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      27,
+      12
+     ],
+     [
+      11,
+      21
+     ],
+     [
+      1,
+      14
+     ],
+     [
+      15,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 59
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      10
+     ],
+     [
+      23,
+      16
+     ],
+     [
+      21,
+      26
+     ],
+     [
+      25,
+      15
+     ]
+    ]
+   },
+   "expected": {
+    "health": 77
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      26
+     ],
+     [
+      29,
+      14
+     ],
+     [
+      12,
+      19
+     ],
+     [
+      18,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "health": 68
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      2,
+      15
+     ],
+     [
+      1,
+      17
+     ],
+     [
+      33,
+      20
+     ],
+     [
+      12,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 48
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      0,
+      25
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      33,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 66
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      33,
+      3
+     ],
+     [
+      8,
+      17
+     ],
+     [
+      14,
+      9
+     ],
+     [
+      8,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 70
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      1,
+      27
+     ],
+     [
+      17,
+      29
+     ],
+     [
+      4,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 35
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      2,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 28
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      7,
+      15
+     ],
+     [
+      12,
+      21
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      18,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 75
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      10,
+      29
+     ],
+     [
+      6,
+      23
+     ],
+     [
+      31,
+      28
+     ]
+    ]
+   },
+   "expected": {
+    "health": 53
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      13,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 48
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      25,
+      5
+     ],
+     [
+      29,
+      13
+     ],
+     [
+      28,
+      17
+     ],
+     [
+      22,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      21,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      13,
+      26
+     ]
+    ]
+   },
+   "expected": {
+    "health": 50
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      32,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      15
+     ],
+     [
+      13,
+      23
+     ]
+    ]
+   },
+   "expected": {
+    "health": 38
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      26,
+      13
+     ],
+     [
+      1,
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "health": 53
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      18,
+      18
+     ],
+     [
+      2,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "health": 75
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      25
+     ],
+     [
+      22,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 53
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      10,
+      23
+     ]
+    ]
+   },
+   "expected": {
+    "health": 43
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      23,
+      17
+     ],
+     [
+      29,
+      26
+     ],
+     [
+      33,
+      18
+     ],
+     [
+      27,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      9,
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "health": 69
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      13,
+      21
+     ],
+     [
+      23,
+      23
+     ],
+     [
+      16,
+      14
+     ],
+     [
+      31,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 90
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      10,
+      10
+     ],
+     [
+      4,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 60
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      12,
+      12
+     ],
+     [
+      30,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      33,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      14,
+      26
+     ],
+     [
+      14,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 76
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      1,
+      21
+     ],
+     [
+      0,
+      20
+     ],
+     [
+      14,
+      13
+     ],
+     [
+      15,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "health": 51
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      7,
+      21
+     ],
+     [
+      14,
+      25
+     ],
+     [
+      11,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 48
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      21,
+      23
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      3,
+      23
+     ]
+    ]
+   },
+   "expected": {
+    "health": 51
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      11,
+      28
+     ],
+     [
+      2,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 24
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      26,
+      2
+     ],
+     [
+      21,
+      19
+     ],
+     [
+      22,
+      9
+     ],
+     [
+      1,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 79
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      20,
+      0
+     ],
+     [
+      0,
+      25
+     ],
+     [
+      26,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 66
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      17
+     ],
+     [
+      3,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 14
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      10,
+      3
+     ],
+     [
+      28,
+      3
+     ],
+     [
+      9,
+      12
+     ]
+    ]
+   },
+   "expected": {
+    "health": 91
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      20,
+      9
+     ],
+     [
+      24,
+      21
+     ],
+     [
+      20,
+      24
+     ],
+     [
+      12,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 85
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      10,
+      10
+     ],
+     [
+      16,
+      9
+     ],
+     [
+      16,
+      28
+     ],
+     [
+      2,
+      17
+     ]
+    ]
+   },
+   "expected": {
+    "health": 67
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      15,
+      18
+     ],
+     [
+      31,
+      1
+     ],
+     [
+      16,
+      26
+     ]
+    ]
+   },
+   "expected": {
+    "health": 81
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      8,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "health": 80
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      21,
+      28
+     ],
+     [
+      4,
+      23
+     ],
+     [
+      28,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 64
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      31,
+      17
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      28
+     ],
+     [
+      22,
+      23
+     ],
+     [
+      2,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 61
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      23,
+      9
+     ],
+     [
+      1,
+      29
+     ]
+    ]
+   },
+   "expected": {
+    "health": 51
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      31,
+      13
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      27,
+      15
+     ]
+    ]
+   },
+   "expected": {
+    "health": 79
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      15,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 71
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      31,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      21,
+      5
+     ],
+     [
+      25,
+      2
+     ],
+     [
+      31,
+      28
+     ],
+     [
+      28,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      8,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 40
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      13
+     ],
+     [
+      5,
+      8
+     ],
+     [
+      3,
+      23
+     ],
+     [
+      22,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 49
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      6,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 27
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      15,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 83
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      15,
+      9
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      33,
+      9
+     ],
+     [
+      29,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 80
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      23,
+      20
+     ],
+     [
+      17,
+      11
+     ],
+     [
+      25,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      20
+     ],
+     [
+      22,
+      16
+     ],
+     [
+      25,
+      20
+     ],
+     [
+      11,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 80
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      10,
+      17
+     ],
+     [
+      12,
+      12
+     ],
+     [
+      20,
+      13
+     ],
+     [
+      33,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      0,
+      13
+     ],
+     [
+      32,
+      19
+     ],
+     [
+      4,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 42
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      23,
+      6
+     ],
+     [
+      31,
+      22
+     ],
+     [
+      29,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      2,
+      21
+     ],
+     [
+      1,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 6
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      28,
+      16
+     ],
+     [
+      17,
+      10
+     ],
+     [
+      0,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 66
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      31,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      26,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      33,
+      20
+     ],
+     [
+      17,
+      22
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      14,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 70
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      18,
+      24
+     ],
+     [
+      21,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 87
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      19,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      24,
+      17
+     ],
+     [
+      27,
+      20
+     ],
+     [
+      14,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      8,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 33
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      12,
+      11
+     ],
+     [
+      31,
+      25
+     ],
+     [
+      13,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 84
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      1,
+      18
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      16,
+      17
+     ],
+     [
+      12,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 74
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      32,
+      13
+     ],
+     [
+      9,
+      28
+     ],
+     [
+      24,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 73
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      6,
+      1
+     ],
+     [
+      22,
+      15
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      0,
+      17
+     ]
+    ]
+   },
+   "expected": {
+    "health": 52
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      1,
+      25
+     ],
+     [
+      26,
+      28
+     ],
+     [
+      20,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 65
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      30,
+      26
+     ],
+     [
+      26,
+      10
+     ],
+     [
+      21,
+      28
+     ],
+     [
+      9,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 93
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      32,
+      17
+     ],
+     [
+      15,
+      11
+     ],
+     [
+      21,
+      1
+     ],
+     [
+      18,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      13,
+      28
+     ],
+     [
+      5,
+      20
+     ],
+     [
+      29,
+      13
+     ],
+     [
+      13,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 67
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      18,
+      24
+     ],
+     [
+      18,
+      14
+     ],
+     [
+      17,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 91
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      19,
+      26
+     ]
+    ]
+   },
+   "expected": {
+    "health": 73
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      28,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      1,
+      4
+     ],
+     [
+      11,
+      9
+     ],
+     [
+      20,
+      23
+     ]
+    ]
+   },
+   "expected": {
+    "health": 70
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      28,
+      24
+     ],
+     [
+      2,
+      26
+     ],
+     [
+      23,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 69
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      9,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 40
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      19,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 79
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      0,
+      17
+     ]
+    ]
+   },
+   "expected": {
+    "health": 0
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      9,
+      13
+     ],
+     [
+      12,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 84
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      1,
+      23
+     ]
+    ]
+   },
+   "expected": {
+    "health": 4
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      7,
+      27
+     ],
+     [
+      31,
+      24
+     ],
+     [
+      30,
+      12
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 81
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      8,
+      24
+     ],
+     [
+      32,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 66
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      31,
+      15
+     ],
+     [
+      32,
+      27
+     ],
+     [
+      4,
+      26
+     ],
+     [
+      14,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 66
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      26,
+      3
+     ],
+     [
+      0,
+      23
+     ],
+     [
+      28,
+      5
+     ],
+     [
+      18,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "health": 75
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      28,
+      24
+     ],
+     [
+      9,
+      23
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 34
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      26,
+      4
+     ],
+     [
+      28,
+      24
+     ],
+     [
+      14,
+      12
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      24,
+      2
+     ],
+     [
+      13,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      19,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      20,
+      23
+     ],
+     [
+      22,
+      18
+     ],
+     [
+      18,
+      17
+     ]
+    ]
+   },
+   "expected": {
+    "health": 95
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      11,
+      20
+     ],
+     [
+      16,
+      15
+     ],
+     [
+      18,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 83
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 39
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      30,
+      5
+     ],
+     [
+      23,
+      19
+     ],
+     [
+      29,
+      10
+     ],
+     [
+      6,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 80
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      22,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      23,
+      29
+     ],
+     [
+      11,
+      20
+     ],
+     [
+      2,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 47
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      15,
+      22
+     ],
+     [
+      16,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 84
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      13,
+      19
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      25,
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      2,
+      19
+     ],
+     [
+      33,
+      22
+     ],
+     [
+      30,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 70
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      32,
+      24
+     ],
+     [
+      20,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 91
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      7,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 38
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      18
+     ],
+     [
+      9,
+      27
+     ],
+     [
+      0,
+      7
+     ],
+     [
+      33,
+      26
+     ]
+    ]
+   },
+   "expected": {
+    "health": 38
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      4,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 28
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      4
+     ],
+     [
+      27,
+      24
+     ],
+     [
+      19,
+      12
+     ],
+     [
+      33,
+      29
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      31,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      5,
+      1
+     ],
+     [
+      28,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      5,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 55
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      18,
+      12
+     ],
+     [
+      31,
+      16
+     ],
+     [
+      15,
+      3
+     ],
+     [
+      13,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      29,
+      28
+     ],
+     [
+      32,
+      5
+     ],
+     [
+      16,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      11,
+      11
+     ],
+     [
+      0,
+      21
+     ],
+     [
+      4,
+      19
+     ],
+     [
+      5,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 41
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      13,
+      23
+     ]
+    ]
+   },
+   "expected": {
+    "health": 56
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      18,
+      4
+     ],
+     [
+      17,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 85
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      8,
+      21
+     ],
+     [
+      32,
+      21
+     ],
+     [
+      19,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 79
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      18
+     ],
+     [
+      23,
+      19
+     ],
+     [
+      18,
+      21
+     ],
+     [
+      8,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "health": 75
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      25,
+      24
+     ],
+     [
+      30,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      8,
+      5
+     ],
+     [
+      33,
+      22
+     ],
+     [
+      3,
+      9
+     ],
+     [
+      19,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 83
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      16,
+      11
+     ],
+     [
+      8,
+      16
+     ],
+     [
+      27,
+      29
+     ],
+     [
+      33,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 85
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      10,
+      25
+     ],
+     [
+      33,
+      18
+     ],
+     [
+      16,
+      14
+     ],
+     [
+      29,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 85
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      17,
+      28
+     ],
+     [
+      29,
+      13
+     ],
+     [
+      8,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 66
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      12,
+      3
+     ],
+     [
+      1,
+      28
+     ],
+     [
+      15,
+      12
+     ],
+     [
+      33,
+      17
+     ]
+    ]
+   },
+   "expected": {
+    "health": 75
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      29,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      29
+     ],
+     [
+      29,
+      27
+     ],
+     [
+      3,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 48
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      26,
+      12
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      18,
+      27
+     ],
+     [
+      3,
+      24
+     ],
+     [
+      0,
+      19
+     ],
+     [
+      3,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 22
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      31,
+      0
+     ],
+     [
+      28,
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      12,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 57
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      24,
+      3
+     ],
+     [
+      23,
+      7
+     ],
+     [
+      27,
+      3
+     ],
+     [
+      14,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 92
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      10,
+      12
+     ],
+     [
+      8,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 77
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      10,
+      24
+     ],
+     [
+      33,
+      5
+     ],
+     [
+      27,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 80
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      33,
+      26
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      25,
+      3
+     ],
+     [
+      18,
+      2
+     ],
+     [
+      17,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      24,
+      15
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      31,
+      15
+     ],
+     [
+      32,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      32,
+      23
+     ],
+     [
+      22,
+      26
+     ]
+    ]
+   },
+   "expected": {
+    "health": 92
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      18,
+      15
+     ],
+     [
+      10,
+      14
+     ],
+     [
+      27,
+      16
+     ],
+     [
+      6,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 74
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      10,
+      20
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      16,
+      25
+     ],
+     [
+      15,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 68
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      21,
+      15
+     ],
+     [
+      31,
+      15
+     ],
+     [
+      15,
+      0
+     ],
+     [
+      9,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 86
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      25,
+      13
+     ],
+     [
+      2,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 64
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      19,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      9,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      13,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      11,
+      22
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      20,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 83
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      12
+     ]
+    ]
+   },
+   "expected": {
+    "health": 25
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      5,
+      13
+     ],
+     [
+      14,
+      27
+     ],
+     [
+      2,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 63
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      30,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      8,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      2,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      17,
+      12
+     ],
+     [
+      15,
+      28
+     ]
+    ]
+   },
+   "expected": {
+    "health": 76
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      15
+     ]
+    ]
+   },
+   "expected": {
+    "health": 26
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      33,
+      8
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      30,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      14,
+      24
+     ],
+     [
+      20,
+      0
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      6,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "health": 69
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      20,
+      10
+     ],
+     [
+      7,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 64
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      27,
+      6
+     ],
+     [
+      29,
+      21
+     ],
+     [
+      3,
+      28
+     ],
+     [
+      11,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 77
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      19,
+      3
+     ],
+     [
+      16,
+      18
+     ],
+     [
+      26,
+      28
+     ],
+     [
+      29,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      28,
+      15
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      13,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      14,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 56
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      17
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      0,
+      2
+     ],
+     [
+      23,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 42
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      13
+     ],
+     [
+      25,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 65
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      25,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      25,
+      15
+     ],
+     [
+      13,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 80
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      20,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      7,
+      1
+     ],
+     [
+      11,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      20,
+      17
+     ],
+     [
+      14,
+      14
+     ],
+     [
+      23,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      28,
+      13
+     ],
+     [
+      30,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      15,
+      8
+     ],
+     [
+      29,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      13,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 81
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      15,
+      8
+     ],
+     [
+      24,
+      15
+     ],
+     [
+      31,
+      4
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      19,
+      27
+     ],
+     [
+      1,
+      18
+     ],
+     [
+      32,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "health": 58
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      20,
+      2
+     ],
+     [
+      19,
+      13
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      6,
+      15
+     ],
+     [
+      1,
+      26
+     ],
+     [
+      8,
+      26
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 18
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      21
+     ],
+     [
+      19,
+      1
+     ],
+     [
+      11,
+      24
+     ],
+     [
+      15,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 66
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      24
+     ],
+     [
+      17,
+      13
+     ],
+     [
+      32,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 70
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      10,
+      29
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      13,
+      17
+     ],
+     [
+      24,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 69
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      18,
+      24
+     ],
+     [
+      27,
+      7
+     ],
+     [
+      11,
+      11
+     ],
+     [
+      15,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      2,
+      3
+     ],
+     [
+      25,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      26,
+      22
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      24,
+      15
+     ],
+     [
+      32,
+      20
+     ],
+     [
+      16,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      28,
+      19
+     ],
+     [
+      32,
+      8
+     ],
+     [
+      11,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 81
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      10,
+      18
+     ],
+     [
+      30,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 77
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      12,
+      15
+     ],
+     [
+      6,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      22,
+      28
+     ],
+     [
+      24,
+      25
+     ],
+     [
+      18,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "health": 91
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      30,
+      20
+     ],
+     [
+      20,
+      15
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      24,
+      29
+     ],
+     [
+      30,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 91
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      18,
+      22
+     ],
+     [
+      1,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 42
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      9,
+      26
+     ],
+     [
+      0,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 17
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      33,
+      13
+     ],
+     [
+      32,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      6,
+      10
+     ],
+     [
+      13,
+      14
+     ],
+     [
+      16,
+      1
+     ],
+     [
+      16,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 82
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      2,
+      20
+     ],
+     [
+      20,
+      27
+     ],
+     [
+      3,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "health": 38
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      23
+     ]
+    ]
+   },
+   "expected": {
+    "health": 13
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      27,
+      1
+     ],
+     [
+      4,
+      18
+     ],
+     [
+      17,
+      4
+     ],
+     [
+      15,
+      5
+     ]
+    ]
+   },
+   "expected": {
+    "health": 80
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      4,
+      25
+     ],
+     [
+      8,
+      7
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      33,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 79
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      29,
+      29
+     ],
+     [
+      17,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      27,
+      26
+     ],
+     [
+      20,
+      10
+     ],
+     [
+      19,
+      6
+     ],
+     [
+      6,
+      11
+     ]
+    ]
+   },
+   "expected": {
+    "health": 88
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      6,
+      18
+     ],
+     [
+      11,
+      3
+     ],
+     [
+      32,
+      26
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "health": 83
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      6,
+      6
+     ],
+     [
+      11,
+      23
+     ],
+     [
+      17,
+      19
+     ],
+     [
+      1,
+      7
+     ]
+    ]
+   },
+   "expected": {
+    "health": 62
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": []
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      25,
+      29
+     ]
+    ]
+   },
+   "expected": {
+    "health": 86
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      27,
+      24
+     ],
+     [
+      0,
+      18
+     ],
+     [
+      26,
+      8
+     ],
+     [
+      9,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 75
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      2,
+      28
+     ],
+     [
+      20,
+      2
+     ],
+     [
+      8,
+      15
+     ]
+    ]
+   },
+   "expected": {
+    "health": 53
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      0,
+      9
+     ],
+     [
+      19,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "health": 50
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      18,
+      28
+     ],
+     [
+      17,
+      14
+     ],
+     [
+      23,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 88
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      10,
+      14
+     ],
+     [
+      13,
+      19
+     ],
+     [
+      2,
+      27
+     ],
+     [
+      20,
+      23
+     ]
+    ]
+   },
+   "expected": {
+    "health": 58
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      16,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      12,
+      5
+     ],
+     [
+      3,
+      6
+     ],
+     [
+      11,
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "health": 83
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      18,
+      24
+     ],
+     [
+      31,
+      12
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      27,
+      21
+     ]
+    ]
+   },
+   "expected": {
+    "health": 82
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      28,
+      25
+     ],
+     [
+      9,
+      23
+     ],
+     [
+      23,
+      21
+     ],
+     [
+      29,
+      27
+     ]
+    ]
+   },
+   "expected": {
+    "health": 84
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      27,
+      20
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      7,
+      12
+     ],
+     [
+      18,
+      16
+     ],
+     [
+      8,
+      9
+     ]
+    ]
+   },
+   "expected": {
+    "health": 82
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      15,
+      14
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      25,
+      6
+     ],
+     [
+      17,
+      28
+     ]
+    ]
+   },
+   "expected": {
+    "health": 80
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      4,
+      29
+     ]
+    ]
+   },
+   "expected": {
+    "health": 13
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      27,
+      25
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      12,
+      25
+     ]
+    ]
+   },
+   "expected": {
+    "health": 82
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      20,
+      6
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      10,
+      16
+     ]
+    ]
+   },
+   "expected": {
+    "health": 81
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": []
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      30,
+      12
+     ]
+    ]
+   },
+   "expected": {
+    "health": 100
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      19,
+      26
+     ],
+     [
+      20,
+      8
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 69
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      6,
+      29
+     ],
+     [
+      7,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "health": 60
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      21,
+      22
+     ],
+     [
+      18,
+      27
+     ],
+     [
+      22,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 84
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      9,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      27,
+      29
+     ],
+     [
+      14,
+      19
+     ]
+    ]
+   },
+   "expected": {
+    "health": 83
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      3,
+      18
+     ]
+    ]
+   },
+   "expected": {
+    "health": 16
+   }
+  },
+  {
+   "input": {
+    "problems": 1,
+    "parts": [
+     [
+      15,
+      26
+     ],
+     [
+      10,
+      16
+     ],
+     [
+      29,
+      11
+     ],
+     [
+      24,
+      24
+     ]
+    ]
+   },
+   "expected": {
+    "health": 79
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      17,
+      29
+     ],
+     [
+      12,
+      8
+     ]
+    ]
+   },
+   "expected": {
+    "health": 79
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      8,
+      13
+     ],
+     [
+      19,
+      0
+     ],
+     [
+      26,
+      6
+     ]
+    ]
+   },
+   "expected": {
+    "health": 87
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      24,
+      21
+     ],
+     [
+      32,
+      10
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  },
+  {
+   "input": {
+    "problems": 3,
+    "parts": [
+     [
+      12,
+      13
+     ],
+     [
+      31,
+      18
+     ],
+     [
+      3,
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "health": 71
+   }
+  },
+  {
+   "input": {
+    "problems": 0,
+    "parts": [
+     [
+      10,
+      12
+     ],
+     [
+      20,
+      26
+     ],
+     [
+      26,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "health": 86
+   }
+  },
+  {
+   "input": {
+    "problems": 2,
+    "parts": [
+     [
+      19,
+      0
+     ],
+     [
+      19,
+      0
+     ],
+     [
+      23,
+      13
+     ]
+    ]
+   },
+   "expected": {
+    "health": 89
+   }
+  }
+ ],
+ "spec_sha256": "a1588e8396b8367db45f8f122f9cfac548d3eaf7759b307bf88014b72ee93665"
+}

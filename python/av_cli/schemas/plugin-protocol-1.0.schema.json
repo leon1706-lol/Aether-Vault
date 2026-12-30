@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/plugin-protocol-1.0.schema.json",
+  "title": "AV plugin process protocol 1: one line of standard input or output",
+  "oneOf": [
+    {
+      "title": "request",
+      "type": "object",
+      "required": ["id", "method"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "integer"},
+        "method": {"enum": ["hello", "connect", "detect", "inspect", "revisions", "files", "runs", "open", "close"]},
+        "params": {"type": "object"}
+      }
+    },
+    {
+      "title": "result",
+      "type": "object",
+      "required": ["id", "result"],
+      "additionalProperties": false,
+      "properties": {"id": {"type": "integer"}, "result": {"type": ["object", "null"]}}
+    },
+    {
+      "title": "item of a stream",
+      "type": "object",
+      "required": ["id", "item"],
+      "additionalProperties": false,
+      "properties": {"id": {"type": "integer"}, "item": {"type": "object"}}
+    },
+    {
+      "title": "end of a stream",
+      "type": "object",
+      "required": ["id", "done"],
+      "additionalProperties": false,
+      "properties": {"id": {"type": "integer"}, "done": {"const": true}}
+    },
+    {
+      "title": "failure",
+      "type": "object",
+      "required": ["id", "error"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": ["integer", "null"]},
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "next_step"],
+          "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "next_step": {"type": "string"}}
+        }
+      }
+    },
+    {
+      "title": "log record, at any time",
+      "type": "object",
+      "required": ["event", "record"],
+      "additionalProperties": false,
+      "properties": {"event": {"const": "log"}, "record": {"type": "object"}}
+    }
+  ]
+}

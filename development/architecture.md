@@ -450,6 +450,21 @@ Auth surfaces through `TokenGate` (one-time `?av_token=` handoff, described in A
 
 **Note:** the WEBUI commit graph draws one edge per parent (see the Merge Contract's resolved note). The Runs tab has an expandable detail view: parent-lineage chain, linked commits with messages and a metrics table, and a semantic summary composed client-side from the last two linked commits' trees (`webui/src/lib/runDetail.ts` — deliberately no new server endpoint). The `av graph` OBSIDIAN export still walks `parent_hash` only, so merge diamonds render linear in generated vaults — tracked limitation, low priority because Obsidian's own graph view is the primary consumption surface there.
 
+## Migration Contract (v1.16.0)
+
+`av_integrations/migration` runs discover → inspect → plan → approve → transfer → verify → finalise → report. State lives in
+`.av/migrations/<id>/`; commits go through `core.import_history` (the one commit writer) onto hidden refs, and finalising
+moves them in one journalled step. A source is only read. Nothing is complete before it was verified, a failed or
+unchecked item forbids it (`rules/`, with Lean specs), and foreign ids are metadata, never AV hashes. File formats are the
+`migration-*-1.0` schemas, additive within 1.x. Exit codes 30 and 31.
+
+## Plugin and Store Contract (v1.16.0)
+
+A plugin is a wheel with a `plugin.json` (`plugin-1.0`). `av_plugin_sdk.Source`/`Destination` is contract version 1;
+foreign source plugins speak `plugin-protocol-1.0` over JSON lines from their own process. `av plugin` installs only
+what the signed index lists (ed25519, `serial`, `expires`), checks hashes and permissions, and never lets a plugin bring
+AV's own package names. `av_driver` does not import `av_integrations`.
+
 ## Plugin Contract
 
 Optional framework callbacks — Lightning, Transformers, MLflow, vanilla PyTorch — auto-stage and auto-commit checkpoints during training. Heavyweight frameworks import lazily inside their plugin modules, so installing `aether-vault` never pays for torch unless a callback actually runs.
@@ -1587,6 +1602,8 @@ its bound role's permissions to its members, end to end.
 
 ## AV Driver Contract (v1.15.0)
 
+- Two cores, one behaviour (v1.16.0): `av_driver._core` and Python give the same answers and errors, and
+  `core/nativecore.py` is the only place that chooses. A compiled callback never lets an exception escape.
 - `av_driver` imports only `av_sdk.storage` from the rest of av (an AST test enforces it). There is one commit writer: overlays
   and write-back go through `core.commit_tree_changes`, which holds `RepoLock` and uses an in-memory index.
 - One runtime process per user, started only through `ensure_runtime()`, which checks installed, enabled and switched on. It

@@ -6,11 +6,15 @@
 pip install aether-vault          # AV Lite + AV Main
 pip install "aether-vault[all]"   # plus every integration
 pip install aether-vault-lite     # AV Lite only: local, no server, no account
+pip install "aether-vault-lite[migration]"   # AV Lite with every migration source (`av migrate`)
 ```
 
 This package adds AV Main (registry server, research tools, runs, policies, enterprise administration) on top of
 [`aether-vault-lite`](https://pypi.org/project/aether-vault-lite/), which carries the `av` command, the storage engine
 and the Python SDK. Both use the same repository format: a repository made with AV Lite opens in AV Main unchanged. **AV Driver**, a core feature, installs with it and opens any version as an ordinary folder that downloads only what a program reads; it stays off until you enable it.
+
+`av migrate .` brings an existing Git, Git LFS, DVC or MLflow project over with its history; AV Main adds organisation-wide
+migration and legal hold.
 
 ## Upgrading from 1.13 or older
 

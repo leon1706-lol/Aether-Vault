@@ -1,0 +1,57 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 5,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-mlflow-exp-one": [
+   {
+    "files": [
+     [
+      "runs/*/artifacts/notes/a.txt",
+      "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+     ],
+     [
+      "runs/*/metrics.jsonl",
+      "*"
+     ],
+     [
+      "runs/*/metrics.jsonl",
+      "*"
+     ],
+     [
+      "runs/*/run.json",
+      "*"
+     ],
+     [
+      "runs/*/run.json",
+      "*"
+     ]
+    ],
+    "message": "Run child of exp one"
+   },
+   {
+    "files": [
+     [
+      "runs/*/artifacts/notes/a.txt",
+      "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+     ],
+     [
+      "runs/*/metrics.jsonl",
+      "*"
+     ],
+     [
+      "runs/*/run.json",
+      "*"
+     ]
+    ],
+    "message": "Run parent of exp one"
+   }
+  ]
+ },
+ "state": "finalised"
+}

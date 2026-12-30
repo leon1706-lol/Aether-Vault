@@ -2,6 +2,8 @@
 import hashlib
 import json
 import os
+import struct
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -382,7 +384,7 @@ def test_an_export_takes_the_checksum_lists_along():
 
 
 @pytest.mark.parametrize("environment,repository,expected", [
-    (None, None, False), (None, "on", True), (None, "off", False), ("on", "off", True), ("off", "on", False)])
+    (None, None, True), (None, "on", True), (None, "off", False), ("on", "off", True), ("off", "on", False)])
 def test_the_environment_wins_over_the_repository_setting(monkeypatch, environment, repository, expected):
     from av_cli import blocklist
 
@@ -402,3 +404,91 @@ def test_layer_lists_are_skipped_for_a_header_nobody_could_read(tmp_path, monkey
     for content in ((2048).to_bytes(8, "little"), (4).to_bytes(8, "little") + b"nope"):
         path.write_bytes(content)
         assert core._start_layer_blocklists(tmp_path, path) == {}
+
+
+def _blocks(data: bytes) -> list[str]:
+    return [hashlib.sha256(data[i:i + (1 << 20)]).hexdigest() for i in range(0, len(data), 1 << 20)]
+
+
+@pytest.mark.parametrize("size", [1, (1 << 20) - 1, 1 << 20, (1 << 20) + 1, 40 << 20])
+def test_the_copy_lists_the_blocks_of_what_it_copied(tmp_path, size):
+    aether_core = pytest.importorskip("aether_core")
+    data = os.urandom(size)
+    (tmp_path / "from").write_bytes(data)
+    whole, listed = aether_core.hash_and_copy_blocks(str(tmp_path / "from"), str(tmp_path / "to"))
+    assert whole == hashlib.sha256(data).hexdigest() and listed == _blocks(data)
+    assert (tmp_path / "to").read_bytes() == data
+    assert aether_core.hash_and_copy(str(tmp_path / "from"), str(tmp_path / "again")) == whole
+    with pytest.raises(RuntimeError):
+        aether_core.hash_and_copy_blocks(str(tmp_path / "missing"), str(tmp_path / "to"))
+
+
+@pytest.mark.parametrize("cap", [1 << 20, 64 << 20])  # a layer streamed to disk, and one gathered in memory
+def test_staging_lists_each_large_layer_from_its_own_reads(tmp_path, cap):
+    aether_core = pytest.importorskip("aether_core")
+    sizes = [3, (17 << 20) + 5, 2 << 20, (33 << 20)]
+    offsets = [sum(sizes[:i]) for i in range(len(sizes) + 1)]
+    header = json.dumps({f"t{i}": {"dtype": "U8", "shape": [n], "data_offsets": [offsets[i], offsets[i + 1]]}
+                         for i, n in enumerate(sizes)}).encode()
+    body = os.urandom(offsets[-1])
+    data = struct.pack("<Q", len(header)) + header + body
+    path = tmp_path / "m.safetensors"
+    path.write_bytes(data)
+    over = 16 << 20
+    staged = aether_core.stage_safetensors(str(path), str(tmp_path / "objects"), cap, over)
+    assert staged["whole_hash"] == hashlib.sha256(data).hexdigest()
+    listed = 0
+    for part in staged["parts"]:
+        region = data[part["offset"]:part["offset"] + part["size"]]
+        assert part["hash"] == hashlib.sha256(region).hexdigest()
+        if part["size"] > over:
+            assert part["blocks"] == _blocks(region)
+            listed += 1
+        else:
+            assert "blocks" not in part
+    assert listed == 2
+    assert all("blocks" not in part for part in aether_core.stage_safetensors(str(path), str(tmp_path / "other"), cap)["parts"])
+
+
+def test_lists_beside_a_split_are_started_only_for_a_readable_header_and_large_tensors(big_repo, monkeypatch):
+    def write(header: bytes, body: bytes = b"") -> Path:
+        path = big_repo / "m.safetensors"
+        path.write_bytes(len(header).to_bytes(8, "little") + header + body)
+        return path
+
+    body = os.urandom(3 * MIB + 10)
+    good = json.dumps({"__metadata__": {}, "big": {"data_offsets": [0, 3 * MIB]}, "small": {"data_offsets": [3 * MIB, 3 * MIB + 10]}})
+    path = write(good.encode(), body)
+    started = core._start_layer_blocklists(big_repo, path)
+    assert [size for _at, size in started] == [3 * MIB] and len(started[(8 + len(good), 3 * MIB)].result()) == 3
+    assert core._start_layer_blocklists(big_repo, write(b"not json", body)) == {}
+    monkeypatch.setattr(blocklist, "MAX_HEADER", 4)
+    assert core._start_layer_blocklists(big_repo, path) == {}
+    monkeypatch.setenv("AV_BLOCKLISTS", "off")
+    assert core._start_layer_blocklists(big_repo, path) == {}
+    assert core._start_blocklist(big_repo, path, path.stat().st_size) is None
+
+
+def test_a_layer_split_without_the_fused_pass_still_gets_lists(big_repo, monkeypatch):
+    header = json.dumps({"w": {"dtype": "U8", "shape": [3 * MIB], "data_offsets": [0, 3 * MIB]}}).encode()
+    (big_repo / "m.safetensors").write_bytes(len(header).to_bytes(8, "little") + header + os.urandom(3 * MIB))
+    monkeypatch.setattr(core, "_fused_staging_enabled", lambda: False)
+    assert CliRunner().invoke(cli, ["add", "m.safetensors"]).exit_code == 0
+    entry = _entry(big_repo, "m.safetensors")
+    assert [bool(layer.get("blocks")) for layer in entry["layers"]] == [False, True]  # the header part is small
+
+
+def test_a_hash_known_from_a_split_that_found_no_parts_is_kept(tmp_path, monkeypatch):
+    target = tmp_path / "empty.safetensors"
+    data = struct.pack("<Q", 2) + b"{}"
+    target.write_bytes(data)
+
+    class Splitter:
+        def stage_safetensors(self, *args):
+            return {"whole_hash": _sha(data), "parts": []}
+
+    monkeypatch.setattr(core, "_get_aether_core", lambda: Splitter())
+    monkeypatch.setattr(core, "_fused_staging_enabled", lambda: True)
+    (tmp_path / ".av" / "objects").mkdir(parents=True)
+    staged = core._compute_stage_result(tmp_path, 1, target, target.name, "artifact", None)
+    assert staged["hash"] == _sha(data) and not staged["layers"] and not staged["chunks"]

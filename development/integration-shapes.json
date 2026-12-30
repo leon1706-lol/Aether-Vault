@@ -1,0 +1,27 @@
+{
+  "note": "Public answers the adapters read. scripts/integrations_drift.py checks weekly that these fields are still there.",
+  "servers": [
+    {"name": "lakeFS", "version": "1.89.1",
+     "image": "treeverse/lakefs@sha256:82234eb0d69a7830bad132ef8b0d0d0f016e2fa11d82a23447530474ffac9ef8"},
+    {"name": "Label Studio", "version": "1.23.0",
+     "image": "heartexlabs/label-studio@sha256:afcc516a22775a39d0d66f4c2ddc95d01be3e3d3862b21fcf4f9de34b4ad4e12"}
+  ],
+  "interfaces": [
+    {"name": "Hugging Face model", "url": "https://huggingface.co/api/models/openai-community/gpt2",
+     "keys": ["id", "private", "gated", "cardData"]},
+    {"name": "Hugging Face refs", "url": "https://huggingface.co/api/models/openai-community/gpt2/refs",
+     "keys": ["branches.0.name", "tags"]},
+    {"name": "Hugging Face commits", "url": "https://huggingface.co/api/models/openai-community/gpt2/commits/main",
+     "keys": ["0.id", "0.date", "0.title", "0.authors"]},
+    {"name": "Hugging Face tree", "url": "https://huggingface.co/api/models/openai-community/gpt2/tree/main",
+     "keys": ["0.type", "0.path"]},
+    {"name": "GitHub releases", "url": "https://api.github.com/repos/cli/cli/releases?per_page=1",
+     "keys": ["0.tag_name", "0.published_at", "0.assets.0.id", "0.assets.0.digest", "0.author.login"]},
+    {"name": "Zenodo record", "url": "https://zenodo.org/api/records/1215979",
+     "keys": ["id", "links.versions", "metadata.title", "metadata.publication_date", "files.0.key", "files.0.size",
+              "files.0.checksum", "files.0.links.self"]},
+    {"name": "OpenML dataset", "url": "https://www.openml.org/api/v1/json/data/61",
+     "keys": ["data_set_description.url", "data_set_description.name", "data_set_description.format",
+              "data_set_description.md5_checksum", "data_set_description.upload_date"]}
+  ]
+}

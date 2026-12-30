@@ -39,7 +39,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run the release gate
         env:
@@ -166,6 +166,7 @@ jobs:
       - name: Build sdist and wheel
         run: |
           python -m pip install --require-hashes -r requirements/ci/tools-build.txt
+          python -m build packaging/aether-vault-plugin-sdk --outdir dist-meta
           python -m build packaging/aether-vault --outdir dist-meta
           python -m build --sdist packaging/aether-vault-driver --outdir dist-meta  # its wheels come from build-wheels
 
@@ -220,7 +221,7 @@ jobs:
         run: |
           python -m venv "$GITHUB_WORKSPACE/clean"
           WHEEL=$(ls ./dist/aether_vault_lite-*-cp312-*.whl | head -1)
-          "$GITHUB_WORKSPACE/clean/bin/python" -m pip install "$WHEEL"
+          "$GITHUB_WORKSPACE/clean/bin/python" -m pip install --find-links ./dist "$WHEEL"
           if "$GITHUB_WORKSPACE/clean/bin/python" -c "import fastapi" 2>/dev/null; then
             echo "AV Lite pulled in a server dependency" >&2; exit 1
           fi
@@ -259,7 +260,7 @@ jobs:
         run: |
           python -m venv "$env:GITHUB_WORKSPACE\clean"
           $wheel = (Get-Item ./dist/aether_vault_lite-*-cp312-*.whl)[0].FullName
-          & "$env:GITHUB_WORKSPACE\clean\Scripts\python.exe" -m pip install $wheel
+          & "$env:GITHUB_WORKSPACE\clean\Scripts\python.exe" -m pip install --find-links ./dist $wheel
 
       - name: Offline sanity roundtrip (Windows)
         if: runner.os == 'Windows'
@@ -330,6 +331,17 @@ jobs:
         with:
           name: meta-dist
           path: dist
+
+      # AV Lite requires aether-vault-plugin-sdk, so the SDK goes first. Its version changes rarely: skip-existing.
+      - name: Separate the plugin SDK files
+        run: |
+          mkdir dist-sdk
+          mv dist/aether_vault_plugin_sdk-* dist-sdk/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist-sdk/
+          skip-existing: true
 
       # AV Main requires aether-vault-driver, so the Driver must be on PyPI before Main is. It has its own version and may
       # already be there from an earlier release, hence skip-existing for this first upload only.
@@ -638,7 +650,7 @@ jobs:
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}
             BUILD_DATE=${{ steps.meta.outputs.build_date }}
-          cache-from: type=gha,scope=release-engine
+          cache-from: type=registry,ref=ghcr.io/leon1706-lol/aether-vault-engine:buildcache-release
 
       - name: Trivy (fail on HIGH/CRITICAL before this release image is ever pushed)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -667,8 +679,8 @@ jobs:
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}
             BUILD_DATE=${{ steps.meta.outputs.build_date }}
-          cache-from: type=gha,scope=release-engine
-          cache-to: type=gha,mode=max,scope=release-engine
+          cache-from: type=registry,ref=ghcr.io/leon1706-lol/aether-vault-engine:buildcache-release
+          cache-to: type=registry,ref=ghcr.io/leon1706-lol/aether-vault-engine:buildcache-release,mode=max,image-manifest=true,oci-mediatypes=true
           # SBOM + build provenance as in-toto attestations, verifiable via
           # `gh attestation verify` or `cosign`; see SECURITY.md.
           sbom: true
@@ -706,7 +718,7 @@ jobs:
       - name: Install Aether-Vault (for the av CLI used by release_smoke.sh, called by rollback_drill.sh)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:

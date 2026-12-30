@@ -1,0 +1,51 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 6,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/tags/My-pets": [
+   {
+    "files": [
+     [
+      "projects/1/files/1/ab-one.png",
+      "a4c40c5653481b28dabc692442e2c47bacb53343520560b2631626ad85cedc52"
+     ],
+     [
+      "projects/1/files/pics/two.png",
+      "a4c40c5653481b28dabc692442e2c47bacb53343520560b2631626ad85cedc52"
+     ],
+     [
+      "projects/1/project.json",
+      "c41f8c3e91dae9afddf91b6c1dba0c147a340b57f69b0719bc40838fb801d4b5"
+     ],
+     [
+      "projects/1/tasks.json",
+      "c41f8c3e91dae9afddf91b6c1dba0c147a340b57f69b0719bc40838fb801d4b5"
+     ]
+    ],
+    "message": "Label Studio project My pets!"
+   }
+  ],
+  "refs/tags/project": [
+   {
+    "files": [
+     [
+      "projects/2/project.json",
+      "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+     ],
+     [
+      "projects/2/tasks.json",
+      "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+     ]
+    ],
+    "message": "Label Studio project !!"
+   }
+  ]
+ },
+ "state": "finalised"
+}

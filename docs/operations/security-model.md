@@ -28,3 +28,10 @@ The full list of threats is in `development/threat-model.md` in the repository.
 
 The Driver serves only verified bytes, over an authenticated loopback channel, with rights per repository. Its agent rules do not
 stop a program of the same operating system user. See [Driver security](../driver/security.md).
+
+## Migration and plugins (v1.16.0)
+
+A source is untrusted data: paths, sizes, counts and nesting are limited, nothing from it is executed or unpickled, and files are
+searched for passwords and keys before they are committed. Plugins from others run in their own process with an empty
+environment and only the connections they declared; that limits mistakes and leaks but is not a full sandbox against hostile code
+running as the same user. See [plugin security](../integrations/plugin-security.md) and [privacy](../integrations/privacy.md).

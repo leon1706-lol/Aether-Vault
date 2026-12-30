@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leon1706-lol/Aether-Vault/python/av_cli/schemas/plugin-1.0.schema.json",
+  "title": "AV plugin manifest (plugin.json), version 1",
+  "type": "object",
+  "required": ["manifest_version", "id", "name", "version", "sdk", "kind", "entry", "license", "publisher"],
+  "properties": {
+    "manifest_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z0-9-]{2,64}$"},
+    "name": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "pattern": "^\\d+(\\.\\d+){0,2}"},
+    "sdk": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["source", "destination", "storage", "framework", "workflow"]},
+    "entry": {"type": "string", "minLength": 1, "description": "A Python module, or an executable inside the package."},
+    "capabilities": {"type": "array", "items": {"type": "string"}},
+    "level": {"enum": [1, 2, 3, 4], "description": "1 file, 2 artifact, 3 history, 4 workflow."},
+    "requires": {
+      "type": "object",
+      "properties": {
+        "av": {"type": "string"},
+        "python": {"type": "string"},
+        "platforms": {"type": "array", "items": {"type": "string"}},
+        "driver": {"type": "string"}
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "network": {"type": "array", "items": {"type": "string"}},
+        "connections": {"type": "array", "items": {"type": "string"}},
+        "read_paths": {"type": "array", "items": {"type": "string"}},
+        "write_paths": {"type": "array", "items": {"type": "string"}},
+        "subprocess": {"type": "boolean"}
+      }
+    },
+    "source_versions": {"type": "string"},
+    "license": {"type": "string", "minLength": 1},
+    "homepage": {"type": "string"},
+    "publisher": {"type": "string", "minLength": 1},
+    "tested_with": {"type": "array", "items": {"enum": ["live", "local-server", "emulator", "recorded"]}},
+    "checked_against": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["url", "date"],
+        "properties": {"url": {"type": "string"}, "date": {"type": "string", "format": "date"}}
+      }
+    }
+  }
+}

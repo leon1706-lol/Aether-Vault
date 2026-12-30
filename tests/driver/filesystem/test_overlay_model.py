@@ -13,6 +13,8 @@ from av_driver.fs.overlay import Overlay
 from av_driver.fs.tree import ROOT
 from tests.driver.filesystem.test_overlay import env, names_of, read_all  # noqa: F401  (fixture)
 
+pytestmark = pytest.mark.usefixtures("traced")
+
 NAMES = ["a", "b", "c", "d"]
 BASE = {"README.md": b"hello world\n", "models/a.bin": b"A" * 1500 + b"B" * 1000, "models/deep/b.txt": b"bee"}
 

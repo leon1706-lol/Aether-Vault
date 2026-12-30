@@ -14,6 +14,7 @@
    "_dir": "excluded:tested",
    "_imported_session": "excluded:tested",
    "_locked_file": "excluded:tested",
+   "_login_host": "excluded:tested",
    "_new_entry": "excluded:tested",
    "_open": "excluded:tested",
    "_path": "excluded:tested",
@@ -29,6 +30,10 @@
    "_wrap_key": "excluded:tested",
    "_write": "excluded:tested",
    "add": "excluded:tested",
+   "add_connection": "excluded:tested",
+   "connection": "excluded:tested",
+   "connection_secret": "excluded:io",
+   "connections": "excluded:tested",
    "credential_for": "excluded:tested",
    "describe": "excluded:tested",
    "exists": "excluded:tested",
@@ -37,6 +42,7 @@
    "load": "excluded:tested",
    "lock": "excluded:tested",
    "remove": "excluded:tested",
+   "remove_connection": "excluded:tested",
    "save": "excluded:tested",
    "set_pin": "excluded:tested",
    "set_stay_signed_in": "excluded:tested",
@@ -175,6 +181,7 @@
    "_entry_remote": "excluded:tested",
    "_env_int": "excluded:io",
    "_finalize_commit": "excluded:io",
+   "_flush_imported": "excluded:io",
    "_fn_match": "spec:IgnoreRules",
    "_fused_staging_enabled": "excluded:io",
    "_get_aether_core": "excluded:tested",
@@ -190,10 +197,14 @@
    "_opted_in": "excluded:tested",
    "_parse_gitignore_lines": "spec:IgnoreRules",
    "_persist_natively": "excluded:io",
+   "_piece_hashes": "excluded:io",
    "_publish_blocklist": "excluded:io",
    "_publish_inline": "excluded:io",
+   "_read_piece": "excluded:io",
    "_ref_contains": "excluded:io",
    "_replace_or_accept_concurrent_publish": "excluded:io",
+   "_restore_imported": "excluded:io",
+   "_settle_imported": "excluded:io",
    "_stage_buffer_cap_bytes": "excluded:io",
    "_start_blocklist": "excluded:io",
    "_start_layer_blocklists": "excluded:io",
@@ -201,6 +212,7 @@
    "_stream_piece": "excluded:io",
    "_strip_ignore_trailing_spaces": "spec:IgnoreRules",
    "_walk_working": "excluded:io",
+   "_write_imported": "excluded:io",
    "apply_stage_result": "excluded:io",
    "canonical_env_bytes": "excluded:tested",
    "capture_code_pointer": "excluded:io",
@@ -227,6 +239,8 @@
    "get_file_meta_safe": "excluded:io",
    "hash_and_publish_whole_file": "excluded:io",
    "hash_file_safe": "excluded:io",
+   "import_history": "excluded:io",
+   "imported_commits": "excluded:io",
    "iter_working_files": "excluded:io",
    "json_envelope": "excluded:tested",
    "load_avignore_patterns": "excluded:io",
@@ -243,6 +257,7 @@
    "parse_metric_args": "excluded:tested",
    "python_pool_size": "spec:StageWorkers",
    "queue_pending_push": "excluded:io",
+   "queue_pending_pushes": "excluded:io",
    "read_committed_to_temp": "excluded:io",
    "read_ignore_lines": "excluded:io",
    "release_native_pool": "excluded:tested",
@@ -477,6 +492,7 @@
    "get_version": "excluded:tested",
    "long_path": "excluded:io",
    "make_private": "excluded:io",
+   "module_command": "excluded:io",
    "read_text_with_retry": "excluded:io",
    "replaying": "excluded:tested"
   },
@@ -560,7 +576,11 @@
    "stored_objects": "excluded:io",
    "tree_entries": "excluded:tested"
   },
+  "av_cli.isolated": {
+   "main": "excluded:io"
+  },
   "av_cli.journal": {
+   "_checked_out": "excluded:io",
    "_read_json": "excluded:io",
    "_recover_index": "excluded:io",
    "_recover_queue": "excluded:io",
@@ -591,6 +611,23 @@
    "collect": "excluded:io",
    "reachable": "excluded:io",
    "roots": "excluded:io"
+  },
+  "av_cli.logins": {
+   "_config": "excluded:io",
+   "_docker_config": "excluded:io",
+   "_docker_host": "excluded:tested",
+   "_docker_secret": "excluded:io",
+   "_dvc_remotes": "excluded:io",
+   "_hf_token": "excluded:io",
+   "_home": "excluded:io",
+   "_kaggle_key": "excluded:io",
+   "_run": "excluded:io",
+   "_text": "excluded:io",
+   "_wandb_key": "excluded:io",
+   "allowed": "excluded:tested",
+   "check_reference": "excluded:tested",
+   "find": "excluded:io",
+   "read": "excluded:io"
   },
   "av_cli.lowmem_tests": {
    "_collect_node_ids": "excluded:io",
@@ -653,11 +690,13 @@
    "_load_auth": "excluded:io",
    "_load_backend": "excluded:io",
    "_load_blackboard": "excluded:io",
+   "_load_bridge": "excluded:io",
    "_load_budget": "excluded:io",
    "_load_canary": "excluded:io",
    "_load_capabilities": "excluded:io",
    "_load_collab": "excluded:tested",
    "_load_compliance": "excluded:tested",
+   "_load_connection": "excluded:io",
    "_load_context": "excluded:io",
    "_load_daemon": "excluded:io",
    "_load_devtools": "excluded:io",
@@ -672,6 +711,7 @@
    "_load_fs": "excluded:io",
    "_load_fsck": "excluded:io",
    "_load_history": "excluded:io",
+   "_load_hold": "excluded:io",
    "_load_idp": "excluded:io",
    "_load_improver": "excluded:io",
    "_load_integrations": "excluded:io",
@@ -682,6 +722,7 @@
    "_load_machine": "excluded:io",
    "_load_maintenance": "excluded:io",
    "_load_plan": "excluded:io",
+   "_load_plugin": "excluded:io",
    "_load_policy": "excluded:io",
    "_load_quiet": "excluded:io",
    "_load_registry": "excluded:io",
@@ -855,6 +896,7 @@
   },
   "av_cli.remotes_io": {
    "_http_answer": "excluded:io",
+   "_kept": "excluded:tested",
    "check_endpoint": "excluded:io",
    "fingerprint": "excluded:third-party",
    "good_path": "excluded:tested",
@@ -1137,6 +1179,7 @@
    "_ask_protection": "excluded:io",
    "_questionary": "excluded:tested",
    "_render_logo_art": "excluded:presentation",
+   "can_ask": "excluded:io",
    "is_interactive": "excluded:io",
    "print_banner": "excluded:io",
    "print_step": "excluded:io",
@@ -1400,6 +1443,11 @@
    "read_pattern": "excluded:io",
    "write_gguf": "excluded:io"
   },
+  "av_driver.bench.preparation": {
+   "_timed": "excluded:io",
+   "main": "excluded:io",
+   "measure": "excluded:third-party"
+  },
   "av_driver.bench.report": {
    "_cell": "excluded:tested",
    "markdown": "excluded:tested",
@@ -1432,7 +1480,8 @@
   },
   "av_driver.cache.area": {
    "open_area": "excluded:io",
-   "sweep": "excluded:io"
+   "sweep": "excluded:io",
+   "sweep_store": "excluded:io"
   },
   "av_driver.cache.hydrate": {
    "source_of": "excluded:tested"
@@ -1442,7 +1491,8 @@
   },
   "av_driver.cache.store": {
    "_copy_hashed": "excluded:io",
-   "_hash_file": "excluded:io"
+   "_hash_file": "excluded:io",
+   "_writer_of": "excluded:tested"
   },
   "av_driver.cache.warm": {
    "chosen_files": "excluded:tested",
@@ -1601,6 +1651,12 @@
    "dependents": "excluded:tested",
    "require": "excluded:tested"
   },
+  "av_driver.core.nativecore": {
+   "built": "excluded:tested",
+   "choice": "excluded:io",
+   "core": "excluded:tested",
+   "describe": "excluded:tested"
+  },
   "av_driver.core.runtime": {
    "_claim_lock": "excluded:io",
    "_linux_priority": "excluded:io",
@@ -1620,15 +1676,16 @@
    "mount_modules": "excluded:tested",
    "peak_memory_mb": "excluded:io",
    "pid_alive": "excluded:io",
+   "report_a_stall": "excluded:io",
    "rotate_log": "excluded:io",
    "running": "excluded:tested",
-   "report_a_stall": "excluded:io",
    "spawn": "excluded:io",
    "start_watchdog": "excluded:io",
    "stop_runtime": "excluded:io",
    "take_lock": "excluded:io"
   },
   "av_driver.core.safemode": {
+   "_changed": "excluded:tested",
    "_load": "excluded:tested",
    "active": "excluded:tested",
    "allows": "excluded:tested",
@@ -1654,8 +1711,11 @@
    "uninstall": "excluded:tested"
   },
   "av_driver.core.trace": {
+   "active": "excluded:io",
    "check": "excluded:tested",
-   "emit": "excluded:io"
+   "committed": "excluded:tested",
+   "emit": "excluded:io",
+   "name": "excluded:io"
   },
   "av_driver.core.watchdog": {
    "alive": "excluded:io",
@@ -1756,6 +1816,7 @@
    "errno_of": "excluded:tested",
    "may_share": "excluded:io",
    "resolve": "excluded:tested",
+   "with_compiled_metadata": "excluded:io",
    "with_compiled_reads": "excluded:io",
    "with_table": "excluded:tested"
   },
@@ -1771,6 +1832,7 @@
   },
   "av_driver.fs.adapters.windows": {
    "_filetime": "excluded:tested",
+   "attach": "excluded:io",
    "mount_options": "excluded:io",
    "operations_for": "excluded:io",
    "parts_of": "excluded:tested",
@@ -1799,10 +1861,20 @@
    "report": "excluded:tested"
   },
   "av_driver.fs.fastpath": {
-   "native": "excluded:io"
+   "native": "excluded:io",
+   "touched": "excluded:tested"
   },
   "av_driver.fs.host": {
-   "read_entry": "excluded:tested"
+   "layout": "excluded:tested",
+   "read_entry": "excluded:tested",
+   "read_entry_into": "excluded:tested"
+  },
+  "av_driver.fs.indexcache": {
+   "_shared": "excluded:io",
+   "load": "excluded:io",
+   "pin_name": "excluded:tested",
+   "save": "excluded:io",
+   "usable": "excluded:tested"
   },
   "av_driver.fs.layouts": {
    "_ollama": "excluded:io",
@@ -1830,8 +1902,10 @@
   "av_driver.fs.manager": {
    "_hold": "excluded:tested",
    "_holders": "excluded:tested",
+   "_index_later": "excluded:io",
    "_own_branch": "excluded:tested",
    "_showable": "excluded:tested",
+   "_with_neighbours": "excluded:io",
    "_writeback_branch": "excluded:tested",
    "company_rules": "excluded:tested",
    "is_admin": "excluded:io",
@@ -1844,6 +1918,15 @@
    "report": "excluded:io",
    "update_records": "excluded:tested",
    "write_records": "excluded:tested"
+  },
+  "av_driver.fs.mountindex": {
+   "_checked": "excluded:tested",
+   "_digest": "excluded:tested",
+   "_entry": "excluded:tested",
+   "_optional": "excluded:tested",
+   "_padded": "excluded:tested",
+   "_text": "excluded:tested",
+   "build": "excluded:tested"
   },
   "av_driver.fs.mountpoint": {
    "_inside": "excluded:io",
@@ -1859,6 +1942,10 @@
    "plan": "excluded:tested",
    "showable": "excluded:tested"
   },
+  "av_driver.fs.nativehost": {
+   "index_tree": "excluded:tested",
+   "plain_host": "excluded:tested"
+  },
   "av_driver.fs.overlay": {
    "_join": "excluded:tested",
    "_parent": "excluded:tested",
@@ -1870,6 +1957,7 @@
    "ioctl_backing": "excluded:io"
   },
   "av_driver.fs.programs": {
+   "_kernel32": "excluded:io",
    "_mac_name": "excluded:io",
    "executable": "excluded:io",
    "is_scanner": "excluded:tested",
@@ -1895,11 +1983,11 @@
    "set_on": "excluded:tested",
    "status": "excluded:tested"
   },
-  "av_driver.fs.why": {
-   "explain": "excluded:tested"
-  },
   "av_driver.fs.tree": {
    "without_collecting": "excluded:tested"
+  },
+  "av_driver.fs.why": {
+   "explain": "excluded:tested"
   },
   "av_driver.fs.writeback": {
    "temporary": "excluded:tested"
@@ -1962,6 +2050,7 @@
    "unmount": "excluded:io"
   },
   "av_driver.kernel_windows": {
+   "file_identity": "excluded:io",
    "message": "excluded:tested",
    "nt_path": "excluded:io",
    "offer": "excluded:tested"
@@ -1992,6 +2081,7 @@
    "serve": "excluded:io"
   },
   "av_driver.peer.host": {
+   "_ask_windows": "excluded:io",
    "paused_for": "excluded:io",
    "public_network": "excluded:io",
    "wanted": "excluded:io"
@@ -2005,6 +2095,7 @@
    "make": "excluded:io",
    "pem_fingerprint": "excluded:tested",
    "server_context": "excluded:tested",
+   "shared_name": "excluded:io",
    "write_private": "excluded:io"
   },
   "av_driver.peer.server": {
@@ -2099,7 +2190,9 @@
    "split_range": "excluded:tested"
   },
   "av_driver.rules.eviction": {
-   "plan": "spec:DriverEvict"
+   "order_key": "spec:DriverEvict",
+   "plan": "spec:DriverEvict",
+   "stay": "spec:DriverEvict"
   },
   "av_driver.rules.fabric": {
    "may_serve": "excluded:tested",
@@ -2129,6 +2222,10 @@
    "missing": "excluded:tested",
    "ready": "excluded:tested",
    "verify_level": "excluded:tested"
+  },
+  "av_driver.rules.handover": {
+   "arrived": "spec:DriverHashOnce",
+   "take": "spec:DriverHashOnce"
   },
   "av_driver.rules.hints": {
    "ahead": "excluded:tested"
@@ -2175,10 +2272,18 @@
    "to_fill": "excluded:tested",
    "touched": "excluded:tested"
   },
+  "av_driver.rules.leftovers": {
+   "remove": "spec:DriverSweep"
+  },
   "av_driver.rules.lifecycle": {
    "may_start": "spec:DriverLifecycle",
    "run": "spec:DriverLifecycle",
    "step": "spec:DriverLifecycle"
+  },
+  "av_driver.rules.mountindex": {
+   "children_inside": "spec:DriverMountIndex",
+   "inside": "spec:DriverMountIndex",
+   "search": "spec:DriverMountIndex"
   },
   "av_driver.rules.mountstate": {
    "begin_unmount": "spec:DriverUnmount",
@@ -2195,6 +2300,7 @@
   },
   "av_driver.rules.overlay": {
    "apply": "spec:DriverOverlay",
+   "apply_step": "excluded:tested",
    "diff": "spec:DriverOverlay",
    "gate": "spec:DriverOverlay",
    "run": "spec:DriverOverlay",
@@ -2232,6 +2338,7 @@
   "av_driver.rules.receipt": {
    "add": "spec:DriverReceipt",
    "covered": "spec:DriverReceipt",
+   "merge": "spec:DriverReceipt",
    "status": "spec:DriverReceipt"
   },
   "av_driver.rules.refresh": {
@@ -2287,6 +2394,11 @@
   "av_driver.rules.tensorview": {
    "problem": "spec:DriverTensorView"
   },
+  "av_driver.rules.trace": {
+   "crash_step": "spec:DriverCrash",
+   "progress_step": "spec:DriverProgress",
+   "slot_step": "spec:DriverConcurrent"
+  },
   "av_driver.rules.tune": {
    "choose": "spec:DriverTune",
    "clamp": "spec:DriverTune",
@@ -2308,6 +2420,9 @@
   "av_driver.rules.verifylevel": {
    "effective": "spec:DriverVerifyLevel",
    "must_verify": "spec:DriverVerifyLevel"
+  },
+  "av_driver.rules.window": {
+   "reach": "spec:DriverRangeWindow"
   },
   "av_driver.rules.writeback": {
    "advance": "excluded:tested",
@@ -2353,11 +2468,561 @@
    "run": "excluded:io",
    "tune_machine": "excluded:io"
   },
+  "av_integrations.adapters": {
+   "_plugin": "excluded:io",
+   "create": "excluded:tested",
+   "detect": "excluded:tested",
+   "installed_sources": "excluded:tested"
+  },
+  "av_integrations.adapters.aim": {
+   "_label": "excluded:tested",
+   "_library": "excluded:tested",
+   "_safe": "excluded:tested",
+   "_time": "excluded:io"
+  },
+  "av_integrations.adapters.clearml": {
+   "_safe": "excluded:tested",
+   "files_server": "excluded:tested"
+  },
+  "av_integrations.adapters.cloudml": {
+   "_folder": "excluded:tested",
+   "_paged": "excluded:tested",
+   "_time": "excluded:io",
+   "_unsigned": "excluded:tested"
+  },
+  "av_integrations.adapters.comet": {
+   "_number": "excluded:tested",
+   "_time": "excluded:io"
+  },
+  "av_integrations.adapters.croissant": {
+   "_is_croissant": "excluded:tested",
+   "_type": "excluded:tested"
+  },
+  "av_integrations.adapters.datasets": {
+   "_coco": "excluded:io",
+   "_fiftyone": "excluded:io",
+   "_notebook": "excluded:io",
+   "_read": "excluded:io",
+   "_shards": "excluded:io",
+   "_yolo": "excluded:io",
+   "describe": "excluded:io"
+  },
+  "av_integrations.adapters.delta": {
+   "_vector": "excluded:tested",
+   "z85_uuid": "excluded:tested"
+  },
+  "av_integrations.adapters.gitannex": {
+   "facts": "excluded:tested",
+   "key_of": "excluded:tested"
+  },
+  "av_integrations.adapters.guard": {
+   "_damaged": "excluded:tested",
+   "_guarded": "excluded:tested",
+   "guard": "excluded:tested"
+  },
+  "av_integrations.adapters.huggingface": {
+   "_cache_folder": "excluded:io",
+   "parse": "excluded:tested"
+  },
+  "av_integrations.adapters.iceberg": {
+   "_avro": "excluded:tested"
+  },
+  "av_integrations.adapters.labelstudio": {
+   "_labels": "excluded:tested",
+   "_tasks": "excluded:tested",
+   "_upload": "excluded:tested"
+  },
+  "av_integrations.adapters.localtrackers": {
+   "_json": "excluded:io",
+   "_read": "excluded:io"
+  },
+  "av_integrations.adapters.mlflow": {
+   "_inside": "excluded:io",
+   "_local_path": "excluded:io",
+   "_model_id": "excluded:tested"
+  },
+  "av_integrations.adapters.modelapps": {
+   "_gguf": "excluded:io",
+   "_small": "excluded:io"
+  },
+  "av_integrations.adapters.neptune": {
+   "_arrow": "excluded:third-party",
+   "_time": "excluded:io"
+  },
+  "av_integrations.adapters.oxen": {
+   "_library": "excluded:tested",
+   "_parents_first": "excluded:tested",
+   "_time": "excluded:io"
+  },
+  "av_integrations.adapters.pachyderm": {
+   "_field": "excluded:tested"
+  },
+  "av_integrations.adapters.package": {
+   "parts": "excluded:io"
+  },
+  "av_integrations.adapters.project": {
+   "_context": "excluded:tested",
+   "systems": "excluded:io"
+  },
+  "av_integrations.adapters.releases": {
+   "_name": "excluded:tested"
+  },
+  "av_integrations.adapters.runsource": {
+   "inside": "excluded:io",
+   "local_item": "excluded:io",
+   "series_of": "excluded:io"
+  },
+  "av_integrations.adapters.storage": {
+   "_checked": "excluded:tested",
+   "_time": "excluded:io"
+  },
+  "av_integrations.adapters.tensorboard": {
+   "_time": "excluded:io"
+  },
+  "av_integrations.adapters.tfevents": {
+   "_hparams": "excluded:tested",
+   "_map": "excluded:tested",
+   "_table": "excluded:tested",
+   "_tensor": "excluded:tested",
+   "_text": "excluded:tested",
+   "_varint": "excluded:tested",
+   "crc32c": "excluded:tested",
+   "fields": "excluded:tested",
+   "masked": "excluded:tested",
+   "records": "excluded:tested"
+  },
+  "av_integrations.adapters.weights": {
+   "_items": "excluded:tested",
+   "_parts": "excluded:tested",
+   "_plain_config": "excluded:tested",
+   "_text": "excluded:tested",
+   "_value": "excluded:tested",
+   "log_records": "excluded:tested"
+  },
+  "av_integrations.bridges.lfs": {
+   "serve": "excluded:io"
+  },
+  "av_integrations.bridges.mlflow_store": {
+   "_join": "excluded:tested",
+   "split_uri": "excluded:io"
+  },
+  "av_integrations.bridges.store": {
+   "digest_of": "excluded:io",
+   "oid_name": "excluded:tested"
+  },
+  "av_integrations.core.http": {
+   "_note_retiring": "excluded:tested",
+   "from_offset": "excluded:tested",
+   "origin": "excluded:tested",
+   "retry_after": "excluded:io",
+   "stream_of": "excluded:io"
+  },
+  "av_integrations.core.limits": {
+   "_depth": "excluded:tested",
+   "check_paths": "excluded:tested",
+   "fit_metadata": "excluded:tested",
+   "load_json": "excluded:tested"
+  },
+  "av_integrations.core.transfer": {
+   "_by_driver": "excluded:io",
+   "_from_cache": "excluded:io",
+   "_keep": "excluded:tested",
+   "driver_cache": "excluded:tested",
+   "driver_on": "excluded:io",
+   "fetch": "excluded:io",
+   "fetch_all": "excluded:tested",
+   "need_space": "excluded:io",
+   "spare_workers": "excluded:io",
+   "stream_digest": "excluded:third-party"
+  },
+  "av_integrations.core.yamlfile": {
+   "load_yaml": "excluded:third-party"
+  },
+  "av_integrations.migration.access": {
+   "_paged": "excluded:io",
+   "_place": "excluded:tested",
+   "listed": "excluded:io"
+  },
+  "av_integrations.migration.advice": {
+   "bucket_region": "excluded:io",
+   "build": "excluded:tested",
+   "confidence": "excluded:tested",
+   "data_path": "excluded:tested",
+   "recommend": "excluded:tested",
+   "travels": "excluded:tested"
+  },
+  "av_integrations.migration.certificate": {
+   "_signed": "excluded:io",
+   "build": "excluded:io",
+   "fingerprint_of": "excluded:io",
+   "hide_names": "excluded:tested",
+   "key_folder": "excluded:io",
+   "missing_in": "excluded:io",
+   "page": "excluded:tested",
+   "shown": "excluded:tested",
+   "withdraw": "excluded:io"
+  },
+  "av_integrations.migration.dependencies": {
+   "_dvc_files": "excluded:io",
+   "_named": "excluded:tested",
+   "_same": "excluded:tested",
+   "_text": "excluded:io",
+   "_urls": "excluded:io",
+   "_yaml": "excluded:io",
+   "arrange": "excluded:io",
+   "graph": "excluded:io",
+   "needs_of": "excluded:io",
+   "parts": "excluded:io"
+  },
+  "av_integrations.migration.discover": {
+   "_all": "excluded:tested",
+   "_bucket": "excluded:io",
+   "_clearml": "excluded:io",
+   "_cloud": "excluded:io",
+   "_github": "excluded:io",
+   "_gitlab": "excluded:io",
+   "_huggingface": "excluded:io",
+   "_mlflow": "excluded:io",
+   "_row": "excluded:tested",
+   "_wandb": "excluded:tested",
+   "_workspace": "excluded:tested",
+   "discover": "excluded:tested"
+  },
+  "av_integrations.migration.engine": {
+   "_check_meaning": "excluded:io",
+   "_check_source": "excluded:tested",
+   "_drop_torn": "excluded:io",
+   "_empty_index_of": "excluded:io",
+   "_fill_index": "excluded:io",
+   "_finalise": "excluded:io",
+   "_keep_record": "excluded:io",
+   "_moves": "excluded:io",
+   "_only_runner": "excluded:io",
+   "_reached": "excluded:tested",
+   "_readable": "excluded:tested",
+   "_reader": "excluded:io",
+   "_remove_commits": "excluded:io",
+   "_revisions": "excluded:tested",
+   "_within_permissions": "excluded:tested",
+   "_write_report": "excluded:tested",
+   "_zoned": "excluded:io",
+   "cancel": "excluded:io",
+   "history": "excluded:io",
+   "hydrate": "excluded:io",
+   "index_tree": "excluded:io",
+   "lend": "excluded:tested",
+   "make_plan": "excluded:io",
+   "open_source": "excluded:tested",
+   "pause": "excluded:io",
+   "prepare": "excluded:io",
+   "queue_for_registry": "excluded:io",
+   "references": "excluded:io",
+   "rollback": "excluded:io",
+   "run": "excluded:io",
+   "signed_in": "excluded:tested",
+   "source_for": "excluded:tested",
+   "take_new": "excluded:io",
+   "tidy": "excluded:io",
+   "verify": "excluded:io"
+  },
+  "av_integrations.migration.explain": {
+   "_revisions": "excluded:tested",
+   "compare": "excluded:tested",
+   "conflicts": "excluded:io",
+   "dependencies": "excluded:io",
+   "diagnostics": "excluded:tested",
+   "graph": "excluded:tested",
+   "impact": "excluded:io",
+   "pending": "excluded:tested",
+   "tree": "excluded:tested",
+   "why": "excluded:tested"
+  },
+  "av_integrations.migration.export": {
+   "_empty": "excluded:io",
+   "_git": "excluded:io",
+   "_lfs_patterns": "excluded:tested",
+   "_load": "excluded:io",
+   "_person": "excluded:io",
+   "_quoted": "excluded:tested",
+   "_tracked": "excluded:tested",
+   "check": "excluded:io",
+   "history": "excluded:io",
+   "to_filesystem": "excluded:io",
+   "to_git": "excluded:io"
+  },
+  "av_integrations.migration.export_remote": {
+   "_chain": "excluded:io",
+   "_changed": "excluded:tested",
+   "_fetched": "excluded:io",
+   "_metrics": "excluded:tested",
+   "_upload": "excluded:io",
+   "_version": "excluded:io",
+   "plan": "excluded:io",
+   "to_huggingface": "excluded:io",
+   "to_mlflow": "excluded:io",
+   "to_oci": "excluded:io",
+   "to_storage": "excluded:io"
+  },
+  "av_integrations.migration.manifest": {
+   "_join": "excluded:tested",
+   "_sha": "excluded:third-party",
+   "leaf": "excluded:tested"
+  },
+  "av_integrations.migration.package": {
+   "_place": "excluded:io",
+   "write": "excluded:io"
+  },
+  "av_integrations.migration.plan": {
+   "_sign_in_address": "excluded:tested",
+   "_with_parents": "excluded:tested",
+   "digest": "excluded:third-party",
+   "estimate": "excluded:io",
+   "flat": "excluded:tested",
+   "identity": "excluded:tested",
+   "licence_warnings": "excluded:tested",
+   "make": "excluded:io",
+   "options": "excluded:tested",
+   "ordered": "excluded:tested",
+   "pinned": "excluded:tested",
+   "pinned_files": "excluded:tested",
+   "scope": "excluded:tested",
+   "validate": "excluded:tested"
+  },
+  "av_integrations.migration.privacy": {
+   "_blank": "excluded:tested",
+   "_iban": "excluded:tested",
+   "_personal": "excluded:tested",
+   "_pieces": "excluded:tested",
+   "_spans": "excluded:tested",
+   "_walk": "excluded:tested",
+   "is_text": "excluded:tested",
+   "redact": "excluded:tested",
+   "scan": "excluded:tested",
+   "waits": "excluded:tested"
+  },
+  "av_integrations.migration.proof": {
+   "certify": "excluded:io",
+   "load_manifest": "excluded:tested",
+   "make_manifest": "excluded:io"
+  },
+  "av_integrations.migration.report": {
+   "_links": "excluded:tested",
+   "_personal": "excluded:tested",
+   "_savings": "excluded:io",
+   "build": "excluded:tested",
+   "html": "excluded:tested",
+   "markdown": "excluded:tested"
+  },
+  "av_integrations.migration.runs": {
+   "_documents": "excluded:io"
+  },
+  "av_integrations.migration.scan": {
+   "_inside": "excluded:io",
+   "_recognise": "excluded:io",
+   "scan": "excluded:io",
+   "size_of": "excluded:io",
+   "usual_places": "excluded:io"
+  },
+  "av_integrations.migration.state": {
+   "base": "excluded:io",
+   "known": "excluded:io"
+  },
+  "av_integrations.migration.suggest": {
+   "_calls": "excluded:tested",
+   "_command": "excluded:tested",
+   "_files": "excluded:io",
+   "_imported_from": "excluded:tested",
+   "_offset": "excluded:tested",
+   "_quoted": "excluded:tested",
+   "_read": "excluded:io",
+   "_yaml": "excluded:third-party",
+   "apply": "excluded:io",
+   "build": "excluded:io",
+   "ci_file": "excluded:tested",
+   "dvc_pipeline": "excluded:tested",
+   "mlproject": "excluded:tested",
+   "python_file": "excluded:tested",
+   "wandb_sweep": "excluded:tested"
+  },
+  "av_integrations.migration.sync": {
+   "_boxed": "excluded:tested",
+   "_follows": "excluded:io",
+   "_hashes": "excluded:io",
+   "_load": "excluded:io",
+   "_local": "excluded:io",
+   "_pointing": "excluded:io",
+   "_tree": "excluded:io",
+   "cutover": "excluded:io",
+   "sync": "excluded:io"
+  },
+  "av_integrations.migration.verifier": {
+   "_digest": "excluded:third-party",
+   "_dvc": "excluded:io",
+   "_files": "excluded:io",
+   "_git": "excluded:io",
+   "_measures": "excluded:tested",
+   "_outputs": "excluded:tested",
+   "_stored": "excluded:io",
+   "check": "excluded:io",
+   "commits": "excluded:io",
+   "meaning": "excluded:io",
+   "second_way": "excluded:io"
+  },
+  "av_integrations.migration.worker": {
+   "_apart": "excluded:io",
+   "_attempt": "excluded:io",
+   "_digests": "excluded:tested",
+   "_in_state": "excluded:io",
+   "_local_path": "excluded:io",
+   "_may_read": "excluded:io",
+   "_moved_before": "excluded:io",
+   "_project": "excluded:io",
+   "_send": "excluded:tested",
+   "_summary": "excluded:tested",
+   "carry_out": "excluded:io",
+   "child": "excluded:io",
+   "run": "excluded:io"
+  },
+  "av_integrations.migration.writeback": {
+   "_bucket": "excluded:tested",
+   "_git": "excluded:io",
+   "_hub": "excluded:io",
+   "_hub_api": "excluded:tested",
+   "_new_commits": "excluded:tested",
+   "_run": "excluded:io",
+   "files": "excluded:io",
+   "ref": "excluded:io"
+  },
+  "av_integrations.mount_source": {
+   "_digest": "excluded:third-party",
+   "_refusal": "excluded:tested"
+  },
+  "av_integrations.plugins.builtin": {
+   "_checked": "excluded:io",
+   "_summary": "excluded:tested",
+   "automatic": "excluded:io",
+   "entries": "excluded:tested"
+  },
+  "av_integrations.plugins.manager": {
+   "_commands": "excluded:tested",
+   "_download": "excluded:io",
+   "_file_hashes": "excluded:io",
+   "_index_or_none": "excluded:tested",
+   "_installed_path": "excluded:io",
+   "_pip": "excluded:io",
+   "_record": "excluded:tested",
+   "_refuse": "excluded:tested",
+   "_save": "excluded:tested",
+   "_to_registry": "excluded:io",
+   "_version_of": "excluded:io",
+   "_wheel_contents": "excluded:io",
+   "apply_blocks": "excluded:tested",
+   "audit": "excluded:io",
+   "check_entry": "excluded:tested",
+   "folder": "excluded:io",
+   "installed": "excluded:tested",
+   "lock_data": "excluded:tested",
+   "manifest_of": "excluded:io",
+   "new_permissions": "excluded:tested",
+   "prepare": "excluded:io",
+   "remove": "excluded:io",
+   "rollback": "excluded:tested",
+   "set_enabled": "excluded:tested",
+   "startable": "excluded:io",
+   "verify": "excluded:tested",
+   "versions_here": "excluded:io"
+  },
+  "av_integrations.plugins.process": {
+   "clean_environment": "excluded:io",
+   "command_for": "excluded:io"
+  },
+  "av_integrations.plugins.runner": {
+   "main": "excluded:io"
+  },
+  "av_integrations.plugins.store": {
+   "_accept": "excluded:tested",
+   "_keep": "excluded:io",
+   "_state": "excluded:tested",
+   "address": "excluded:io",
+   "fetch": "excluded:io",
+   "is_web": "excluded:tested",
+   "read": "excluded:io",
+   "root": "excluded:io"
+  },
+  "av_integrations.plugins.trust": {
+   "open_index": "excluded:tested",
+   "public_key": "excluded:io",
+   "sign": "excluded:tested"
+  },
+  "av_integrations.rules.compose": {
+   "join": "spec:MigrationCompose"
+  },
+  "av_integrations.rules.health": {
+   "health": "excluded:tested",
+   "percent": "excluded:tested"
+  },
+  "av_integrations.rules.history": {
+   "order_revisions": "spec:ImportOrder"
+  },
+  "av_integrations.rules.journal": {
+   "still_to_do": "spec:MigrationResume",
+   "to_write": "spec:MigrationFinalize"
+  },
+  "av_integrations.rules.manifest": {
+   "root": "spec:MigrationManifest"
+  },
+  "av_integrations.rules.order": {
+   "order": "spec:MigrationOrder"
+  },
+  "av_integrations.rules.paths": {
+   "case_twins": "spec:ImportPath"
+  },
+  "av_integrations.rules.plugins": {
+   "host_allowed": "spec:PluginTrust",
+   "index_verdict": "spec:StoreIndex",
+   "install_verdict": "spec:PluginTrust",
+   "unmet": "spec:PluginCompat"
+  },
+  "av_integrations.rules.refnames": {
+   "flat_name": "spec:RefNameMap",
+   "flat_names": "spec:RefNameMap"
+  },
+  "av_integrations.rules.sync": {
+   "judge": "excluded:tested",
+   "step": "excluded:tested"
+  },
   "av_plugins._shared": {
+   "commit_outputs": "excluded:io",
    "commit_scoped": "excluded:io",
    "filter_existing_files": "excluded:io",
+   "missing": "excluded:tested",
+   "numbers": "excluded:tested",
    "push_pending": "excluded:io",
+   "require_main": "excluded:tested",
    "resolve_repo_root": "excluded:io"
+  },
+  "av_plugins.accelerate": {
+   "finish": "excluded:io",
+   "save_state": "excluded:io"
+  },
+  "av_plugins.jax": {
+   "_orbax": "excluded:tested"
+  },
+  "av_plugins.jupyter": {
+   "_log": "excluded:io",
+   "_status": "excluded:io",
+   "cell_magic": "excluded:io",
+   "line_magic": "excluded:io",
+   "load_ipython_extension": "excluded:tested",
+   "post_save_hook": "excluded:io"
+  },
+  "av_plugins.keras": {
+   "commit_checkpoint": "excluded:io"
+  },
+  "av_plugins.lightgbm": {
+   "_lightgbm": "excluded:tested",
+   "aether_vault_callback": "excluded:io",
+   "save_model": "excluded:io"
   },
   "av_plugins.lightning": {
    "import_checkpoint": "excluded:io"
@@ -2365,14 +3030,38 @@
   "av_plugins.mlflow": {
    "import_run": "excluded:io"
   },
+  "av_plugins.peft": {
+   "_base_of": "excluded:tested",
+   "finish": "excluded:io",
+   "save_adapter": "excluded:io"
+  },
+  "av_plugins.prefect": {
+   "commit_task": "excluded:tested"
+  },
   "av_plugins.pytorch": {
    "_numeric_metrics": "excluded:tested",
    "import_checkpoint": "excluded:io",
    "latest_checkpoint": "excluded:io",
    "load_checkpoint": "excluded:io"
   },
+  "av_plugins.sklearn": {
+   "save_model": "excluded:io"
+  },
+  "av_plugins.trackers": {
+   "_clearml": "excluded:tested",
+   "_comet": "excluded:tested",
+   "_mlflow": "excluded:tested",
+   "_wandb": "excluded:tested",
+   "link_run": "excluded:io"
+  },
   "av_plugins.transformers": {
    "import_checkpoint": "excluded:io"
+  },
+  "av_plugins.xgboost": {
+   "save_model": "excluded:io"
+  },
+  "av_sdk": {
+   "__getattr__": "excluded:tested"
   },
   "av_sdk.exceptions": {
    "error_from_code": "spec:ExitCodes"
@@ -2434,6 +3123,7 @@
    "quiet_mode": "excluded:tested",
    "reader_scope": "excluded:third-party",
    "remote_spec": "excluded:io",
+   "repository_beside": "excluded:io",
    "safe_paths": "excluded:tested",
    "sign_document": "excluded:io",
    "snapshot_from_commit": "excluded:tested",
@@ -2804,6 +3494,29 @@
    "routes": "excluded:io",
    "source_hash": "excluded:tested"
   },
+  "av_server.holds": {
+   "_active": "excluded:io",
+   "_caller": "excluded:io",
+   "_hold_audit": "excluded:io",
+   "_known": "excluded:io",
+   "_out": "excluded:tested",
+   "_reason": "excluded:io",
+   "_require": "excluded:io",
+   "held_pairs": "excluded:io",
+   "held_projects": "excluded:io",
+   "list_holds": "excluded:io",
+   "refuse_if_held": "excluded:io",
+   "release_hold": "excluded:io",
+   "removable_audit": "excluded:tested",
+   "removable_events": "excluded:tested",
+   "set_hold": "excluded:io",
+   "show_hold": "excluded:io",
+   "tenant_is_held": "excluded:io"
+  },
+  "av_server.holds_rules": {
+   "may_release": "spec:LegalHold",
+   "may_remove": "spec:LegalHold"
+  },
   "av_server.identity": {
    "_cache_get": "excluded:io",
    "_cache_put": "excluded:io",
@@ -2873,6 +3586,72 @@
    "render_prometheus_text": "excluded:io",
    "reset": "excluded:tested"
   },
+  "av_server.migration_policy": {
+   "_number": "excluded:tested",
+   "_texts": "excluded:tested",
+   "refusals": "excluded:tested",
+   "validate": "excluded:tested"
+  },
+  "av_server.migration_routes": {
+   "_allowed": "excluded:io",
+   "_batch": "excluded:io",
+   "_certificate_out": "excluded:tested",
+   "_clock": "excluded:tested",
+   "_count": "excluded:tested",
+   "_document": "excluded:tested",
+   "_held": "excluded:io",
+   "_job": "excluded:io",
+   "_job_audit": "excluded:io",
+   "_job_out": "excluded:tested",
+   "_keep_certificate": "excluded:io",
+   "_move_job": "excluded:io",
+   "_number": "excluded:tested",
+   "_part": "excluded:tested",
+   "_refusals": "excluded:io",
+   "_sensitive": "excluded:tested",
+   "_suggestions": "excluded:io",
+   "_two_people": "excluded:io",
+   "_whole": "excluded:tested",
+   "_window": "excluded:tested",
+   "add_batch": "excluded:io",
+   "add_connection": "excluded:io",
+   "add_job": "excluded:io",
+   "apply_permissions": "excluded:io",
+   "approve": "excluded:io",
+   "batches": "excluded:io",
+   "cancel": "excluded:io",
+   "change_job": "excluded:io",
+   "connections": "excluded:io",
+   "dry_run": "excluded:io",
+   "identities": "excluded:io",
+   "jobs": "excluded:io",
+   "list_certificates": "excluded:io",
+   "map_identity": "excluded:io",
+   "permissions": "excluded:io",
+   "plan_hash": "excluded:third-party",
+   "progress": "excluded:io",
+   "reject": "excluded:io",
+   "remove_connection": "excluded:io",
+   "report": "excluded:io",
+   "retry": "excluded:io",
+   "schedule_batch": "excluded:io",
+   "show_certificate": "excluded:io",
+   "show_job": "excluded:io",
+   "stats": "excluded:io",
+   "summary": "excluded:io",
+   "take": "excluded:io"
+  },
+  "av_server.migration_rules": {
+   "approval_holds": "spec:MigrationApproval",
+   "lease": "spec:MigrationLease",
+   "may_approve": "spec:MigrationApproval",
+   "region_allowed": "spec:MigrationRules",
+   "suggest_role": "spec:PermissionMap",
+   "turn_key": "spec:MigrationFair",
+   "verify_meets": "spec:MigrationRules",
+   "window_open": "spec:MigrationWindow",
+   "within": "spec:MigrationRules"
+  },
   "av_server.models": {
    "_created": "excluded:tested",
    "_key": "excluded:tested",
@@ -2927,6 +3706,7 @@
    "set_rules": "excluded:tested",
    "show": "excluded:tested",
    "stricter_improver_policy": "excluded:tested",
+   "test_rules": "excluded:io",
    "validate": "excluded:tested",
    "validate_driver": "excluded:tested"
   },
@@ -3462,6 +4242,11 @@
   },
   "av_server.storage": {
    "_contained": "excluded:io"
+  },
+  "av_server.store_routes": {
+   "_read": "excluded:tested",
+   "plugin_event": "excluded:io",
+   "store_index": "excluded:io"
   },
   "av_server.support": {
    "_active_grant": "excluded:tested",

@@ -743,8 +743,8 @@ def test_maybe_auto_spawn_spawns_when_nothing_running(repo, monkeypatch):
     result = daemon_client.maybe_auto_spawn(repo, "v1")
     assert result is True
     assert len(spawned) == 1
-    assert spawned[0][:2] == [sys.executable, "-m"]
-    assert "av_cli.daemon" in spawned[0]
+    assert spawned[0][0] == sys.executable and spawned[0][1].endswith("isolated.py")  # never from the current folder
+    assert spawned[0][2] == "av_cli.daemon"
 
 
 def test_maybe_auto_spawn_passes_idle_timeout(repo, monkeypatch):

@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from av_driver import driver_version
 from av_driver import api
 from av_driver.core import config, modules, state
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
@@ -165,7 +166,7 @@ def test_uninstall_removes_settings_and_keeps_or_purges_the_cache(driver_home):
 
 def test_status_modules_and_doctor_report_without_starting_anything(driver_home, monkeypatch):
     data = api.status()
-    assert data["state"] == "installed, inactive" and data["limits"]["workers"] == 8 and data["version"] == "1.0.0"
+    assert data["state"] == "installed, inactive" and data["limits"]["workers"] == 8 and data["version"] == driver_version()
     assert [m["enabled"] for m in api.modules()] == [False] * len(modules.MODULES)
     names = {c["name"]: c for c in api.doctor()["checks"]}
     assert names["installed"]["ok"]
@@ -251,3 +252,20 @@ def test_the_login_command_uses_the_windowless_python_on_windows(tmp_path, monke
     assert autostart.command()[0].endswith("pythonw.exe")
     (tmp_path / "pythonw.exe").unlink()
     assert autostart.command()[0].endswith("python.exe")
+
+
+def test_status_and_doctor_name_the_core_that_runs(driver_home, monkeypatch):
+    from av_cli.cmd_driver import _status_lines
+    from av_driver.core import nativecore
+
+    api.enable()
+    monkeypatch.setattr(api, "filesystem_drivers", lambda: {"fuse3": True})
+    monkeypatch.setenv(nativecore.VARIABLE, "python")
+    assert api.status()["core"] == {"running": "python", "why": "chosen"}
+    assert "Core: python (chosen)" in _status_lines(api.status())
+    assert {c["name"]: c for c in api.doctor()["checks"]}["compiled core"]["ok"]
+    monkeypatch.setenv(nativecore.VARIABLE, "native")
+    monkeypatch.setattr(nativecore, "built", lambda: None)
+    report = api.doctor()
+    missing = {c["name"]: c for c in report["checks"]}["compiled core"]
+    assert not report["ok"] and not missing["ok"] and "core=auto" in missing["fix"]

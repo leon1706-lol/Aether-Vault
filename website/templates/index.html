@@ -72,7 +72,7 @@
     <ul><li>Content-addressed, verified on every read</li><li>Fetch one layer instead of the whole checkpoint</li><li>Cold clone and partial pull built in</li><li>Garbage collection that never touches live data</li></ul></div>
     <div class="art" data-title="storage — dedup"><b>model-v1.safetensors</b>  4.2 GB  new<br><b>model-v2.safetensors</b>  4.2 GB  <span>+0.4 GB stored</span><br><b>model-v3.safetensors</b>  4.2 GB  <span>+0.3 GB stored</span></div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Agents</p><h3>Every command speaks JSON.</h3><p class="muted">Stable envelopes and exit codes, a Python SDK on the same commit path, and an idempotent daemon.</p>
-    <ul><li><code>--output json</code> on every command</li><li>Exit codes 10–27 are a versioned contract</li><li><code>from av_sdk import Repo</code></li><li>Run lineage with zero integration: <code>AV_RUN_ID</code></li></ul></div>
+    <ul><li><code>--output json</code> on every command</li><li>Exit codes 10–31 are a versioned contract</li><li><code>from av_sdk import Repo</code></li><li>Run lineage with zero integration: <code>AV_RUN_ID</code></li></ul></div>
     <div class="art" data-title="agent — json envelope">{"ok": true, "data": {"commit": "9f2c41e"},<br>&nbsp;"error": null, "meta": {"command": "commit"}}</div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">03 · RSI</p><h3>Self-improvement with brakes on.</h3><p class="muted">Autonomous loops propose; the registry decides. Promotion is gated, reviewed, budgeted and reversible.</p>
     <ul><li>Server-side promotion gate and policy packs</li><li>Canaries, freeze switch, incident rollback</li><li>Budgets that stop runs automatically</li><li>Every agent action recorded and replayable</li></ul></div>
@@ -84,6 +84,12 @@
     <ul><li>Any program reads it, nothing to change</li><li>Loads models onto the graphics card</li><li>Edit and commit, or keep it read-only</li><li>Off until you enable it</li></ul>
     <p><a class="btn" href="driver.html">About AV Driver</a></p></div>
     <div class="art" data-title="driver — mount"><b>$ av fs mount ./model --repo . --ref v1.2.0</b><br><span>./model shows v1.2.0, read-only</span><br><b>$ python train.py --data ./model</b><br><span>reads fetch what they touch</span></div></div>
+</div></section>
+
+<section id="migrate"><div class="wrap">
+  <p class="eyebrow">Migrate</p><h2 class="reveal">Bring what you have.</h2>
+  <p class="muted">Move from Git LFS, DVC, MLflow, Hugging Face and others with history, checked file by file, and get a signed certificate of the result.</p>
+  <p><a class="btn" href="migrate.html">Migrate</a></p>
 </div></section>
 
 <section id="teams"><div class="wrap">
@@ -116,10 +122,11 @@
   <details><summary>Do I need AV Driver?</summary><p class="answer">No. It comes with <code>pip install aether-vault</code> but stays off until you enable it. Use it when other programs should read versions as normal files. On AV Lite, add it with <code>aether-vault-lite[driver]</code>.</p></details>
   <details><summary>Does it run in the background?</summary><p class="answer">Only while you use it. It stops by itself when nothing is mounted.</p></details>
   <details><summary>Does AV Driver use memory while I play or work?</summary><p class="answer">No. When nothing is mounted, nothing runs. You can also switch it off completely.</p></details>
+  <details><summary>Can I move an existing project?</summary><p class="answer">Yes. <code>av migrate .</code> reads it, shows a plan and checks every file. Your old project is not changed.</p></details>
   <details><summary>Lite or Main?</summary><p class="answer">AV Lite is the local repository plus the remote client. AV Main adds the registry server, research tools, runs, policies and enterprise administration. The repository is the same either way. <a href="lite.html#compare">Compare them</a>.</p></details>
   <details><summary>Can I use a remote?</summary><p class="answer">Yes, with AV Lite too: <code>av remote add origin URL</code>, then push, pull, fetch or clone, against a hosted or a self-hosted registry. Hosting a registry needs AV Main.</p></details>
   <details><summary>Can I move from AV Lite to AV Main later?</summary><p class="answer">Yes. <code>av edition --set main</code> installs AV Main after you confirm, and <code>av upgrade check</code> reports what a repository needs. The <code>.av</code> directory, history, branches and tags stay as they are. <a href="docs/lite/upgrade-to-main/">Upgrade guide</a>.</p></details>
-  <details><summary>Is it free?</summary><p class="answer">AV Lite and AV Main use the same license: free for noncommercial use under PolyForm Noncommercial 1.0.0, and for companies of up to 3 people. Larger commercial use needs a license, which every paid plan includes; see <a href="pricing.html">pricing</a>. AV Lite has no software paywall and no usage limits, and hosted plans are optional. <a href="{{repo}}/blob/master/LICENSING.md">How the licensing works</a>.</p></details>
+  <details><summary>Is it free?</summary><p class="answer">AV Lite and AV Main use the same license: free for noncommercial use under PolyForm Noncommercial 1.0.0, and for companies of up to 3 people. Larger commercial use needs a license, which every paid plan includes; see <a href="pricing.html">pricing</a>. AV Lite has no software paywall and no usage limits, and hosted plans are optional. <a href="{{repo}}/blob/master/LICENSING.md">How the licensing works</a>. Plugins you write may be under any licence you choose.</p></details>
   <details><summary>Which plans are there?</summary><p class="answer">Private and Cooperation (self-hosted, up to 3 people) are free. Pro, Team, Enterprise and Enterprise+ add the cloud, more people and support. Prices are on the <a href="pricing.html">pricing page</a>.</p></details>
   <details><summary>How does the trial work?</summary><p class="answer">{{trial_note}} Start it with <code>av trial start</code>. When it ends the cloud workspace is read-only; your local repository keeps working.</p></details>
   <details><summary>Is there a cloud?</summary><p class="answer">{{cloud_answer}}</p></details>

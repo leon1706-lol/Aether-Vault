@@ -1,0 +1,97 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 11,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/main": [
+   {
+    "files": [
+     [
+      ".dvc/.gitignore",
+      "cda3fc1a4ce9659cb19818bb065eee8c5271795484f49f314ca0357b4daec6ef"
+     ],
+     [
+      ".dvc/config",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      ".dvcignore",
+      "1d8052e9672c44c62dc27a4df73ced356f20cb9c18d1a7b5aa09249309609583"
+     ],
+     [
+      ".gitignore",
+      "c560a7f53b9ff612e28e65d12cbdaf0c3199b6378803306b8c283bbfc200b632"
+     ],
+     [
+      "data.dvc",
+      "4b3d5a236b488d6d5bd6ce404fb4a6d8e6db547ea15639624b4d93f54b5b4b02"
+     ],
+     [
+      "data/a.txt",
+      "b640e840b19d378660b32fb51ae18d67dccb4a8596a29e7bd72c1b2ae5928f41"
+     ],
+     [
+      "data/b.bin",
+      "1901da1c9f699b48f6b2636e65cbf73abf99d0441ef67f5c540a42f7051dec6f"
+     ],
+     [
+      "model.pt",
+      "27e1003ac40233ba30dd8d2641d6330d2e1210f30026d4d2185f26564b75bcb4"
+     ],
+     [
+      "model.pt.dvc",
+      "9b5469805eaa01a4b16fce9e84d95d3d1f902a59a0dbf688c4358a224f6c3b10"
+     ]
+    ],
+    "message": "two"
+   },
+   {
+    "files": [
+     [
+      ".dvc/.gitignore",
+      "cda3fc1a4ce9659cb19818bb065eee8c5271795484f49f314ca0357b4daec6ef"
+     ],
+     [
+      ".dvc/config",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      ".dvcignore",
+      "1d8052e9672c44c62dc27a4df73ced356f20cb9c18d1a7b5aa09249309609583"
+     ],
+     [
+      ".gitignore",
+      "c560a7f53b9ff612e28e65d12cbdaf0c3199b6378803306b8c283bbfc200b632"
+     ],
+     [
+      "data.dvc",
+      "4b3d5a236b488d6d5bd6ce404fb4a6d8e6db547ea15639624b4d93f54b5b4b02"
+     ],
+     [
+      "data/a.txt",
+      "b640e840b19d378660b32fb51ae18d67dccb4a8596a29e7bd72c1b2ae5928f41"
+     ],
+     [
+      "data/b.bin",
+      "1901da1c9f699b48f6b2636e65cbf73abf99d0441ef67f5c540a42f7051dec6f"
+     ],
+     [
+      "model.pt",
+      "726ca901a6141e040fee289c8cd48eedf8bd515dc06bed8e691637fb39261514"
+     ],
+     [
+      "model.pt.dvc",
+      "391bde216c399e197263b160c230566525b94c0993af184baeed838f37160d37"
+     ]
+    ],
+    "message": "one"
+   }
+  ]
+ },
+ "state": "finalised"
+}

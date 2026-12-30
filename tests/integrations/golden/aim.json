@@ -1,0 +1,59 @@
+{
+ "counts": {
+  "converted": 0,
+  "failed": 0,
+  "partial": 0,
+  "preserved": 8,
+  "referenced": 0,
+  "unsupported": 0
+ },
+ "refs": {
+  "refs/heads/imported-aim-default": [
+   {
+    "files": [
+     [
+      "runs/r2/metrics.jsonl",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     ],
+     [
+      "runs/r2/run.json",
+      "0823d66da7437d9507214b33e32ec868c8714b6f414160d7bdfb7e38742d6b92"
+     ]
+    ],
+    "message": "Run r2 of default"
+   }
+  ],
+  "refs/heads/imported-aim-vision": [
+   {
+    "files": [
+     [
+      "runs/r1/artifacts/r1/images/a_pic.k=1/3.png",
+      "146b587b70ac2cf881494e5aca82cafce6201ba15aa6fe8cde35e3ebd3bb65e5"
+     ],
+     [
+      "runs/r1/artifacts/r1/images/a_pic.k=1/3.png.2",
+      "146b587b70ac2cf881494e5aca82cafce6201ba15aa6fe8cde35e3ebd3bb65e5"
+     ],
+     [
+      "runs/r1/artifacts/r1/terminal.log",
+      "b7126ac71c7f87a2146297b1bd0f53a934b2a189fd3d2995e1ff1358715560c4"
+     ],
+     [
+      "runs/r1/artifacts/r1/texts/note.jsonl",
+      "67362c775760a2a9921ccace5f3ba999f53f56da50b58c260a0350f939905017"
+     ],
+     [
+      "runs/r1/metrics.jsonl",
+      "cc565c3f69da705369533784154853c1306a15422cf290141e634aefc853f417"
+     ],
+     [
+      "runs/r1/run.json",
+      "acf0681fdefb52d586ee3c43ed4877adf225209c05fba21d20ab0f7a23367d91"
+     ]
+    ],
+    "message": "Run first of vision"
+   }
+  ]
+ },
+ "state": "finalised"
+}

@@ -12,18 +12,19 @@ mkdir -p "$work/av"
 cp -r /src/python /src/src /src/setup.py /src/pyproject.toml /src/packaging /src/README.md /src/LICENSE "$work/av/"
 python3 -m venv /opt/av
 /opt/av/bin/pip install -q pybind11 setuptools setuptools-scm wheel >/dev/null
-SETUPTOOLS_SCM_PRETEND_VERSION=1.15.0 /opt/av/bin/pip install -q "$work/av" >/dev/null
+SETUPTOOLS_SCM_PRETEND_VERSION=1.16.0.dev0 /opt/av/bin/pip install -q "$work/av/packaging/aether-vault-plugin-sdk" "$work/av" >/dev/null
 make -s -C /lib/modules/$version/build M="$work/av/packaging/aether-vault-kmod/src" modules >/dev/null
 cp "$work/av/packaging/aether-vault-kmod/src/avfs_lite.ko" /opt/avfs_lite.ko
 cp "$work/av/packaging/aether-vault-kmod/tests/vm/adapter_test.py" /opt/adapter_test.py
 cp -r "$work/av/packaging/aether-vault-driver/av_driver" /opt/av/lib/python3*/site-packages/
+[ "${AVFS_SPEED_RUNS:-0}" = 0 ] || /opt/av/bin/pip install -q "mfusepy>=3.1,<4" >/dev/null  # the speed comparison also mounts through FUSE
 cat > /opt/init.sh <<INIT
 #!/bin/sh
 mount -t proc proc /proc
 mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev 2>/dev/null
 mount -t tmpfs -o size=1g tmpfs /tmp
-export HOME=/tmp AV_DRIVER_HOME=/var/lib/avdriver AV_NO_DAEMON=1 PYTHONDONTWRITEBYTECODE=1
+export HOME=/tmp AV_DRIVER_HOME=/var/lib/avdriver AV_NO_DAEMON=1 PYTHONDONTWRITEBYTECODE=1 AVFS_SPEED_RUNS=${AVFS_SPEED_RUNS:-0}
 /sbin/modprobe fuse
 /sbin/insmod /opt/avfs_lite.ko
 /opt/av/bin/python /opt/adapter_test.py || echo "AVFS: FAIL adapter"
@@ -89,5 +90,7 @@ echo "kernel $version, accel $accel"
 timeout 1800 qemu-system-x86_64 -accel $accel -cpu max -smp 4 -m 3072 -nographic -no-reboot \
 	-kernel "/boot/vmlinuz-$version" -initrd "$work/initrd" -drive file="$work/disk.img",format=raw,if=virtio \
 	-append "console=ttyS0 panic=-1 loglevel=4" 2>&1 | tee "$work/console" | grep -aE "AVFS|Error|error|Traceback|File \"|BUG|Oops|WARNING|panic" || true
-grep -aq "AVFS: PASS" "$work/console" && grep -aq "AVFS: unloaded" "$work/console"
+[ -z "${AVFS_CONSOLE:-}" ] || cp "$work/console" "$AVFS_CONSOLE"
+grep -aq "AVFS: PASS" "$work/console" # one command a line: `set -e` ignores a failure left of `&&`
+grep -aq "AVFS: unloaded" "$work/console"
 ! grep -avE "RETBleed|Spectre|mitigation" "$work/console" | grep -aqE "BUG:|Oops|WARNING: |Kernel panic"

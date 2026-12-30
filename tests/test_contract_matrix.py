@@ -154,6 +154,8 @@ EXIT_CODE_REGISTRY = {
     "edition_required": 27,
     "driver_required": 28,
     "mount_failed": 29,
+    "migration_incomplete": 30,
+    "plugin_refused": 31,
 }
 
 # 13 (unreachable_queued) is real in the registry but `commit`/`push` deliberately exit 0

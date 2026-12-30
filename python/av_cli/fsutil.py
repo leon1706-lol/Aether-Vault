@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import contextlib
 import os
+import sys
 import threading
 import time
 import uuid
@@ -39,6 +40,11 @@ def long_path(path: Path | str) -> Path:
     if absolute.startswith(chr(92) * 2):
         return Path(_EXT + "UNC" + absolute[1:])
     return Path(_EXT + absolute)
+
+
+def module_command(module: str) -> list[str]:
+    """The start of a command line that runs `module` of this installation, from any folder."""
+    return [sys.executable, str(Path(__file__).with_name("isolated.py")), module]
 
 
 def get_version() -> str:

@@ -625,11 +625,20 @@ def verify(commit_hash: str, signature_file: str | None) -> None:
         data = {"verified": ok, "reason": reason, "scheme": "ed25519",
                 "signed_with_this_repos_key": matches_local_key,
                 "signature_prefix": str(commit["signature"].get("sig", ""))[:16]}
+        imported = commit.get("imported_from")
+        note = ""
+        if isinstance(imported, dict):
+            data["imported_from"] = str(imported.get("platform", ""))
+            data["signed_by"] = "importer"
+            note = (f"Imported from {data['imported_from']}; signed by whoever imported it, "
+                    f"not by the original author {commit.get('author', '')}.")
         if current_output_mode() == "json":
             emit_json(None, "registry verify", data=data)
             return
         if ok:
             click.secho(f"VERIFIED ({'this repo key' if matches_local_key else 'embedded key'})", fg="green")
+            if note:
+                click.echo(note)
         else:
             click.secho(f"TAMPERED OR INVALID: {reason}", fg="red")
             ctx_exit(EXIT_VALIDATION)

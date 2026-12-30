@@ -158,7 +158,7 @@ def _from_tensor_file(file: TensorFile) -> Model:
     tensors = {name: (info.dtype, info.shape, info.size) for name, info in file.tensors.items() if info.exact}
 
     def fill(name: str, view: memoryview, offset: int) -> None:
-        view[:] = file.read_range(file.tensors[name].offset + offset, len(view))
+        file.fill(file.tensors[name].offset + offset, view)
 
     return Model(tensors, fill)
 
@@ -173,7 +173,7 @@ def _from_gguf(file: TensorFile) -> Model:
             tensors[name] = (info.dtype, info.shape[::-1], info.size) if plain else ("U8", (info.size,), info.size)
 
     def fill(name: str, view: memoryview, offset: int) -> None:
-        view[:] = file.read_range(file.tensors[name].offset + offset, len(view))
+        file.fill(file.tensors[name].offset + offset, view)
 
     return Model(tensors, fill)
 

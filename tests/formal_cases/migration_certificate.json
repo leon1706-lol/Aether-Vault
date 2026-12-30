@@ -1,0 +1,6909 @@
+{
+ "target": "migration_certificate",
+ "spec_files": [
+  "AetherVaultFormal/MigrationCertificate.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": true
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 1,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 1,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 1,
+    "answers": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 1,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 2,
+    "exceptions": 0,
+    "answers": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  },
+  {
+   "input": {
+    "open": 0,
+    "exceptions": 0,
+    "answers": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "complete": false
+   }
+  }
+ ],
+ "spec_sha256": "31a9fda887dedb7f9da6f8350c3951685311f1a97f7b52eabe85f3c1be2a09c0"
+}

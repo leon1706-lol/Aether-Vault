@@ -13,15 +13,15 @@ import sqlite3
 import sys
 import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from av_driver.core import trace
+from av_driver.core import faults, trace
 from av_driver.core.files import make_private
 from av_driver.errors import DriverError
-from av_driver.rules import cacheindex, eviction, grants, protect, verifylevel
+from av_driver.rules import cacheindex, eviction, grants, leftovers, protect, verifylevel
 
 HIGH, LOW = 0.95, 0.85  # start dropping at 95% of the budget, stop at 85%
 GRANT_SECONDS = 7 * 24 * 3600
@@ -30,12 +30,14 @@ _FOREVER = 1 << 62
 _LEVEL = {"stamp": verifylevel.STAMP, "session": verifylevel.SESSION, "always": verifylevel.ALWAYS}
 _SCHEMA = """
 create table if not exists objects(digest text primary key, size integer not null, atime real not null, hits integer not null default 0,
-  priority integer not null default 0, mtime_ns integer not null default 0);
+  priority integer not null default 0, mtime_ns integer not null default 0, demoted real not null default 0);
 create table if not exists grants(scope text not null, digest text not null, expires integer not null, primary key(scope, digest));
 create table if not exists pins(name text not null, digest text not null, expires integer, primary key(name, digest));
 create table if not exists quotas(scope text primary key, bytes integer not null);
 create table if not exists sealed(digest text primary key, measured blob not null);
 create table if not exists preferred(digest text primary key, priority integer not null);
+-- which object is the mount index of a commit; the object itself is kept, counted and dropped like any other
+create table if not exists mount_indexes(commit_hash text primary key, digest text not null, payload text not null);
 -- the sum of objects.size, kept by the database: adding it up for every new object made each one dearer than the last
 create table if not exists total(one integer primary key check (one = 1), bytes integer not null);
 create trigger if not exists objects_added after insert on objects begin update total set bytes = bytes + new.size; end;
@@ -75,6 +77,8 @@ class _Index:
             self._connection.execute("pragma journal_mode=wal")
             self._connection.execute("pragma synchronous=normal")
             self._connection.executescript(f"begin immediate;{_SCHEMA}commit;")  # no object slips in between
+            if "demoted" not in {column[1] for column in self._connection.execute("pragma table_info(objects)")}:
+                self._connection.execute("alter table objects add column demoted real not null default 0")  # an index of 1.0
 
     def settle(self) -> None:
         """Puts everything written so far on the disk."""
@@ -124,7 +128,17 @@ class Lease:
 
 FLUSH_SECONDS, FLUSH_ENTRIES = 2.0, 256
 STAMP_TRUSTED = 7 * 86_400  # seconds after a check for which size and date are taken for the content
+LEFTOVER_AGE = 600  # an unindexed object younger than this may still be on its way into the index
 ROLLING = "#limit:"  # a mount's or workload's own reader: at its cap it drops its oldest entries instead of being refused
+
+
+def _writer_of(name: str) -> int | None:
+    """The process that wrote a temporary file of the store (0 when the name does not say), or None for an object."""
+    for marker in (".tmp.", ".in."):
+        if marker in name:
+            pid = name.split(marker, 1)[1].split(".")[0]
+            return int(pid) if pid.isdigit() else 0
+    return None
 
 
 class Cache:
@@ -142,10 +156,12 @@ class Cache:
         # Whoever keeps files of the cache open for speed registers how to let go of them: before room is made and at close.
         self.holders: list[Callable[[], None]] = []
         self._leases: dict[str, int] = {}
+        self._trace_id = trace.name("cache")
         self._checked: set[str] = set()
         #: digest -> [last read, reads] not yet in the index: writing on every read cost more than the read itself
         self._touched: dict[str, list[float]] = {}
         self._flushed = clock()
+        self._expected: dict[str, float] = {}  # digest -> until when it counts as likely read next
         make_private(self.root)
         for sub in ("objects", "partial", "quarantine"):
             (self.root / sub).mkdir(exist_ok=True)
@@ -189,6 +205,31 @@ class Cache:
                     found += 1
             return found
 
+    def sweep(self, alive: Callable[[int], bool], min_age: int = LEFTOVER_AGE) -> list[str]:
+        """Removes what a killed process left in the store: temporary copies of writers that are gone, and objects that never
+        reached the index. Returns their names."""
+        removed: list[str] = []
+        # Read once: an object indexed after this is younger than `min_age` and stays anyway.
+        indexed = {str(digest) for (digest,) in self._db.execute("select digest from objects").fetchall()}
+        for path in (self.root / "objects").glob("*/*"):
+            writer = _writer_of(path.name)
+            try:
+                found = path.stat()
+            except FileNotFoundError:
+                continue
+            # A hard link keeps the old time of its source, so the newest of the file's times is its age.
+            born = max(found.st_mtime, found.st_ctime, getattr(found, "st_birthtime", 0.0))
+            running = writer is not None and writer > 0 and alive(writer)
+            listed = writer is None and path.parent.name + path.name in indexed
+            if not leftovers.remove(writer is not None, listed, running, max(0, int(self._clock() - born)), min_age):
+                continue
+            try:
+                path.unlink(missing_ok=True)
+            except PermissionError:  # Windows: still open somewhere
+                continue
+            removed.append(path.name)
+        return removed
+
     # -- putting things in --------------------------------------------------------------------------------------
 
     def reserve(self, size: int) -> bool:
@@ -218,16 +259,17 @@ class Cache:
         return int(self._db.execute("select coalesce(sum(o.size),0) from objects o join grants g on g.digest=o.digest where g.scope=?",
                                     (scope,)).fetchone()[0])
 
-    def adopt(self, source: Path, digest: str, scope: str, *, ttl: int = GRANT_SECONDS, move: bool = False) -> Path:
+    def adopt(self, source: Path, digest: str, scope: str, *, ttl: int = GRANT_SECONDS, move: bool = False,
+              hashed: bool = False) -> Path:
         """Takes a file the engine already verified, stores it under its digest and grants `scope` the right to read it.
-        The bytes are hashed here again, because this is the one place that writes into the store. `move` takes the file
-        itself instead of copying it; several readers of one shared download may all ask for that, and the first moves it."""
+        This is the one place that writes into the store: the bytes are hashed here unless the engine did so as it wrote
+        them (`hashed`). `move` takes the file itself instead of copying it; several readers of one shared download may all ask for that, and the first moves it."""
         with self._storing[int(digest[:4], 16) % len(self._storing)]:
             target = self.path_of(digest)
             if move and not source.is_file() and target.is_file():
                 self.grant(scope, digest, ttl)  # this scope's own download, already stored by another of its readers
                 return target
-            return self._store(source, digest, scope, ttl, move)
+            return self._store(source, digest, scope, ttl, move, digest if hashed else None)
 
     def adopt_local(self, source: Path, digest: str, scope: str, *, ttl: int = GRANT_SECONDS) -> Path:
         """Takes an object straight from a local repository: a second name for the same file where the system allows a
@@ -256,7 +298,7 @@ class Cache:
         """`got` is the hash of the bytes in `source` when the caller took it while writing them."""
         target = self.path_of(digest)
         got = got or _hash_file(source)
-        trace.emit("arrive", digest, got)
+        trace.emit("arrive", digest, got, by=self._trace_id)
         if got != digest:
             raise DriverError("integrity_failed", f"object {digest[:12]} does not match its hash")
         size = source.stat().st_size
@@ -275,12 +317,15 @@ class Cache:
                         source.replace(tmp)
                     else:
                         shutil.copyfile(source, tmp)
+                    faults.point("cache.before-publish")
                     tmp.replace(target)
+                    faults.point("cache.after-publish")
                 finally:
                     tmp.unlink(missing_ok=True)
                 row = (digest, size, self._clock(), target.stat().st_mtime_ns, digest)
             else:
                 row = None
+            faults.point("cache.before-index")
             self._db.execute("begin")  # the object and the right to read it, written once
             try:
                 if row is not None:
@@ -354,18 +399,21 @@ class Cache:
             path = self.path_of(digest)
             row = self._db.execute("select size,mtime_ns from objects where digest=?", (digest,)).fetchone()
             if row is None or not path.is_file():
+                trace.emit("damaged", digest, by=self._trace_id)
                 self._forget(digest)
                 return None
             if not self._trusted(digest, path, row):
                 self._quarantine(digest, path)
                 return None
-            trace.emit("serve", digest)
+            by = self._trace_id
+            trace.emit("serve", digest, by=by)
             now = self._clock()
             seen = self._touched.setdefault(digest, [now, 0])
             seen[0], seen[1] = now, seen[1] + 1
             if now - self._flushed >= FLUSH_SECONDS or len(self._touched) >= FLUSH_ENTRIES:
                 self._flush()
             self._leases[digest] = self._leases.get(digest, 0) + 1
+            trace.emit("acquire", digest, by=by)
             return Lease(self, digest, path)
 
     def _trusted(self, digest: str, path: Path, row: tuple[int, int]) -> bool:
@@ -376,10 +424,10 @@ class Cache:
         recent = info.st_mtime_ns == row[1] and time.time() - info.st_mtime < STAMP_TRUSTED  # a stamp is not trusted for ever
         if not verifylevel.must_verify(level, False, digest in self._checked, recent, self._still_sealed(digest, path)):
             if digest not in self._checked:
-                trace.emit("trust", digest)
+                trace.emit("trust", digest, by=self._trace_id)
             return True
         got = _hash_file(path)
-        trace.emit("arrive", digest, got)
+        trace.emit("arrive", digest, got, by=self._trace_id)
         ok = got == digest
         if ok:
             self._checked.add(digest)
@@ -402,18 +450,19 @@ class Cache:
                 return
             self._db.execute("begin")
             for digest, (atime, reads) in pending.items():
-                self._db.execute("update objects set atime=?, hits=hits+? where digest=?", (atime, int(reads), digest))
+                self._db.execute("update objects set atime=?, hits=hits+?, demoted=0 where digest=?", (atime, int(reads), digest))
             self._db.execute("commit")
 
     def _forget(self, digest: str) -> None:
         """The object is gone from disk: its row and every grant for it go too, so nobody is told it is cached."""
-        trace.emit("evict", digest)
+        trace.emit("evict", digest, by=self._trace_id)
         self._db.execute("delete from objects where digest=?", (digest,))
         self._db.execute("delete from sealed where digest=?", (digest,))
         self._db.execute("delete from grants where digest=?", (digest,))
 
     def _release(self, digest: str) -> None:
         with self._lock:
+            trace.emit("release", digest, by=self._trace_id)
             left = self._leases.get(digest, 0) - 1
             if left > 0:
                 self._leases[digest] = left
@@ -421,6 +470,7 @@ class Cache:
                 self._leases.pop(digest, None)
 
     def _quarantine(self, digest: str, path: Path) -> None:
+        trace.emit("damaged", digest, by=self._trace_id)
         self._checked.discard(digest)
         target = self.root / "quarantine" / f"{digest}.{int(self._clock())}"
         with contextlib.suppress(OSError):
@@ -457,17 +507,41 @@ class Cache:
     def used(self) -> int:
         return int(self._db.execute("select bytes from total").fetchone()[0])
 
+    def expect(self, digests: Iterable[str]) -> None:
+        """These are likely read next: among entries of their priority they are dropped last, for `EXPECTED_SECONDS` at most."""
+        until = self._clock() + eviction.EXPECTED_SECONDS
+        with self._lock:
+            self._expected.update(dict.fromkeys(digests, until))
+
+    def _demote(self) -> None:
+        """Moves the oldest entries read again back among those read once while their segment is over its share."""
+        rows = self._db.execute("select digest,size from objects where hits>=2 and demoted=0 order by atime desc").fetchall()
+        kept, now = eviction.stay([size for _digest, size in rows], self.budget), self._clock()
+        if kept == len(rows):
+            return
+        self._db.execute("begin")
+        for place, (digest, _size) in enumerate(rows[kept:]):
+            self._db.execute("update objects set demoted=? where digest=?", (now - place * 1e-6, digest))  # their order stays
+        self._db.execute("commit")
+
+    def _drop_order(self, rows: list[tuple[str, int, int, int, float, float]]) -> list[tuple[str, int]]:
+        """(digest, size) in the order they would be dropped; rows are (digest, size, priority, hits, atime, demoted)."""
+        now = self._clock()
+        self._expected = {digest: until for digest, until in self._expected.items() if until > now}
+        rows = sorted(rows, key=lambda r: eviction.order_key(r[2], r[0] in self._expected, r[3] >= 2 and not r[5], max(r[4], r[5])))
+        return [(digest, size) for digest, size, *_rest in rows]
+
     def evict(self, target: int) -> list[str]:
-        """Drops entries until the total is at most `target`. Order: low priority first; within it, entries read once go before
-        entries read repeatedly (segmented LRU: a one-time scan cannot push out a shard that is used again and again), oldest
-        first. Pinned and leased entries are never dropped."""
+        """Drops entries until the total is at most `target`, in the order of `rules/eviction`: two segments, so that a
+        one-time scan cannot push out a shard that is used again and again. Pinned and leased entries are never dropped."""
         self.let_go()
         with self._lock:
             self._flush()
             rows_pins = self._db.execute("select digest, expires from pins").fetchall()
             holds = [(_FOREVER if expires is None else expires, False, i) for i, (_d, expires) in enumerate(rows_pins)]
             pinned = {rows_pins[i][0] for i in protect.kept(int(self._clock()), holds)}
-            rows = self._db.execute("select digest,size from objects order by priority, (hits>=2), atime").fetchall()
+            self._demote()
+            rows = self._drop_order(self._db.execute("select digest,size,priority,hits,atime,demoted from objects").fetchall())
             entries = [(size, digest in pinned or digest in self._leases) for digest, size in rows]
             dropped = []
             for i in eviction.plan(entries, target):
@@ -485,6 +559,7 @@ class Cache:
             self.path_of(digest).unlink(missing_ok=True)
         except PermissionError:
             return False
+        faults.point("cache.mid-evict")
         self._checked.discard(digest)
         self._forget(digest)
         return True
@@ -497,8 +572,8 @@ class Cache:
         rows_pins = self._db.execute("select digest, expires from pins").fetchall()
         holds = [(_FOREVER if expires is None else expires, False, i) for i, (_d, expires) in enumerate(rows_pins)]
         pinned = {rows_pins[i][0] for i in protect.kept(int(self._clock()), holds)}
-        rows = self._db.execute("select o.digest,o.size from objects o join grants g on g.digest=o.digest where g.scope=? "
-                                "order by o.priority, (o.hits>=2), o.atime", (scope,)).fetchall()
+        rows = self._drop_order(self._db.execute("select o.digest,o.size,o.priority,o.hits,o.atime,o.demoted from objects o "
+                                                 "join grants g on g.digest=o.digest where g.scope=?", (scope,)).fetchall())
         entries = [(size, digest in pinned or digest in self._leases) for digest, size in rows]
         for index in eviction.plan(entries, target):
             digest = rows[index][0]
@@ -508,6 +583,22 @@ class Cache:
         return self.usage(scope) <= target
 
     # -- upkeep -------------------------------------------------------------------------------------------------
+
+    # -- mount indexes ------------------------------------------------------------------------------------------
+
+    def save_index(self, commit: str, made: Path, payload: str, scope: str) -> None:
+        """Takes the file `made` as the mount index of `commit`, readable by `scope` like any object it was granted."""
+        digest = _hash_file(made)
+        self.adopt(made, digest, scope, move=True)
+        self._db.execute("insert or replace into mount_indexes(commit_hash,digest,payload) values(?,?,?)", (commit, digest, payload))
+
+    def index_of(self, commit: str, scope: str) -> tuple[Lease, str] | None:
+        """(lease on the index of `commit`, the digest of its content) when `scope` may read one that is still whole."""
+        row = self._db.execute("select digest,payload from mount_indexes where commit_hash=?", (commit,)).fetchone()
+        if row is None:
+            return None
+        lease = self.open(scope, str(row[0]))
+        return None if lease is None else (lease, str(row[1]))
 
     def verify_all(self, cancelled: Callable[[], bool] | None = None) -> dict[str, Any]:
         """Hashes every entry; damaged ones are quarantined and objects missing from disk are forgotten."""
@@ -522,6 +613,7 @@ class Cache:
                 found = None
             with self._lock:
                 if not path.is_file():
+                    trace.emit("damaged", digest, by=self._trace_id)
                     self._forget(digest)
                     report["missing"].append(digest)
                     return
@@ -545,6 +637,7 @@ class Cache:
             return {"objects": count, "bytes": size, "budget": self.budget, "leases": sum(self._leases.values()),
                     "pins": self._db.execute("select count(*) from pins").fetchone()[0],
                     "grants": self._db.execute("select count(*) from grants").fetchone()[0],
+                    "mount_indexes": self._db.execute("select count(*) from mount_indexes m join objects o on o.digest=m.digest").fetchone()[0],
                     "quarantined": len(list((self.root / "quarantine").iterdir())), "verify": self.verify}
 
     def close(self) -> None:

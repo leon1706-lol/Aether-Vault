@@ -68,3 +68,5 @@ def test_no_copies_unless_asked_and_none_for_a_strict_mount(home, repo):  # noqa
     config.configure(profile="performance")
     assert adapter.hosts[manager.mount(spec(home, repo, "b"))["path"]].hot is not None
     assert adapter.hosts[manager.mount(spec(home, repo, "c", guarantee="strict"))["path"]].hot is None
+    for name in ("a", "b", "c"):
+        manager.unmount(name)

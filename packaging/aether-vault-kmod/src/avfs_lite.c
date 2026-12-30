@@ -232,13 +232,13 @@ static int avfs_insert(struct avfs_sb *sbi, const char *path, unsigned int len, 
 		if (!node) {
 			node = avfs_node_new(sbi, path + start, i - start);
 			if (IS_ERR(node)) {
-				error = PTR_ERR(node);
-				goto out;
+				error = PTR_ERR(node); /* GCOVR_EXCL_LINE: only when an allocation fails */
+				goto out; /* GCOVR_EXCL_LINE: only when an allocation fails */
 			}
 			node->mtime = mtime;
 			error = avfs_link(folder, node);
 			if (error)
-				goto out; /* freed with the mount */
+				goto out; /* freed with the mount ; GCOVR_EXCL_LINE: only when an allocation fails */
 			if (i == len) {
 				node->backing = backing;
 				node->size = size;
@@ -494,10 +494,10 @@ static int avfs_fill_super(struct super_block *sb, struct fs_context *fc)
 	sb->s_stack_depth = 1;
 	sbi->root = avfs_node_new(sbi, "", 0);
 	if (IS_ERR(sbi->root))
-		return PTR_ERR(sbi->root);
+		return PTR_ERR(sbi->root); /* GCOVR_EXCL_LINE: only when an allocation fails */
 	inode = avfs_inode(sb, sbi->root);
 	if (IS_ERR(inode))
-		return PTR_ERR(inode);
+		return PTR_ERR(inode); /* GCOVR_EXCL_LINE: only when an allocation fails */
 	sb->s_root = d_make_root(inode);
 	return sb->s_root ? 0 : -ENOMEM;
 }

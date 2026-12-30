@@ -1,6 +1,7 @@
 """`safemode.json`: recent crashes and whether safe mode is on (rules and proofs: `av_driver.rules.safemode`)."""
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -26,8 +27,26 @@ def status() -> dict[str, Any]:
             "log": str(driver_home() / "logs" / "driver.log")}
 
 
+LOOK = 0.25  # seconds: how long an answer stands before the file is looked at again
+_clock = time.monotonic
+_seen: tuple[tuple[object, ...], bool, float] | None = None  # (which file, its answer, look again after)
+
+
 def active() -> bool:
-    return bool(_load().get("safe"))
+    """Asked at every read: the file is looked at a few times a second and read only when it changed."""
+    global _seen
+    home, now = os.environ.get("AV_DRIVER_HOME"), _clock()  # not `path()`: building it costs more than the whole answer
+    if _seen is not None and now < _seen[2] and _seen[0][0] == home:
+        return _seen[1]
+    where = path()
+    try:
+        found = os.stat(where)
+    except OSError:
+        return bool(_load().get("safe"))
+    key = (home, found.st_ino, found.st_mtime_ns, found.st_size)
+    safe = _seen[1] if _seen is not None and _seen[0] == key else bool(_load().get("safe"))
+    _seen = (key, safe, now + LOOK)
+    return safe
 
 
 def allows(part: str) -> bool:
@@ -41,14 +60,21 @@ def require(part: str, what: str) -> None:
         raise DriverError("safe_mode", f"{what} is off in safe mode: see 'av driver safe-mode status', leave with 'av driver safe-mode leave'")
 
 
+def _changed() -> None:
+    global _seen
+    _seen = None
+
+
 def record_crash(reason: str, now: float | None = None) -> dict[str, Any]:
     data = _load()
     safe, crashes = rule.crash((bool(data.get("safe")), tuple(data.get("crashes", []))), int(time.time() if now is None else now))
     atomic_write_json(path(), {"version": VERSION, "safe": safe, "crashes": list(crashes), "reason": reason})
+    _changed()
     return status()
 
 
 def leave() -> dict[str, Any]:
     safe, crashes = rule.leave((True, ()))
     atomic_write_json(path(), {"version": VERSION, "safe": safe, "crashes": list(crashes), "reason": None})
+    _changed()
     return status()

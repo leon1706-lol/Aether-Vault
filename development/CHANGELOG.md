@@ -2,6 +2,36 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
+## v1.16.0 — 2026-12-30 · Phase 87
+AV Driver 1.1.0, migration from other tools with history and a signed certificate, a Plugin Store and new integrations.
+
+### Added
+- **AV Driver 1.1.0.** A memory-mapped mount index, a compiled core with Python as fallback and checker, direct reads, checksum lists on by default, `av fs commit --into` and a two-segment cache.
+- **Migration.** `av migrate PATH` reads another tool's project, shows a plan and moves its history, runs and models, resumably and with every file checked; the source is only read. All of it is in AV Lite.
+- **Sources.** Git, Git LFS, git-annex, DVC, lakeFS, experiment trackers, Hugging Face, registries, buckets, table formats, labelling tools, model apps and cloud ML platforms; each has a guide, says how it was tested and warns about versions it does not know.
+- **Proof.** A second, independent check and a Migration Integrity Certificate, signed and checkable without Aether-Vault, plus offline packages and a secret and personal-data scan.
+- **The smoother move.** One plan for a whole project, a scan of the computer, Git LFS, DVC and MLflow storing in AV, setup changes as a patch and existing sign-ins.
+- **Out again.** Export to folders, Git, DVC, buckets, Hugging Face, MLflow and registries, incremental and two-way sync, and a cutover check.
+- **Plugin Store and SDK.** A signed index, `av plugin`, the Apache-2.0 `aether-vault-plugin-sdk` and a submission workflow; installed source plugins run in their own process, in any language, and their dependencies are checked for known faults every week.
+- **Framework and workflow plugins (AV Main).** Keras, JAX, Accelerate, PEFT, TRL, scikit-learn, XGBoost, LightGBM, Jupyter, Airflow, Prefect, Dagster, Ray Train and tracker links, plus a GitHub Action and a GitLab template.
+- **Driver sources.** `hf://`, `lakefs://`, `oci://` and `ollama://` mount as folders without migrating.
+- **Organisation migration and governance (AV Main).** Batches, approvals, workers, suggested roles, rules, regions, named approvers for sensitive projects, project order by dependency, dry runs, savings reports and a legal hold that no delete path gets past. Each job runs in its own process, and a worker needs AV Main.
+- **Desktop and website.** A Migrate screen and a Plugin Store screen; new Migrate and Plugin Store pages and a rebuilt Integrations page.
+
+### Changed
+- **CI runs its long jobs in parts.** Small jobs are combined, pure text changes skip the heavy ones and image layers are cached in the registry; the goal of 30 minutes was not reached.
+- **Lite depends on `aether-vault-plugin-sdk`,** and the engine image now ships `git` and `git-lfs` for the migration worker.
+
+### Fixed
+- **A folder named `av_cli` in a project can no longer be run by AV.** Background processes started there, since the daemon arrived in 1.5, no longer import from the current folder.
+- **Secrets no longer stay behind.** A paused migration deletes the downloaded originals of files with secrets.
+- **The file watcher no longer misses a file written just before `av status`.**
+- **A Git LFS or DVC project can get a "complete" certificate,** and the certificate uses the meaning check.
+- **Imports no longer fail on bare dates, long lakeFS histories or files that can only be referenced.**
+
+- **A neighbour on Windows is no longer dropped once a minute.** Checking for a public network made it wait too long.
+- **Peer sharing lets every paired computer in.** Only one of several got through. With two or more paired under 1.0.0, run `av driver peer revoke` on each and pair again.
+- **Windows filter driver follows no link.** It opens only the very file the runtime offered; unreleased, as before.
 ## v1.15.0 — 2026-12-27 · Phase 86
 AV Driver 1.0.0, an optional layer that shows any version as a folder, with on-demand verified reads, a shared cache and GPU loading.
 
