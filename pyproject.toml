@@ -183,7 +183,9 @@ source = ["python", "scripts", "packaging/aether-vault-driver/av_driver", "packa
 # Branch coverage is measured and ratcheted; line coverage is the gate (see `fail_under`).
 branch = true
 # The server awaits the database through greenlets; without this the older tracer (Python < 3.14) loses those lines.
-concurrency = ["greenlet", "thread"]
+# On Windows with Python 3.11 a traced process can spin when a thread ends (every captured subprocess has two), so
+# the Windows job without a database sets AV_COVERAGE_CONCURRENCY=thread.
+concurrency = ["${AV_COVERAGE_CONCURRENCY-greenlet}", "thread"]
 # One data file per process, combined by `coverage combine`: subprocess patching covers the daemon and CLI children, and
 # relative paths let data from Linux, macOS and Windows runners merge into one report.
 parallel = true

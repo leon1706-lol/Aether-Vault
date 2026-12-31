@@ -13,6 +13,22 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 429. A traced test run could spin forever on Windows with Python 3.11
+
+**Severity:** medium (tests only) · **Status:** fixed
+
+**Problem:** Under coverage's greenlet tracing, a Python 3.11 process on Windows could use a whole core without end
+once the two threads of a captured subprocess finished. The six AV Lite example tests timed out as soon as Windows
+moved from 3.10 to 3.11.
+
+**Fix:** The tracing mode is read from `AV_COVERAGE_CONCURRENCY` (default `greenlet`), and the Windows job without a
+database sets `thread`.
+
+**Verification:** With greenlet tracing an example spins in most runs; with `thread` 6 of 6 runs finish and all nine
+example tests pass under coverage in 29 s.
+
+---
+
 ### 428. The weekly mutation check was red for three weeks and could not be trusted
 
 **Severity:** medium · **Status:** fixed

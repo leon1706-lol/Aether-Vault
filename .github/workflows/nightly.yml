@@ -20,7 +20,7 @@ concurrency:
 jobs:
   compat:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30  # the whole suite in one process takes 20 min
     strategy:
       fail-fast: false
       matrix:

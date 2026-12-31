@@ -377,6 +377,9 @@ AV_DAEMON_TRIM_SECS  30  (default seconds; daemon-side, daemon.py, V1.6.1)
                per idle stretch, re-armed only by the next served request. Malformed values
                fall back to the default rather than erroring. See architecture.md's Daemon
                Contract "Idle trim" paragraph.
+AV_COVERAGE_CONCURRENCY  (unset = greenlet; test-only)
+               How coverage follows code besides threads (`[tool.coverage.run]`). The Windows test job sets
+               `thread`: greenlet tracing can spin there with Python 3.11.
 AV_TEST_LAUNCHER  (unset = shutil.which("av-native"); test-only)
                Explicit path to a built native launcher exe, for `tests/test_launcher_native.py`
                (and anyone poking at it manually) when it isn't on PATH under the default name.

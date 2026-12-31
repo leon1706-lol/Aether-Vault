@@ -33,7 +33,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y git-annex
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-integrations.txt
-          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e .
+          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault
 
       - name: Start the servers
         run: |

@@ -40,6 +40,8 @@ jobs:
     # ~35min with branch + subprocess coverage on; 40min cancelled a run at 73%, so 55min
     # keeps real headroom.
     timeout-minutes: 55
+    env:
+      AV_COVERAGE_CONCURRENCY: thread  # why: pyproject.toml, [tool.coverage.run]
     strategy:
       fail-fast: false
       matrix:

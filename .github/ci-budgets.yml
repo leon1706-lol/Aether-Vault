@@ -78,7 +78,7 @@ workflows:
     drill: 25                     # estimated (image build + kind boot + 60s load)
 
   nightly.yml:
-    compat: 15                    # estimated
+    compat: 22                    # observed 14-20 min
     driver-soak: 40               # estimated (30 min soak)
     golden-fixtures-macos: 10     # estimated
     macos-install-smoke: 10       # estimated
