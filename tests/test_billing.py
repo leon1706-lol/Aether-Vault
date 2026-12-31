@@ -18,7 +18,7 @@ from python.av_server.billing import paddle, stripe  # noqa: E402,F401
 
 SECRET = "whsec_test"
 GB = 1_000_000_000
-NOW = int(time.time())
+NOW = int(time.time()) - 600  # a provider's events lie in the past; a refund ends access at its own time
 MONTH = 30 * 86400
 
 

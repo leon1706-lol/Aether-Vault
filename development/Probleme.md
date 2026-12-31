@@ -13,6 +13,19 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 430. A billing test failed only when the machine was fast
+
+**Severity:** low (tests only) · **Status:** fixed
+
+**Problem:** The test stamped its refund 30 s after the module was imported, and a refund ends access at its own time.
+A runner that got there sooner still saw `active`, which left the weekly mutation check red for `billing/service.py`.
+
+**Fix:** The test's event times lie ten minutes in the past, as a provider's always do.
+
+**Verification:** Run alone the test failed for both providers; now all billing tests pass.
+
+---
+
 ### 429. A traced test run could spin forever on Windows with Python 3.11
 
 **Severity:** medium (tests only) · **Status:** fixed
