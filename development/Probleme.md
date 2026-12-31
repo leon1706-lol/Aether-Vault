@@ -13,6 +13,19 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 424. A commit right after closing a file could be refused
+
+**Severity:** low · **Status:** fixed
+
+**Problem:** On Linux the filesystem hears about a close after `close()` has returned, so an overlay commit made at
+once could answer "1 file(s) are still open". The five-minute soak hit it on the pull request's `driver-linux` job.
+
+**Fix:** Commit and refresh wait up to 2 seconds for closes on their way, then refuse as before.
+
+**Verification:** A test of the wait; the soak in `driver-linux`. It ships with the release after 1.16.0.
+
+---
+
 ### 423. A test replaced Python's thread class for the whole process
 
 **Severity:** low · **Status:** fixed

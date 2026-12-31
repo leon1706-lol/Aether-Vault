@@ -1,6 +1,7 @@
 """The mount manager with a stand-in adapter: records, name conflicts, unmounting and what happens when the adapter fails."""
 from __future__ import annotations
 
+import types
 import json
 import os
 import shutil
@@ -691,3 +692,12 @@ def test_a_mount_works_with_each_combination_of_the_optional_modules(home, repo,
     assert (areas.is_dir() and any(areas.iterdir())) is (not cache)
     manager.unmount("m")
     assert not areas.is_dir() or list(areas.iterdir()) == []
+
+
+def test_a_close_still_on_its_way_is_waited_for(monkeypatch):
+    from av_driver.fs import manager
+
+    counts = [1, 1, 0]
+    assert manager._still_open(types.SimpleNamespace(open_count=lambda: counts.pop(0))) == 0 and not counts
+    monkeypatch.setattr(manager, "CLOSE_LAG", 0.05)
+    assert manager._still_open(types.SimpleNamespace(open_count=lambda: 2)) == 2

@@ -1905,6 +1905,7 @@
    "_index_later": "excluded:io",
    "_own_branch": "excluded:tested",
    "_showable": "excluded:tested",
+   "_still_open": "excluded:io",
    "_with_neighbours": "excluded:io",
    "_writeback_branch": "excluded:tested",
    "company_rules": "excluded:tested",
