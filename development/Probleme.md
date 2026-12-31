@@ -13,6 +13,20 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 431. Server lines went uncounted when the test jobs moved to Python 3.11
+
+**Severity:** low (measurement only) · **Status:** fixed
+
+**Problem:** Coverage's tracer on Python 3.11 drops lines that run after an `await` in the server, although they run
+with the tracer set. 70 lines of the server counted as never run.
+
+**Fix:** The Linux server tests run on Python 3.12, the version of the server image. The Windows server tests stay on
+3.11, so the server is still tested there.
+
+**Verification:** A sign-up test misses 16 lines of the handler on 3.11 and none but the error cases on 3.12 and 3.14.
+
+---
+
 ### 430. A billing test failed only when the machine was fast
 
 **Severity:** low (tests only) · **Status:** fixed

@@ -630,7 +630,7 @@ jobs:
 
       - uses: ./.github/actions/python
         with:
-          python-version: "3.11"
+          python-version: "3.12"  # the image's version; 3.11 loses lines after an await (Probleme #431)
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         # dev-server is dev-sign plus [saml], so the SAML routes run and are measured here; [sign] so TestSsoCrypto's real Fernet-encryption path is exercised somewhere
@@ -2382,7 +2382,7 @@ jobs:
         with:
           fetch-depth: 0 # setuptools-scm needs the tags
 
-      - name: "lite 3.11: Python 3.10"
+      - name: "lite 3.11: Python 3.11"
         if: ${{ !cancelled() }}
         uses: ./.github/actions/python
         with:
@@ -2472,7 +2472,7 @@ jobs:
             rss-scoreboard.md
           retention-days: 90
 
-      - name: "lite 3.11: Python 3.10"
+      - name: "lite 3.11: Python 3.11"
         if: ${{ !cancelled() }}
         uses: ./.github/actions/python
         with:
