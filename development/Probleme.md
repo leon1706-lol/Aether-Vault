@@ -13,6 +13,19 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 423. A test replaced Python's thread class for the whole process
+
+**Severity:** low · **Status:** fixed
+
+**Problem:** A network-check test patched `threading.Thread`, so a `Timer` made during its teardown raised
+"Thread.__init__() not called". The `driver-linux` job failed on master, and coverage and Pages with it.
+
+**Fix:** The test replaces only `host.threading`.
+
+**Verification:** The peer tests pass; the same job on the pull request.
+
+---
+
 ### 422. The benchmark capture failed against a 1.15 base
 
 **Severity:** medium · **Status:** fixed
