@@ -267,6 +267,17 @@ def _holders(host: Any) -> str:
     return f" by {by}" if by else ""
 
 
+CLOSE_LAG = 2.0  # Linux tells a filesystem about a close only after the program's close() has returned
+
+
+def _still_open(host: Any) -> int:
+    """Open files, once closes that are still on their way had a moment to arrive."""
+    end = time.monotonic() + CLOSE_LAG
+    while (count := host.open_count()) and time.monotonic() < end:
+        time.sleep(0.02)
+    return count
+
+
 class MountManager:
     def __init__(self, adapter: Adapter | None = None, wait: float = 20.0) -> None:
         self._adapter, self._wait = adapter, wait
@@ -689,8 +700,8 @@ class MountManager:
     def refresh(self, key: str) -> dict[str, Any]:
         """The ref or listing is looked up again: the folder is taken down and put back, so nothing changes under an open file."""
         mounted = self._find(key)
-        if mounted.host.open_count():
-            raise DriverError("validation", f"{mounted.host.open_count()} file(s) are open in {mounted.record['path']}{_holders(mounted.host)}: "
+        if count := _still_open(mounted.host):
+            raise DriverError("validation", f"{count} file(s) are open in {mounted.record['path']}{_holders(mounted.host)}: "
                                             "close them first")
         if isinstance(mounted.host, Overlay) and mounted.host.dirty() and mounted.committer is None:
             raise DriverError("validation", "the folder has changes: commit or discard them before refreshing")
@@ -785,8 +796,8 @@ class MountManager:
             raise DriverError("validation", "committing a registry's project needs a local repository to hold the commit: add --into FOLDER "
                               "(a clone of the project, or an empty folder)"
                               if mounted.repository is not None else "a data folder has no commits: use `av fs adopt PATH --into REPO`")
-        if host.open_count() and not allow_open:
-            raise DriverError("validation", f"{host.open_count()} file(s) are still open in {mounted.record['path']}{_holders(host)}: "
+        if not allow_open and (count := _still_open(host)):
+            raise DriverError("validation", f"{count} file(s) are still open in {mounted.record['path']}{_holders(host)}: "
                                             "close them or use --allow-open")
         sources = host.commit_sources()
         if not sources:

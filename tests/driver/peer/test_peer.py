@@ -9,7 +9,6 @@ import struct
 import time
 import sys
 import types
-import threading
 import subprocess
 import io
 
@@ -468,7 +467,9 @@ def test_the_network_is_asked_about_without_making_a_neighbour_wait(monkeypatch)
     assert host.public_network() is True and host.public_network() is True and len(asked) == 1
     monkeypatch.setattr(host, "_network", (time.monotonic() - host.NETWORK_CHECK_SECONDS - 1, True))
     started: list = []
-    monkeypatch.setattr(threading, "Thread", lambda target, daemon: types.SimpleNamespace(start=lambda: started.append(target)))
+    later = lambda target, daemon: types.SimpleNamespace(start=lambda: started.append(target))
+    # host's own name only: replacing threading.Thread itself breaks any Timer made while the patch is on
+    monkeypatch.setattr(host, "threading", types.SimpleNamespace(Thread=later))
     assert host.public_network() is True and host.public_network() is True and len(started) == 1 and len(asked) == 1
     started[0]()
     assert host.public_network() is False
