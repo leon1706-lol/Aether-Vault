@@ -294,3 +294,18 @@ def test_mail_over_tls_with_a_login(monkeypatch):
     monkeypatch.setenv("AV_SMTP_SECURITY", "tls")
     mailer._send("a@example.org", "s", "b")
     assert [s[0] for s in seen] == ["connect", "starttls", "login", "send", "connect", "login", "send"]
+
+
+def test_a_display_name_holds_eighty_characters(api):
+    api.fresh()
+    body = {"email": "owner@example.org", "password": PASSWORD}
+    assert error(api.post("/api/account/signup", json={**body, "display_name": "n" * 81})) == "invalid_field"
+    assert api.post("/api/account/signup", json={**body, "display_name": "n" * 80}).status_code == 200
+
+
+def test_an_invitation_names_its_sender_by_what_the_account_has(api, inbox):
+    boss = owner(api)  # an address, but no display name and no user name
+    assert api.post("/api/account/invites", json={"email": "new@example.org"}, headers=bearer(boss)).status_code == 200
+    deliver(api)
+    message = [body for address, body in inbox.messages if address == "new@example.org"][-1]
+    assert "owner@example.org invited you" in message.replace("=\r\n", "").replace("\r\n ", " ")

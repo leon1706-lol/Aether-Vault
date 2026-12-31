@@ -85,7 +85,8 @@ def refusal(function, *args):
     return None
 
 
-TENANT_TABLES = ("users", "discount_slots", "subscriptions", "workspace_invites", "trials", "tenant_usage")
+TENANT_TABLES = ("role_bindings", "users", "discount_slots", "subscriptions", "workspace_invites", "trials",
+                 "tenant_usage")
 
 
 @pytest.fixture
@@ -500,3 +501,31 @@ def test_a_new_member_gets_the_address_unless_someone_here_has_it(db, tenant, mo
             return (await accounts.add_member(session, someone, place, "maintainer")).email
 
         assert on_clock(db, join, commit=False) == expected
+
+
+def join(db, place, who, role="maintainer"):
+    async def run(session, now):
+        return (await accounts.add_member(session, who, place, role)).username
+
+    return on_clock(db, run)
+
+
+def test_a_member_name_is_numbered_only_when_this_workspace_has_it(db, tenant, monkeypatch):
+    monkeypatch.setattr(accounts.entitlements, "require_seat", later())
+    account()
+    elsewhere, here = tenant("members"), tenant("members")
+    sql("INSERT INTO users (id, tenant_id, username, status, source, created_at) VALUES"
+        f" ('u-{elsewhere}', '{elsewhere}', 'ann', 'active', 'local', now())")
+    ann = SimpleNamespace(id="a", username="ann", email=None, display_name=None)
+    assert join(db, here, ann) == "ann"  # another workspace's "ann" is no reason to number this one
+
+
+def test_joining_again_leaves_exactly_the_new_role(db, tenant, monkeypatch):
+    monkeypatch.setattr(accounts.entitlements, "require_seat", later())
+    account()
+    place = tenant("members")
+    ann = SimpleNamespace(id="a", username="ann", email=None, display_name=None)
+    join(db, place, ann, "maintainer")
+    sql(f"UPDATE users SET deleted_at = now(), status = 'suspended' WHERE tenant_id = '{place}'")
+    join(db, place, ann, "reader")
+    assert [row[0] for row in sql(f"SELECT role_id FROM role_bindings WHERE tenant_id = '{place}'")] == ["role-reader"]
