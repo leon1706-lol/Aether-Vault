@@ -8,16 +8,17 @@ apt-get install -y -qq --no-install-recommends linux-image-amd64 linux-headers-a
 	e2fsprogs kmod zstd xz-utils python3 python3-venv python3-dev fuse3 libfuse3-dev >/dev/null 2>&1
 version=$(ls /lib/modules | sort -V | tail -1)
 work=$(mktemp -d)
-mkdir -p "$work/av"
-cp -r /src/python /src/src /src/setup.py /src/pyproject.toml /src/packaging /src/README.md /src/LICENSE "$work/av/"
+src=/opt/src  # stays in the test machine, where the editable installs point
+mkdir -p "$src"
+cp -r /src/python /src/src /src/setup.py /src/pyproject.toml /src/packaging /src/README.md /src/LICENSE "$src/"
 python3 -m venv /opt/av
 /opt/av/bin/pip install -q --require-hashes -r /src/requirements/ci/build.txt -r /src/requirements/ci/kmod.txt >/dev/null
 SETUPTOOLS_SCM_PRETEND_VERSION=1.16.0.dev0 /opt/av/bin/pip install -q --no-deps --no-build-isolation \
-	"$work/av/packaging/aether-vault-plugin-sdk" "$work/av" >/dev/null
-make -s -C /lib/modules/$version/build M="$work/av/packaging/aether-vault-kmod/src" modules >/dev/null
-cp "$work/av/packaging/aether-vault-kmod/src/avfs_lite.ko" /opt/avfs_lite.ko
-cp "$work/av/packaging/aether-vault-kmod/tests/vm/adapter_test.py" /opt/adapter_test.py
-cp -r "$work/av/packaging/aether-vault-driver/av_driver" /opt/av/lib/python3*/site-packages/
+	-e "$src/packaging/aether-vault-plugin-sdk" -e "$src" >/dev/null
+make -s -C /lib/modules/$version/build M="$src/packaging/aether-vault-kmod/src" modules >/dev/null
+cp "$src/packaging/aether-vault-kmod/src/avfs_lite.ko" /opt/avfs_lite.ko
+cp "$src/packaging/aether-vault-kmod/tests/vm/adapter_test.py" /opt/adapter_test.py
+cp -r "$src/packaging/aether-vault-driver/av_driver" /opt/av/lib/python3*/site-packages/
 [ "${AVFS_SPEED_RUNS:-0}" != 0 ] || /opt/av/bin/pip uninstall -q -y mfusepy  # only the speed comparison also mounts through FUSE
 cat > /opt/init.sh <<INIT
 #!/bin/sh
