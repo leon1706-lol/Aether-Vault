@@ -24,6 +24,15 @@ def test_an_av_without_migrate_reports_nothing_and_the_gate_passes(tmp_path, mon
     assert bench_gate.main([str(out)] * 4) == 0
 
 
+def test_the_older_migrate_group_is_not_taken_for_migration(tmp_path, monkeypatch):
+    def run(cmd, **kwargs):
+        return subprocess.CompletedProcess(cmd, 2 if "sources" in cmd else 0)
+
+    monkeypatch.setattr(bench.subprocess, "run", run)
+    out = tmp_path / "m.json"
+    assert bench.main(["--av", "av-1.15", "--out", str(out)]) == 0 and json.loads(out.read_text()) == {}
+
+
 def test_what_is_measured(tmp_path, monkeypatch):
     seconds = {"full": 10.0, "none": 6.0}
 

@@ -23,6 +23,7 @@ AV Driver 1.1.0, migration from other tools with history and a signed certificat
 - **Lite depends on `aether-vault-plugin-sdk`,** and the engine image now ships `git` and `git-lfs` for the migration worker.
 
 ### Fixed
+- **The migration benchmark runs against a 1.15 base.** It took the older `av migrate` group for migration and failed the benchmark capture the release needs.
 - **A folder named `av_cli` in a project can no longer be run by AV.** Background processes started there, since the daemon arrived in 1.5, no longer import from the current folder.
 - **Secrets no longer stay behind.** A paused migration deletes the downloaded originals of files with secrets.
 - **The file watcher no longer misses a file written just before `av status`.**

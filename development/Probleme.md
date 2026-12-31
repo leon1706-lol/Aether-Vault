@@ -13,6 +13,19 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 422. The benchmark capture failed against a 1.15 base
+
+**Severity:** medium · **Status:** fixed
+
+**Problem:** `bench_migration.py` asked `av migrate --help` whether a version can migrate, but 1.15's new-computer
+`migrate` group answers that too. The base capture failed, so v1.16.0 had no numbers to release with.
+
+**Fix:** It asks `av migrate sources --help`, which exists from 1.16.
+
+**Verification:** A test with an `av` that only has the older group; the benchmark workflow on master.
+
+---
+
 ### 421. A neighbour was dropped for five minutes by the public-network check
 
 **Severity:** medium · **Status:** fixed
