@@ -1,7 +1,7 @@
 """Migration cases for the regression gate, written in the shape `bench_gate.py` reads (every number: lower is better).
 
 A Git source is made with `git fast-import`, then moved by the `av` given: seconds with full verification, the part of
-that time spent checking, peak memory, and bytes stored per source byte. An `av` without `migrate` writes nothing, so
+that time spent checking, peak memory, and bytes stored per source byte. An `av` without `migrate sources` writes nothing, so
 the gate passes against a base commit from before migration existed.
 
     python scripts/bench_migration.py --av av --commits 2000 --out migration.json
@@ -101,7 +101,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     found: dict[str, dict[str, float]] = {}
-    if subprocess.run([args.av, "migrate", "--help"], capture_output=True).returncode == 0:
+    # not `migrate --help`: releases before 1.16 have a `migrate` group too (moving to a new computer)
+    if subprocess.run([args.av, "migrate", "sources", "--help"], capture_output=True).returncode == 0:
         with tempfile.TemporaryDirectory(prefix="bench-migration-", ignore_cleanup_errors=True) as work:
             found["migration"] = measure(args.av, args.commits, Path(work) / "git")
             found["migration_folder"] = measure_folder(args.av, args.commits, Path(work) / "folder")
