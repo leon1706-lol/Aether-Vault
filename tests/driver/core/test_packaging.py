@@ -4,11 +4,10 @@ from __future__ import annotations
 import importlib.util
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
-
-tomllib = pytest.importorskip("tomllib", reason="Python 3.11 reads pyproject.toml; 3.10 runs skip this file")
 
 ROOT = Path(__file__).resolve().parents[3]
 DRIVER = ROOT / "packaging" / "aether-vault-driver"
@@ -89,7 +88,6 @@ def test_doctor_names_the_driver_when_it_is_installed(monkeypatch):
 def test_every_folder_with_code_is_part_of_the_distribution():
     """A listed package set that misses a folder ships a Driver that cannot import itself."""
     setuptools = pytest.importorskip("setuptools")
-    tomllib = pytest.importorskip("tomllib")
     root = Path(__file__).resolve().parents[3] / "packaging" / "aether-vault-driver"
     find = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["setuptools"]["packages"]["find"]
     found = set(setuptools.find_packages(str(root), include=find["include"]))

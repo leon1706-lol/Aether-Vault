@@ -25,7 +25,7 @@ from av_driver import driver_version
 from av_driver.cache import area
 from av_driver.core import ipc, metrics, state, winsession
 from av_driver.core import modules as catalogue
-from av_driver.core.files import driver_home
+from av_driver.core.files import driver_home, unlink_retrying
 from av_driver.errors import DriverError
 from av_driver.rules import agents
 from av_sdk import storage
@@ -544,7 +544,7 @@ def clear_files() -> None:
             if another_runtime(owner):
                 continue
             try:
-                path.unlink()
+                unlink_retrying(path)
             except OSError:
                 pass
 

@@ -1,6 +1,7 @@
 """Every refusal of the account routes, the GitHub and Google exchange, and mail delivery problems."""
 # ruff: noqa: F811 -- pytest fixtures imported from other test modules
 import asyncio
+import json
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
@@ -171,6 +172,21 @@ def who(subject, email):
     return identify
 
 
+def test_a_sign_in_keeps_sixteen_characters_of_the_device_code_for_ten_minutes(api, monkeypatch):
+    monkeypatch.setenv("AV_GITHUB_CLIENT_ID", "id")
+    monkeypatch.setenv("AV_GITHUB_CLIENT_SECRET", "secret")
+    api.fresh()
+    kept, real = [], accounts.cache._client.set
+
+    async def keep(key, value, **kwargs):
+        kept.append((value, kwargs))
+        return await real(key, value, **kwargs)
+
+    monkeypatch.setattr(accounts.cache._client, "set", keep)
+    api.get("/api/account/oauth/github/start", params={"user_code": "ABCD-EFGH-JKLM-NPQR"}, follow_redirects=False)
+    assert [(json.loads(value)["user_code"], kwargs) for value, kwargs in kept] == [("ABCD-EFGH-JKLM-N", {"ex": 600})]
+
+
 def test_oauth_accounts(api, inbox, monkeypatch):
     refused = oauth(api, monkeypatch, who("1", "new@example.org"))
     assert error(refused) == "invite_required"
@@ -278,3 +294,18 @@ def test_mail_over_tls_with_a_login(monkeypatch):
     monkeypatch.setenv("AV_SMTP_SECURITY", "tls")
     mailer._send("a@example.org", "s", "b")
     assert [s[0] for s in seen] == ["connect", "starttls", "login", "send", "connect", "login", "send"]
+
+
+def test_a_display_name_holds_eighty_characters(api):
+    api.fresh()
+    body = {"email": "owner@example.org", "password": PASSWORD}
+    assert error(api.post("/api/account/signup", json={**body, "display_name": "n" * 81})) == "invalid_field"
+    assert api.post("/api/account/signup", json={**body, "display_name": "n" * 80}).status_code == 200
+
+
+def test_an_invitation_names_its_sender_by_what_the_account_has(api, inbox):
+    boss = owner(api)  # an address, but no display name and no user name
+    assert api.post("/api/account/invites", json={"email": "new@example.org"}, headers=bearer(boss)).status_code == 200
+    deliver(api)
+    message = [body for address, body in inbox.messages if address == "new@example.org"][-1]
+    assert "owner@example.org invited you" in message.replace("=\r\n", "").replace("\r\n ", " ")

@@ -13,6 +13,105 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 431. Server lines went uncounted when the test jobs moved to Python 3.11
+
+**Severity:** low (measurement only) · **Status:** fixed
+
+**Problem:** Coverage's tracer on Python 3.11 drops lines that run after an `await` in the server, although they run
+with the tracer set. 70 lines of the server counted as never run.
+
+**Fix:** The Linux server tests run on Python 3.12, the version of the server image. The Windows server tests stay on
+3.11, so the server is still tested there.
+
+**Verification:** A sign-up test misses 16 lines of the handler on 3.11 and none but the error cases on 3.12 and 3.14.
+
+---
+
+### 430. A billing test failed only when the machine was fast
+
+**Severity:** low (tests only) · **Status:** fixed
+
+**Problem:** The test stamped its refund 30 s after the module was imported, and a refund ends access at its own time.
+A runner that got there sooner still saw `active`, which left the weekly mutation check red for `billing/service.py`.
+
+**Fix:** The test's event times lie ten minutes in the past, as a provider's always do.
+
+**Verification:** Run alone the test failed for both providers; now all billing tests pass.
+
+---
+
+### 429. A traced test run could spin forever on Windows with Python 3.11
+
+**Severity:** medium (tests only) · **Status:** fixed
+
+**Problem:** Under coverage's greenlet tracing, a Python 3.11 process on Windows could use a whole core without end
+once the two threads of a captured subprocess finished. The six AV Lite example tests timed out as soon as Windows
+moved from 3.10 to 3.11.
+
+**Fix:** The tracing mode is read from `AV_COVERAGE_CONCURRENCY` (default `greenlet`), and the Windows job without a
+database sets `thread`.
+
+**Verification:** With greenlet tracing an example spins in most runs; with `thread` 6 of 6 runs finish and all nine
+example tests pass under coverage in 29 s.
+
+---
+
+### 428. The weekly mutation check was red for three weeks and could not be trusted
+
+**Severity:** medium · **Status:** fixed
+
+**Problem:** Two mutants of one size written within a second shared a cached bytecode file, so the second was measured
+as the first and survivor counts changed from week to week. One mutant allocated without end and took the CI runner
+with it.
+
+**Fix:** Every mutant gets a time stamp of its own, a test run is capped at 6 GB, and four tests close the real gaps
+that the measurement then showed.
+
+**Verification:** All 104 targets measured in a Linux container with the cap, then the changed files again.
+
+---
+
+### 427. A git that had already ended crashed a migration instead of being reported
+
+**Severity:** low · **Status:** fixed
+
+**Problem:** Asking a `git cat-file` process that had ended raised `BrokenPipeError`, not "damaged"; `Nightly Compatibility`
+hit it on 2026-12-31.
+
+**Fix:** A failed write to git is reported as `Damaged`.
+
+**Verification:** A test asks a process that has already ended.
+
+---
+
+### 426. The crash cleanup could leave the dead runtime's address behind on Windows
+
+**Severity:** medium · **Status:** fixed
+
+**Problem:** Windows refuses to delete a file another program has open, and the cleanup after a crash ignored that
+silently. The watchdog drill failed once in CI with "the dead runtime was not cleared away"; 150 local rounds did not
+repeat it, so this cause is not proven.
+
+**Fix:** The files are removed with short retries, and the drill now prints what was left behind.
+
+**Verification:** A test that refuses the delete three times, and always.
+
+---
+
+### 425. 287 security alerts piled up while the security workflow was green
+
+**Severity:** high · **Status:** fixed
+
+**Problem:** The workflow audited only what one job installs, so vulnerable versions in the other lock files never
+failed it (4 critical, 13 high).
+
+**Fix:** `security.yml` scans every lock and fails from medium upwards unless `osv-scanner.toml` gives a reason and an
+end date; the locks are compiled weekly, and Python 3.10, which held most old versions, is no longer supported.
+
+**Verification:** The scanner over all 36 locks finds nothing beyond the recorded exceptions.
+
+---
+
 ### 424. A commit right after closing a file could be refused
 
 **Severity:** low · **Status:** fixed

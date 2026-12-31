@@ -37,6 +37,12 @@ def test_lite_locks_hold_no_main_dependency():
     assert re.search(r"^fastapi==", cr.lock_path("lock-main").read_text(encoding="utf-8"), re.M)
 
 
+def test_requirements_txt_says_what_the_packages_ask_for():
+    """A floor raised only in requirements.txt never reaches a user; Dependabot did that twice."""
+    text = (ROOT / "requirements.txt").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert text == cr.flat_requirements(), "run scripts/compile_requirements.py"
+
+
 def test_extra_aliases_expand():
     assert "h5py>=3.10" in cr.requirement_lines("dev-sci") and "pytest>=7.4.0" in cr.requirement_lines("dev")
     assert cr.requirement_lines("docs") == list(cr.PROFILES["docs"][1])

@@ -607,7 +607,7 @@ The first tag since v1.4.1, so it also carries everything from the v1.5.0-v1.6.3
    PRs** — it blocks a publish, it never merges, approves, or opens anything (see
    `tests/test_ci_policy.py`'s standing no-bots/no-auto-merge guard, which this job must
    never violate).
-6. Once the gate passes: builds sdist + wheels (cp310–cp314, three OSes) → publishes to
+6. Once the gate passes: builds sdist + wheels (cp311–cp314, three OSes) → publishes to
    PyPI via trusted publishing → creates a **GitHub Release for the tag** with
    auto-generated notes (commit highlights + full changelog link) and every wheel/sdist
    attached → pushes `:latest` + version-tagged images (plus the slim `server-*`/`webui-*`

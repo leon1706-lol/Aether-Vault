@@ -21,7 +21,7 @@ CI_BUDGETS = REPO_ROOT / ".github" / "ci-budgets.yml"
 _WORKFLOW_FILES = ["tests.yml", "security.yml", "codeql.yml", "nightly.yml",
                    "release.yml", "docker-edge.yml", "benchmarks.yml", "formal.yml", "fuzz.yml",
                    "mutation.yml", "pages.yml", "scorecard.yml",
-                   "driver-nightly.yml", "ci-cache.yml", "ci-rerun.yml"]
+                   "driver-nightly.yml", "ci-cache.yml", "ci-rerun.yml", "locks.yml"]
 
 
 def _load_workflow(name: str) -> dict:

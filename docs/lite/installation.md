@@ -4,7 +4,7 @@
 pip install aether-vault-lite
 ```
 
-You need Python 3.10 to 3.14 on Windows, macOS or Linux. It is free for noncommercial use (PolyForm Noncommercial);
+You need Python 3.11 to 3.14 on Windows, macOS or Linux. It is free for noncommercial use (PolyForm Noncommercial);
 for work use, read [the license](../about/license.md) first.
 
 Install into a virtual environment, so an older `av` elsewhere on the computer cannot get in the way:

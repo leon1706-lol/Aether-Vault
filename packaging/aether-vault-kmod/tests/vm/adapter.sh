@@ -11,13 +11,14 @@ work=$(mktemp -d)
 mkdir -p "$work/av"
 cp -r /src/python /src/src /src/setup.py /src/pyproject.toml /src/packaging /src/README.md /src/LICENSE "$work/av/"
 python3 -m venv /opt/av
-/opt/av/bin/pip install -q pybind11 setuptools setuptools-scm wheel >/dev/null
-SETUPTOOLS_SCM_PRETEND_VERSION=1.16.0.dev0 /opt/av/bin/pip install -q "$work/av/packaging/aether-vault-plugin-sdk" "$work/av" >/dev/null
+/opt/av/bin/pip install -q --require-hashes -r /src/requirements/ci/build.txt -r /src/requirements/ci/kmod.txt >/dev/null
+SETUPTOOLS_SCM_PRETEND_VERSION=1.16.0.dev0 /opt/av/bin/pip install -q --no-deps --no-build-isolation \
+	"$work/av/packaging/aether-vault-plugin-sdk" "$work/av" >/dev/null
 make -s -C /lib/modules/$version/build M="$work/av/packaging/aether-vault-kmod/src" modules >/dev/null
 cp "$work/av/packaging/aether-vault-kmod/src/avfs_lite.ko" /opt/avfs_lite.ko
 cp "$work/av/packaging/aether-vault-kmod/tests/vm/adapter_test.py" /opt/adapter_test.py
 cp -r "$work/av/packaging/aether-vault-driver/av_driver" /opt/av/lib/python3*/site-packages/
-[ "${AVFS_SPEED_RUNS:-0}" = 0 ] || /opt/av/bin/pip install -q "mfusepy>=3.1,<4" >/dev/null  # the speed comparison also mounts through FUSE
+[ "${AVFS_SPEED_RUNS:-0}" != 0 ] || /opt/av/bin/pip uninstall -q -y mfusepy  # only the speed comparison also mounts through FUSE
 cat > /opt/init.sh <<INIT
 #!/bin/sh
 mount -t proc proc /proc

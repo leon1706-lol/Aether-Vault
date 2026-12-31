@@ -67,8 +67,11 @@ class _CatFile:
         """`(type, size, content)`; `content` is for a `--batch` process, not for `--batch-check`."""
         assert self.process.stdin is not None and self.process.stdout is not None
         with self.lock:
-            self.process.stdin.write(identifier.encode() + b"\n")
-            self.process.stdin.flush()
+            try:
+                self.process.stdin.write(identifier.encode() + b"\n")
+                self.process.stdin.flush()
+            except OSError as exc:  # git has already ended: a broken pipe, on Windows an invalid argument
+                raise Damaged("git could not read an object of the repository") from exc
             header = self.process.stdout.readline().split()
             if len(header) != 3:
                 raise Damaged(f"the object {identifier} is missing", next_step="Check the repository with `git fsck`.")

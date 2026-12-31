@@ -377,6 +377,9 @@ AV_DAEMON_TRIM_SECS  30  (default seconds; daemon-side, daemon.py, V1.6.1)
                per idle stretch, re-armed only by the next served request. Malformed values
                fall back to the default rather than erroring. See architecture.md's Daemon
                Contract "Idle trim" paragraph.
+AV_COVERAGE_CONCURRENCY  (unset = greenlet; test-only)
+               How coverage follows code besides threads (`[tool.coverage.run]`). The Windows test job sets
+               `thread`: greenlet tracing can spin there with Python 3.11.
 AV_TEST_LAUNCHER  (unset = shutil.which("av-native"); test-only)
                Explicit path to a built native launcher exe, for `tests/test_launcher_native.py`
                (and anyone poking at it manually) when it isn't on PATH under the default name.
@@ -798,6 +801,7 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 
 | Surface | Job(s) |
 |---|---|
+| Every lock file and `package-lock.json` against OSV; fails from medium upwards or on an expired exception | `advisories` |
 | `pip-audit` (advisory-only) | `python-deps` |
 | `bandit` (fails on HIGH severity) | `python-static` |
 | `semgrep` `p/python` + `p/secrets` (fails on ERROR severity) | `semgrep` |
@@ -806,6 +810,13 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | The OpenSSL built into the Linux wheels is still the newest of its release line | `bundled-openssl` |
 | Known vulnerabilities in what the Plugin Store's listed plugins install (weekly too) | `store-plugins` |
 | Full-history secret scan, SARIF to the Security tab | `gitleaks` |
+
+**`locks.yml`** — weekly cron:
+
+| Surface | Job(s) |
+|---|---|
+| Every hash lock compiled with the newest versions | `compile` |
+| One review pull request with the new locks, never merged by CI | `propose` |
 
 **`codeql.yml`** — push:master + PR + weekly cron:
 

@@ -264,6 +264,11 @@ def test_a_git_that_stops_in_the_middle(repo):
     with pytest.raises(Damaged, match="could not read"):
         reader.ask("abc", True)
     reader.close()
+    gone = module._CatFile([sys.executable, "-c", "pass"], None)
+    gone.process.wait()  # asking a git that has already ended
+    with pytest.raises(Damaged, match="could not read"):
+        gone.ask("a" * 100_000, True)
+    gone.close()
     failing = subprocess.Popen([sys.executable, "-c", "raise SystemExit(1)"], stdout=subprocess.PIPE)
     with pytest.raises(Damaged, match="could not read"):
         module._Pipe(failing).readinto(bytearray(4))

@@ -6,4 +6,33 @@
 # ignoreUntil = 2027-03-01
 # reason = "no patched release exists; the vulnerable code path is not reachable (...)"
 #
-# Currently empty: every known advisory in requirements, the CI locks and webui/package-lock.json is fixed.
+
+[[IgnoredVulns]]
+id = "GHSA-x24x-6cph-g679"
+ignoreUntil = 2027-03-31
+reason = "no patched release exists (3.13.0 is the newest). Only Trackio pulls it, only in the nightly test job of the import sources, which holds no secret, has read-only rights and reads only files it wrote itself"
+
+[[IgnoredVulns]]
+id = "GHSA-8w9h-qcf8-jg86"
+ignoreUntil = 2027-03-31
+reason = "no patched release exists (3.13.0 is the newest). Only Trackio pulls it, only in the nightly test job of the import sources, which holds no secret, has read-only rights and reads only files it wrote itself"
+
+[[IgnoredVulns]]
+id = "GHSA-gxwc-9pfr-x84p"
+ignoreUntil = 2027-03-31
+reason = "no patched release exists (3.13.0 is the newest). Only Trackio pulls it, only in the nightly test job of the import sources, which holds no secret, has read-only rights and reads only files it wrote itself"
+
+[[IgnoredVulns]]
+id = "GHSA-xx49-6mph-j9xm"
+ignoreUntil = 2027-03-31
+reason = "no patched release exists (3.13.0 is the newest). Only Trackio pulls it, only in the nightly test job of the import sources, which holds no secret, has read-only rights and reads only files it wrote itself"
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-03-31
+reason = "no patched release exists (13.0.0 is the newest). The flaw is in ImageMath, which nothing here calls; Pillow is only in test jobs that hold no secret and open their own images"
+
+[[IgnoredVulns]]
+id = "GHSA-fhjh-xqqj-cjf5"
+ignoreUntil = 2027-03-31
+reason = "no patched release exists (4.7.0 is the newest). Only the plugin tests install it, in a job that holds no secret and loads only models it trained itself"

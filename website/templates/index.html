@@ -134,7 +134,7 @@
   <details><summary>Does it work offline?</summary><p class="answer">Yes. Commits are local; pushes are queued in <code>.av/pending_push</code> and drained by <code>av push</code>.</p></details>
   <details><summary>Which formats are understood?</summary><p class="answer">Safetensors and GGUF files are split per tensor and get tensor-level semantic diffs. Checkpoints and arrays (.pt, .ckpt, NPZ, HDF5, ONNX and similar) get chunk-level deduplication. Everything else, Parquet included, is stored whole.</p></details>
   <details><summary>Does my data leave my machine?</summary><p class="answer">Not with AV Lite unless you add a remote. Otherwise only to the registry you configure, or to the cloud if you switch cloud sync on; it is off by default. There is no telemetry.</p></details>
-  <details><summary>Which systems does it run on?</summary><p class="answer">Windows, macOS and Linux, on Python 3.10 to 3.14, with a native C++ core and launcher.</p></details>
+  <details><summary>Which systems does it run on?</summary><p class="answer">Windows, macOS and Linux, on Python 3.11 to 3.14, with a native C++ core and launcher.</p></details>
   <details><summary>I found a bug.</summary><p class="answer">Open an issue on GitHub. Known and fixed problems are listed on the <a href="problems.html">problems page</a>.</p></details>
 </div></section>
 </main>

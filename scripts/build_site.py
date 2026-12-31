@@ -384,7 +384,7 @@ def install_cards() -> str:
         for o in INSTALL["options"])
     return (f'<div class="dl install" data-stagger>{cards}</div>'
             f'{addon_cards()}'
-            f'<p class="muted">Python 3.10 to 3.14 on Windows, macOS and Linux. {html.escape(INSTALL["switchNote"])}</p>'
+            f'<p class="muted">Python 3.11 to 3.14 on Windows, macOS and Linux. {html.escape(INSTALL["switchNote"])}</p>'
             f'<details><summary>Upgrading from 1.13 or older?</summary><p class="answer">'
             f'{html.escape(INSTALL["upgradeNote"])}</p></details>')
 

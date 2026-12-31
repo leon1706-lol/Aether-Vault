@@ -85,7 +85,8 @@ def refusal(function, *args):
     return None
 
 
-TENANT_TABLES = ("users", "discount_slots", "subscriptions", "workspace_invites", "trials", "tenant_usage")
+TENANT_TABLES = ("role_bindings", "users", "discount_slots", "subscriptions", "workspace_invites", "trials",
+                 "tenant_usage")
 
 
 @pytest.fixture
@@ -208,6 +209,26 @@ def test_old_device_hashes_go_and_newer_ones_stay(db):
             f" ('{name}', 'a', 'h', now() - interval '900 days', now() - interval '{age} days')")
     on_clock(db, lambda s, now: trials.forget_old_devices(s))
     assert [row[0] for row in sql("SELECT id FROM devices WHERE machine_hash IS NOT NULL")] == ["new"]
+
+
+def test_a_device_seen_exactly_at_the_limit_is_still_kept(db):
+    account()
+    for name, seen in (("limit", NOW - timedelta(days=trials.DEVICE_HASH_DAYS)),
+                       ("past", NOW - timedelta(days=trials.DEVICE_HASH_DAYS, seconds=1))):
+        sql("INSERT INTO devices (id, account_id, machine_hash, first_seen_at, last_seen_at) VALUES"
+            f" ('{name}', 'a', 'h', '{seen}', '{seen}')")
+    on_clock(db, lambda s, _now: trials.forget_old_devices(s, NOW))
+    assert [row[0] for row in sql("SELECT id FROM devices WHERE machine_hash IS NOT NULL")] == ["limit"]
+
+
+def test_only_an_admin_may_end_a_trial_of_the_workspace():
+    assert refusal(trials._owns, request(["read"]), None) == 403
+    assert refusal(trials._owns, request(["admin"]), None) is None and refusal(trials._owns, request(["*"]), None) is None
+
+
+def test_a_member_is_named_after_the_user_name_before_the_address():
+    for username, email, name in (("mia", "other@x.org", "mia"), (None, "ann.b@x.org", "ann.b"), (None, None, "user")):
+        assert accounts._username_for(SimpleNamespace(username=username, email=email)) == name
 
 
 def test_days_left_round_up_and_stop_at_zero(monkeypatch):
@@ -480,3 +501,31 @@ def test_a_new_member_gets_the_address_unless_someone_here_has_it(db, tenant, mo
             return (await accounts.add_member(session, someone, place, "maintainer")).email
 
         assert on_clock(db, join, commit=False) == expected
+
+
+def join(db, place, who, role="maintainer"):
+    async def run(session, now):
+        return (await accounts.add_member(session, who, place, role)).username
+
+    return on_clock(db, run)
+
+
+def test_a_member_name_is_numbered_only_when_this_workspace_has_it(db, tenant, monkeypatch):
+    monkeypatch.setattr(accounts.entitlements, "require_seat", later())
+    account()
+    elsewhere, here = tenant("members"), tenant("members")
+    sql("INSERT INTO users (id, tenant_id, username, status, source, created_at) VALUES"
+        f" ('u-{elsewhere}', '{elsewhere}', 'ann', 'active', 'local', now())")
+    ann = SimpleNamespace(id="a", username="ann", email=None, display_name=None)
+    assert join(db, here, ann) == "ann"  # another workspace's "ann" is no reason to number this one
+
+
+def test_joining_again_leaves_exactly_the_new_role(db, tenant, monkeypatch):
+    monkeypatch.setattr(accounts.entitlements, "require_seat", later())
+    account()
+    place = tenant("members")
+    ann = SimpleNamespace(id="a", username="ann", email=None, display_name=None)
+    join(db, place, ann, "maintainer")
+    sql(f"UPDATE users SET deleted_at = now(), status = 'suspended' WHERE tenant_id = '{place}'")
+    join(db, place, ann, "reader")
+    assert [row[0] for row in sql(f"SELECT role_id FROM role_bindings WHERE tenant_id = '{place}'")] == ["role-reader"]

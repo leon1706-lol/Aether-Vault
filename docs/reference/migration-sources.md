@@ -23,7 +23,7 @@ The 40 sources AV can bring in, from the adapters themselves. `av migrate PATH` 
 | [GitHub release assets and Actions artifacts](../integrations/sources/github.md) | `github` | 2 | recorded answers, **not** a live account |
 | [GitLab packages and job artifacts](../integrations/sources/gitlab.md) | `gitlab` | 2 | recorded answers, **not** a live account |
 | [Google Vertex AI](../integrations/sources/vertex.md) | `vertex` | 2 | recorded answers, **not** a live account |
-| [Guild AI](../integrations/sources/guild.md) | `guild` | 2 | the real tool or real files |
+| [Guild AI](../integrations/sources/guild.md) | `guild` | 2 | recorded answers, **not** a live account |
 | [Hugging Face Hub models](../integrations/sources/huggingface.md) | `huggingface` | 3 | the public service |
 | [Kaggle datasets and models](../integrations/sources/kaggle.md) | `kaggle` | 2 | recorded answers, **not** a live account |
 | [Label Studio](../integrations/sources/labelstudio.md) | `labelstudio` | 2 | a real local server or emulator |
@@ -55,8 +55,8 @@ An older release may work; a newer one is read with a warning where the format s
 |---|---|
 | `deltalake` package | 1.7.0 |
 | `dvc` package | 3.68.0 |
-| `huggingface-hub` package | 2.8.0 |
-| `mlflow` package | 3.18.1 |
+| `huggingface-hub` package | 2.9.0 |
+| `mlflow` package | 3.19.0 |
 | `oxenai` package | 0.72.1 |
 | `pyarrow` package | 27.0.0 |
 | `pyiceberg` package | 0.12.0 |

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Fails when a Driver benchmark is clearly worse than one of the base commit, run on the same machine.
 
-    python scripts/driver_bench_compare.py BASE.json CANDIDATE.json [--tolerance 0.3]
-Both files come from `av driver benchmark --save-json`. Shared runners are noisy, so only clear losses count."""
+    python scripts/driver_bench_compare.py BASE.json CANDIDATE.json [--also BASE2.json CANDIDATE2.json ...] [--tolerance 0.3]
+The files come from `av driver benchmark --save-json`. Shared runners are noisy, so only clear losses count, and further
+rounds (run in turns: candidate, base, candidate, base) are compared by their medians."""
 from __future__ import annotations
 
 import argparse
 import json
+import statistics
 from pathlib import Path
 
 # name -> (path into the result, True when more is better)
@@ -31,6 +33,19 @@ def value(result: dict, path: tuple[str, ...]) -> float | None:
     return float(found) if isinstance(found, (int, float)) else None
 
 
+def middle(results: list[dict]) -> dict:
+    """One result holding, for every measure, the median of those that measured it."""
+    merged: dict = {}
+    for path, _higher in MEASURES.values():
+        found = [v for v in (value(result, path) for result in results) if v is not None and v > 0]
+        if found:
+            node = merged
+            for key in path[:-1]:
+                node = node.setdefault(key, {})
+            node[path[-1]] = statistics.median(found)
+    return merged
+
+
 def compare(base: dict, candidate: dict, tolerance: float) -> tuple[list[str], list[str]]:
     """(one line per measure, the measures that got worse by more than `tolerance`)."""
     lines, worse = [], []
@@ -50,10 +65,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("base", type=Path)
     parser.add_argument("candidate", type=Path)
+    parser.add_argument("--also", type=Path, nargs=2, action="append", default=[], metavar=("BASE", "CANDIDATE"))
     parser.add_argument("--tolerance", type=float, default=0.3)
     args = parser.parse_args(argv)
-    lines, worse = compare(json.loads(args.base.read_text(encoding="utf-8")),
-                           json.loads(args.candidate.read_text(encoding="utf-8")), args.tolerance)
+    rounds = [(args.base, args.candidate), *args.also]
+    base, candidate = (middle([json.loads(pair[side].read_text(encoding="utf-8")) for pair in rounds]) for side in (0, 1))
+    lines, worse = compare(base, candidate, args.tolerance)
     print("\n".join(lines))
     if worse:
         print(f"worse than allowed ({args.tolerance:.0%}, processor time and memory 15%): {', '.join(worse)}")

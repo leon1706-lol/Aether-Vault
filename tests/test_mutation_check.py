@@ -95,7 +95,8 @@ def test_run_tests_counts_a_pass_a_failure_and_a_timeout(monkeypatch):
     from types import SimpleNamespace
 
     codes = iter([0, 1])
-    monkeypatch.setattr(mc.subprocess, "run", lambda command, **kwargs: SimpleNamespace(returncode=next(codes)))
+    monkeypatch.setattr(mc.subprocess, "run",
+                        lambda command, **kwargs: SimpleNamespace(returncode=next(codes), stdout="why ", stderr="it failed"))
     assert mc.run_tests(("tests/test_mutation_check.py", "tests/none.py"), 1.0) is True
     assert mc.run_tests(("tests/test_mutation_check.py",), 1.0) is False
 
@@ -168,3 +169,35 @@ def test_the_copy_holds_the_sources_and_not_the_ignored_files():
     assert "scripts/mutation_check.py" in names and "tests/conftest.py" in names
     assert not any(name.startswith(("venv/", ".av/", "webui/node_modules/")) for name in names)
     assert not any(name.endswith((".env", ".updater.key")) for name in names)
+
+
+def test_every_mutant_has_a_time_stamp_of_its_own(monkeypatch):
+    """Two mutants of one size written within a second have the same stamp for Python's bytecode cache."""
+    target = ROOT / "tests" / "_mutation_scratch_three.py"
+    target.write_text("def f(x):\n    return (x > True, x > True)\n", encoding="utf-8")
+    stamps = []
+    monkeypatch.setattr(mc, "run_tests", lambda tests, timeout: stamps.append(int(target.stat().st_mtime)) or len(stamps) == 1)
+    try:
+        report = mc.check_file("tests/_mutation_scratch_three.py", ("tests/test_mutation_check.py",), limit=10, seed=1, timeout=1.0, emit=lambda line: None)
+    finally:
+        target.unlink()
+    assert len(stamps) == report["tried"] + 1 and len(set(stamps)) == len(stamps) > 3
+
+
+def test_a_test_run_has_a_memory_limit(monkeypatch):
+    from types import SimpleNamespace
+
+    limits = []
+    monkeypatch.setitem(sys.modules, "resource", SimpleNamespace(RLIMIT_AS=9, setrlimit=lambda *args: limits.append(args)))
+    mc.limit_memory()
+    assert limits == [(9, (mc.MEMORY, mc.MEMORY))]
+
+
+def test_a_failing_unmutated_run_says_why(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(mc.subprocess, "run",
+                        lambda command, **kwargs: SimpleNamespace(returncode=1, stdout="E assert 1 == 2", stderr=""))
+    said: list[str] = []
+    report = mc.check_file("scripts/mutation_check.py", ("tests/test_mutation_check.py",), limit=1, seed=1, timeout=1.0, emit=said.append)
+    assert "do not pass unmutated" in report["error"] and said == ["E assert 1 == 2"]

@@ -1,0 +1,4244 @@
+{
+ "phase": 88,
+ "rows": [
+  {
+   "id": "0A.1",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "\"Merge\" in the table means: into this branch. Compare each pull request's changes with the branch line by line before closing it. A CI run is repeated only after its log shows a cause outside the chan",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "0A.2",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "Drop Python 3.10 (closes 266 alerts): requires-python = \">=3.11\" and classifiers in all four pyproject.toml; compile_requirements.py (default 3.11, the tomli branch); security-constraints.txt without ",
+   "state": "done",
+   "evidence": "pyprojects, CI matrices, docs; tests/driver/core/test_packaging.py, tests/test_requirements_locks.py",
+   "places": []
+  },
+  {
+   "id": "0A.3",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "Guild AI (closes 4): record the files of one real run once (tests/integrations/golden/guild/, no personal data), let test_adapter_localtrackers.py always read them, remove the guild job and the dev-gu",
+   "state": "done",
+   "evidence": "tests/integrations/golden/guild/, tests/integrations/test_adapter_localtrackers.py",
+   "places": []
+  },
+  {
+   "id": "0A.4",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "Compile all locks again with floors in security-constraints.txt: filelock>=4.3, pyarrow>=26.0.1, setuptools>=84.1, protobuf>=5.29.6, torch>=2.13. dev-mps stays on torch 2.11 today because uv assumes m",
+   "state": "done",
+   "evidence": "all locks recompiled; scripts/check_advisories.py finds nothing beyond osv-scanner.toml",
+   "places": []
+  },
+  {
+   "id": "0A.5",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "One place for version floors: deps.json and pyproject.toml are the source, requirements.txt is generated from them, a test compares. Bring FastAPI, SQLAlchemy, redis and uvicorn to the merged floors i",
+   "state": "done",
+   "evidence": "scripts/compile_requirements.py flat_requirements(); tests/test_requirements_locks.py; of the merged pull requests only #67 and #68 had a gap",
+   "places": []
+  },
+  {
+   "id": "0A.6",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "Three unreliable tests, without loosening a limit: watchdog drill round 10 (find why the runtime stays); tests/driver/performance/test_learned_gain.py:65 and the mount time in driver_bench_compare.py ",
+   "state": "done",
+   "evidence": "tests/driver/core/test_late_cleanup.py, tests/driver/performance/; scripts/ci_retry.sh; watchdog cause not proven (0 of 150 rounds), diagnostics added",
+   "places": []
+  },
+  {
+   "id": "0A.7",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "Four Scorecard alerts about installs without hashes. packaging/aether-vault-kmod/tests/vm/adapter.sh lines 14, 15, 20 (#138, #146, #147): install from a hash-locked file with --require-hashes, our own",
+   "state": "done",
+   "evidence": "adapter.sh and driver-nightly.yml install with --require-hashes; adapter verified in debian:trixie",
+   "places": []
+  },
+  {
+   "id": "0A.8",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "What has no repaired version (expected 8: orjson 4 through Trackio, Pillow 3, LightGBM 1). Look again for a fix first. Then an entry in osv-scanner.toml (id, reason, ignoreUntil in 90 days) and close ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "0A.9",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "So it cannot pile up again: security.yml scans every lock and package-lock.json and fails from \"medium\" upwards unless osv-scanner.toml has a valid entry (today it was green with 4 critical alerts ope",
+   "state": "done",
+   "evidence": "security.yml job advisories, locks.yml, scripts/check_advisories.py, scripts/security_status.py, tests/test_scripts_security.py; Dependabot cannot skip a folder for security updates (requirements/README.md)",
+   "places": []
+  },
+  {
+   "id": "0A.10",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "Integrations nightly: make_sacred.py fails with No module named 'pkg_resources'. Use a Sacred version without it if there is one; otherwise a small stand-in module in tests/integrations/real/ with onl",
+   "state": "done",
+   "evidence": "tests/integrations/real/make_sacred.py run in a clean python:3.12 container; adapter test reads its output",
+   "places": []
+  },
+  {
+   "id": "0A.11",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "Required checks on GitHub: test (3.10) and test-linux (3.10) become (3.11) in .github/required-checks.txt and in the branch rule of master. Save the current list first, change only these two names, di",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "0A.12",
+   "wp": "WP0A",
+   "source": "plan",
+   "text": "Merge as V1.16.0.4: ci fix - security alerts, Python 3.11 as lowest version, locks. Wait for CodeQL, Scorecard and Dependabot to look again.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "0.3",
+   "wp": "WP0",
+   "source": "plan",
+   "text": "Garbage collection, test first: register a suite, plan, lessons, policy pack, improver, change set, tool manifest, action log and a published handoff; set grace to 0; run collection; read them back. E",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "0.4",
+   "wp": "WP0",
+   "source": "plan",
+   "text": "Fix: python/av_server/gc_roots.py with ROOTS: tuple[(Model, column), ...] and async def root_hashes(db) -> dict[tenant_id, set[str]]. Follow JSON objects up to 4 MB to the ids they name, as localgc.re",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "0.5",
+   "wp": "WP0",
+   "source": "plan",
+   "text": "Read-only check of the owner's registry: list ids that rows name but storage no longer has. Tell the owner. Probleme.md entry.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "0.6",
+   "wp": "WP0",
+   "source": "plan",
+   "text": "Ledger extended from this plan (rows for A0, extra.txt, WP4A, WP18, 19.5; finished rows keep their state), branch, draft pull request, backup of the owner's registry (av admin backup).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "0.7",
+   "wp": "WP0",
+   "source": "plan",
+   "text": "Behaviour snapshot tests/golden/surface/: OpenAPI, CLI manifest, every --help, JSON envelopes of a scripted session, exit codes, database schema, SDK signatures. AV_UPDATE_GOLDEN=1 rewrites it.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "0.8",
+   "wp": "WP0",
+   "source": "plan",
+   "text": "Speed baseline: av start, status/add/commit/log on 1,000 and 100,000 files, requests per second, memory. Five runs each, median. Lite baseline: wheel size, required packages, start time, commands in -",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "0.9",
+   "wp": "WP0",
+   "source": "plan",
+   "text": "Move safety: list of all module paths of 1.16, file list of both wheels, all places that name a module as text (trap in A3). scripts/move_module.py OLD NEW moves with git mv, leaves the alias, updates",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "1.0",
+   "wp": "WP1",
+   "source": "plan",
+   "text": "python/av_core/: errors.py (codes, exit codes, fail), ids.py, codec.py (today av_server/objcodec.py, imported by casobj.py), hashing.py, signing.py, jsonfile.py, relpath.py, refnames.py, operations.py",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "1.1",
+   "wp": "WP1",
+   "source": "plan",
+   "text": "python/av_engine/remote.py: registry(repo_root) -> VaultClient, require_online(repo_root, what) -> VaultClient, call(client, method, path, *, json=None, params=None, ok=(200, 201), command) -> Any: ad",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "1.2",
+   "wp": "WP1",
+   "source": "plan",
+   "text": "python/av_cli/output.py: finish(command, data, text) where text is a string or a function called only in text mode; size_text, table, progress.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "1.3",
+   "wp": "WP1",
+   "source": "plan",
+   "text": "Move all command files over in groups of about ten, snapshot test after each group. Remove the 27 _client, the _require_online, the raw calls, five size formatters and eight _done helpers.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "1.4",
+   "wp": "WP1",
+   "source": "plan",
+   "text": "One local JSON file helper for the four copies of _load_registry/load_policies; one _science helper for math, physics, quant.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "1.5",
+   "wp": "WP1",
+   "source": "plan",
+   "text": "av_integrations/core/service.py: one signed-in, paged, rate-limited base for the repeated _client, _call, _listing of the adapters. Http gets timeout, attempts, max_wait.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "1.6",
+   "wp": "WP1",
+   "source": "plan",
+   "text": "One training callback base in av_plugins/_shared.py.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "2.1",
+   "wp": "WP2",
+   "source": "plan",
+   "text": "First extend tests/test_audit_coverage.py to all routers; a planted route without audit must fail.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "2.2",
+   "wp": "WP2",
+   "source": "plan",
+   "text": "callers.py (caller(request) -> Caller(tenant_id, name, scopes, named), require(scope, named=False)), audit.py (one audit()), events.py (emit(), today _emit_event).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "2.3",
+   "wp": "WP2",
+   "source": "plan",
+   "text": "app.py (app, middleware, lifespan, loads the routes named in the generated registry), services/ for what belongs to no single feature (trees, limits, collection). The 149 routes move into server/route",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "2.4",
+   "wp": "WP2",
+   "source": "plan",
+   "text": "server.py stays as a thin module, so av_server.server:app and existing imports and monkeypatches work. models.py becomes a package with the same names; the tables move to their areas in WP4A, one shar",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "3.1",
+   "wp": "WP3",
+   "source": "plan",
+   "text": "Move the vault's own modules out of av_cli (index, refs, merge, sync, transport, client, objstore, localgc, journal, statcache, integrity and the like) and split core.py there: repo.py, ignore.py, thr",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "3.2",
+   "wp": "WP3",
+   "source": "plan",
+   "text": "commit_staged() → _finalize_commit() and _materialize_tree() stay the only write paths and move unchanged. Update the paths in AGENTS.md.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "3.3",
+   "wp": "WP3",
+   "source": "plan",
+   "text": "Remove all 87 star imports. About 100 tests patch names in core: point them at the new home without weakening them. Watch start time: lazy imports stay lazy.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "3.4",
+   "wp": "WP3",
+   "source": "plan",
+   "text": "One hashing module over the C++ core. Copies that stay on purpose, with the reason at the top: av_server/sysres.py, and the migration verifier, which must stay independent of what it checks.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4.1",
+   "wp": "WP4",
+   "source": "plan",
+   "text": "In webui/src/ui/: useResource (load, live, error, empty, signed out), DataTable, Panel, StatTile, Drawer, one chart frame, one graph canvas (used later by Lineage and Workflow Studio); existing panels",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4.2",
+   "wp": "WP4",
+   "source": "plan",
+   "text": "Profile status, log, diff, ignore matching, tree merge and tree storage at 100,000 files. Move to src/ only what makes the whole command at least 1.5 times faster; Python stays as fallback and checker",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4.3",
+   "wp": "WP4",
+   "source": "plan",
+   "text": "Driver and engine share C++ helpers for paths and errors (src/common/), if both packages still build alone.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.1",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "area runs:  run, sweep, repro, env, compare, card, inspect, units, stats",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.2",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "area research:  aero, physics, math, quant, sci/, domains/, lineage and search",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.3",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "area evaluation:  eval, canary, policy, review, budget",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.4",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "area agents:  improver, task, plan, strategy, lessons, blackboard, critique, context, tools, freeze, incident",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.5",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "area sandbox:  sandbox, scheduler",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.6",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "area governance:  audit, compliance, hold, trash, admin, secrets, registry",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.7",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "area integrations:  migrate, connection, bridge, plugin, webhooks, certificates",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.8",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "area accounts:  account, login, user, role, token, tenant, idp, scim, billing, trial, license, support, owner",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.9",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "area system:  daemon, device, machine, backend, storage, docker, edition, upgrade, doctor, docs, shell, watch, driver commands",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.10",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "area vault:  repo, staging, history, branches, tags, sync, files, diff, fsck, gc",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.11",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "Each area gets its operations for everything that exists. Checks that a command, the SDK and a route did three times happen once in operations.run; where they differed, the strictest one counts and th",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "4A.12",
+   "wp": "WP4A",
+   "source": "plan",
+   "text": "Prepare the two packages. packaging/aether-vault contains only av_main today and gets everything else from Lite. Everything 1.16 has in the Lite wheel stays there, so no old import breaks. From part C",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "5.1",
+   "wp": "WP5",
+   "source": "plan",
+   "text": "tests/test_structure.py with all rules of A0.6, without exceptions except generated files; each rule is proven by a planted violation.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "5.2",
+   "wp": "WP5",
+   "source": "plan",
+   "text": "scripts/duplication_check.py: on all cores in seconds; CI fails on new copies.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "5.3",
+   "wp": "WP5",
+   "source": "plan",
+   "text": "new_area.py, new_operation.py, and docs/development/add-a-feature.md: one page that builds a small feature from start to end; CI runs its commands.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "5.4",
+   "wp": "WP5",
+   "source": "plan",
+   "text": "development/architecture.md (A0 and the module map), folder READMEs, AGENTS.md (rule 7 and the table \"Where things live\"), CHANGELOG v1.17.0 (with \"Python 3.11 or newer is needed\" under Changed), grap",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "6.1",
+   "wp": "WP6",
+   "source": "plan",
+   "text": "Migration 0031: lifecycle_entities, lifecycle_edges, lifecycle_events (append-only), lifecycle_aliases (movable name with full history). One general store instead of fifty tables. Bodies are signed ob",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "6.2",
+   "wp": "WP6",
+   "source": "plan",
+   "text": "python/av_core/lifecycle.py (contract and rules) and python/av_engine/lifecycle_store.py (files), called by operations.run, not by hand: create, revise, get, link, move_alias, query, export. Local sto",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "6.3",
+   "wp": "WP6",
+   "source": "plan",
+   "text": "Schemas for every entity named in 4.5, 4.7, 4.12, 5.2 (R7). Kinds used below have full rules; ResearchQuestion, ModelArchitecture, ProcessorVersion, Incident and similar are typed records with identit",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "6.4",
+   "wp": "WP6",
+   "source": "plan",
+   "text": "Old data: runs, evaluation results, cards, imports and causal links appear as entities, computed when read, nothing is rewritten. Run, attempt and checkpoint are three separate things. All ten existin",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "6.4a",
+   "wp": "WP6",
+   "source": "plan",
+   "text": "Memory of requests: the event keeps the operation, its version and its request (secrets only by name). This is what later makes \"workflow from work you did\", \"only redo what changed\" and \"propose the ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "6.5",
+   "wp": "WP6",
+   "source": "plan",
+   "text": "/api/lifecycle/* and av lineage graph|trace|impact|check|query. Must answer: which deployments come from this checkpoint or dataset; which releases used this tokenizer or image; which evaluations a ch",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "6.6",
+   "wp": "WP6",
+   "source": "plan",
+   "text": "Adapter contract in av_plugin_sdk/execution.py: discover validate plan submit observe reconcile collect terminate, and ABILITIES with yes/no/partly for: several nodes, elastic, pause, checkpoint, gang",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "6.7",
+   "wp": "WP6",
+   "source": "plan",
+   "text": "Outbox and inbox for outgoing and incoming events; OpenLineage in and out; W3C trace context on jobs.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "6.8",
+   "wp": "WP6",
+   "source": "plan",
+   "text": "Lean (R4): LifecycleIdentity, LifecycleStates, LifecycleGraph (no cycles, impact complete), AliasHistory, GcRoots.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "7.1",
+   "wp": "WP7",
+   "source": "plan",
+   "text": "Repo.track(values: dict, step: int | None = None) and av run track. Written to .av/live/<run>/ first, sent every second in blocks, joined by AV_RUN_ID. All training plugins use it. Commits keep their ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "7.2",
+   "wp": "WP7",
+   "source": "plan",
+   "text": "Migration 0032: metric_blocks (run, name, first and last step, compressed values, resolution), log_chunks (job, rank, part, time range, object id). Keep 1 s for 24 h, 1 min for 7 days, 1 h for 1 year ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "7.3",
+   "wp": "WP7",
+   "source": "plan",
+   "text": "/api/live as server-sent events on top of the event table, resumable by id, rights checked per project. Used by web page, app and phone; polling stays as fallback.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "7.4",
+   "wp": "WP7",
+   "source": "plan",
+   "text": "av_stream(argv, cwd) and av_stream_stop(id) in bridge.rs: line by line, same allow-list and environment list as av_run, stopped when the window closes. Rust tests.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "7.5",
+   "wp": "WP7",
+   "source": "plan",
+   "text": "Logs with time and rank, search, download. Secrets are masked with privacy.redact before they leave the machine.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "7.6",
+   "wp": "WP7",
+   "source": "plan",
+   "text": "Live charts in Runs: smoothing, log scale, several runs over each other, gradient norm, tokens per second, time waiting for data, warning for divergence.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "8.1",
+   "wp": "WP8",
+   "source": "plan",
+   "text": "Probe in C++: src/gpu_probe.{h,cpp} loads NVIDIA's (nvml) and AMD's (amdsmi) library at run time; command-line tools as fallback; Apple basic values. probe.sample() -> MachineSample with, per card: ve",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "8.2",
+   "wp": "WP8",
+   "source": "plan",
+   "text": "av compute status and top for this computer without a server (Lite). top refreshes every second, keys to sort and quit.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "8.3",
+   "wp": "WP8",
+   "source": "plan",
+   "text": "Joining: av compute invite [--pool NAME] gives a code, valid once for 15 minutes. av compute join CODE makes a key on the machine, certified by the fabric authority. The agent only connects outward. W",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "8.4",
+   "wp": "WP8",
+   "source": "plan",
+   "text": "Agent: login entry on desktops, system service on servers (chosen when joining, shown). Sends a sample every 5 s, faster while someone watches; keeps 24 h offline; corrects clock differences; old vers",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "8.5",
+   "wp": "WP8",
+   "source": "plan",
+   "text": "Watch only by default. av compute allow --gpus 0,1 --who team-a --hours 22-7 --max-power 250 [--allow-native] writes a file on the machine that only this user may change; limits.may_run(job, limits, n",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "8.6",
+   "wp": "WP8",
+   "source": "plan",
+   "text": "Programs started outside AV are shown as \"not from AV\"; their GPU counts as busy and is never touched.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "8.7",
+   "wp": "WP8",
+   "source": "plan",
+   "text": "Health check av compute health [--minutes 5]: memory pattern test, compute with checksum, heat under load, transfer speed; compared with equal cards in the fleet. A slow, hot or faulty card leaves the",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "8.8",
+   "wp": "WP8",
+   "source": "plan",
+   "text": "Migration 0033: compute_pools, compute_nodes, compute_devices, compute_samples, workloads, workload_attempts, allocations, quotas, reservations. Pools carry region, isolation class, price class, avail",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "8.8a",
+   "wp": "WP8",
+   "source": "plan",
+   "text": "Leaving cleanly: av compute leave stops the agent, removes login entry or service, key, limits file and job folders, and says what it kept. Agent and registry work together when they are one minor ver",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "8.9",
+   "wp": "WP8",
+   "source": "plan",
+   "text": "Demo fleet av compute demo --nodes 200 [--stop]: simulated machines, jobs and failures in a separate project, \"Demo\" on every screen, cannot mix with real machines.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.1",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "WorkloadSpec 1.0 (schemas/lifecycle/Workload.json): the eight groups of 5.3 (identity, inputs, execution, resources, policy, checkpoint, observability, results). JobSpec files convert automatically. a",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.2",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "Code in: the working folder is saved as a snapshot commit on no branch, through commit_staged(), uncommitted changes included and named. Data in: AV Driver mount or checkout, verified, with a 15-minut",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.3",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "Environment: av env build makes a container (Docker or Podman) or venv from the snapshot, stored by digest, cached, with SBOM.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.4",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "Secrets: migration 0034; av job secret set|list|remove; encrypted with sso_crypto.encrypt_value; given only to the lease holder over an encrypted connection; masked in logs; only the name appears in l",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.5",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "Executor: container by default, --gpus device=<uuid> and CUDA_VISIBLE_DEVICES, no network unless asked, limits for processor and memory. --allow-native runs directly and is described as not a sandbox.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.6",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "Placement compute_rules.place(jobs, machines, quotas, reservations, now) -> list[Decision]: all GPUs of a job or none; priority with aging; fair share; quotas; reservations; MIG parts; fast links firs",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.7",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "The states of 5.3, each change an event. Leases with attempt numbers (migration_rules.lease), every write checks the attempt number, repeatable submission by key, reconciliation after outages, retries",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.8",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "Several plain machines for one job: AV chooses meeting point, ports and network card; av compute netcheck measures reachability and speed first and says what to open.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.9",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "av compute why JOB: reason, what would free it, expected start. av compute reserve|quota. In Lite the same av job commands use a queue on this PC.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.10",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "av scheduler queue and av sandbox read the same data. av sweep run --fleet spreads trials.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "9.11",
+   "wp": "WP9",
+   "source": "plan",
+   "text": "Lean: ComputePlacement (a GPU never twice, never half a job, quota holds), ComputeFencing (an old attempt cannot publish), ComputeQuota, ComputeStates.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "10.1",
+   "wp": "WP10",
+   "source": "plan",
+   "text": "av compute connect slurm|kubernetes|ray|skypilot: one bridge per cluster lists nodes, GPU types, partitions, queues and foreign jobs; uses av connection; Enterprise plan check.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "10.2",
+   "wp": "WP10",
+   "source": "plan",
+   "text": "Slurm: partitions, accounts, QoS, reservations, GPU types, constraints, several nodes, arrays, requeue, signal before the time limit, accounting. Quote every value with shlex.quote: today's driver wri",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "10.3",
+   "wp": "WP10",
+   "source": "plan",
+   "text": "Kubernetes: Job, JobSet, Kubeflow Trainer; Kueue (0.19, API v1beta2) queues, flavours, all-or-nothing, preemption, topology; KubeRay clusters and jobs. The isolation rules of the existing driver stay.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "10.4",
+   "wp": "WP10",
+   "source": "plan",
+   "text": "Rented GPUs through SkyPilot when yours are full: off by default; hard limit per job, day and month; price shown and confirmed before each start; machine always removed afterwards, also after a crash ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "10.5",
+   "wp": "WP10",
+   "source": "plan",
+   "text": "Direct adapters for SageMaker, AWS Batch, Vertex AI, Azure ML and Databricks on top of adapters/cloudml.py (tier 2). Placement compares price, waiting time and data transfer over all connected places.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.1",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Gives way while you use the PC (signals from quiet.py): ask the job for a checkpoint (file and signal), wait up to the agreed time, stop, continue later. Without checkpoints: lower the power limit or ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.2",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Freeze any program (experimental, Linux only): NVIDIA cuda-checkpoint with CRIU.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.3",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Trial run av job trial: one or two minutes; memory, speed, data waiting; \"fits / does not fit\", time and cost as a range.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.4",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Rescue: hang, NaN, no progress, out of memory. Back to the last good checkpoint, smaller batch only if allowed, at most 3 tries, every step recorded.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.5",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Share one GPU --gpu 0.25: memory share set in the framework, watched by the agent, MPS on Linux. Described as cooperative, not a wall.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.6",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Notebook or shell av compute session --gpu 1 [--jupyter|--shell] through the registry connection, bound to your account, ends when idle for 30 minutes.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.7",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Waste finder av compute waste: reserved but idle GPUs, warnings through av alerts, release by rule, weekly figure per person and project (Team).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.8",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Save electricity: Wake-on-LAN through a neighbour, sleep when idle, wait for cheap hours from a price table or file. Off by default.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.9",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Accounting: GPU and processor time, energy, storage, traffic, own prices, carbon value with its source, cost per training and answer token; av compute cost|forecast per person, team, model, experiment",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.10",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Ready by a time av job submit --ready-by \"Mon 8:00\": latest start from the estimate (WP12.5, before that the trial run) with a safety margin; the job rises in the queue as the time gets close, inside ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.11",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Which GPU should I buy? av compute advise: from the real jobs of the last weeks, what each card or rented GPU would bring: hours saved, jobs that would fit, electricity, when it pays off. Card data in",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.12",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Disk cleaner av compute clean [--node N] [--apply]: job folders, container images made by AV, caches, old checkpoints, with size and last use. Shows first, deletes only with --apply. Never touches fil",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.13",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Sleep: the PC stays awake while an AV job runs, if the owner allows it; if it sleeps anyway, the job is found again after waking, or continues from its checkpoint.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "11.14",
+   "wp": "WP11",
+   "source": "plan",
+   "text": "Lean: ComputeYield (never loses a finished checkpoint), ComputeRescue (ends), ComputeAccounting (sums match), ComputeDeadline (raising never breaks a quota), ComputeClean (never the only copy).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "12.1",
+   "wp": "WP12",
+   "source": "plan",
+   "text": "TrainingJob with all fields of 4.3, versions of CUDA/ROCm, NCCL, compiler and kernel included; stop rules. TrainingAdapter with the eleven methods of the document; av train launch|templates|estimate|s",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "12.2",
+   "wp": "WP12",
+   "source": "plan",
+   "text": "torchrun with FSDP2 first, then Ray Train, Accelerate, Lightning, DeepSpeed, Megatron Core, JAX with Orbax, NeMo and TorchTitan recipes. Elastic workers where the framework supports it.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "12.3",
+   "wp": "WP12",
+   "source": "plan",
+   "text": "CheckpointManifest over PyTorch Distributed Checkpoint: every rank's part, optimizer, scheduler, random state, data position, tokenizer, compression, reuse of unchanged parts. Complete only after all ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "12.4",
+   "wp": "WP12",
+   "source": "plan",
+   "text": "av checkpoint list|show|verify|plan-resume|prune: same layout, other layout, other software, or not possible, said before the restart.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "12.5",
+   "wp": "WP12",
+   "source": "plan",
+   "text": "Estimator (\"digital twin\"): memory, speed, time, cost, traffic and checkpoint size with ranges, learned from own runs; suggests batch size, layout or cheaper machines.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "12.6",
+   "wp": "WP12",
+   "source": "plan",
+   "text": "Failure lab av compute drill: kill a rank while saving, the coordinator, a machine; cut network, storage, registry, scheduler; damaged part; full GPU memory; other number of processes. Reports lost wo",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "12.7",
+   "wp": "WP12",
+   "source": "plan",
+   "text": "Rights check at the start: a job whose datasets are blocked for its declared use does not start (exit 33).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "12.8",
+   "wp": "WP12",
+   "source": "plan",
+   "text": "Lean: CheckpointComplete (partial is never complete), ResumeCompatibility.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.1",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "DatasetDiscoveryQuery: text, facets {domain, modality, task, language, labels, conditions (such as \"phone photo\", \"night\"), min_rows, max_bytes, newest_since, region, sensitivity}, purpose (required b",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.2",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "DatasetCandidate: catalog, source_id, url, title, description, owner, publisher, doi, revision, created, modified, bytes, files, rows, formats, modalities, tasks, languages, labels, columns, citation,",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.3",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Catalog in av_plugin_sdk/catalog.py, so store plugins can add more: NAME, HOSTS, CHECKED_AGAINST, TIER, ABILITIES (search, filter, sample, usage, needs_sign_in), search(words, facets, limit) -> Iterat",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.4",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Base class on core/service.py: 8 s time limit, 2 attempts, at most 5 s wait, answers of at most 32 MB, Retry-After respected, answers kept for 24 h by address (not for signed-in catalogs).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.5",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "index.py: local copies of whole lists (OpenML, STAC, AWS, PhysioNet), refreshed once a day in the background, searched with the word search.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.6",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "First group: Hugging Face, Kaggle, OpenML, Zenodo, UCI, data.gov, EU portal.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.7",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Second group: research archives, earth and nature, medicine.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.8",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Own catalogs: always with the person's own sign-in, results never shared or kept between people, marked \"internal\".",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.9",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Do we already have it? Own vaults, DatasetVersion entities and the team's shared catalog are asked first and shown on top, with earlier decisions: \"rejected by Mia on 3 May: labels wrong\".",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.10",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "federate.search(query, on_result): all catalogs side by side; results are handed on as they arrive; each catalog ends as done, slow, busy, needs sign-in or failed with a reason. One bad catalog never ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.11",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Level 1, words (always on, no download). Clean the text, drop filler words, recognise facets through glossary.json. The glossary has 9 kinds of data, about 50 tasks (start from Hugging Face's task tag",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.12",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Level 2, small model. av data setup model get|status|remove (R8): intfloat/multilingual-e5-small, MIT, revision 614241f622f53c4eeff9890bdc4f31cfecc418b3, file onnx/model_qint8_avx512_vnni.onnx (118,34",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.13",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Level 3, av ask (own local AI or API key), using the settings of ask.py. It fills facets and searches as strict JSON, explains differences between candidates in plain words, and lets you refine by tal",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.14",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Together: levels 2 and 3 can both be on. av ask understands and explains, the small model orders, the words always work. If one fails, the search continues one level lower and says so. av data setup s",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.15",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "You always see and can change the facets and the words before anything is sent: av data find \"...\" --show, and in the app as editable chips. The first search shows once which services will be asked.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.16",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "rank.score(candidate, query, weights) -> list[Factor], each with value 0 to 1, weight, reason and where it comes from:",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.17",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "av data compare A B C: one table, differences marked, \"unknown\" and \"contradiction\" as visible values, one sentence per dataset why AV suggests it.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.18",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Trace to the original (identity.py). Same dataset is certain with the same DOI or version family, a stated relation (IsVersionOf, IsIdenticalTo, IsDerivedFrom, source_datasets, sameAs) or equal file h",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.19",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "av data searches list|show|repeat|diff: saved searches; diff says what is new, gone or changed.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.20",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Own examples av data find --like photos/: up to 50 files, they never leave the PC. For each good candidate take a small sample and compare. Without a download: images by size, brightness, colour, shar",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.21",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Quick test av data test ID: at most 200 rows or 50 files and 50 MB, only through the catalog's sample address or partial reads (a ZIP's list of files is at its end). Reports broken files, empty values",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.22",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Best combination av data combine: from the wanted labels and conditions choose at most 3 datasets that cover the most; suggest which labels mean the same (\"rust\" = \"leaf rust\"), you confirm each; show",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.23",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Who used it av data show ID --usage: models trained on it (/api/models?filter=dataset:ID), papers (https://huggingface.co/api/papers/search?q=, DataCite and OpenAIRE citations), open discussions (/api",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.24",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Build your own av data build: when nothing fits, or parts are missing. Plan with number of examples per label (from the quick test's learning curve, else a rule of thumb marked as such), draft label r",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.25",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Watch av data watch add|list|remove (Main): weekly server job; new alert kinds dataset_found, dataset_changed, licence_changed, dataset_gone. In Lite av data searches repeat does it by hand.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.26",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "licences.json: every licence id in Hugging Face's tag list (82 today), Kaggle's names and the common addresses, mapped to SPDX id (list version recorded), family, and for each of the ten uses allowed|",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.27",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "evidence.collect(candidate) -> list[Statement]: from the catalog's answer, card, LICENSE file, DOI record, Croissant (also its responsible-AI fields such as limits, bias, personal data), landing page ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.28",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Other rights, each its own line: database right, privacy, consent, image and voice, sensitive or biometric data, confidentiality, export control, contract. Text-and-data-mining reservations: robots.tx",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.29",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "rules.decide(profile, statements, other, exceptions, now) -> Decision(state, reasons, duties, missing, review_by). Order, first match wins:",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.30",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "profiles.json: private_test, internal_research, commercial_training, production_service, redistribute_dataset, publish_derived_dataset, release_model_weights; countries EU, DE, US, other; organisation",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.31",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "av data rights ID --for commercial_training, rights.json and a readable report. Show licence, decision for this use, age of the evidence, what is missing and what to do side by side; never one green b",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.32",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Main: review queue with data:review, approvals, weekly re-check, av data withdraw for takedowns and deletion requests: new event, quarantine, new jobs stopped, list of affected versions, runs, checkpo",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.33",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "av compliance ai-act-summary: draft of the public training-content summary after the European Commission's template (read the official template first), filled from lineage, open points marked.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.34",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "The new table replaces _RESTRICTIVE in migration/plan.py; av migrate shows the same words.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.35",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "av data adopt ID --for PURPOSE [--into DIR] [--select ...]. Shows source, revision, size, free space, decision, duties, and asks. A dataset gets its own vault, default <user folder>/AetherVault/datase",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.36",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Quarantine uses the existing engine: engine.make_plan, engine.prepare, engine.run(preview=True) copies and checks everything but moves no branch. Pinned revision, checksums, paths and archives through",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.37",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "If all is well and the rights allow it, engine.run is called again without preview and finishes. Otherwise it stays in quarantine; engine.cancel removes it.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.38",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Evidence package: raw answers, licence text, terms, id, revision, DOI, hashes, time, citation, accepted terms, purpose, country, decision with rule version, exceptions, reviewer; signed. Then DatasetS",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.39",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Access rules of the source are respected: agreements and sign-ups are opened in the browser for the user. AV never accepts terms for a person and never goes around a barrier.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.39a",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Later: av data update NAME shows what changed at the source (files, rows, labels, licence), runs all checks again and adds a new version; the old one stays. av data remove NAME shows which runs and mo",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.40",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Finder /data: one large text field \"What do you want to build?\", chips for facets, drop area \"Drop a few of your own examples here\", purpose picker, status line per catalog, result cards (title, why i",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.41",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "av project start uses the same search (WP19). Workflow steps \"Find data\", \"Check rights\", \"Adopt\" (WP18). SDK: Repo.data.find/show/compare/test/rights/adopt/use.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.42",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "tests/finder/queries.json: 60 questions, 20 of them German, over all 13 model families, with fitting datasets labelled by hand and the reason. Recorded catalog answers make it repeatable; a nightly jo",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "13.43",
+   "wp": "WP13",
+   "source": "plan",
+   "text": "Lean: RightsDecision (blocks cannot be outweighed, exceptions expire), RightsPropagation (a mark never gets lost on the way to a model), FinderRank (popularity limited, order fixed). Fuzz targets for ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.1",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "DataRecipe with every field of 4.1: sources, parse, clean, language, quality, exact/fuzzy/semantic duplicates, personal data and secrets, benchmark overlap, splits without leakage and with time limits",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.2",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "Engines: DuckDB, PyArrow, Polars locally; Ray Data, Spark, Dask, NeMo Curator, Datatrove as adapters. Exact and fuzzy duplicate search in C++ (src/dedup.cpp) with Python fallback.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.3",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "Typed contracts for all data families: files, tables and lakehouse, event streams (offsets, watermarks, stated delivery guarantee), time series, text, image/audio/video, graphs, vectors, geodata (proj",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.4",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "Features: FeatureSchema, FeatureView, values as of a point in time, same values in training and use; Feast adapter.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.5",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "Look into your data av data explore and /data/explore: images, audio, text and tables, groups of similar examples, distribution and drift between versions, list of probably wrong labels to confirm. Fi",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.6",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "Labels: queues, second opinion and decision, active learning, weak supervision, synthetic data with origin; Label Studio and CVAT as real steps. Privacy filters, de-identification report.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.7",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "The strictest rights of all sources go into the result of a recipe.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.8",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "Ask your data av data ask NAME \"How many photos per disease were taken at night?\" and a field in /data/explore. av ask gets the question, column names and types; example values only if allowed, --show",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.9",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "Smallest set that is good enough av data shrink NAME --keep-quality 0.99: removes duplicates, then trains small test models on growing parts chosen three ways (random, varied, difficult) with several ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.10",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "Publish your own dataset av data publish NAME --to huggingface|zenodo: card from recipe and profile (cmd_card), Croissant file, rights check with profile redistribute_dataset, personal data and secret",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "14.11",
+   "wp": "WP14",
+   "source": "plan",
+   "text": "Lean: RecipeDeterminism, SplitLeakage, PointInTime, PublishGate (never public without rights, scan and confirmation).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "15.1",
+   "wp": "WP15",
+   "source": "plan",
+   "text": "EvaluationRun with exact model, suite, examples, prompts, judge, settings, seeds, score per example, transcripts where allowed, intervals, missing items, blinding, approval.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "15.2",
+   "wp": "WP15",
+   "source": "plan",
+   "text": "Runners: Inspect AI (.eval files through read_eval_log) and lm-evaluation-harness certified; HELM, OpenCompass, LightEval, Ragas, DeepEval. av eval run|compare|review|catalog|redteam; register, freeze",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "15.3",
+   "wp": "WP15",
+   "source": "plan",
+   "text": "Catalog for all seven groups of 4.6: ability, agents and tools, multimodal, safety, robustness, systems (time to first token, tokens per second, cost), own golden sets with retrieval, groundedness and",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "15.4",
+   "wp": "WP15",
+   "source": "plan",
+   "text": "Bootstrap intervals, judge and prompt variance, overlap scan, human review with agreement score. Gates accept bounds and required evidence.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "15.5",
+   "wp": "WP15",
+   "source": "plan",
+   "text": "Signed, privacy-safe exchange av eval publish|verify: others check without weights or data.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "15.6",
+   "wp": "WP15",
+   "source": "plan",
+   "text": "av bisect --metric val_loss --good REF --bad REF: walks history, re-evaluates on the fleet, repeats noisy points, names the commit, dataset or setting.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "15.7",
+   "wp": "WP15",
+   "source": "plan",
+   "text": "Lean: EvidenceGate, BisectSearch.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "16.1",
+   "wp": "WP16",
+   "source": "plan",
+   "text": "PostTrainingJob and versions of policy, reference, reward model, reward code, preferences, rollouts, prompts and tools. Methods: SFT, DPO, IPO, KTO, ORPO, PPO, GRPO, RLVR, RLAIF, reward and process-re",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "16.2",
+   "wp": "WP16",
+   "source": "plan",
+   "text": "TRL deeply; verl as scaled backend; NeMo RL, OpenRLHF, Axolotl, Unsloth as adapters. Resume after a lost worker; comparison of methods with equal budget.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "16.3",
+   "wp": "WP16",
+   "source": "plan",
+   "text": "av model derive: merge adapters or models, quantise, prune, distil, extend tokenizer, convert to ONNX/GGUF, package per runtime. Each result is a child version that needs its own evaluation.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "16.4",
+   "wp": "WP16",
+   "source": "plan",
+   "text": "Search: ASHA, several goals at once, stop by budget, ablation plans; Optuna, Ray Tune, Ax; AutoML start for tables (FLAML or AutoGluon).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "17.1",
+   "wp": "WP17",
+   "source": "plan",
+   "text": "av model register|list|show|compare|compat|alias: family, version, variant, compatibility. Aliases candidate, staging, production with history.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "17.2",
+   "wp": "WP17",
+   "source": "plan",
+   "text": "av release create|verify|approve|promote|deprecate: signed package with digest, tokenizer, runtime, card, limits, SBOM, lineage, evidence and rights of all training data. No release while a mark for u",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "17.3",
+   "wp": "WP17",
+   "source": "plan",
+   "text": "av deploy create|status|canary|promote|rollback|stop, only from a released model: real-time, batch, streaming, edge package, shadow, A/B, autoscaling, gateway with keys, region, secrets by name.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "17.4",
+   "wp": "WP17",
+   "source": "plan",
+   "text": "Targets: vLLM, SGLang, KServe, Triton, then TensorRT-LLM, TGI, ONNX Runtime, Ray Serve, BentoML. On plain machines AV Compute runs them.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "17.5",
+   "wp": "WP17",
+   "source": "plan",
+   "text": "av deploy observe: OpenTelemetry (generative AI names) and Prometheus: speed, errors, queue, cache, cost, quality, input and output drift, each tied to deployment and release. Grafana boards. Prompts ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "17.6",
+   "wp": "WP17",
+   "source": "plan",
+   "text": "Loop back: a regression opens an incident, proposes examples to label, a dataset version and an approved follow-up run; champion against challenger.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "17.7",
+   "wp": "WP17",
+   "source": "plan",
+   "text": "Try models side by side /models/compare: two versions, same question, your pick; saved as preference data only with consent.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "17.8",
+   "wp": "WP17",
+   "source": "plan",
+   "text": "Lean: ReleaseGate, CanaryStep (a bad canary always returns).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.1",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "WorkflowSpec 1.0. One file workflows/<name>.yaml in the project, versioned by normal commits; YAML, JSON, Python and editor all compile to the same form with the same digest. Comments and order in the",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.2",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Fields per step: do, with, needs (machine), if, for_each with max_parallel, repeat_until with a required max, retry, timeout, reuse (auto|never), undo (clean-up step, run backwards after a failure), g",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.3",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Types are lifecycle kinds. Connecting a Checkpoint to an input that wants a DatasetVersion is an error while drawing, not after three hours. validate reports all problems at once, each with step, line",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.4",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "No way around the rules. Steps run through operations.run with the rights of the person or service identity that started them. Rights marks, budgets, policies and machine limits (WP8) hold inside work",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.5",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Every operation is a block, generated from area.py with name, inputs, outputs, picture, cost and example. A test compares them with the list in the document 4.10 (search, import, check, clean, duplica",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.6",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Own blocks av workflow block new|test|list|publish: from a script, a notebook (parameters through a marked cell), a container or a series of AV steps. Inputs and outputs are read from type hints or as",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.7",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Web requests as a block: only to addresses named in the workflow, through the safe web access, secrets by name. Agent block: a task for an AI agent inside an approved tool list, budget and stop rule (",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.8",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "From work you did av workflow new --from RUN|COMMIT|MODEL.... Walks the graph back from the chosen result, turns recorded operations into steps, and keeps their order from the edges, not from the cloc",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.9",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "In plain words av workflow new \"Every Monday, get new data, train, and ask me before release\". av ask sees the list of blocks and names of your datasets, models and roles (--show prints it), and answe",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.10",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "From Python: from av_sdk.workflows import workflow, step. Marked functions still run as a normal script without AV. The structure is found by a dry run with placeholders; what depends on real values m",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.11",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Visual editor (18H), text file with a published JSON schema so editors complete and check it, and templates (18I).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.12",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Pure rule rules.next(spec, history, now) -> list[Action]: the same history always gives the same next actions. Migration 0035: workflow_runs, workflow_events (append-only), workflow_waits, workflow_tr",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.13",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Every step attempt has a number (as in 9.7): an old attempt cannot write results, a restart never runs a finished step twice, and steps that act outside (publish, deploy, send) get a repeat key. If su",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.14",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Only redo what changed. Key of a step = digest of block, inputs, parameters, environment and seed rule. Before the start: \"5 of 7 steps are reused, saves about 6 GPU hours\", with a reason for each ste",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.15",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Go back and branch av workflow branch RUN --at STEP --set epochs=20. Everything before the step is reused, the rest is new, both runs stay side by side in the graph. Gates after the step must be passe",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.16",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Preview av workflow preview: time, cost, electricity, machines, waiting time, rights, needed approvals and secrets as ranges from own past runs, else the estimator (12.5), else \"unknown\". Test av work",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.17",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Fix while it runs. A failed step gives its machine free and waits (default 72 h) instead of ending the run; independent branches go on. av workflow fix RUN STEP --retry | --set key=value | --use ENTIT",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.18",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Pause, continue, cancel (with undo steps), priority, one run at a time or parallel, newest wins. A running workflow keeps the version it started with.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.19",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Triggers: manual, time (with time zone and a rule for missed starts), commit, branch, new dataset version, finished run, failed evaluation, production observation, budget, approval, webhook with signa",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.20",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Approvals: who (person, role), how many, not the starter, by when, what happens afterwards (stop, remind, ask someone else), deputy, reason required. The approver sees what they decide on: results wit",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.20a",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Teamwork: comments on steps, visual comparison of two versions (steps added, removed, changed), changes to a shared workflow go through the existing review. Policy packs (Enterprise): \"every workflow ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.21",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Compare workflow versions av workflow compare A B --on DATA --times 5: same data and seeds, taken in turns, budget fixed before. Result: quality, time, cost, failures with ranges, and \"no clear differ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.22",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Suggest improvements av workflow suggest: from all past runs: steps whose result never changed anything, slow steps, needlessly large machines, steps that could run side by side, gates that were alway",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.23",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Keeps itself current av workflow refresh: when a dataset, base model, benchmark, package or licence changes, the graph names the outdated results and why. AV offers to redo exactly those, inside a bud",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.24",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Proof of the process av workflow prove MODEL|RELEASE: one signed file with workflow version, every step and attempt, digests of code, data, environment and results, evaluations, approvals, fixes and s",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.25",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Adapters (R5) for Prefect (certified, live in CI), Airflow, Dagster, Argo, Flyte, Kubeflow, Ray: hand over the whole workflow or single steps, follow the run, fetch the results into the graph. A gener",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.26",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "av workflow export --to yaml|json|prefect|airflow|argo|archive: archive holds definitions, versions, runs, approvals, proofs and blocks, with a README of the format. Import on an empty registry gives ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.27",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "/workflows: list with last result, next start, cost per month, \"needs you\". Big button \"New workflow\" with the six ways.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.28",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Editor (React Flow, MIT, on the graph canvas of WP4): block search at the side, only fitting connections light up, fields of a block at the right, problems marked at the block, time and cost at the to",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.29",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Run view: the same picture live: waiting, running, reused, failed, needs you; click for log, values, inputs, outputs, machine; \"Fix\", \"Continue from here with changes\", \"Compare\". \"Inbox\" for everythi",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.30",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Signed gallery through the existing store: public, and private for a team. Each template declares needed connections, permissions, kinds of data, budget, versions and expected cost, shown before insta",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.31",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Templates, all tested with small data in CI: the three of the document (find data → train → evaluate; fine-tune → safety → approval → release; production problem → new dataset → follow-up experiment),",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.32",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "Lean (R4): WorkflowGraph (every run ends, no way around gates), WorkflowNext (same history, same actions; a finished step never runs twice), WorkflowReuse (reuse only with equal keys and nothing withd",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "18.33",
+   "wp": "WP18",
+   "source": "plan",
+   "text": "tests/areas/workflows/: simulated clock and machines, 1,000 random workflows with random crashes at every event; the result must equal the run without a crash.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "19.1",
+   "wp": "WP19",
+   "source": "plan",
+   "text": "av project start \"idea\" (cmd_project.py, takes over delete): goal, data search, baseline, evaluation, workflow, budget; editable, nothing started.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "19.2",
+   "wp": "WP19",
+   "source": "plan",
+   "text": "av capsule create|verify|replay|compare: signed, works offline. av ledger add|show|close: prior belief, control, success rule fixed before the run, result, uncertainty, next question.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "19.3",
+   "wp": "WP19",
+   "source": "plan",
+   "text": "Report av report RUN...: Markdown, HTML, LaTeX and PDF with tables, charts and citations (datasets with their required credit); every number links to its run; a changed run marks the report as outdate",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "19.4",
+   "wp": "WP19",
+   "source": "plan",
+   "text": "Assistant over everything: av ask reads machines, jobs, datasets and releases with your rights, cites them, and prepares a job or workflow you start yourself. Load the claude-api skill first.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "19.5",
+   "wp": "WP19",
+   "source": "plan",
+   "text": "The next experiment, from everything AV knows (owner, extra.txt). av research next [--goal \"better at night photos\"] reads the graph: data and its gaps, runs, failures, evaluations, decisions in the l",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "19.5a",
+   "wp": "WP19",
+   "source": "plan",
+   "text": "Approved autonomous loop av improver loop: takes proposals from 19.5 and runs them as workflows inside an approved plan, budget, tool list and stop rule; freeze switch, canaries and reviews apply; a r",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "19.6",
+   "wp": "WP19",
+   "source": "plan",
+   "text": "Failure analysis over runs, cost and energy forecast, as input for 19.5.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "19.7",
+   "wp": "WP19",
+   "source": "plan",
+   "text": "13 small reference paths in examples/families/, one per row of the table in 4.12, from data to release, on CPU in CI: classic ML (scikit-learn), foundation model (tiny GPT, PyTorch), text (Transformer",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "19.8",
+   "wp": "WP19",
+   "source": "plan",
+   "text": "Federated runs with Flower and NVIDIA FLARE: site approval, privacy budget, secure aggregation evidence, local data; differential privacy with Opacus. Trust assumptions written down; no claim of confi",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "20.1",
+   "wp": "WP20",
+   "source": "plan",
+   "text": "MCP server av mcp serve: its tools are generated from the operations (A0.4), so it can never do more than they allow; read-only by default; --allow run for jobs within limits and budget; also dataset ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "20.2",
+   "wp": "WP20",
+   "source": "plan",
+   "text": "VS Code extension packaging/aether-vault-vscode/: machines, jobs, logs, \"Run this file on a GPU\". Built and tested here; publishing needs the owner's marketplace account.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "20.3",
+   "wp": "WP20",
+   "source": "plan",
+   "text": "Phone page /m: running jobs, heat, finished or failed, stop button with confirmation, workflow approvals; own short sign-in by QR code from the app, revocable (migration 0036).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "20.4",
+   "wp": "WP20",
+   "source": "plan",
+   "text": "Messages: channels ntfy and push in alerts.CHANNELS. Texts contain no project names unless allowed, since ntfy.sh is a foreign server; own server supported.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "20.5",
+   "wp": "WP20",
+   "source": "plan",
+   "text": "SDK: Repo.compute, .jobs, .data, .training, .evaluation, .models, .deploy, .workflows, .research, each from the sdk.py of its area, so repo.py does not grow.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "21.1",
+   "wp": "WP21",
+   "source": "plan",
+   "text": "Crossing tests between tenants for database, objects, caches, logs, live values, backups, jobs, sessions, workers and finder results. development/threat-model.md extended by machines, jobs, sessions, ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "21.2",
+   "wp": "WP21",
+   "source": "plan",
+   "text": "Plugins in hardened containers where Docker or Podman exists (own identity, no write access, no network unless declared, limits). Signed origin, SBOM, dependency and artifact scan, revocation drill.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "21.3",
+   "wp": "WP21",
+   "source": "plan",
+   "text": "Keys from AWS, Azure and Google key services and Vault; rotation; regional rules; object lock; short-lived identities for all background work.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "21.4",
+   "wp": "WP21",
+   "source": "plan",
+   "text": "Backup and restore with the new tables, second region, queue durability, upgrade and rollback from 1.16; support bundle and audit export include compute and rights.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "21.5",
+   "wp": "WP21",
+   "source": "plan",
+   "text": "One policy check for data access, compute, training, checkpoint, evaluation, release, deployment, workflows and agent tools: the one in operations.run. A test tries every operation through every surfa",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "21.6",
+   "wp": "WP21",
+   "source": "plan",
+   "text": "AV Driver support table with tiers and benchmark evidence per platform and graphics card (docs/driver/support.md).",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "22.1",
+   "wp": "WP22",
+   "source": "plan",
+   "text": "Start-job form: template, slider \"how many GPUs\", fit, time and cost at once. Dragging also works by keyboard and menu.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "22.2",
+   "wp": "WP22",
+   "source": "plan",
+   "text": "Overview: compute tile, and \"What do you want to build?\" that leads to the finder. First visit: \"Add this computer\" in three steps, or \"Try the demo fleet\".",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "22.3",
+   "wp": "WP22",
+   "source": "plan",
+   "text": "App: tray with GPU use, \"Pause jobs now\", \"Allow jobs on this PC\"; notification when a job ends; allowing jobs asks for a native confirmation.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "22.4",
+   "wp": "WP22",
+   "source": "plan",
+   "text": "Wall screen /wall: all GPUs, running and waiting jobs, warnings, readable from 4 metres, no buttons. av compute wall create|list|revoke and \"Show on a wall screen\" in Fleet give a link of its own: rea",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "22.5",
+   "wp": "WP22",
+   "source": "plan",
+   "text": "German and English: all texts of app and web page move to webui/src/lib/i18n/en.json and de.json behind one function t(key, values), page by page, old screens too. Follows the system language, switch ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "22.6",
+   "wp": "WP22",
+   "source": "plan",
+   "text": "Playwright on web, app and phone sizes, in both languages; screen readers; light and dark; smooth with 1,000 machines and 500 search results.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "24.1",
+   "wp": "WP24",
+   "source": "plan",
+   "text": "The demo of section 13 as one AV workflow, started by scripts/platform_demo.sh: find data, rights, recipe, train, kill a worker, resume, evaluate, approval, release, deploy, bad canary, rollback, prod",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "24.2",
+   "wp": "WP24",
+   "source": "plan",
+   "text": "development/platform-acceptance.md: every metric of section 9 with target, measured value and method. development/BENCHMARKS-compute.md.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "24.3",
+   "wp": "WP24",
+   "source": "plan",
+   "text": "CI jobs for Slurm, kind with Kueue, training faults, families, extension, finder; heavy ones nightly. Pull request time not above today's 45 minutes.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "24.4",
+   "wp": "WP24",
+   "source": "plan",
+   "text": "Clients 1.14 and 1.16 against the new registry, and the reverse. Combined coverage 100% lines, branches not lower, fail_under raised; fuzz targets for every new reader; Lean, mutation, full Essential-",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "24.5",
+   "wp": "WP24",
+   "source": "plan",
+   "text": "Go through the document once more from top to bottom against the ledger. Every row is done with evidence, or built, not provable here with the outside reason.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "24.6",
+   "wp": "WP24",
+   "source": "plan",
+   "text": "Squash-merge as V1.18.0: AV Compute, Dataset Finder, workflows and the ML platform; fourth number only for follow-ups. Install Lite/Main, Driver, app and engine after a backup; the PC joins its own re",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "24.7",
+   "wp": "WP24",
+   "source": "plan",
+   "text": "Report: ledger, missed goals, what is not provable here, owner's steps (marketplace account, optional ntfy server, Protected mode if the fleet shall run jobs, whether the small model shall also be off",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D1",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Scheduler",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D2",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "A joined machine",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D3",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Proof",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D4",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Delivery",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D5",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Editions",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D6",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Plans",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D7",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Finder understanding",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D8",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Unclear rights",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D9",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Finder catalogs",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D10",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Finder extras",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D11",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Compute extras",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D12",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Research extras",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D13",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Reach extras",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D14",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Python",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D15",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Alerts without a repaired version",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D16",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Last extras, compute",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D17",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Last extras, data and app",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D18",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Architecture",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D19",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Lifecycle graph",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D20",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Workflows, editions",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D21",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "AV Lite stays light",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D22",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Workflows, ways to create",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D23",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Workflows, running",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "D24",
+   "wp": "A1",
+   "source": "owner decision",
+   "text": "Workflows, learning",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T1",
+   "wp": "A3",
+   "source": "trap",
+   "text": "gc_run.run_gc keeps only what commits reach (grace one hour, AV_GC_GRACE_SECONDS). Nothing protects objects named by the *_object_id columns of models.py (suites, plans, lessons, policy packs, improve",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T2",
+   "wp": "A3",
+   "source": "trap",
+   "text": "A caller without a token gets scopes [\"*\"] (authz.has_scope), so does a token without a scope list",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T3",
+   "wp": "A3",
+   "source": "trap",
+   "text": "Tenant rules are written per table in the migrations",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T4",
+   "wp": "A3",
+   "source": "trap",
+   "text": "core/http.py::Http waits up to 60 s per request, 5 attempts, up to 300 s between them",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T5",
+   "wp": "A3",
+   "source": "trap",
+   "text": "migration/plan.py::_RESTRICTIVE does not notice cc-by-nc-4.0",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T6",
+   "wp": "A3",
+   "source": "trap",
+   "text": "Hugging Face's search= matches only parts of names, not descriptions",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T7",
+   "wp": "A3",
+   "source": "trap",
+   "text": "Hugging Face's Croissant answer repeats the card's licence as a web address (choosealicense.com/licenses/other/ for stanfordnlp/imdb)",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T8",
+   "wp": "A3",
+   "source": "trap",
+   "text": "The app's av_run (desktop/src-tauri/src/bridge.rs) waits until a command ends",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T9",
+   "wp": "A3",
+   "source": "trap",
+   "text": "quiet.py sees full-screen programs only in the user's own Windows session",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T10",
+   "wp": "A3",
+   "source": "trap",
+   "text": "On Windows, NVIDIA's library reports no memory per process",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T11",
+   "wp": "A3",
+   "source": "trap",
+   "text": "gpu_facts and accel/probe.py see only the first card",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T12",
+   "wp": "A3",
+   "source": "trap",
+   "text": "Repo.log() in the SDK already means history",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T13",
+   "wp": "A3",
+   "source": "trap",
+   "text": "av project lives in cmd_trash.py; av plan is the RSI plan; av trial is the paid-plan trial",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T14",
+   "wp": "A3",
+   "source": "trap",
+   "text": "repoformat.ENTRIES lists every .av/ entry",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T15",
+   "wp": "A3",
+   "source": "trap",
+   "text": "tests/test_audit_coverage.py follows only helpers inside server.py",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T16",
+   "wp": "A3",
+   "source": "trap",
+   "text": "tests/test_route_classification.py fails for a route nobody classified",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T17",
+   "wp": "A3",
+   "source": "trap",
+   "text": "requirements/ci/*.txt are generated. Dependabot changes one line in all of them at once and breaks the rest: torch+cpu became the CUDA build, protobuf 7 went back to 5",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T18",
+   "wp": "A3",
+   "source": "trap",
+   "text": "requirements.txt and packaging/aether-vault/deps.json name the same packages twice. #67 (FastAPI) and #68 (SQLAlchemy) reached only the first; users get the old floors >=0.109.1 and >=2.0.0",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T19",
+   "wp": "A3",
+   "source": "trap",
+   "text": "gh refuses to print job logs with colour codes",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T20",
+   "wp": "A3",
+   "source": "trap",
+   "text": "Modules are also named as text: setup.py package list (a missing one silently disappears from the wheel) and package_data, start commands (av_cli.main, av_server.server:app), Alembic, the desktop engi",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T21",
+   "wp": "A3",
+   "source": "trap",
+   "text": "av_server/jobs.py ticks once a minute",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T22",
+   "wp": "A3",
+   "source": "trap",
+   "text": "Exit codes are also in formal/AetherVaultFormal/ExitCodes.lean and tested",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T23",
+   "wp": "A3",
+   "source": "trap",
+   "text": "ask.py::DEFAULT_MODEL is an older model and the \"server side fallback\" list names versions",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "T24",
+   "wp": "A3",
+   "source": "trap",
+   "text": "Plugin kinds in av_plugin_sdk/manifest.py::KINDS are source, destination, storage, framework, workflow",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "G1",
+   "wp": "A0",
+   "source": "extra.txt",
+   "text": "Data produces DatasetVersion",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "G2",
+   "wp": "A0",
+   "source": "extra.txt",
+   "text": "Training consumes DatasetVersion, produces Checkpoint and ModelVersion",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "G3",
+   "wp": "A0",
+   "source": "extra.txt",
+   "text": "Evaluation evaluates one exact ModelVersion",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "G4",
+   "wp": "A0",
+   "source": "extra.txt",
+   "text": "Deployment releases one approved ModelVersion",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "G5",
+   "wp": "A0",
+   "source": "extra.txt",
+   "text": "Monitoring produces ProductionObservation",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "G6",
+   "wp": "A0",
+   "source": "extra.txt",
+   "text": "Autonomous research reads all of it and proposes the next experiments (WP19.5)",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "G7",
+   "wp": "A0",
+   "source": "extra.txt",
+   "text": "Workflows connect all of these and are recorded themselves (WP18)",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-1",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "source URIs, source object/version IDs, checksums, timestamps, license/rights, region, and owner;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-2",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "parsing/normalisation steps and code/container digests;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-3",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "language identification, document extraction, quality scoring, and heuristic/model filters;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-4",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "exact, fuzzy, and semantic deduplication configuration and resulting duplicate clusters;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-5",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "PII/secret detection and policy outcomes;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-6",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "contamination and benchmark-overlap scan results;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-7",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "train/validation/test assignment, split seed, temporal cutoff, and leakage constraints;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-8",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "tokenizer name/revision, special-token configuration, sequence length, packing strategy, truncation policy, and token counts;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-9",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "mixture weights, sampling distribution, curriculum stage, and deterministic shard assignment;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-10",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "resulting dataset manifest, record counts, dropped-record reasons, and quality/distribution summary.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-11",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Hugging Face Hub: search dataset repositories, inspect dataset cards/files/revisions and use the Hub's supported download/client flows. Its CLI supports search, tag filtering, sorting and listing repo",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-12",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Kaggle: search and retrieve public datasets through the official Kaggle CLI/API and kagglehub; account credentials, rate limits and the dataset's own access conditions must be respected. [Kaggle API d",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-13",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "OpenML: use its dataset discovery filters and APIs to search by task, type, format, size and metadata, and to retrieve dataset/task information. [OpenML data discovery](https://docs.openml.org/concept",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-14",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Zenodo: search research records and their associated files through the documented REST API; capture DOI/record identity and citation information. [Zenodo REST API](https://developers.zenodo.org/)",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-15",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Later connectors: UCI Machine Learning Repository, government/open-data portals, domain-specific scientific repositories, cloud public-data registries and customer-managed catalogs. Add each only with",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-16",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Ask for the intended application/task and infer useful search facets: domain, modality (text/image/audio/video/tabular/geospatial), task type, language, label/schema needs, approximate size, freshness",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-17",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Query connected catalogs in parallel and normalise results into a DatasetCandidate record. Keep source IDs and provider URLs intact; do not make a provider's opaque ID the AV dataset identity.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-18",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Rank candidates using transparent, separately displayed factors: semantic/task fit, modality and schema fit, documented quality, label coverage, recency, provenance, citation/documentation quality, li",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-19",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Show a comparison view with dataset description, owner, source, citation, revision/date, size, formats, modalities, sample/record counts when known, languages, label/schema preview, licence text/ident",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-20",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Allow the user to preview safe metadata/statistics, compare alternatives, select several complementary datasets, exclude unsuitable results, and save the search as a reusable discovery query. Never si",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-21",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "On explicit adoption, fetch through the source's supported interface into a quarantine/staging area, validate checksums and archive contents, scan for malware or unsafe archives, profile schema/qualit",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-22",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Declared licence: exact SPDX identifier/expression where applicable; human-readable licence name; canonical licence URL; full or archived text; version; and whether the source describes the licence as",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-23",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Evidence provenance: where each statement came from (provider API, repository metadata, dataset card, LICENSE file, DOI record, landing page, click-through terms, contract or user attestation); exact ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-24",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Scope of the grant: distinguish the dataset compilation/database, individual records, images/audio/video/documents, labels and annotations, software/scripts, pretrained embeddings, and third-party mat",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-25",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Allowed uses: separate internal research, academic research, commercial research, production training, fine-tuning, evaluation, redistribution of raw data, redistribution of transformed datasets, publ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-26",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Obligations and restrictions: attribution/notice, share-alike, disclose changes, source-offer or reciprocal obligations, non-commercial, no-derivatives, field-of-use limits, user-registration or click",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-27",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Rights beyond copyright: database rights, privacy/data-protection status, consent and participant permissions, image/personality/publicity rights, biometric or sensitive data, confidentiality, export ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-28",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "Dataset quality and responsible-use context: provenance, creator, collection method, collection dates, intended use, known bias, demographic coverage, label provenance, known consent/ethics statements",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-29",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "eligible_under_policy: no known disqualifier was found in the captured evidence; approval is still scoped to the stated use and policy version;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-30",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "conditional_review: attribution, share-alike, registration, consent, data-protection, contractual or other conditions need human assessment;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-31",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "blocked: a known prohibition or incompatible restriction is present;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-32",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "unknown_hold: no licence, incomplete source evidence, ambiguous/custom terms, conflicting metadata or unverified rights; do not allow production or commercial training by default;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.1-33",
+   "wp": "document",
+   "source": "document 4.1",
+   "text": "withdrawn_or_quarantined: evidence changed, access was revoked, a takedown/rights claim arrived, or a policy update invalidated earlier eligibility.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.2-1",
+   "wp": "document",
+   "source": "document 4.2",
+   "text": "accelerator vendor, model, count, VRAM, architecture/capability, MIG partition profile, driver/runtime versions, and supported precision;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.2-2",
+   "wp": "document",
+   "source": "document 4.2",
+   "text": "CPU topology, RAM, local NVMe, shared filesystem/object store access, and cache locality;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.2-3",
+   "wp": "document",
+   "source": "document 4.2",
+   "text": "PCIe/NVLink/Infinity Fabric topology, InfiniBand/RoCE, NIC bandwidth, RDMA and NCCL compatibility where available;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.2-4",
+   "wp": "document",
+   "source": "document 4.2",
+   "text": "node/cluster/region, tenancy, isolation class, maintenance state, queue, priority, availability window, and price/cost class;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.2-5",
+   "wp": "document",
+   "source": "document 4.2",
+   "text": "observed utilisation, memory pressure, power draw, thermals, error/ECC events, and prior job performance.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.2-6",
+   "wp": "document",
+   "source": "document 4.2",
+   "text": "Kubernetes + Kueue: admission, quotas, resource flavors, fair sharing, preemption, and topology-aware placement. Kueue provides an admission layer on top of existing Kubernetes components rather than ",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.2-7",
+   "wp": "document",
+   "source": "document 4.2",
+   "text": "Slurm: production submit/query/cancel/requeue with partitions, accounts, QoS, reservations, time limits, multi-node allocations, GPU GRES/types, constraints, signals, and job arrays.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.2-8",
+   "wp": "document",
+   "source": "document 4.2",
+   "text": "KubeRay/Ray: clusters, jobs, worker groups, placement groups, and Ray Train integration.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.2-9",
+   "wp": "document",
+   "source": "document 4.2",
+   "text": "Kubernetes training operators: JobSet, Kubeflow Training Operator, or an equivalent workload CRD for distributed replica groups.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.2-10",
+   "wp": "document",
+   "source": "document 4.2",
+   "text": "Cloud adapters: AWS Batch/SageMaker, Vertex AI, Azure ML, Databricks, and specialist GPU clouds, added only when customers actually need them.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-1",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "base model identity and architecture/configuration;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-2",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "code revision, training container digest, dependency lock, compiler/kernel versions, CUDA/ROCm/NCCL versions;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-3",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "exact DatasetVersion and DataRecipe, tokenizer, packing and sequence length;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-4",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "model dimensions, precision, optimizer/scheduler, learning-rate schedule, global/micro batch size, gradient accumulation, context length, seed, parallelism layout, and training objective;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-5",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "expected resources and placement constraints;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-6",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "checkpoint cadence/retention, restart policy, time limit and stop criteria;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-7",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "expected metrics, logging cadence, evaluation cadence, and budget.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-8",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "PyTorch torchrun + FSDP2 and torch.distributed.checkpoint as the first deep reference implementation.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-9",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "Ray Train for distributed execution and worker/node/driver fault tolerance.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-10",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "DeepSpeed ZeRO and Megatron Core for large-scale model training.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-11",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "JAX/Flax + Orbax checkpointing for JAX research teams.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.3-12",
+   "wp": "document",
+   "source": "document 4.3",
+   "text": "NeMo Framework/TorchTitan recipes for supported large model archetypes.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.4-1",
+   "wp": "document",
+   "source": "document 4.4",
+   "text": "CheckpointManifest with run ID, attempt ID, step, epoch, wall-clock time, world size, rank files, model/optimizer/scheduler state, RNG state, data sampler/cursor, tokenizer and config IDs;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.4-2",
+   "wp": "document",
+   "source": "document 4.4",
+   "text": "a commit/atomic-completion protocol so partial rank writes never appear as complete;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.4-3",
+   "wp": "document",
+   "source": "document 4.4",
+   "text": "independent per-shard and whole-checkpoint verification;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.4-4",
+   "wp": "document",
+   "source": "document 4.4",
+   "text": "storage receipts, checksums, content-addressed pieces, incremental/delta reuse, compression metadata and retention class;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.4-5",
+   "wp": "document",
+   "source": "document 4.4",
+   "text": "restart compatibility: same topology, changed topology, changed software, changed world-size and unsupported-resume warnings;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.4-6",
+   "wp": "document",
+   "source": "document 4.4",
+   "text": "asynchronous snapshotting that minimises training stalls, with explicit snapshot consistency and performance overhead;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.4-7",
+   "wp": "document",
+   "source": "document 4.4",
+   "text": "recovery timeline and failure classification.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.5-1",
+   "wp": "document",
+   "source": "document 4.5",
+   "text": "supervised fine-tuning (SFT) and instruction tuning;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.5-2",
+   "wp": "document",
+   "source": "document 4.5",
+   "text": "preference optimisation: DPO, IPO, KTO, ORPO and related variants;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.5-3",
+   "wp": "document",
+   "source": "document 4.5",
+   "text": "RLHF/PPO, GRPO, RLVR and verifier-driven learning;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.5-4",
+   "wp": "document",
+   "source": "document 4.5",
+   "text": "reward model and process reward model training;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.5-5",
+   "wp": "document",
+   "source": "document 4.5",
+   "text": "RLAIF and human preference feedback;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.5-6",
+   "wp": "document",
+   "source": "document 4.5",
+   "text": "distillation, online/offline policy improvement, and on-policy distillation;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.5-7",
+   "wp": "document",
+   "source": "document 4.5",
+   "text": "LoRA/QLoRA/adapter training, merging, export and quantisation.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-1",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "candidate model/checkpoint/release and tokenizer;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-2",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "suite revision, exact examples or sampling manifest, prompt templates and judge model;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-3",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "evaluator code/container/version, hardware/serving backend, decoding config and random seeds;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-4",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "individual scores, raw evidence, stderr/transcripts where allowed, confidence intervals, missingness and failure reason;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-5",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "contamination checks, blinded status, scorer identity, reveal policy, and approval decision.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-6",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "core capability: knowledge, reasoning, maths, code, instruction following, multilingual and domain tasks;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-7",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "agentic capability: tool use, multi-turn tasks, long-horizon tasks, browser/computer use, reliability and refusal handling;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-8",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "multimodal: image, audio, video, document understanding, speech and cross-modal grounding;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-9",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "safety/security: jailbreaks, prompt injection, harmful content, privacy leakage, memorisation, model extraction exposure, tool abuse and policy adherence;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-10",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "robustness: distribution shifts, calibration, uncertainty, adversarial inputs, noisy inputs and out-of-domain behaviour;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-11",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "systems: latency, throughput, time-to-first-token, tokens/sec, memory, cost/request, availability, error rates and load shedding;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-12",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "production-specific: customer-defined golden sets, regressions, retrieval quality, groundedness, hallucination and structured-output validity.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-13",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "Inspect AI for composable dataset/agent/tool/scorer evaluations, sandboxed agent tests, and broad reasoning/coding/multimodal/behaviour evaluations. Its current catalogue includes more than 200 pre-bu",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-14",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "lm-evaluation-harness for reproducible academic language-model benchmarks and common prompt/task definitions. [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness)",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.6-15",
+   "wp": "document",
+   "source": "document 4.6",
+   "text": "HELM, OpenCompass, LightEval, custom test suites, Ragas/DeepEval for RAG, and human rating/annotation platforms as optional adapters.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.7-1",
+   "wp": "document",
+   "source": "document 4.7",
+   "text": "ModelFamily: conceptual architecture/product line and ownership;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.7-2",
+   "wp": "document",
+   "source": "document 4.7",
+   "text": "ModelVersion: immutable weight/config/tokenizer/adapters/architecture identity and parent ancestry;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.7-3",
+   "wp": "document",
+   "source": "document 4.7",
+   "text": "ModelVariant: quantised, merged, distilled, pruned, converted or hardware-specific derivative;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.7-4",
+   "wp": "document",
+   "source": "document 4.7",
+   "text": "ModelRelease: a signed promotion package containing model digest, tokenizer, runtime requirements, model card, SBOM, lineage and evaluation evidence;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.7-5",
+   "wp": "document",
+   "source": "document 4.7",
+   "text": "ModelAlias or deployment channel such as candidate, staging, production, with immutable history of alias movements;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.7-6",
+   "wp": "document",
+   "source": "document 4.7",
+   "text": "ModelCompatibility: known runtimes, accelerator classes, precision, max context, adapters and quantisation formats.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.8-1",
+   "wp": "document",
+   "source": "document 4.8",
+   "text": "vLLM and SGLang for LLM serving and rollout execution;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.8-2",
+   "wp": "document",
+   "source": "document 4.8",
+   "text": "NVIDIA Triton and TensorRT-LLM for high-performance serving paths;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.8-3",
+   "wp": "document",
+   "source": "document 4.8",
+   "text": "Hugging Face TGI and ONNX Runtime for supported workloads;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.8-4",
+   "wp": "document",
+   "source": "document 4.8",
+   "text": "KServe for Kubernetes model-serving lifecycle, routing, canary and autoscaling;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.8-5",
+   "wp": "document",
+   "source": "document 4.8",
+   "text": "Ray Serve or BentoML where customers already use them.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.9-1",
+   "wp": "document",
+   "source": "document 4.9",
+   "text": "infrastructure: GPU/CPU/memory, queue, restarts, errors, availability, throttling and autoscaling;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.9-2",
+   "wp": "document",
+   "source": "document 4.9",
+   "text": "LLM serving: request rate, tokens in/out, time to first token, inter-token latency, throughput, batch size, cache hit rate, memory/KV cache pressure and cost per token;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.9-3",
+   "wp": "document",
+   "source": "document 4.9",
+   "text": "quality: golden-set regression, refusal/format correctness, safety indicators, groundedness, retrieval metrics and human feedback;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.9-4",
+   "wp": "document",
+   "source": "document 4.9",
+   "text": "drift: input distribution, embedding/feature distribution, language/domain mix, prompt version and output distributions;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.9-5",
+   "wp": "document",
+   "source": "document 4.9",
+   "text": "change correlation: model/release/runtime/config changes around incidents and metric shifts.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.10-1",
+   "wp": "document",
+   "source": "document 4.10",
+   "text": "dataset search, dataset import, data validation, curation, deduplication, labelling and approval;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.10-2",
+   "wp": "document",
+   "source": "document 4.10",
+   "text": "code checkout, environment/container build, notebook or script execution, and custom container tasks;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.10-3",
+   "wp": "document",
+   "source": "document 4.10",
+   "text": "training, fine-tuning, distributed job submission, checkpoint/restore, sweeps and hyperparameter search;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.10-4",
+   "wp": "document",
+   "source": "document 4.10",
+   "text": "evaluation, benchmark comparison, safety checks, human review and policy approval;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.10-5",
+   "wp": "document",
+   "source": "document 4.10",
+   "text": "model packaging, registry/release, deployment, canary, monitoring, rollback and incident creation;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.10-6",
+   "wp": "document",
+   "source": "document 4.10",
+   "text": "notification, report generation, external API/webhook, and approved agent-assisted tasks.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.11-1",
+   "wp": "document",
+   "source": "document 4.11",
+   "text": "real multi-tenant isolation tests for database, object store, caches, logs, metrics, backups and background workers;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.11-2",
+   "wp": "document",
+   "source": "document 4.11",
+   "text": "workload identities and short-lived scoped credentials; native secret-manager/KMS integrations;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.11-3",
+   "wp": "document",
+   "source": "document 4.11",
+   "text": "plugin execution in hardened containers/VMs with distinct OS identity, namespaces, seccomp/AppArmor or equivalent, read-only filesystem, explicit egress, resource caps and per-plugin credentials;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.11-4",
+   "wp": "document",
+   "source": "document 4.11",
+   "text": "signed plugin and container provenance, SBOM, dependency scanning, artifact scanning, release attestations and revocation procedures;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.11-5",
+   "wp": "document",
+   "source": "document 4.11",
+   "text": "central policy evaluation across dataset access, compute, training, checkpoint, eval, release, deployment and agent tools;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.11-6",
+   "wp": "document",
+   "source": "document 4.11",
+   "text": "encryption at rest/in transit, key rotation, regional key boundaries, object lock and retention;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.11-7",
+   "wp": "document",
+   "source": "document 4.11",
+   "text": "tested backup/restore, RPO/RTO, cross-region recovery, registry failover, queue durability, and upgrade/rollback drills;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.11-8",
+   "wp": "document",
+   "source": "document 4.11",
+   "text": "enterprise observability, incident management, support bundles, audit exports and change management.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-1",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Project and research workspace: turn a natural-language or structured problem statement into a project with objectives, model family, modality, dataset constraints, baseline, evaluation plan, workflow",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-2",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Dataset Discovery + Rights Guard: federated search, licence/rights evidence, comparison, preview, adoption, import, provenance, quality and rights impact. It must handle internal/private catalogs as w",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-3",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Dataset Studio: profiling, schema contracts, validation, cleaning, deduplication, labeling/annotation, active learning, synthetic-data generation with provenance, sampling, balancing, privacy filterin",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-4",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Model and experiment workbench: model templates, code/config/environment pins, experiment tracking, sweeps, multi-objective and multi-fidelity HPO, AutoML entry points, ablation studies, statistical c",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-5",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Compute and hardware plane: CPU, GPU and other supported accelerator inventory; heterogeneous resource requests; topology/locality-aware scheduling; quotas, reservations, fair-share, preemption, multi",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-6",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Training and recovery: single-node and distributed training; elastic/fault-tolerant workers where backend supports it; complete checkpoints; deterministic or statistically defined restart; data cursor",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-7",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Post-training and model improvement: supervised fine-tuning, parameter-efficient fine-tuning, distillation, quantisation, pruning, preference optimisation, RL, reward modelling, synthetic-data loops a",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-8",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Evaluation and scientific evidence: task-specific and cross-domain benchmarks, unit/integration/system tests, robustness, calibration, uncertainty, fairness, privacy, safety, red-teaming, agent/tool-u",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-9",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Model registry and release: model family/version/variant, weights and adapters, architecture/config/tokenizer/processor, dependency and runtime compatibility, signatures, SBOM, model card, intended us",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-10",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Deployment and inference: real-time, batch, streaming, edge and private deployment; API gateways; autoscaling; canary/A-B/shadow; rollback; quantised/runtime-specific packaging; throughput/latency/qua",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-11",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Production feedback and lifecycle management: input/data drift, feature drift, concept drift, quality regressions, feedback labels, incidents, abuse/safety signals, retraining triggers, champion/chall",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-12",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Collaboration and governance: multi-user projects, dataset/model reviews, approvals, ownership, access control, audit, retention, legal holds, regional controls, reproducible handoff and evidence expo",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-13",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Privacy-preserving research: PII detection, consent/retention, redaction, de-identification assessment, differential privacy where appropriate, federated learning, secure enclaves/confidential compute",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-14",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Research operations and intelligence: experiment planning, hypothesis/decision ledger, research memory, failure analysis, cost/energy forecasting, experiment prioritisation and controlled agentic auto",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-4.12-15",
+   "wp": "document",
+   "source": "document 4.12",
+   "text": "Extensible ecosystem: documented API/SDK, plugin and adapter manifests, workflow templates, private/public galleries, capability negotiation, signed components, conformance suites and portable export.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.2-1",
+   "wp": "document",
+   "source": "document 5.2",
+   "text": "CodeRevision, Environment, ContainerImage, TokenizerVersion, PromptVersion;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.2-2",
+   "wp": "document",
+   "source": "document 5.2",
+   "text": "ComputePool, ResourceRequest, Allocation, Workload, WorkloadAttempt;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.2-3",
+   "wp": "document",
+   "source": "document 5.2",
+   "text": "EvaluationSuite, Evaluator, JudgeModel, EvidenceBundle, Approval, PolicyDecision;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.2-4",
+   "wp": "document",
+   "source": "document 5.2",
+   "text": "PreferenceDataset, RewardModel, RolloutBatch, AdapterVersion, ModelVariant;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.2-5",
+   "wp": "document",
+   "source": "document 5.2",
+   "text": "DatasetDiscoveryQuery, DatasetCandidate, DatasetSource, DatasetImport;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.2-6",
+   "wp": "document",
+   "source": "document 5.2",
+   "text": "WorkflowSpec, WorkflowVersion, WorkflowTemplate, WorkflowRun, TaskRun, ApprovalGate, Trigger, Event, Incident.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.3-1",
+   "wp": "document",
+   "source": "document 5.3",
+   "text": "identity: workload ID, kind, project/tenant, parent run/workflow, idempotency key;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.3-2",
+   "wp": "document",
+   "source": "document 5.3",
+   "text": "immutable inputs: code commit, container digest, dataset versions, model versions, config object, secret references;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.3-3",
+   "wp": "document",
+   "source": "document 5.3",
+   "text": "execution intent: entrypoint, args, environment references, working directory, outputs;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.3-4",
+   "wp": "document",
+   "source": "document 5.3",
+   "text": "resources: CPU, memory, GPU type/count/VRAM, nodes, ranks, network/RDMA/topology, storage, queue, region, priority;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.3-5",
+   "wp": "document",
+   "source": "document 5.3",
+   "text": "policy: budget, runtime limit, egress, data labels, approval requirements, interruption and retry policy;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.3-6",
+   "wp": "document",
+   "source": "document 5.3",
+   "text": "checkpoint: cadence, retention, required state, restart/resume policy;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.3-7",
+   "wp": "document",
+   "source": "document 5.3",
+   "text": "observability: event/metric schema, log retention, trace context;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.3-8",
+   "wp": "document",
+   "source": "document 5.3",
+   "text": "results: outputs, checkpoint IDs, metrics, failure classification, final evidence bundle.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.4-1",
+   "wp": "document",
+   "source": "document 5.4",
+   "text": "discovery, auth, version/capabilities;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.4-2",
+   "wp": "document",
+   "source": "document 5.4",
+   "text": "validate/plan/dry-run;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.4-3",
+   "wp": "document",
+   "source": "document 5.4",
+   "text": "submit/start, status/watch, cancel, pause/resume;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.4-4",
+   "wp": "document",
+   "source": "document 5.4",
+   "text": "logs/metrics/events/artifacts;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.4-5",
+   "wp": "document",
+   "source": "document 5.4",
+   "text": "retry/reconcile and external resource IDs;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.4-6",
+   "wp": "document",
+   "source": "document 5.4",
+   "text": "lineage extraction and verification;",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-5.4-7",
+   "wp": "document",
+   "source": "document 5.4",
+   "text": "export/delete semantics and failure modes.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-6.1-1",
+   "wp": "document",
+   "source": "document 6.1",
+   "text": "Tier 1 — certified: automated conformance, at least one live service/cluster test, supported version range, security review, performance baseline, maintained by AV.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-6.1-2",
+   "wp": "document",
+   "source": "document 6.1",
+   "text": "Tier 2 — verified adapter: functional import/export/metadata with clear supported operations and recorded test mode; external account may be unavailable.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-6.1-3",
+   "wp": "document",
+   "source": "document 6.1",
+   "text": "Tier 3 — community/experimental: plugin available, no enterprise SLA or live qualification. Clearly label it.",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-7.10-1",
+   "wp": "document",
+   "source": "document 7.10",
+   "text": "Which deployments descend from this checkpoint?",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-7.10-2",
+   "wp": "document",
+   "source": "document 7.10",
+   "text": "Which model versions consumed this dataset revision?",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-7.10-3",
+   "wp": "document",
+   "source": "document 7.10",
+   "text": "Which releases used this tokenizer or base image?",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-7.10-4",
+   "wp": "document",
+   "source": "document 7.10",
+   "text": "Which evaluations are invalidated by a changed benchmark definition?",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-7.10-5",
+   "wp": "document",
+   "source": "document 7.10",
+   "text": "Which experiments used a package with a known vulnerability?",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  },
+  {
+   "id": "DOC-7.10-6",
+   "wp": "document",
+   "source": "document 7.10",
+   "text": "What is the cheapest safe path to rebuild affected models?",
+   "state": "open",
+   "evidence": "",
+   "places": []
+  }
+ ]
+}

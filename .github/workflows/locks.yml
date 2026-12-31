@@ -1,0 +1,74 @@
+# Takes the newest versions into every hash lock once a week and opens one pull request. Nothing here merges it.
+# Dependabot cannot do this: it changes one line in every lock at once and breaks the others.
+name: locks
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'   # every Monday 05:00 UTC, before the security scan
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: locks
+  cancel-in-progress: false
+
+jobs:
+  # Resolving runs package build code, so this job may only read.
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Compile every lock with the newest versions
+        run: |
+          pip install --require-hashes -r requirements/ci/tools-lock.txt
+          python scripts/compile_requirements.py --upgrade
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: locks
+          path: |
+            requirements.txt
+            requirements/ci
+            requirements/lock
+
+  propose:
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: locks
+          path: compiled
+      - name: Place the locks
+        run: |
+          cp compiled/requirements.txt requirements.txt
+          cp -r compiled/requirements/ci compiled/requirements/lock requirements/
+          rm -rf compiled
+      - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
+        id: pr
+        # A repository may forbid Actions from opening pull requests; the pushed branch is still usable.
+        continue-on-error: true
+        with:
+          branch: locks/update
+          base: master
+          add-paths: |
+            requirements.txt
+            requirements/ci
+            requirements/lock
+          commit-message: "deps: weekly lock compile"
+          title: "deps: weekly lock compile"
+          body: "Every lock compiled again with the newest versions that the floors allow. Close and reopen this pull request to start the checks. It is never merged automatically."
+      - name: Say where the locks are when no pull request could be opened
+        if: ${{ steps.pr.outcome == 'failure' }}
+        run: |
+          echo "::warning::No pull request was opened. Compare ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/master...locks/update"

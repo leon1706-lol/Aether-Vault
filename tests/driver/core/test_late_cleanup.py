@@ -6,6 +6,7 @@ import io
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -62,6 +63,24 @@ def test_a_runtime_clears_its_own_files_when_it_ends():
     runtime.lock_path().write_text("not a number", encoding="ascii")
     runtime.clear_files()
     assert ipc.read_endpoint() is None and not runtime.lock_path().exists()
+
+
+@pytest.mark.parametrize("refusals", [3, 1000])
+def test_a_file_somebody_has_open_is_removed_a_moment_later(monkeypatch, refusals):
+    """Windows refuses to delete an open file; an endpoint left behind would say a dead runtime for good."""
+    ipc.run_dir().mkdir(parents=True, exist_ok=True)
+    ipc.write_endpoint("nowhere", os.getpid(), driver_version())
+    real, calls = Path.unlink, []
+
+    def busy(path, missing_ok=False):
+        if path.name == "endpoint.json" and len(calls) < refusals:
+            calls.append(path)
+            raise PermissionError("in use")
+        real(path, missing_ok=missing_ok)
+
+    monkeypatch.setattr(Path, "unlink", busy)
+    runtime.clear_files()
+    assert (ipc.read_endpoint() is None) is (refusals == 3) and len(calls) == min(refusals, 100)
 
 
 def test_each_runtime_has_its_own_heartbeat_and_old_ones_are_cleared(alive, gone):

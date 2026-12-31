@@ -5,13 +5,14 @@
 
 CI installs with `pip install --require-hashes -r requirements/ci/<profile>.txt` followed by
 `pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault`, so nothing resolves against an index at
-job time. Locks are universal (all platforms, Python >= 3.10). `requirements/lock/` holds the published locks of the
+job time. Locks are universal (all platforms, Python >= 3.11). `requirements/lock/` holds the published locks of the
 two editions. Rerun this script after any change to pyproject.toml or packaging/aether-vault/deps.json.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -21,10 +22,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "requirements" / "ci"
 LOCKS = ROOT / "requirements" / "lock"
+FLAT = ROOT / "requirements.txt"
 META_DEPS = ROOT / "packaging" / "aether-vault" / "deps.json"
 
 # Profiles that resolve AV Lite alone (no Main dependencies).
-LITE_ONLY = ("lite", "lock-lite", "csi")
+LITE_ONLY = ("lite", "lock-lite", "csi", "kmod")
 
 # profile -> (extras of pyproject.toml or packaging/aether-vault/deps.json, extra requirements)
 # What AV Driver needs on top of AV Lite (it is not on the index, so its requirements are named here).
@@ -50,9 +52,10 @@ PROFILES: dict[str, tuple[tuple[str, ...] | None, tuple[str, ...]]] = {
     "dev-bench": (("dev", "benchmarks", "sign"), ()),
     "dev-driver": (("dev", "watch", "sci", "math", "quant", "sign", "sso", "ask", "s3", "azure", "lightning", "transformers"), _FUSE + _CONTAINER + _INTEGRATIONS),
     "dev-mps": ((), ("torch>=2.9", "safetensors>=0.4")),  # the loading test on Apple's runner
+    # what the kernel module's VM test installs next to the two packages of this checkout
+    "kmod": ((), ("mfusepy>=3.1,<4",)),
     # the real tools whose files and servers the import sources read, for integrations-nightly.yml
     "dev-integrations": (("dev", "s3", "azure"), ("PyYAML>=6.0", "google-auth>=2.29", "pyarrow>=15.0", "oxenai>=0.72", "sacred>=0.8", "trackio>=0.1")),
-    "dev-guild": (("dev",), ("guildai>=0.9", "setuptools<81")),  # needs an older interpreter
     "dev-tf": (("dev",), ("tensorflow>=2.20", "fsspec>=2024.2")),  # the one adapter the other locks cannot carry
     "dev-plugins": (("dev", "lightning", "transformers", "mlflow", "pytorch", "sign", "ask", "s3", "azure",
                      "keras", "jax", "accelerate", "peft", "trl", "sklearn", "xgboost", "lightgbm", "jupyter"),
@@ -73,6 +76,7 @@ PROFILES: dict[str, tuple[tuple[str, ...] | None, tuple[str, ...]]] = {
     "tools-yaml": ((), ("pyyaml",)),
     "tools-security": ((), ("pip-audit", "bandit", "reuse")),
     "tools-cpp": ((), ("gcovr",)),
+    "tools-lock": ((), ("uv",)),  # compiles lock files in CI
 }
 
 LOCAL_PACKAGES = ("aether-vault-plugin-sdk",)
@@ -91,7 +95,7 @@ def source_digest(profile: str) -> str:
 
 
 # Tool sets whose pinned versions need a newer interpreter than the product floor.
-PYTHON_FLOOR = {"docs": "3.12", "fuzz": "3.11", "dev-bench": "3.11", "tools-security": "3.11", "dev-plugins": "3.12", "dev-driver": "3.14", "engine": "3.12", "csi": "3.12", "dev-tf": "3.12", "dev-mps": "3.14", "dev-integrations": "3.12", "dev-guild": "3.11", "dev-orchestration": "3.12",
+PYTHON_FLOOR = {"docs": "3.12", "fuzz": "3.11", "dev-bench": "3.11", "tools-security": "3.11", "dev-plugins": "3.12", "dev-driver": "3.14", "engine": "3.12", "csi": "3.12", "dev-tf": "3.12", "dev-mps": "3.14", "kmod": "3.13", "dev-integrations": "3.12", "dev-orchestration": "3.12",
                 "dev-airflow": "3.12", "dev-datatools": "3.12"}
 
 # Profiles resolved for one platform instead of universally: the CPU torch wheels exist only for it.
@@ -102,24 +106,25 @@ PLATFORM_PROFILES = {
     "dev-tf": ["--python-platform", "x86_64-manylinux_2_28"],
     "dev-mps": ["--python-platform", "aarch64-apple-darwin"],
     "dev-integrations": ["--python-platform", "x86_64-manylinux_2_28"],
-    "dev-guild": ["--python-platform", "x86_64-manylinux_2_28"],
     "dev-orchestration": ["--python-platform", "x86_64-manylinux_2_28"],
     "dev-airflow": ["--python-platform", "x86_64-manylinux_2_28"],
     "dev-datatools": ["--python-platform", "x86_64-manylinux_2_28"],
     "csi": ["--python-platform", "x86_64-manylinux_2_28"],
+    "kmod": ["--python-platform", "x86_64-manylinux_2_28"],
 }
+
+# Environment for one profile. uv resolves macOS for its oldest supported version unless told otherwise, and the
+# patched torch wheels need macOS 14.
+PLATFORM_ENV = {"dev-mps": {"MACOSX_DEPLOYMENT_TARGET": "14.0"}}
 
 
 def requirement_lines(profile: str) -> list[str]:
     """What the profile installs, as plain requirement strings: the Lite base, plus the Main dependencies and extras."""
-    try:
-        import tomllib
-    except ImportError:  # pragma: no cover - Python 3.10 only; pytest brings tomli
-        import tomli as tomllib
+    import tomllib
 
     extras, reqs = PROFILES[profile]
     lines = list(reqs)
-    if not (extras or profile in ("runtime", "lite", "lock-lite", "lock-main", "csi")):
+    if not (extras or profile in ("runtime", "lite", "lock-lite", "lock-main", "csi", "kmod")):
         return lines
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     meta = json.loads(META_DEPS.read_text(encoding="utf-8"))
@@ -136,20 +141,35 @@ def requirement_lines(profile: str) -> list[str]:
     return list(dict.fromkeys(lines))
 
 
+def flat_requirements() -> str:
+    """requirements.txt, written from the two places that declare the floors. Nothing installs from it; Dependabot and the
+    advisory scanners read it, so it must say what the packages really ask for."""
+    import tomllib
+
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    meta = json.loads(META_DEPS.read_text(encoding="utf-8"))
+    lines = [dep for dep in pyproject["project"]["dependencies"] if not dep.startswith(LOCAL_PACKAGES)]
+    lines += [dep for dep in pyproject["build-system"]["requires"] if dep.startswith("pybind11")]
+    lines += meta["main"]
+    head = ("# Generated by scripts/compile_requirements.py from pyproject.toml and packaging/aether-vault/deps.json.\n"
+            "# Change a version floor there, not here.\n")
+    return head + "".join(f"{line}\n" for line in dict.fromkeys(lines))
+
+
 def lock_path(profile: str) -> Path:
     return LOCKS / f"{profile[len('lock-'):]}.txt" if profile.startswith("lock-") else OUT / f"{profile}.txt"
 
 
-def _compile(profile: str, dest: Path) -> None:
+def _compile(profile: str, dest: Path, upgrade: bool = False) -> None:
     uv = shutil.which("uv")
     if uv is None:
         raise SystemExit("uv is required: pip install uv")
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "in.txt"
         src.write_text("\n".join(requirement_lines(profile)) + "\n", encoding="utf-8")
-        cmd = [uv, "pip", "compile", str(src), *(PLATFORM_PROFILES.get(profile) or ["--universal"]), "--generate-hashes", "--python-version", PYTHON_FLOOR.get(profile, "3.10"),
-               "--no-header", "--no-annotate", "--quiet", "-c", str(ROOT / "requirements" / "security-constraints.txt"), "-o", str(dest)]
-        subprocess.run(cmd, check=True, cwd=ROOT)
+        cmd = [uv, "pip", "compile", str(src), *(PLATFORM_PROFILES.get(profile) or ["--universal"]), "--generate-hashes", "--python-version", PYTHON_FLOOR.get(profile, "3.11"),
+               "--no-header", "--no-annotate", "--quiet", *(["--upgrade"] if upgrade else []), "-c", str(ROOT / "requirements" / "security-constraints.txt"), "-o", str(dest)]
+        subprocess.run(cmd, check=True, cwd=ROOT, env={**os.environ, **PLATFORM_ENV.get(profile, {})})
     text = dest.read_text(encoding="utf-8").replace("\r\n", "\n")
     head = f"# Generated by scripts/compile_requirements.py ({profile}); do not edit.\n# source-digest: {source_digest(profile)}\n"
     dest.write_bytes((head + text).encode("utf-8"))
@@ -162,17 +182,21 @@ def _read(path: Path) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="fail when a lock file is missing or older than pyproject.toml")
+    parser.add_argument("--upgrade", action="store_true", help="take the newest versions; without it pins that still fit stay")
     args = parser.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     LOCKS.mkdir(parents=True, exist_ok=True)
     if args.check:
         stale = [p for p in PROFILES if f"source-digest: {source_digest(p)}" not in _read(lock_path(p))]
+        if _read(FLAT).replace("\r\n", "\n") != flat_requirements():
+            stale.append("requirements.txt")
         if stale:
             print("missing or stale (rerun scripts/compile_requirements.py): " + ", ".join(stale), file=sys.stderr)
             return 1
         return 0
+    FLAT.write_bytes(flat_requirements().encode("utf-8"))
     for profile in PROFILES:
-        _compile(profile, lock_path(profile))
+        _compile(profile, lock_path(profile), args.upgrade)
         print(f"compiled {profile}")
     return 0
 

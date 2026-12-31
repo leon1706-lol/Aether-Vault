@@ -14,7 +14,7 @@ See [AV Lite](../lite/index.md) and the [edition reference](../reference/edition
 run `pip uninstall -y aether-vault` once first. If `av` stopped working, run
 `pip install --force-reinstall --no-deps aether-vault-lite`.
 
-Python 3.10 or newer. Prebuilt wheels carry the C++ core; without one for your platform, pip builds it from source and needs a
+Python 3.11 or newer. Prebuilt wheels carry the C++ core; without one for your platform, pip builds it from source and needs a
 C++ toolchain and CMake.
 
 ## Extras (on `aether-vault`)
