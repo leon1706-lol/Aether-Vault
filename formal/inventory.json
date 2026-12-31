@@ -1612,7 +1612,8 @@
    "driver_home": "excluded:io",
    "make_private": "excluded:io",
    "read_versioned": "excluded:io",
-   "replace_retrying": "excluded:io"
+   "replace_retrying": "excluded:io",
+   "unlink_retrying": "excluded:io"
   },
   "av_driver.core.health": {
    "cache": "excluded:tested",

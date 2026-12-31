@@ -168,3 +168,25 @@ def test_the_copy_holds_the_sources_and_not_the_ignored_files():
     assert "scripts/mutation_check.py" in names and "tests/conftest.py" in names
     assert not any(name.startswith(("venv/", ".av/", "webui/node_modules/")) for name in names)
     assert not any(name.endswith((".env", ".updater.key")) for name in names)
+
+
+def test_every_mutant_has_a_time_stamp_of_its_own(monkeypatch):
+    """Two mutants of one size written within a second have the same stamp for Python's bytecode cache."""
+    target = ROOT / "tests" / "_mutation_scratch_three.py"
+    target.write_text("def f(x):\n    return (x > True, x > True)\n", encoding="utf-8")
+    stamps = []
+    monkeypatch.setattr(mc, "run_tests", lambda tests, timeout: stamps.append(int(target.stat().st_mtime)) or len(stamps) == 1)
+    try:
+        report = mc.check_file("tests/_mutation_scratch_three.py", ("tests/test_mutation_check.py",), limit=10, seed=1, timeout=1.0, emit=lambda line: None)
+    finally:
+        target.unlink()
+    assert len(stamps) == report["tried"] + 1 and len(set(stamps)) == len(stamps) > 3
+
+
+def test_a_test_run_has_a_memory_limit(monkeypatch):
+    from types import SimpleNamespace
+
+    limits = []
+    monkeypatch.setitem(sys.modules, "resource", SimpleNamespace(RLIMIT_AS=9, setrlimit=lambda *args: limits.append(args)))
+    mc.limit_memory()
+    assert limits == [(9, (mc.MEMORY, mc.MEMORY))]

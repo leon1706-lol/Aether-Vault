@@ -126,6 +126,7 @@ def test_eviction_edges():
     assert eviction.plan([], 0) == []
     assert eviction.plan([(3, False), (4, False)], 0) == [0, 1]
     assert eviction.plan([(0, False), (0, False)], 0) == []
+    assert eviction.EXPECTED_SECONDS == 600  # ten minutes, as the cache promises
 
 
 def test_grants_edges():

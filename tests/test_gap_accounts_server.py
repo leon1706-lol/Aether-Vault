@@ -1,6 +1,7 @@
 """Every refusal of the account routes, the GitHub and Google exchange, and mail delivery problems."""
 # ruff: noqa: F811 -- pytest fixtures imported from other test modules
 import asyncio
+import json
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
@@ -169,6 +170,21 @@ def who(subject, email):
         return subject, email
 
     return identify
+
+
+def test_a_sign_in_keeps_sixteen_characters_of_the_device_code_for_ten_minutes(api, monkeypatch):
+    monkeypatch.setenv("AV_GITHUB_CLIENT_ID", "id")
+    monkeypatch.setenv("AV_GITHUB_CLIENT_SECRET", "secret")
+    api.fresh()
+    kept, real = [], accounts.cache._client.set
+
+    async def keep(key, value, **kwargs):
+        kept.append((value, kwargs))
+        return await real(key, value, **kwargs)
+
+    monkeypatch.setattr(accounts.cache._client, "set", keep)
+    api.get("/api/account/oauth/github/start", params={"user_code": "ABCD-EFGH-JKLM-NPQR"}, follow_redirects=False)
+    assert [(json.loads(value)["user_code"], kwargs) for value, kwargs in kept] == [("ABCD-EFGH-JKLM-N", {"ex": 600})]
 
 
 def test_oauth_accounts(api, inbox, monkeypatch):

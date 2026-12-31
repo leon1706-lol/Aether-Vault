@@ -173,13 +173,24 @@ def isolated_copy():
             ROOT = real
 
 
+#: a mutant that allocates without end fails here instead of taking the machine down (it took a CI runner with it)
+MEMORY = 6 * 1024**3
+
+
+def limit_memory() -> None:
+    import resource
+
+    resource.setrlimit(resource.RLIMIT_AS, (MEMORY, MEMORY))
+
+
 def run_tests(tests: tuple[str, ...], timeout: float) -> bool:
     """True when the tests pass (the change went unnoticed). A timeout or a crash counts as noticed."""
     command = [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "-p", "no:randomly", "--no-header", *[t for t in tests if (ROOT / t).exists()]]
     # The copy must win over the editable install, which points at the real checkout.
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT), str(ROOT / "python"), str(ROOT / "packaging" / "aether-vault-driver"), str(ROOT / "packaging" / "aether-vault-plugin-sdk")]), "AV_NO_DAEMON": "1"}
     try:
-        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout, check=False)
+        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout, check=False,
+                                preexec_fn=limit_memory if sys.platform == "linux" else None)
     except subprocess.TimeoutExpired:
         return False
     return result.returncode == 0
@@ -196,8 +207,12 @@ def check_file(relative: str, tests: tuple[str, ...], *, limit: int, seed: int, 
     chosen = sample(found, limit, seed)
     survivors, killed = [], 0
     try:
-        for site in chosen:
+        stamp = path.stat().st_mtime
+        for number, site in enumerate(chosen, 1):
             path.write_text(mutate(original, site), encoding="utf-8", newline="\n")
+            # two mutants of one size written within a second would share a cached bytecode file, and the second would be
+            # measured as the first; a stamp of its own prevents that
+            os.utime(path, (stamp + number, stamp + number))
             if run_tests(tests, timeout):
                 survivors.append({"line": site.line, "kind": site.kind})
                 emit(f"{relative}:{site.line} {site.kind} survived")

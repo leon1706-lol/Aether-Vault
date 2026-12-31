@@ -210,6 +210,26 @@ def test_old_device_hashes_go_and_newer_ones_stay(db):
     assert [row[0] for row in sql("SELECT id FROM devices WHERE machine_hash IS NOT NULL")] == ["new"]
 
 
+def test_a_device_seen_exactly_at_the_limit_is_still_kept(db):
+    account()
+    for name, seen in (("limit", NOW - timedelta(days=trials.DEVICE_HASH_DAYS)),
+                       ("past", NOW - timedelta(days=trials.DEVICE_HASH_DAYS, seconds=1))):
+        sql("INSERT INTO devices (id, account_id, machine_hash, first_seen_at, last_seen_at) VALUES"
+            f" ('{name}', 'a', 'h', '{seen}', '{seen}')")
+    on_clock(db, lambda s, _now: trials.forget_old_devices(s, NOW))
+    assert [row[0] for row in sql("SELECT id FROM devices WHERE machine_hash IS NOT NULL")] == ["limit"]
+
+
+def test_only_an_admin_may_end_a_trial_of_the_workspace():
+    assert refusal(trials._owns, request(["read"]), None) == 403
+    assert refusal(trials._owns, request(["admin"]), None) is None and refusal(trials._owns, request(["*"]), None) is None
+
+
+def test_a_member_is_named_after_the_user_name_before_the_address():
+    for username, email, name in (("mia", "other@x.org", "mia"), (None, "ann.b@x.org", "ann.b"), (None, None, "user")):
+        assert accounts._username_for(SimpleNamespace(username=username, email=email)) == name
+
+
 def test_days_left_round_up_and_stop_at_zero(monkeypatch):
     who = (None, SimpleNamespace(tenant_id="t"))
     monkeypatch.setattr(plan_state, "compute", later(None))

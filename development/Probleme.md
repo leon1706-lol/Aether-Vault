@@ -13,6 +13,62 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 428. The weekly mutation check was red for three weeks and could not be trusted
+
+**Severity:** medium · **Status:** fixed
+
+**Problem:** Two mutants of one size written within a second shared a cached bytecode file, so the second was measured
+as the first and survivor counts changed from week to week. One mutant allocated without end and took the CI runner
+with it.
+
+**Fix:** Every mutant gets a time stamp of its own, a test run is capped at 6 GB, and four tests close the real gaps
+that the measurement then showed.
+
+**Verification:** All 104 targets measured in a Linux container with the cap, then the changed files again.
+
+---
+
+### 427. A git that had already ended crashed a migration instead of being reported
+
+**Severity:** low · **Status:** fixed
+
+**Problem:** Asking a `git cat-file` process that had ended raised `BrokenPipeError`, not "damaged"; `Nightly Compatibility`
+hit it on 2026-12-31.
+
+**Fix:** A failed write to git is reported as `Damaged`.
+
+**Verification:** A test asks a process that has already ended.
+
+---
+
+### 426. The crash cleanup could leave the dead runtime's address behind on Windows
+
+**Severity:** medium · **Status:** fixed
+
+**Problem:** Windows refuses to delete a file another program has open, and the cleanup after a crash ignored that
+silently. The watchdog drill failed once in CI with "the dead runtime was not cleared away"; 150 local rounds did not
+repeat it, so this cause is not proven.
+
+**Fix:** The files are removed with short retries, and the drill now prints what was left behind.
+
+**Verification:** A test that refuses the delete three times, and always.
+
+---
+
+### 425. 287 security alerts piled up while the security workflow was green
+
+**Severity:** high · **Status:** fixed
+
+**Problem:** The workflow audited only what one job installs, so vulnerable versions in the other lock files never
+failed it (4 critical, 13 high).
+
+**Fix:** `security.yml` scans every lock and fails from medium upwards unless `osv-scanner.toml` gives a reason and an
+end date; the locks are compiled weekly, and Python 3.10, which held most old versions, is no longer supported.
+
+**Verification:** The scanner over all 36 locks finds nothing beyond the recorded exceptions.
+
+---
+
 ### 424. A commit right after closing a file could be refused
 
 **Severity:** low · **Status:** fixed
