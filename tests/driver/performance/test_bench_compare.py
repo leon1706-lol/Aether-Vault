@@ -36,3 +36,12 @@ def test_processor_time_and_memory_are_held_to_15_percent():
     assert compare.compare(base, within, 0.3)[1] == []
     assert compare.compare(base, beyond, 0.3)[1] == ["processor time per GB served", "peak memory of the Driver"]
     assert compare.compare(base, beyond, 0.05)[1] == ["processor time per GB served", "peak memory of the Driver"]
+
+
+def test_one_noisy_round_does_not_decide(tmp_path):
+    for name, made in (("base", result(100, 1000)), ("noisy", result(160, 1000)), ("fine", result(101, 1000))):
+        (tmp_path / f"{name}.json").write_text(json.dumps(made), encoding="utf-8")
+    base, noisy, fine = (str(tmp_path / f"{name}.json") for name in ("base", "noisy", "fine"))
+    assert compare.main([base, noisy]) == 1
+    assert compare.main([base, noisy, "--also", base, fine, "--also", base, fine]) == 0
+    assert compare.main([base, noisy, "--also", base, noisy, "--also", base, fine]) == 1  # a loss that stays is a loss

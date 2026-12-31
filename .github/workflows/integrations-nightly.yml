@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -39,23 +39,23 @@ jobs:
         run: |
           secret="$(openssl rand -hex 16)"
           azure="$(openssl rand -base64 64 | tr -d '\n')"
-          docker run -d -p 127.0.0.1:5000:5000 registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
-          docker run -d -p 127.0.0.1:8000:8000 -e LAKEFS_DATABASE_TYPE=local -e LAKEFS_BLOCKSTORE_TYPE=local \
+          bash scripts/ci_retry.sh docker run -d -p 127.0.0.1:5000:5000 registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+          bash scripts/ci_retry.sh docker run -d -p 127.0.0.1:8000:8000 -e LAKEFS_DATABASE_TYPE=local -e LAKEFS_BLOCKSTORE_TYPE=local \
             -e LAKEFS_AUTH_ENCRYPT_SECRET_KEY="$secret" -e LAKEFS_INSTALLATION_USER_NAME=admin \
             -e LAKEFS_INSTALLATION_ACCESS_KEY_ID=AKIAAVNIGHTLYTEST000 -e LAKEFS_INSTALLATION_SECRET_ACCESS_KEY="$secret" \
             -e LAKEFS_STATS_ENABLED=false treeverse/lakefs@sha256:82234eb0d69a7830bad132ef8b0d0d0f016e2fa11d82a23447530474ffac9ef8 run
-          docker run -d -p 127.0.0.1:8080:8080 -e LABEL_STUDIO_USERNAME=av@example.com -e LABEL_STUDIO_PASSWORD="$secret" \
+          bash scripts/ci_retry.sh docker run -d -p 127.0.0.1:8080:8080 -e LABEL_STUDIO_USERNAME=av@example.com -e LABEL_STUDIO_PASSWORD="$secret" \
             -e LABEL_STUDIO_USER_TOKEN="$secret" -e LABEL_STUDIO_ENABLE_LEGACY_API_TOKEN=true -e COLLECT_ANALYTICS=false \
             -e SENTRY_DSN= heartexlabs/label-studio@sha256:afcc516a22775a39d0d66f4c2ddc95d01be3e3d3862b21fcf4f9de34b4ad4e12
-          docker run -d -p 127.0.0.1:7070:7070 -e ROOT_ACCESS_KEY=avtest -e ROOT_SECRET_KEY=avtestsecret --entrypoint sh \
+          bash scripts/ci_retry.sh docker run -d -p 127.0.0.1:7070:7070 -e ROOT_ACCESS_KEY=avtest -e ROOT_SECRET_KEY=avtestsecret --entrypoint sh \
             versity/versitygw@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158 \
             -c 'mkdir -p /tmp/data /tmp/versions && versitygw --port :7070 posix --versioning-dir /tmp/versions /tmp/data'
-          docker run -d -p 127.0.0.1:4443:4443 fsouza/fake-gcs-server@sha256:797ce226d62f947c009dc40246b30cfb456b8473d8241407f9d6f2c04e4d69ef \
+          bash scripts/ci_retry.sh docker run -d -p 127.0.0.1:4443:4443 fsouza/fake-gcs-server@sha256:797ce226d62f947c009dc40246b30cfb456b8473d8241407f9d6f2c04e4d69ef \
             -scheme http -backend memory -port 4443 -public-host 127.0.0.1:4443
-          docker run -d -p 127.0.0.1:10100:10000 -e AZURITE_ACCOUNTS="avtest:$azure" \
+          bash scripts/ci_retry.sh docker run -d -p 127.0.0.1:10100:10000 -e AZURITE_ACCOUNTS="avtest:$azure" \
             mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec \
             azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck
-          docker run -d --name ollama -p 127.0.0.1:11434:11434 -v "$RUNNER_TEMP/ollama:/root/.ollama" \
+          bash scripts/ci_retry.sh docker run -d --name ollama -p 127.0.0.1:11434:11434 -v "$RUNNER_TEMP/ollama:/root/.ollama" \
             ollama/ollama@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
           for url in 5000/v2/ 8000/api/v1/healthcheck 8080/health 7070 4443/storage/v1/b 10100 11434; do
             for i in $(seq 1 90); do
@@ -98,29 +98,3 @@ jobs:
   # Aim is not here: it asks for filelock below 4, and requirements/security-constraints.txt asks for 4.3 or newer.
   # Its reader is tested with a stand-in on every change; tests/integrations/real/make_aim.py makes a real repository
   # by hand (AV_TEST_AIM).
-  guild:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.11"
-
-      - name: Install
-        run: |
-          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-guild.txt
-          pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e .
-
-      - name: Guild AI
-        run: |
-          mkdir -p "$RUNNER_TEMP/guild-project"
-          cp tests/integrations/real/guild_train.py "$RUNNER_TEMP/guild-project/train.py"
-          (cd "$RUNNER_TEMP/guild-project" && GUILD_HOME="$RUNNER_TEMP/guild" guild run train.py lr=0.2 -y)
-          AV_TEST_GUILD="$RUNNER_TEMP/guild" pytest tests/integrations/test_adapter_localtrackers.py -v -rs -p no:cacheprovider

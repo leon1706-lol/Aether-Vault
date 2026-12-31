@@ -13,7 +13,7 @@ pip install aether-vault        # AV Main; this path uses a registry
 av --version
 ```
 
-Python 3.10 or newer. The package ships the C++ core as a wheel for Windows, macOS and Linux; `av doctor` tells you
+Python 3.11 or newer. The package ships the C++ core as a wheel for Windows, macOS and Linux; `av doctor` tells you
 if it is not loaded.
 
 ## 2. Make a repository (1 minute)

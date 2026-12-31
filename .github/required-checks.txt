@@ -7,9 +7,9 @@
 # name per line; blank lines and #-comments ignored.
 
 # tests.yml
-test (3.10)
+test (3.11)
 test (3.14)
-test-linux (3.10)
+test-linux (3.11)
 test-linux (3.14)
 plugin-tests
 webui-tests

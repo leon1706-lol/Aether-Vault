@@ -339,6 +339,13 @@ def _source_entries() -> dict[str, dict]:
     return {e["id"]: {**e, "title": e["title"].replace("&", "and")} for e in builtin.entries() if e["kind"] == "source"}
 
 
+#: what a user of the other tool should know that AV cannot fix for them
+SOURCE_CAUTION = {
+    "trackio": "AV reads Trackio's files itself. Trackio installs `orjson`, which has known flaws without a fixed release yet, "
+               "so open only projects you trust with Trackio itself.",
+}
+
+
 def source_guides() -> dict[Path, str]:
     """One guide per source: what comes over and what does not, the sign-in, an example and how it was tested."""
     from av_integrations.adapters import SOURCES
@@ -353,6 +360,8 @@ def source_guides() -> dict[Path, str]:
         if e["checked_against"]:
             lines.append(f" Format checked against [the official description]({e['checked_against'][0]}) on {e['checked_against'][1]}.")
         lines.append("\n")
+        if name in SOURCE_CAUTION:
+            lines.append(f"\n{SOURCE_CAUTION[name]}\n")
         lines.append(_evidence(name, SOURCES[name]))
         mapping = SOURCES[name].MAPPING
         for heading, wanted in (("Comes over", lambda f: f.kind != "not-mapped"), ("Does not come over", lambda f: f.kind == "not-mapped")):

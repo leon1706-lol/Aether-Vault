@@ -61,6 +61,7 @@ workflows:
     cpp-sanitizers: 20            # estimated (ASan/UBSan build + tests; TSan leg)
 
   security.yml:
+    advisories: 4                 # estimated
     python-deps: 6                # estimated
     python-static: 6              # estimated
     semgrep: 7                    # estimated
@@ -87,7 +88,7 @@ workflows:
 
   release.yml:
     gate: 10                      # estimated
-    build-wheels: 35              # estimated (cp310-cp314 x 3 OS via cibuildwheel v4)
+    build-wheels: 35              # estimated (cp311-cp314 x 3 OS via cibuildwheel v4)
     build-sdist: 6                # estimated
     build-meta: 5                 # estimated
     verify-main-and-upgrade: 8    # estimated
@@ -102,6 +103,10 @@ workflows:
   docker-edge.yml:
     build-and-push-edge: 35       # estimated
     staging-smoke: 8              # estimated
+
+  locks.yml:
+    compile: 30                   # estimated (every profile resolved again)
+    propose: 5                    # estimated
 
   benchmarks.yml:
     capture: 75                   # estimated (5 captures: base/candidate pairs + cold, plus building the base commit)

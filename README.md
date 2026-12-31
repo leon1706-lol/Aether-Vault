@@ -9,7 +9,7 @@
 <p align="center">Start with <a href="docs/lite/index.md"><strong>AV Lite</strong></a>: local, offline, no server. Grow into AV Main when you need it. <a href="#av-driver"><strong>AV Driver</strong></a> opens any version as a folder. <a href="#migrate-to-aether-vault"><strong>Migrate and integrate</strong></a> with the tools you already use.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/python-3.10%2B-FF8C00?style=flat-square&labelColor=1A1A1A&logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/python-3.11%2B-FF8C00?style=flat-square&labelColor=1A1A1A&logo=python&logoColor=white" alt="Python 3.11+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20NC-0097E8?style=flat-square&labelColor=1A1A1A" alt="PolyForm Noncommercial"></a>
   <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fleon1706-lol.github.io%2FAether-Vault%2Fbadges%2Ftests.json&style=flat-square&labelColor=1A1A1A" alt="Tests">
   <img src="https://img.shields.io/pypi/v/aether-vault?style=flat-square&labelColor=1A1A1A&label=pypi&logo=pypi&logoColor=white&color=FF8C00" alt="PyPI">
@@ -330,7 +330,7 @@ docker pull 12leon/aether-vault-engine:latest                 # same image on Do
 
 | Requirement | Notes |
 |---|---|
-| Python 3.10+ | for the `av` CLI |
+| Python 3.11+ | for the `av` CLI |
 | Docker + Compose | only for AV Main's local registry and Web UI; `av init` detects it |
 | C++ build tools + CMake | only if pip builds from source (no prebuilt wheel for your platform) |
 

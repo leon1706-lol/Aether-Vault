@@ -40,7 +40,10 @@ you run by hand, occasionally, while working on the codebase.
 - `store_watch.py` - runs a submitted plugin's tests and fails on anything its manifest does not declare (`store-submit.yml`).
 - `bench_migration.py` - migration speed, checking share, peak memory and stored bytes, in the shape `bench_gate.py` compares; run by `benchmarks.yml` for base and candidate.
 - `integrations_drift.py` - run weekly by `integrations-drift.yml`: names tool releases newer than the lock files test, and public answers that lost a field an adapter reads (`development/integration-shapes.json`).
-- `compile_requirements.py` - compiles the hash-locked CI requirement files in `requirements/ci/` with `uv pip compile` (`--check` fails when one is missing or stale after a `pyproject.toml` change).
+- `compile_requirements.py` - compiles the hash-locked CI requirement files in `requirements/ci/` with `uv pip compile` (`--check` fails when one is missing or stale after a `pyproject.toml` change, `--upgrade` takes the newest versions).
+- `check_advisories.py` - every lock file against osv-scanner; fails from medium severity upwards or on an expired `osv-scanner.toml` entry (`security.yml`).
+- `security_status.py` - open Dependabot pull requests, open alerts and failed workflows on master, through `gh`; exit 1 while anything is open.
+- `ci_retry.sh` - runs an image download or server start up to three times; never used for tests.
 - `apply_repo_settings.py` - dry-run-by-default GitHub settings: the two `master` rulesets, private vulnerability reporting, Dependabot security updates; `--apply` executes (needs admin).
 - `backfill_attestations.py` - dry-run-by-default: attaches `aether-vault-<tag>.intoto.jsonl` provenance bundles to existing releases so Scorecard's Signed-Releases check sees them.
 - `ci_fresh_registry.sh` - benchmarks: a registry with an empty database, cache and data directory per capture.

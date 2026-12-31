@@ -22,7 +22,6 @@ classifiers = [
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -32,7 +31,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dynamic = ["version"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "requests>=2.33.0",
     "click>=8.1.0",
@@ -132,7 +131,7 @@ markers = [
 # this config automatically at report time, no separate `--cov-fail-under` CLI flag needed.
 [tool.ruff]
 line-length = 200
-target-version = "py310"
+target-version = "py311"
 extend-exclude = ["venv", "site", "formal/.lake", "build", "webui", "Aether-vault-Obsidian-Vault", "*_pb2.py", "*_pb2_grpc.py"]
 
 [tool.ruff.lint]
@@ -151,7 +150,7 @@ ignore = ["F403", "F405", "B008", "B904", "B905", "B007", "B017"]
 "tests/lite/*" = ["F811"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 mypy_path = ["python", "packaging/aether-vault-plugin-sdk"]
 explicit_package_bases = true
 ignore_missing_imports = true
@@ -235,7 +234,7 @@ fallback_version = "0.0.0.dev0"
 git_describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*"]
 
 [tool.cibuildwheel]
-build = "cp310-* cp311-* cp312-* cp313-* cp314-*"
+build = "cp311-* cp312-* cp313-* cp314-*"
 skip = "*-musllinux* pp*"
 
 [tool.cibuildwheel.linux]

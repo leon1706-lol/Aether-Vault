@@ -1,3 +1,7 @@
 # Patched floors for known advisories; applied as uv constraints to every CI lock (adds no packages).
-pillow>=13.0.0; python_version >= "3.11"
-filelock>=4.3.0; python_version >= "3.11"
+filelock>=4.3.0
+pillow>=13.0.0
+protobuf>=5.29.6
+pyarrow>=26.0.1
+setuptools>=84.1.0
+torch>=2.13.0

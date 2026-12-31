@@ -9,6 +9,15 @@ Pinned tool sets that are not part of the product's own `[project.optional-depen
 | `security-constraints.txt` | patched version floors for known advisories, applied to every `ci/*.txt` lock by `scripts/compile_requirements.py` | (not installed directly) |
 | `fuzz.txt` | the Atheris fuzz targets in `fuzz/` (`fuzz.yml`, Linux + clang) | `pip install -r requirements/fuzz.txt` |
 
+## Keeping the locks current
+
+- `locks.yml` compiles every lock once a week (`compile_requirements.py --upgrade`) and opens one pull request.
+- `security.yml` fails when any lock holds a package with a known flaw of medium severity or worse. A flaw without a
+  fixed release gets an entry in `osv-scanner.toml`, with a checked reason and an end date.
+- Dependabot cannot be told to skip a folder for security updates. Close such a pull request on a lock and compile the
+  locks again; if the fixed version does not come by itself, add it as a floor in `security-constraints.txt`.
+- `requirements.txt` is generated from `pyproject.toml` and `packaging/aether-vault/deps.json`.
+
 ## Editions
 
 `lock/lite.txt` and `lock/main.txt` are the hash-pinned runtime locks of the two packages; `ci/lite.txt` and

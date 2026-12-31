@@ -1,11 +1,13 @@
-"""Trackio, Sacred and Guild AI folders built as the tools write them; real ones when AV_TEST_TRACKIO, AV_TEST_SACRED
-or AV_TEST_GUILD name folders written by the tools themselves."""
+"""Trackio, Sacred and Guild AI folders built as the tools write them; real ones when AV_TEST_TRACKIO or AV_TEST_SACRED
+name folders written by the tools themselves. Guild AI needs releases with known holes, so its real run is recorded
+(golden/guild, made once with guildai 0.9.0)."""
 import hashlib
 import json
 import os
 import sqlite3
 import struct
 from contextlib import closing
+from pathlib import Path
 
 import pytest
 
@@ -18,6 +20,7 @@ from av_plugin_sdk.types import FileItem, Scope
 from golden_case import Golden
 
 DIGEST = hashlib.sha256(b"weights").hexdigest()
+RECORDED_GUILD = Path(__file__).parent / "golden" / "guild"
 
 
 def trackio(root, links=True, digest=DIGEST):
@@ -205,7 +208,7 @@ def test_limits_and_outside_files(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("kind", ["trackio", "sacred", "guild"])
 def test_against_what_the_tool_wrote(kind):
-    where = os.environ.get(f"AV_TEST_{kind.upper()}")
+    where = str(RECORDED_GUILD) if kind == "guild" else os.environ.get(f"AV_TEST_{kind.upper()}")
     if not where:
         pytest.skip(f"AV_TEST_{kind.upper()} is not set")
     source, seen = opened(kind, where)
@@ -214,7 +217,7 @@ def test_against_what_the_tool_wrote(kind):
     for run in runs:
         for item in run.artifacts:
             data = source.open(item).read()
-            assert len(data) == item.size and not item.path.endswith("attrs/env")
+            assert len(data) == item.size and not item.path.endswith("attrs/env") and b"fake-value-that-must" not in data
             if "sha256" in item.hashes:
                 assert hashlib.sha256(data).hexdigest() == item.hashes["sha256"]
     if kind == "sacred":

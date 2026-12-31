@@ -470,8 +470,8 @@ def _restore_body(out, files_dir, manifest, database_url, data_dir, db_container
         data_path = Path(data_dir)
         data_path.mkdir(parents=True, exist_ok=True)
         with tarfile.open(objects_archive_path, "r:gz") as tf:
-            # `filter="data"` (PEP 706 hardening) errors on any Python without it (3.10/
-            # 3.11 point releases before their security backport). `hasattr(tarfile,
+            # `filter="data"` (PEP 706 hardening) errors on any Python without it (3.11
+            # point releases before their security backport). `hasattr(tarfile,
             # "data_filter")` detects the backport correctly instead of a hardcoded
             # version check, so hardening is only skipped on a genuinely too-old Python.
             if hasattr(tarfile, "data_filter"):

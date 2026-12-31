@@ -25,8 +25,9 @@ _FORBIDDEN_SUBSTRINGS = [
     "peter-evans/create-pull-request",
 ]
 
-# The one owner-approved exception (2026-12-18): the weekly benchmark capture may OPEN a review PR from its own `bench/` branch.
-_PR_OPENING_EXCEPTION = "benchmarks.yml"
+# The owner-approved exceptions: the weekly benchmark capture (2026-12-18) and the weekly lock compile (2026-12-31) may OPEN a
+# review PR from a branch of their own.
+_PR_OPENING_EXCEPTIONS = ("benchmarks.yml", "locks.yml")
 
 # A workflow step that pushes commits back to the repo — the mechanism an auto-updating
 # bot would use even without matching any of the substrings above.
@@ -57,7 +58,7 @@ class TestNoBotOrAutoMergeInWorkflows:
     @pytest.mark.parametrize("path", _all_workflow_files(), ids=lambda p: p.name)
     def test_workflow_has_no_forbidden_substring(self, path):
         text = path.read_text(encoding="utf-8").lower()
-        allowed = ("peter-evans/create-pull-request",) if path.name == _PR_OPENING_EXCEPTION else ()
+        allowed = ("peter-evans/create-pull-request",) if path.name in _PR_OPENING_EXCEPTIONS else ()
         hits = [s for s in _FORBIDDEN_SUBSTRINGS if s in text and s not in allowed]
         assert not hits, (
             f"{path.relative_to(REPO_ROOT)} contains forbidden substring(s) {hits} — "
@@ -172,14 +173,21 @@ class TestActionPinning:
             )
 
 
+def test_the_lock_workflow_only_proposes():
+    head, propose = (WORKFLOWS_DIR / "locks.yml").read_text(encoding="utf-8").split("\n  propose:")
+    assert "contents: write" not in head and "pull-requests: write" not in head and "create-pull-request" not in head
+    assert re.search(r"peter-evans/create-pull-request@[0-9a-f]{40}", propose) and "branch: locks/update" in propose
+    assert "compile_requirements.py" not in propose  # resolving runs package code: never with write rights
+
+
 class TestBenchmarkPullRequestException:
     """The weekly benchmark workflow may open a PR, and only that: from a `bench/` branch, in its own job, never merging."""
 
     TEXT = (WORKFLOWS_DIR / "benchmarks.yml").read_text(encoding="utf-8")
 
-    def test_only_the_benchmarks_workflow_uses_the_action(self):
+    def test_only_the_approved_workflows_use_the_action(self):
         users = [p.name for p in _all_workflow_files() if "peter-evans/create-pull-request" in p.read_text(encoding="utf-8")]
-        assert users == ["benchmarks.yml"]
+        assert users == list(_PR_OPENING_EXCEPTIONS)
 
     def test_the_action_is_pinned_to_a_full_sha_in_its_own_job(self):
         assert re.search(r"peter-evans/create-pull-request@[0-9a-f]{40}", self.TEXT)

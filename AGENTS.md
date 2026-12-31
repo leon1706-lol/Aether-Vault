@@ -20,7 +20,8 @@ defers to — part of the contract, not optional.
 
 Before any new work, in this order: (1) list open pull requests (`gh pr list`), Dependabot's first, and merge or fold in each one
 that passes; (2) check the last pushed commit's CI (`gh run list --branch master`) and, if any job failed, reproduce and fix it locally
-before starting the phase; say in the report whether the whole CI passed or what failed.
+before starting the phase; say in the report whether the whole CI passed or what failed; (3) run `python scripts/security_status.py`
+and close what it lists first: it must show no open pull request from Dependabot, no open alert and no failed workflow.
 
 ## Non-negotiables
 

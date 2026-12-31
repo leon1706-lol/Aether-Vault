@@ -10,3 +10,5 @@ Dockerfile  text eol=lf
 *.ptx       text eol=lf
 # the module is built and booted inside Linux
 packaging/aether-vault-kmod/** text eol=lf
+# a recorded run of another tool, compared byte for byte
+tests/integrations/golden/guild/** -text

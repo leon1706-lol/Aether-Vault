@@ -50,6 +50,21 @@ def freeze(pid: int) -> None:
         os.kill(pid, signal.SIGSTOP)
 
 
+def left_over(killed: int) -> str:
+    """What the repair left behind, said at the failure: the scratch folder of a CI runner is gone afterwards."""
+    from av_driver import api
+    from av_driver.core import ipc, runtime
+
+    endpoint = ipc.read_endpoint() or {}
+    owner = int(endpoint.get("pid", 0))
+    try:
+        log = runtime.log_path().read_text(encoding="utf-8", errors="replace").splitlines()[-60:]
+    except OSError:
+        log = []
+    return "\n".join([f"killed {killed}, endpoint names {owner}, that process is alive: {bool(owner) and runtime.pid_alive(owner)}",
+                      f"files: {sorted(p.name for p in ipc.run_dir().iterdir())}", f"safe mode: {api.safe_mode()}", *log])
+
+
 def drill(base: Path, rounds: int, seed: int, say=print) -> dict:
     from av_driver import api
     from av_driver.bench import workloads as w
@@ -93,7 +108,7 @@ def drill(base: Path, rounds: int, seed: int, say=print) -> dict:
         deadline = time.monotonic() + LIMIT
         while api.status().get("running") or ipc.read_endpoint() is not None:  # the watchdog's repair ends by clearing this
             if time.monotonic() > deadline:
-                raise AssertionError(f"round {number}: the dead runtime was not cleared away")
+                raise AssertionError(f"round {number}: the dead runtime was not cleared away\n{left_over(pid)}")
             time.sleep(0.2)
         if api.safe_mode()["safe"]:
             api.safe_mode("leave")

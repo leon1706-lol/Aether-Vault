@@ -228,7 +228,7 @@ class GuildSource(_Folder):
     PLATFORM = "guild"
     VERSION = "1.0.0"
     LEVEL = 2
-    TESTED = "real"
+    TESTED = "recorded"
     SUMMARY = "Guild AI: run folders"
     CHECKED_AGAINST = ("https://my.guild.ai/t/runs-reference/", "2026-12-28")
     MAPPING: ClassVar[tuple[Field, ...]] = (

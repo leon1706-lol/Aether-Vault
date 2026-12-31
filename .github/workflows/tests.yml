@@ -25,7 +25,7 @@ jobs:
     outputs:
       code: ${{ steps.scope.outputs.code }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - id: scope
@@ -43,13 +43,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Floor (3.10: eager annotations) + ceiling (3.14: PEP 649 lazy-annotation
+        # Floor (3.11: eager annotations) + ceiling (3.14: PEP 649 lazy-annotation
         # semantics). Wider range runs nightly (see nightly.yml).
-        python-version: ["3.10", "3.14"]
+        python-version: ["3.11", "3.14"]
         part: [1, 2, 3]
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -138,11 +138,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.14"]
+        python-version: ["3.11", "3.14"]
         part: [1, 2]
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -222,7 +222,7 @@ jobs:
     env:
       MACOSX_DEPLOYMENT_TARGET: "10.15"
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -265,7 +265,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -453,7 +453,7 @@ jobs:
     timeout-minutes: 12
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -514,7 +514,7 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -552,7 +552,7 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -624,11 +624,11 @@ jobs:
       AV_TEST_REDIS_URL: redis://localhost:6379/0
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         # dev-server is dev-sign plus [saml], so the SAML routes run and are measured here; [sign] so TestSsoCrypto's real Fernet-encryption path is exercised somewhere
@@ -660,8 +660,8 @@ jobs:
       - name: Start S3 and Azure emulators
         run: |
           key="$(openssl rand -base64 64 | tr -d '\n')"
-          docker run -d -p 9100:5000 motoserver/moto@sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219
-          docker run -d -p 10100:10000 -e AZURITE_ACCOUNTS="avtest:$key" \
+          bash scripts/ci_retry.sh docker run -d -p 9100:5000 motoserver/moto@sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219
+          bash scripts/ci_retry.sh docker run -d -p 10100:10000 -e AZURITE_ACCOUNTS="avtest:$key" \
             mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec \
             azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck
           echo "AV_TEST_S3_ENDPOINT=http://127.0.0.1:9100" >> "$GITHUB_ENV"
@@ -731,11 +731,11 @@ jobs:
       AV_TEST_REDIS_URL: redis://localhost:6379/0
       AV_LIVE_IDP_URL: http://localhost:8080/realms/av
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
       - name: Install Aether-Vault
         run: |
@@ -746,7 +746,9 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xmlsec1
 
       - name: Start Keycloak with the av realm
-        run: docker compose -f docker-compose.keycloak.yml up -d --wait
+        run: |
+          bash scripts/ci_retry.sh docker compose -f docker-compose.keycloak.yml pull
+          docker compose -f docker-compose.keycloak.yml up -d --wait
 
       - name: Run the live-IdP tests
         run: pytest tests/live_idp -m live_idp -v --cov=python --cov-fail-under=0
@@ -763,7 +765,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -807,7 +809,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the engine image
         run: docker build --target engine -t aether-vault-engine:ci --build-arg AV_VERSION=1.16.0.dev0 .
       - name: Pack it
@@ -826,7 +828,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -859,7 +861,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -926,7 +928,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -979,7 +981,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -1005,7 +1007,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -1048,7 +1050,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -1073,7 +1075,7 @@ jobs:
       matrix:
         image: ["debian:bookworm", "ubuntu:24.04", "fedora:latest"]
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build, boot and test the module
         env:
@@ -1082,6 +1084,7 @@ jobs:
           sudo chmod 666 /dev/kvm || true
           device=()
           if [ -e /dev/kvm ]; then device=(--device /dev/kvm); fi
+          bash scripts/ci_retry.sh docker pull -q "$IMAGE"
           docker run --rm "${device[@]}" -v "$PWD/packaging/aether-vault-kmod:/kmod:ro" "$IMAGE" sh /kmod/tests/vm/run.sh 300
 
       - name: Serve a version through the module with the real Driver
@@ -1089,6 +1092,7 @@ jobs:
         run: |
           device=()
           if [ -e /dev/kvm ]; then device=(--device /dev/kvm); fi
+          bash scripts/ci_retry.sh docker pull -q debian:trixie
           docker run --rm "${device[@]}" -v "$PWD:/src:ro" debian:trixie sh /src/packaging/aether-vault-kmod/tests/vm/adapter.sh
 
   # A kernel with line counters, KCOV, KASAN and lock checking: the module's lines reached, and ten minutes of its fuzzer.
@@ -1098,7 +1102,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # most of this job is compiling the same kernel again
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -1112,6 +1116,7 @@ jobs:
           device=()
           if [ -e /dev/kvm ]; then device=(--device /dev/kvm); fi
           mkdir -p "$RUNNER_TEMP/kmod-ccache"
+          bash scripts/ci_retry.sh docker pull -q debian:trixie
           docker run --rm "${device[@]}" -v "$PWD/packaging/aether-vault-kmod:/kmod:ro" \
             -v "$RUNNER_TEMP/kmod-ccache:/ccache" -e CCACHE_DIR=/ccache debian:trixie sh /kmod/tests/vm/coverage.sh 600
 
@@ -1122,7 +1127,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build and analyse with the driver kit package
         shell: bash
@@ -1172,7 +1177,7 @@ jobs:
       AV_ENTRA_CLIENT_ID: ${{ secrets.AV_ENTRA_CLIENT_ID }}
       AV_ENTRA_CLIENT_SECRET: ${{ secrets.AV_ENTRA_CLIENT_SECRET }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Hosted tenants configured?
         id: tenants
@@ -1183,7 +1188,7 @@ jobs:
       - uses: ./.github/actions/python
         if: steps.tenants.outputs.enabled == 'true'
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
       - name: Install Aether-Vault
         if: steps.tenants.outputs.enabled == 'true'
@@ -1238,7 +1243,7 @@ jobs:
       PGPASSWORD: av_password
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The installers are downloaded from third-party hosts that time out now and then: each package gets three tries.
       - name: Install Memurai via Chocolatey
@@ -1267,7 +1272,7 @@ jobs:
 
       - uses: ./.github/actions/python
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
@@ -1337,11 +1342,11 @@ jobs:
       E2E_PSQL_URL: postgresql://av_user:av_password@localhost:5432/aether_vault_test
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         # [sign] so e2e Phase J (signed roundtrip) runs; cryptography is a small wheel.
@@ -1370,7 +1375,7 @@ jobs:
     timeout-minutes: 40
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -1548,7 +1553,7 @@ jobs:
     if: ${{ !cancelled() && needs.scope.outputs.code == 'true' && (github.event_name == 'pull_request') }}
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -1596,7 +1601,7 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -1756,11 +1761,11 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
       - name: Install Aether-Vault (for the av CLI used by webui/e2e/seed_data.py)
         run: |
@@ -1873,7 +1878,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Run the HA drill
         # KEEP_HA_STACK=1 so this job's own final "Tear down" step (if: always()) does
@@ -1910,10 +1915,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.14"]
+        python-version: ["3.11", "3.14"]
     steps:
       - run: test "${{ needs.test-part.result }}" = success || test "${{ needs.scope.outputs.code }}" = false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: matrix.python-version == '3.14' && needs.scope.outputs.code == 'true'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: matrix.python-version == '3.14' && needs.scope.outputs.code == 'true'
@@ -1935,10 +1940,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.14"]
+        python-version: ["3.11", "3.14"]
     steps:
       - run: test "${{ needs.test-linux-part.result }}" = success || test "${{ needs.scope.outputs.code }}" = false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: matrix.python-version == '3.14' && needs.scope.outputs.code == 'true'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: matrix.python-version == '3.14' && needs.scope.outputs.code == 'true'
@@ -1983,7 +1988,7 @@ jobs:
     needs: [scope, test-part, test-linux-part, plugin-tests, plugin-tests-heavy, server-tests-part, server-tests-windows-part, driver-linux, driver-windows]
     if: ${{ needs.scope.outputs.code == 'true' && (always() && !cancelled()) }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -2068,7 +2073,7 @@ jobs:
       AV_TEST_DATABASE_URL: postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_test
       AV_TEST_REDIS_URL: redis://localhost:6379/0
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -2115,7 +2120,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python: ["3.10", "3.14"]
+        python: ["3.11", "3.14"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env:
@@ -2125,7 +2130,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # setuptools-scm needs the tags
       - uses: ./.github/actions/python
@@ -2141,7 +2146,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # setuptools-scm needs the tags: both packages pin one version
       - uses: ./.github/actions/python
@@ -2196,7 +2201,7 @@ jobs:
       REDIS_URL: redis://localhost:6379/0
       AV_NO_DAEMON: "1"
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # setuptools-scm needs the tags: both packages pin one version
       - uses: ./.github/actions/python
@@ -2261,7 +2266,7 @@ jobs:
       MACOSX_DEPLOYMENT_TARGET: "10.15"
       FUSE_LIBRARY_PATH: /usr/local/lib/libfuse-t.dylib
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # setuptools-scm needs the tags
 
@@ -2371,21 +2376,21 @@ jobs:
       MACOSX_DEPLOYMENT_TARGET: "10.15"
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # setuptools-scm needs the tags
 
-      - name: "lite 3.10: Python 3.10"
+      - name: "lite 3.11: Python 3.10"
         if: ${{ !cancelled() }}
         uses: ./.github/actions/python
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
-      - name: "lite 3.10: install, test, remove"
+      - name: "lite 3.11: install, test, remove"
         if: ${{ !cancelled() }}
         shell: bash
         run: |
-          bash scripts/ci_lite_install.sh 3.10
+          bash scripts/ci_lite_install.sh 3.11
 
       - name: "lite 3.14: Python 3.14"
         if: ${{ !cancelled() }}
@@ -2420,7 +2425,7 @@ jobs:
     env:
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # setuptools-scm needs the tags
 
@@ -2465,17 +2470,17 @@ jobs:
             rss-scoreboard.md
           retention-days: 90
 
-      - name: "lite 3.10: Python 3.10"
+      - name: "lite 3.11: Python 3.10"
         if: ${{ !cancelled() }}
         uses: ./.github/actions/python
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
-      - name: "lite 3.10: install, test, remove"
+      - name: "lite 3.11: install, test, remove"
         if: ${{ !cancelled() }}
         shell: bash
         run: |
-          bash scripts/ci_lite_install.sh 3.10
+          bash scripts/ci_lite_install.sh 3.11
 
       - name: "lite 3.14: Python 3.14"
         if: ${{ !cancelled() }}
@@ -2508,7 +2513,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # setuptools-scm needs the tags
 
@@ -2559,9 +2564,21 @@ jobs:
             exit 0
           fi
           git worktree add ../base "$BASE"
-          pip install --no-deps --no-build-isolation -e ../base -e ../base/packaging/aether-vault -e ../base/packaging/aether-vault-driver
-          (cd .. && av driver benchmark --quick --save-json "$GITHUB_WORKSPACE/driver-bench-base.json")
-          python scripts/driver_bench_compare.py driver-bench-base.json driver-bench.json
+          measure_base() {
+            pip install --no-deps --no-build-isolation -e ../base -e ../base/packaging/aether-vault -e ../base/packaging/aether-vault-driver
+            (cd .. && av driver benchmark --quick --save-json "$GITHUB_WORKSPACE/$1")
+          }
+          measure_base driver-bench-base.json
+          if ! python scripts/driver_bench_compare.py driver-bench-base.json driver-bench.json; then
+            # one round each can be noise: two more of each, in turns, and the medians decide
+            for round in 2 3; do
+              pip install --no-deps --no-build-isolation -e packaging/aether-vault-plugin-sdk -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+              av driver benchmark --quick --save-json "driver-bench-$round.json"
+              measure_base "driver-bench-base-$round.json"
+            done
+            python scripts/driver_bench_compare.py driver-bench-base.json driver-bench.json \
+              --also driver-bench-base-2.json driver-bench-2.json --also driver-bench-base-3.json driver-bench-3.json
+          fi
 
       - name: "driver-tensorflow: Python 3.12"
         if: ${{ !cancelled() }}
@@ -2611,7 +2628,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -2645,11 +2662,11 @@ jobs:
           DATABASE_URL: postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_migrations_drill
         run: python scripts/migrations_drill.py
 
-      - name: "chaos-drills: Python 3.10"
+      - name: "chaos-drills: Python 3.11"
         if: ${{ !cancelled() }}
         uses: ./.github/actions/python
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
       - name: "chaos-drills: Install Aether-Vault (builds the C++ core via pybind11)"
         if: ${{ !cancelled() }}
@@ -2782,7 +2799,7 @@ jobs:
       actions: read          # to read this run's own job list
       pull-requests: write    # to post/update the summary comment on same-repo PRs only
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:
@@ -2826,7 +2843,7 @@ jobs:
             tests: tests/test_threads_determinism.py tests/lite/test_native_net.py
             runtime: libtsan.so
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/python
         with:

@@ -39,6 +39,18 @@ def replace_retrying(source: str, target: Path, attempts: int = 100) -> None:
             time.sleep(0.01)
 
 
+def unlink_retrying(path: Path, attempts: int = 100) -> None:
+    """Windows refuses to delete an open file too. One that is already gone is fine."""
+    for attempt in range(attempts):
+        try:
+            path.unlink(missing_ok=True)
+            return
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(0.01)
+
+
 def atomic_write_json(path: Path, data: Any) -> None:
     """Write beside the target, flush to disk, then rename over it: a crash leaves the old file or the new one."""
     home = driver_home()

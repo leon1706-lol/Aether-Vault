@@ -13,7 +13,7 @@ requires the copyright holder's separate license).
 
 ## Development setup
 
-Prerequisites: **Python ≥ 3.10**, **C++ build tools + CMake** (the C++ core compiles from
+Prerequisites: **Python ≥ 3.11**, **C++ build tools + CMake** (the C++ core compiles from
 source in a dev install), and optionally **Docker Desktop** for the registry/webui stack.
 
 ```bash

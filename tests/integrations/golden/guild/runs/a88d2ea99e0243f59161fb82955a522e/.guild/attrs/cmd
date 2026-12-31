@@ -1,0 +1,6 @@
+- /usr/local/bin/python3.11
+- -um
+- guild.op_main
+- train
+- --lr
+- '0.2'

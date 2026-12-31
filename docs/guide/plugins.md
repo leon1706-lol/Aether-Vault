@@ -40,6 +40,8 @@ Each needs AV Main and its extra, for example `pip install "aether-vault[keras]"
 
 A `.skops` file can be loaded safely. A `.pkl` is stored as it is; AV never loads it.
 
+Open only LightGBM model files you trust: LightGBM has a known flaw with crafted model files that has no fixed release yet.
+
 ## Notebooks and pipelines
 
 | Tool | Extra | Use |

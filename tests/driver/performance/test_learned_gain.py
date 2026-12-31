@@ -1,8 +1,9 @@
-"""What learned loading is worth: a job that reads its tensors in its own order over a slow registry, first without and
-then with what two earlier runs taught. Run with -s to see the numbers."""
+"""What learned loading is worth: a job that reads its tensors in its own order over a slow registry, without and with
+what two earlier runs taught, in turns so that a slow moment of the machine hits both. Run with -s to see the numbers."""
 from __future__ import annotations
 
 import random
+import statistics
 import time
 
 from av_driver.cache.service import ObjectService
@@ -60,6 +61,13 @@ def test_the_third_run_waits_much_less(tmp_path):
             cache.close()
 
     learn.set_on(True)
-    first, second, third = run("first"), run("second"), run("third")
-    print(f"\nlearned loading: first {first:.2f} s, second {second:.2f} s, third {third:.2f} s")
-    assert learn.status()["on"] and third < 0.8 * min(first, second)
+    run("teach-1"), run("teach-2")
+    plain, learned = [], []
+    for turn in range(3):
+        learn.set_on(False)  # what was learned stays; nothing is fetched ahead
+        plain.append(run(f"plain-{turn}"))
+        learn.set_on(True)
+        learned.append(run(f"learned-{turn}"))
+    without, with_it = statistics.median(plain), statistics.median(learned)
+    print(f"\nlearned loading: without {without:.2f} s, with {with_it:.2f} s (medians of 3)")
+    assert learn.status()["on"] and with_it < 0.8 * without

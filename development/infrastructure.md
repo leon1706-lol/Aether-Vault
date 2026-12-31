@@ -798,6 +798,7 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 
 | Surface | Job(s) |
 |---|---|
+| Every lock file and `package-lock.json` against OSV; fails from medium upwards or on an expired exception | `advisories` |
 | `pip-audit` (advisory-only) | `python-deps` |
 | `bandit` (fails on HIGH severity) | `python-static` |
 | `semgrep` `p/python` + `p/secrets` (fails on ERROR severity) | `semgrep` |
@@ -806,6 +807,13 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | The OpenSSL built into the Linux wheels is still the newest of its release line | `bundled-openssl` |
 | Known vulnerabilities in what the Plugin Store's listed plugins install (weekly too) | `store-plugins` |
 | Full-history secret scan, SARIF to the Security tab | `gitleaks` |
+
+**`locks.yml`** — weekly cron:
+
+| Surface | Job(s) |
+|---|---|
+| Every hash lock compiled with the newest versions | `compile` |
+| One review pull request with the new locks, never merged by CI | `propose` |
 
 **`codeql.yml`** — push:master + PR + weekly cron:
 

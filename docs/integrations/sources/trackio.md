@@ -12,6 +12,8 @@ The source is only read. AV shows the plan first and checks every file.
 
 **Tested with** the real tool or real files. Format checked against [the official description](https://huggingface.co/docs/trackio) on 2026-12-28.
 
+AV reads Trackio's files itself. Trackio installs `orjson`, which has known flaws without a fixed release yet, so open only projects you trust with Trackio itself.
+
 **Evidence:** [test_adapter_localtrackers.py](https://github.com/leon1706-lol/Aether-Vault/blob/master/tests/integrations/test_adapter_localtrackers.py). Speed: [benchmarks](https://github.com/leon1706-lol/Aether-Vault/blob/master/development/BENCHMARKS-migration.md).
 
 ## Comes over
