@@ -183,8 +183,13 @@ def limit_memory() -> None:
     resource.setrlimit(resource.RLIMIT_AS, (MEMORY, MEMORY))
 
 
+#: what the last run that did not pass said: shown when the tests fail without any mutant
+failure_output = ""
+
+
 def run_tests(tests: tuple[str, ...], timeout: float) -> bool:
     """True when the tests pass (the change went unnoticed). A timeout or a crash counts as noticed."""
+    global failure_output
     command = [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "-p", "no:randomly", "--no-header", *[t for t in tests if (ROOT / t).exists()]]
     # The copy must win over the editable install, which points at the real checkout.
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT), str(ROOT / "python"), str(ROOT / "packaging" / "aether-vault-driver"), str(ROOT / "packaging" / "aether-vault-plugin-sdk")]), "AV_NO_DAEMON": "1"}
@@ -192,7 +197,9 @@ def run_tests(tests: tuple[str, ...], timeout: float) -> bool:
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout, check=False,
                                 preexec_fn=limit_memory if sys.platform == "linux" else None)
     except subprocess.TimeoutExpired:
+        failure_output = f"no result within {timeout:.0f} s"
         return False
+    failure_output = "" if result.returncode == 0 else (result.stdout + result.stderr)[-4000:]
     return result.returncode == 0
 
 
@@ -200,6 +207,7 @@ def check_file(relative: str, tests: tuple[str, ...], *, limit: int, seed: int, 
     path = ROOT / relative
     original = path.read_bytes().decode("utf-8")
     if not run_tests(tests, timeout * 3):
+        emit(failure_output)
         return {"file": relative, "error": "the tests do not pass unmutated: nothing to measure"}
     found = sites(original)
     if relative in ONLY_FUNCTIONS:

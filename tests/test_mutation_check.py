@@ -95,7 +95,8 @@ def test_run_tests_counts_a_pass_a_failure_and_a_timeout(monkeypatch):
     from types import SimpleNamespace
 
     codes = iter([0, 1])
-    monkeypatch.setattr(mc.subprocess, "run", lambda command, **kwargs: SimpleNamespace(returncode=next(codes)))
+    monkeypatch.setattr(mc.subprocess, "run",
+                        lambda command, **kwargs: SimpleNamespace(returncode=next(codes), stdout="why ", stderr="it failed"))
     assert mc.run_tests(("tests/test_mutation_check.py", "tests/none.py"), 1.0) is True
     assert mc.run_tests(("tests/test_mutation_check.py",), 1.0) is False
 
@@ -190,3 +191,13 @@ def test_a_test_run_has_a_memory_limit(monkeypatch):
     monkeypatch.setitem(sys.modules, "resource", SimpleNamespace(RLIMIT_AS=9, setrlimit=lambda *args: limits.append(args)))
     mc.limit_memory()
     assert limits == [(9, (mc.MEMORY, mc.MEMORY))]
+
+
+def test_a_failing_unmutated_run_says_why(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(mc.subprocess, "run",
+                        lambda command, **kwargs: SimpleNamespace(returncode=1, stdout="E assert 1 == 2", stderr=""))
+    said: list[str] = []
+    report = mc.check_file("scripts/mutation_check.py", ("tests/test_mutation_check.py",), limit=1, seed=1, timeout=1.0, emit=said.append)
+    assert "do not pass unmutated" in report["error"] and said == ["E assert 1 == 2"]

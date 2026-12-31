@@ -15,8 +15,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "Drop Python 3.10 (closes 266 alerts): requires-python = \">=3.11\" and classifiers in all four pyproject.toml; compile_requirements.py (default 3.11, the tomli branch); security-constraints.txt without ",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "pyprojects, CI matrices, docs; tests/driver/core/test_packaging.py, tests/test_requirements_locks.py",
    "places": []
   },
   {
@@ -24,8 +24,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "Guild AI (closes 4): record the files of one real run once (tests/integrations/golden/guild/, no personal data), let test_adapter_localtrackers.py always read them, remove the guild job and the dev-gu",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/integrations/golden/guild/, tests/integrations/test_adapter_localtrackers.py",
    "places": []
   },
   {
@@ -33,8 +33,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "Compile all locks again with floors in security-constraints.txt: filelock>=4.3, pyarrow>=26.0.1, setuptools>=84.1, protobuf>=5.29.6, torch>=2.13. dev-mps stays on torch 2.11 today because uv assumes m",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "all locks recompiled; scripts/check_advisories.py finds nothing beyond osv-scanner.toml",
    "places": []
   },
   {
@@ -42,8 +42,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "One place for version floors: deps.json and pyproject.toml are the source, requirements.txt is generated from them, a test compares. Bring FastAPI, SQLAlchemy, redis and uvicorn to the merged floors i",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "scripts/compile_requirements.py flat_requirements(); tests/test_requirements_locks.py; of the merged pull requests only #67 and #68 had a gap",
    "places": []
   },
   {
@@ -51,8 +51,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "Three unreliable tests, without loosening a limit: watchdog drill round 10 (find why the runtime stays); tests/driver/performance/test_learned_gain.py:65 and the mount time in driver_bench_compare.py ",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/driver/core/test_late_cleanup.py, tests/driver/performance/; scripts/ci_retry.sh; watchdog cause not proven (0 of 150 rounds), diagnostics added",
    "places": []
   },
   {
@@ -60,8 +60,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "Four Scorecard alerts about installs without hashes. packaging/aether-vault-kmod/tests/vm/adapter.sh lines 14, 15, 20 (#138, #146, #147): install from a hash-locked file with --require-hashes, our own",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "adapter.sh and driver-nightly.yml install with --require-hashes; adapter verified in debian:trixie",
    "places": []
   },
   {
@@ -78,8 +78,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "So it cannot pile up again: security.yml scans every lock and package-lock.json and fails from \"medium\" upwards unless osv-scanner.toml has a valid entry (today it was green with 4 critical alerts ope",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "security.yml job advisories, locks.yml, scripts/check_advisories.py, scripts/security_status.py, tests/test_scripts_security.py; Dependabot cannot skip a folder for security updates (requirements/README.md)",
    "places": []
   },
   {
@@ -87,8 +87,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "Integrations nightly: make_sacred.py fails with No module named 'pkg_resources'. Use a Sacred version without it if there is one; otherwise a small stand-in module in tests/integrations/real/ with onl",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/integrations/real/make_sacred.py run in a clean python:3.12 container; adapter test reads its output",
    "places": []
   },
   {

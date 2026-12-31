@@ -24,7 +24,7 @@ AV Driver 1.1.0, migration from other tools with history and a signed certificat
 
 ### Fixed
 - **A commit right after closing a file works on Linux** (after the 1.16.0 packages). Commit and refresh wait a moment for the close to arrive instead of refusing.
-- **Security updates and two small faults** (after the 1.16.0 packages). Every lock file is on patched versions and scanned in CI; the source now needs Python 3.11 or newer. A git that ended early is reported, and crash cleanup on Windows retries.
+- **Security updates and two small faults** (after the 1.16.0 packages). Every lock file is on patched versions and scanned in CI; the source now needs Python 3.11 or newer. A git that ended early is reported, crash cleanup on Windows retries and the weekly mutation check measures reliably.
 - **The migration benchmark runs against a 1.15 base.** It took the older `av migrate` group for migration and failed the benchmark capture the release needs.
 - **A folder named `av_cli` in a project can no longer be run by AV.** Background processes started there, since the daemon arrived in 1.5, no longer import from the current folder.
 - **Secrets no longer stay behind.** A paused migration deletes the downloaded originals of files with secrets.
