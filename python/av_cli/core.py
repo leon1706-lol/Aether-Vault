@@ -57,6 +57,8 @@ from typing import TYPE_CHECKING, Callable
 
 import click
 
+from av_core.errors import AVError
+
 from . import editions, journal, repoformat, transport
 
 if TYPE_CHECKING:
@@ -924,6 +926,8 @@ class _AuthRetryGroup(click.Group):
             return super().invoke(ctx)
         except IntegrityFailedError as exc:
             fail(ctx, "integrity_failed", exc.message)
+        except AVError as exc:
+            fail(ctx, exc.code, exc.message, data=exc.data or None)
         except ReportedValidationError as exc:
             extra = {"candidates": exc.candidates} if getattr(exc, "candidates", None) else {}
             fail(ctx, "validation", exc.message, data={"reason": exc.reason, **extra})
@@ -3389,57 +3393,14 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
 # surface: {"ok": bool, "data": ..., "error": {"code","message"}|null, "meta": {...}}.
 # See docs/agents/for-agents.md; the exit-code table below is part of that contract.
 
-EXIT_OK = 0
-EXIT_USAGE = 2                    # click's own usage-error code
-EXIT_NOT_A_REPO = 10
-EXIT_NOTHING_TO_COMMIT = 11
-EXIT_AUTH_FAILED = 12
-EXIT_UNREACHABLE_QUEUED = 13      # work is SAFE (queued), registry unreachable
-EXIT_CONFLICT = 14                # merge conflicts present, nothing touched
-EXIT_VALIDATION = 15              # bad input values
-EXIT_POLICY_DENIED = 16           # promotion/branch policy rejected the action
-EXIT_BUDGET_EXHAUSTED = 17        # a budget dimension is now exceeded (the spend still recorded)
-EXIT_FROZEN = 18                  # project is frozen; promotions/self-edits are paused
-EXIT_REVIEW_REQUIRED = 19         # improver promotion needs reviewer approval / has open critiques
-EXIT_SCOPE_DENIED = 20            # token authenticated but lacks the required scope (server 403)
-# Mirrors scope_denied's shape -- the caller authenticated fine, they just don't own the
-# project_id they targeted (AV_TENANCY_ENFORCE=1 only).
-EXIT_LOGIN_REQUIRED = 21          # av login's device-code flow timed out with no approval
-EXIT_TENANT_DENIED = 22
-EXIT_PLAN_REQUIRED = 23           # the plan ended or has no room; queued work is kept
-EXIT_ACCOUNT_LOCKED = 24          # the account's PIN lock is on; local work still saves
-EXIT_FORMAT_UNSUPPORTED = 25      # the repository needs a newer av; reading still works
-EXIT_INTEGRITY_FAILED = 26        # stored or received data does not match its hash
-EXIT_EDITION_REQUIRED = 27        # the command needs AV Main
-EXIT_DRIVER_REQUIRED = 28         # AV Driver, one of its modules or the filesystem driver is missing or off
-EXIT_MOUNT_FAILED = 29            # a mount could not be made or kept
-EXIT_MIGRATION_INCOMPLETE = 30    # a migration paused or left items failed; it can be resumed
-EXIT_PLUGIN_REFUSED = 31          # a plugin was refused: signature, trust, permission or compatibility
-
-_EXIT_CODES = {
-    "not_a_repo": EXIT_NOT_A_REPO,
-    "nothing_to_commit": EXIT_NOTHING_TO_COMMIT,
-    "auth_failed": EXIT_AUTH_FAILED,
-    "unreachable_queued": EXIT_UNREACHABLE_QUEUED,
-    "merge_conflict": EXIT_CONFLICT,
-    "validation": EXIT_VALIDATION,
-    "policy_denied": EXIT_POLICY_DENIED,
-    "budget_exhausted": EXIT_BUDGET_EXHAUSTED,
-    "frozen": EXIT_FROZEN,
-    "review_required": EXIT_REVIEW_REQUIRED,
-    "scope_denied": EXIT_SCOPE_DENIED,
-    "login_required": EXIT_LOGIN_REQUIRED,
-    "tenant_denied": EXIT_TENANT_DENIED,
-    "plan_required": EXIT_PLAN_REQUIRED,
-    "account_locked": EXIT_ACCOUNT_LOCKED,
-    "format_unsupported": EXIT_FORMAT_UNSUPPORTED,
-    "integrity_failed": EXIT_INTEGRITY_FAILED,
-    "edition_required": EXIT_EDITION_REQUIRED,
-    "driver_required": EXIT_DRIVER_REQUIRED,
-    "mount_failed": EXIT_MOUNT_FAILED,
-    "migration_incomplete": EXIT_MIGRATION_INCOMPLETE,
-    "plugin_refused": EXIT_PLUGIN_REFUSED,
-}
+from av_core.errors import (  # noqa: E402 - the contract's table, kept in the base layer
+    EXIT_OK, EXIT_USAGE, EXIT_NOT_A_REPO, EXIT_NOTHING_TO_COMMIT, EXIT_AUTH_FAILED, EXIT_UNREACHABLE_QUEUED,
+    EXIT_CONFLICT, EXIT_VALIDATION, EXIT_POLICY_DENIED, EXIT_BUDGET_EXHAUSTED, EXIT_FROZEN, EXIT_REVIEW_REQUIRED,
+    EXIT_SCOPE_DENIED, EXIT_LOGIN_REQUIRED, EXIT_TENANT_DENIED, EXIT_PLAN_REQUIRED, EXIT_ACCOUNT_LOCKED,
+    EXIT_FORMAT_UNSUPPORTED, EXIT_INTEGRITY_FAILED, EXIT_EDITION_REQUIRED, EXIT_DRIVER_REQUIRED, EXIT_MOUNT_FAILED,
+    EXIT_MIGRATION_INCOMPLETE, EXIT_PLUGIN_REFUSED,
+)
+from av_core.errors import EXIT_CODES as _EXIT_CODES  # noqa: E402
 
 
 _OUTPUT_MODE = "text"

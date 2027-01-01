@@ -1,33 +1,7 @@
 """SDK exception types mirroring the CLI exit-code registry (docs/agents/for-agents.md)."""
 
 from av_cli.exceptions import AetherVaultException
-
-# code string -> CLI exit code (single source of truth duplicated intentionally:
-# the SDK must remain importable without dragging the whole click app surface).
-EXIT_CODES = {
-    "not_a_repo": 10,
-    "nothing_to_commit": 11,
-    "auth_failed": 12,
-    "unreachable_queued": 13,
-    "merge_conflict": 14,
-    "validation": 15,
-    "policy_denied": 16,
-    "budget_exhausted": 17,
-    "frozen": 18,
-    "review_required": 19,
-    "scope_denied": 20,
-    "login_required": 21,  # v1.3.3: activated once `av login` (a real caller) existed
-    "tenant_denied": 22,
-    "plan_required": 23,
-    "account_locked": 24,
-    "format_unsupported": 25,
-    "integrity_failed": 26,
-    "edition_required": 27,
-    "driver_required": 28,
-    "mount_failed": 29,
-    "migration_incomplete": 30,
-    "plugin_refused": 31,
-}
+from av_core.errors import EXIT_CODES
 
 
 class SDKError(AetherVaultException):

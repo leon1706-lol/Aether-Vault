@@ -25,7 +25,7 @@ from ..rules.plugins import install_verdict, unmet
 from . import PluginRefused, store
 
 #: packages a plugin may never bring: AV's own
-RESERVED = frozenset({"aether_core", "aether_vault", "av_core", "av_cli", "av_driver", "av_integrations", "av_plugin_sdk",
+RESERVED = frozenset({"aether_core", "aether_vault", "av_areas", "av_core", "av_cli", "av_driver", "av_integrations", "av_plugin_sdk",
                       "av_plugins", "av_sdk", "av_server"})
 FRAMEWORK_KINDS = ("framework", "workflow")  # imported by training code, so installed into the user's environment
 

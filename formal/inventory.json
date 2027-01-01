@@ -1200,6 +1200,9 @@
    "stage_tracked": "excluded:io",
    "unstage": "excluded:io"
   },
+  "av_core.area": {
+   "problems": "excluded:tested"
+  },
   "av_core.audit_chain": {
    "compute_chain_hash": "excluded:third-party"
   },
@@ -1228,8 +1231,16 @@
    "ungroup": "excluded:tested",
    "wrap_stored": "excluded:tested"
   },
+  "av_core.errors": {
+   "exit_code": "spec:ExitCodes"
+  },
   "av_core.netaddress": {
    "is_public": "excluded:tested"
+  },
+  "av_core.operations": {
+   "check": "excluded:io",
+   "resolve": "excluded:io",
+   "run": "excluded:io"
   },
   "av_core.refnames": {
    "ref_name_problem": "spec:RefNames",

@@ -69,7 +69,7 @@ def compute() -> dict[str, str]:
         "tests.files": str(len(list((ROOT / "tests").glob("test_*.py")))),
         "cli.commands": str(_cli_leaf_count()),
         "editions.lite_commands": str(_lite_command_count()),
-        "exit_codes.count": str(len(set(_assigned_dict_keys(ROOT / "python" / "av_cli" / "core.py", "_EXIT_CODES")))),
+        "exit_codes.count": str(len(set(_assigned_dict_keys(ROOT / "python" / "av_core" / "errors.py", "EXIT_CODES")))),
         "formal.specs": str(len(_lean_specs())),
         "formal.theorems": str(sum(len(_THEOREM.findall(p.read_text(encoding="utf-8"))) for p in _lean_specs())),
         "fuzz.targets": str(len([d for d in (ROOT / "fuzz" / "corpus").iterdir() if d.is_dir()])),
