@@ -15,7 +15,7 @@ from test_server import client, db, tenancy_enforced  # noqa: F401
 from test_trash import P, av, commits, history, push, repo  # noqa: F401
 
 from python.av_cli.main import cli
-from python.av_server import accounts, holds, trash, trials
+from python.av_server import accounts, callers, trash, trials
 from python.av_server.database import system_session_factory
 from python.av_server.models import utcnow_naive
 
@@ -234,6 +234,6 @@ def test_retention_without_a_hold_prunes_and_a_scope_is_needed(db, monkeypatch):
     sql("UPDATE events SET ts = now() - interval '400 days'")
     assert db.post("/api/admin/gc").status_code == 200
     assert sql("SELECT count(*) FROM events WHERE kind = 'ref'")[0][0] == 0
-    monkeypatch.setattr(holds.authz, "has_scope", lambda *_: False)
+    monkeypatch.setattr(callers.authz, "has_scope", lambda *_: False)
     answer = db.post(f"/api/holds/{P}", json={"reason": "x"})
     assert answer.status_code == 403 and "hold:manage" in answer.text

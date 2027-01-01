@@ -44,7 +44,7 @@ def _scim_actor(request: Request) -> str:
 
 
 async def _require_scim_scope(request: Request) -> None:
-    """Mirrors `server.py::require_scope`'s exact posture: a token with no explicit
+    """Mirrors `services/auth.py::require_scope`'s exact posture: a token with no explicit
     `scopes` list resolves to `["*"]`, so this is additive -- nothing that could
     already reach a route loses access because SCIM routes now declare a required scope."""
     scopes = getattr(request.state, "scopes", None) or ["*"]

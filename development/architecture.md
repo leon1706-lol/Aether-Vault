@@ -294,7 +294,7 @@ Entries compare by FULL dict equality, so a layer re-split that leaves content i
 
 A conflict attributes both tips to their runs (when known) and always writes a structured report to `.av/last_conflict.json` (`--conflict-report PATH` for an additional copy) — same fields (`conflicts`, `ours`/`theirs`, `*_run_id`, `remediation`) in the file, the human-text output, and `error.data` under `--output json`, so no surface has to re-derive what another already computed.
 
-A successful non-fast-forward merge creates a real two-parent commit through the same `_finalize_commit()` path as ordinary commits; `--no-ff` forces that shape even when a fast-forward would do. The wire format is asymmetric by schema evolution, not by design taste: the server stores `parents[0]` in `parent_hash` and the remainder in `extra_parents` as JSON (`python/av_server/models.py::DBCommit.extra_parents`), and read endpoints reconstruct the full parents array via `python/av_server/server.py::_full_parents()` — so clients always see a complete `parents` list.
+A successful non-fast-forward merge creates a real two-parent commit through the same `_finalize_commit()` path as ordinary commits; `--no-ff` forces that shape even when a fast-forward would do. The wire format is asymmetric by schema evolution, not by design taste: the server stores `parents[0]` in `parent_hash` and the remainder in `extra_parents` as JSON (`python/av_server/models.py::DBCommit.extra_parents`), and read endpoints reconstruct the full parents array via `python/av_server/services/trees.py::_full_parents()` — so clients always see a complete `parents` list.
 
 **Resolved:** the webui commit graph used to render `parent_hash` only, making merge commits appear linear. It now draws one edge per parent from the reconstructed `parents` array (lane inheritance follows the first parent), so merges fork on screen; see `webui/src/components/CommitGraph.tsx::buildGraph`.
 
@@ -337,7 +337,7 @@ Objects of 1 MiB or more are stored compressed in the local `.av/objects/<hh>/<r
 
 ## Garbage Collection Contract
 
-Registry-side GC is mark-and-sweep over Merkle trees, triggered by `POST /api/admin/gc` — normally via `av gc` — and implemented in `python/av_server/server.py::run_garbage_collection()`.
+Registry-side GC is mark-and-sweep over Merkle trees, triggered by `POST /api/admin/gc` — normally via `av gc` — and implemented in `python/av_server/routes/repository.py::run_garbage_collection()`.
 
 | Phase | What happens |
 |---|---|
@@ -384,7 +384,7 @@ Client side: `python/av_engine/client.py::VaultClient` raises `AuthenticationErr
 An `AV_AUTH_USERS` entry may additionally carry `"scopes": [str, ...]` (`av auth add-user
 NAME TOKEN --scope <s>`, repeatable). Absence — every bare-string entry, and the owner's
 `AV_API_TOKEN` itself — resolves to the unrestricted wildcard `["*"]`
-(`server.py::_scopes_for_identity`), so a deployment with no scopes configured behaves
+(`services/auth.py::_scopes_for_identity`), so a deployment with no scopes configured behaves
 exactly as if every entry were unrestricted. `require_token` resolves
 `request.state.scopes` alongside `request.state.username` (unconditionally, in the same
 pass); a route opts into a scope check by adding `Depends(require_scope("<scope>"))`.
@@ -668,7 +668,7 @@ run-detail panel (client-side re-composition in `webui/src/lib/runDetail.ts`). T
 dict shape is additive-only by policy. Published schema:
 `av_cli/schemas/semdiff-1.0.schema.json` — see `docs/agents/contracts.md`.
 
-**Server-side parity:** `server.py::_summarize_tree_diff()` independently
+**Server-side parity:** `services/runs.py::_summarize_tree_diff()` independently
 re-implements the full schema above (models/chunks/datasets, not just files/totals) — it deliberately never imports `av_cli` (the server package ships and deploys
 standalone), so the two implementations are proven identical on identical input by a
 shared golden-fixture test
@@ -1108,7 +1108,7 @@ SDK and CLI carry identical shapes here, pinned by `tests/test_av_sdk.py`'s pari
 
 Four server-side detectors, each emitting a `kind="anomaly"` event (payload always
 carries a `"type"` discriminator) ALONGSIDE whatever event the mutation already emits —
-`server.py::_emit_event()`'s existing webhook fan-out is the ONLY delivery path; a
+`services/events.py::_emit_event()`'s existing webhook fan-out is the ONLY delivery path; a
 monitoring hook subscribes to `kinds=anomaly` to get a low-noise security/regression feed
 without filtering the full event stream itself. No new table, no new delivery mechanism.
 
@@ -1532,7 +1532,7 @@ though that branch should never actually fire for this module.
   foreign, versioned wire format an IdP parses by spec.
 - **Deprovisioning is a suspend, never a hard delete** — both `PATCH {"active": false}`
   (the shape Okta/Entra actually send) and a literal `DELETE` — matching
-  `server.py::suspend_user`'s own established convention: audit history and
+  `routes/users.py::suspend_user`'s own established convention: audit history and
   commit/run authorship attribution must survive a deprovisioned user. Sessions are
   revoked immediately either way, so a deprovision takes effect at once, not on next
   token expiry.

@@ -31,7 +31,6 @@
   "python/av_sdk/repo.py -> av_cli",
   "python/av_sdk/repro.py -> av_cli",
   "python/av_sdk/storage.py -> av_cli",
-  "python/av_server/fabric_routes.py -> av_sdk",
-  "python/av_server/server.py -> av_cli"
+  "python/av_server/fabric_routes.py -> av_sdk"
  ]
 }

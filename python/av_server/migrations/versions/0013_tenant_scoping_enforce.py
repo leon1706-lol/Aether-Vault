@@ -7,7 +7,7 @@ Create Date: 2026-09-04
 Completes what migration 0012 started: every tenant-scoped table's `tenant_id` becomes
 NOT NULL with a real FK to `tenants(id)`, gains a composite index, and gets a Postgres
 ROW LEVEL SECURITY policy — the database-level backstop behind the application-layer
-guard (`server.py::_enforce_project_tenant`).
+guard (`services/auth.py::_enforce_project_tenant`).
 
 **Fail-closed, not fail-open.** An earlier draft read `GUC IS NULL OR tenant_id = GUC`
 (permissive when unset — exactly backwards for a backstop); the policy below instead

@@ -6,7 +6,7 @@ Every published, versioned JSON Schema, from `python/av_cli/schemas/`.
 
 ## `action-log-1.0`
 
-python/av_server/server.py::_action_log_to_dict(). The registry-published INDEX ROW pointing at an append-only agent-decision log; the log itself ({"kind": "action_log", "actions": [{ts, actor, action, details, command}, ...]}, see python/av_engine/actionlog.py) is the referenced CAS object. `av replay-actions` fetches and optionally re-executes it. See docs/agents/contracts.md.
+python/av_server/routes/sandbox.py::_action_log_to_dict(). The registry-published INDEX ROW pointing at an append-only agent-decision log; the log itself ({"kind": "action_log", "actions": [{ts, actor, action, details, command}, ...]}, see python/av_engine/actionlog.py) is the referenced CAS object. `av replay-actions` fetches and optionally re-executes it. See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -14,7 +14,7 @@ python/av_server/server.py::_action_log_to_dict(). The registry-published INDEX 
     {
       "$id": "https://aether-vault.dev/schemas/action-log-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/server.py::_action_log_to_dict(). The registry-published INDEX ROW pointing at an append-only agent-decision log; the log itself ({\"kind\": \"action_log\", \"actions\": [{ts, actor, action, details, command}, ...]}, see python/av_engine/actionlog.py) is the referenced CAS object. `av replay-actions` fetches and optionally re-executes it. See docs/agents/contracts.md.",
+      "description": "python/av_server/routes/sandbox.py::_action_log_to_dict(). The registry-published INDEX ROW pointing at an append-only agent-decision log; the log itself ({\"kind\": \"action_log\", \"actions\": [{ts, actor, action, details, command}, ...]}, see python/av_engine/actionlog.py) is the referenced CAS object. `av replay-actions` fetches and optionally re-executes it. See docs/agents/contracts.md.",
       "properties": {
         "created_at": {
           "type": [
@@ -453,7 +453,7 @@ python/av_cli/cmd_admin.py::backup_create(). Written alongside db.dump and the o
 
 ## `change-set-1.0`
 
-python/av_server/server.py::_change_set_to_dict(). A structured self-edit proposal — diff + rationale + predicted risk, content-addressed (object_id). See docs/agents/contracts.md.
+python/av_server/routes/improvers.py::_change_set_to_dict(). A structured self-edit proposal — diff + rationale + predicted risk, content-addressed (object_id). See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -461,7 +461,7 @@ python/av_server/server.py::_change_set_to_dict(). A structured self-edit propos
     {
       "$id": "https://aether-vault.dev/schemas/change-set-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/server.py::_change_set_to_dict(). A structured self-edit proposal \u2014 diff + rationale + predicted risk, content-addressed (object_id). See docs/agents/contracts.md.",
+      "description": "python/av_server/routes/improvers.py::_change_set_to_dict(). A structured self-edit proposal \u2014 diff + rationale + predicted risk, content-addressed (object_id). See docs/agents/contracts.md.",
       "properties": {
         "created_at": {
           "type": [
@@ -1337,7 +1337,7 @@ The one response shape every `av --output json <command>` invocation returns, bu
 
 ## `eval-suite-1.0`
 
-python/av_server/server.py::_eval_suite_to_dict(). Frozen, content-addressed eval definition (the held-out vault mechanism) — a training agent's token is rejected server-side on any write once frozen or without the eval:write scope. See docs/agents/contracts.md.
+python/av_server/routes/evaluation.py::_eval_suite_to_dict(). Frozen, content-addressed eval definition (the held-out vault mechanism) — a training agent's token is rejected server-side on any write once frozen or without the eval:write scope. See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -1345,7 +1345,7 @@ python/av_server/server.py::_eval_suite_to_dict(). Frozen, content-addressed eva
     {
       "$id": "https://aether-vault.dev/schemas/eval-suite-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/server.py::_eval_suite_to_dict(). Frozen, content-addressed eval definition (the held-out vault mechanism) \u2014 a training agent's token is rejected server-side on any write once frozen or without the eval:write scope. See docs/agents/contracts.md.",
+      "description": "python/av_server/routes/evaluation.py::_eval_suite_to_dict(). Frozen, content-addressed eval definition (the held-out vault mechanism) \u2014 a training agent's token is rejected server-side on any write once frozen or without the eval:write scope. See docs/agents/contracts.md.",
       "properties": {
         "blind": {
           "description": "Scores against this suite are hidden from non-scorer readers until `av eval reveal`.",
@@ -1401,7 +1401,7 @@ python/av_server/server.py::_eval_suite_to_dict(). Frozen, content-addressed eva
 
 ## `event-1.0`
 
-One row of the resumable, ordered event feed. See python/av_server/server.py::list_events() and docs/agents/contracts.md.
+One row of the resumable, ordered event feed. See python/av_server/routes/events.py::list_events() and docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -1410,7 +1410,7 @@ One row of the resumable, ordered event feed. See python/av_server/server.py::li
       "$id": "https://aether-vault.dev/schemas/event-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
-      "description": "One row of the resumable, ordered event feed. See python/av_server/server.py::list_events() and docs/agents/contracts.md.",
+      "description": "One row of the resumable, ordered event feed. See python/av_server/routes/events.py::list_events() and docs/agents/contracts.md.",
       "properties": {
         "id": {
           "description": "Monotonic cursor; pass as ?since= to resume.",
@@ -1449,7 +1449,7 @@ One row of the resumable, ordered event feed. See python/av_server/server.py::li
 
 ## `improver-1.0`
 
-python/av_server/server.py::_improver_to_dict(). See docs/agents/contracts.md.
+python/av_server/routes/improvers.py::_improver_to_dict(). See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -1457,7 +1457,7 @@ python/av_server/server.py::_improver_to_dict(). See docs/agents/contracts.md.
     {
       "$id": "https://aether-vault.dev/schemas/improver-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/server.py::_improver_to_dict(). See docs/agents/contracts.md.",
+      "description": "python/av_server/routes/improvers.py::_improver_to_dict(). See docs/agents/contracts.md.",
       "properties": {
         "created_at": {
           "type": [
@@ -2661,7 +2661,7 @@ Every item in exactly one state, with moved, checked and converted counted apart
 
 ## `policy-pack-1.0`
 
-python/av_server/server.py::_policy_pack_to_dict(). One entry in the append-only, hash-chained policy publication log — chain_hash = sha256(f"{prev_id or ''}:{object_id}"). See docs/agents/contracts.md.
+python/av_server/routes/policies.py::_policy_pack_to_dict(). One entry in the append-only, hash-chained policy publication log — chain_hash = sha256(f"{prev_id or ''}:{object_id}"). See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -2669,7 +2669,7 @@ python/av_server/server.py::_policy_pack_to_dict(). One entry in the append-only
     {
       "$id": "https://aether-vault.dev/schemas/policy-pack-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/server.py::_policy_pack_to_dict(). One entry in the append-only, hash-chained policy publication log \u2014 chain_hash = sha256(f\"{prev_id or ''}:{object_id}\"). See docs/agents/contracts.md.",
+      "description": "python/av_server/routes/policies.py::_policy_pack_to_dict(). One entry in the append-only, hash-chained policy publication log \u2014 chain_hash = sha256(f\"{prev_id or ''}:{object_id}\"). See docs/agents/contracts.md.",
       "properties": {
         "chain_hash": {
           "pattern": "^[a-f0-9]{64}$",
@@ -2772,7 +2772,7 @@ python/av_server/server.py::_policy_pack_to_dict(). One entry in the append-only
 
 ## `run-1.0`
 
-python/av_server/server.py::_run_to_dict(). See docs/agents/contracts.md.
+python/av_server/services/runs.py::_run_to_dict(). See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -2780,7 +2780,7 @@ python/av_server/server.py::_run_to_dict(). See docs/agents/contracts.md.
     {
       "$id": "https://aether-vault.dev/schemas/run-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/server.py::_run_to_dict(). See docs/agents/contracts.md.",
+      "description": "python/av_server/services/runs.py::_run_to_dict(). See docs/agents/contracts.md.",
       "properties": {
         "avh_object_id": {
           "type": [
@@ -3501,7 +3501,7 @@ python/av_engine/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v
 
 ## `tool-manifest-1.0`
 
-python/av_server/server.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_cli/sandbox/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.
+python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_cli/sandbox/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -3509,7 +3509,7 @@ python/av_server/server.py::_tool_manifest_to_dict(). The registry-published IND
     {
       "$id": "https://aether-vault.dev/schemas/tool-manifest-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/server.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_cli/sandbox/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.",
+      "description": "python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_cli/sandbox/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.",
       "properties": {
         "created_at": {
           "type": [
@@ -3553,7 +3553,7 @@ python/av_server/server.py::_tool_manifest_to_dict(). The registry-published IND
 
 ## `webhook-payload-1.0`
 
-The exact bytes signed and POSTed to a webhook URL: json.dumps(..., sort_keys=True) of this shape. See python/av_server/server.py::_event_body() and docs/agents/contracts.md. Verify via the X-AV-Signature header: hex(hmac-sha256(secret, body)).
+The exact bytes signed and POSTed to a webhook URL: json.dumps(..., sort_keys=True) of this shape. See python/av_server/services/events.py::_event_body() and docs/agents/contracts.md. Verify via the X-AV-Signature header: hex(hmac-sha256(secret, body)).
 
 ??? note "Raw schema"
 
@@ -3562,7 +3562,7 @@ The exact bytes signed and POSTed to a webhook URL: json.dumps(..., sort_keys=Tr
       "$id": "https://aether-vault.dev/schemas/webhook-payload-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
-      "description": "The exact bytes signed and POSTed to a webhook URL: json.dumps(..., sort_keys=True) of this shape. See python/av_server/server.py::_event_body() and docs/agents/contracts.md. Verify via the X-AV-Signature header: hex(hmac-sha256(secret, body)).",
+      "description": "The exact bytes signed and POSTed to a webhook URL: json.dumps(..., sort_keys=True) of this shape. See python/av_server/services/events.py::_event_body() and docs/agents/contracts.md. Verify via the X-AV-Signature header: hex(hmac-sha256(secret, body)).",
       "properties": {
         "id": {
           "type": "integer"

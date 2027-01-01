@@ -462,7 +462,7 @@ async def progress(job_id: str, request: Request, body: dict = Body(...), db=Dep
 
 @router.post("/api/migration/jobs/{job_id}/report")
 async def report(job_id: str, request: Request, body: dict = Body(...), db=Depends(get_session)):
-    from .server import _emit_event
+    from .services.events import _emit_event
 
     job, worker = await _held(db, request, job_id, body)
     outcome = _need(body, "outcome")

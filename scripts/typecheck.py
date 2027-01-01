@@ -12,7 +12,7 @@ MODULES = [
     "python/av_integrations",
     "python/av_cli/policy_gate.py",
     "python/av_cli/freeze_gate.py",
-    "python/av_cli/review_gate.py",
+    "python/av_core/review_gate.py",
     "python/av_engine/revparse.py",
     "python/av_engine/merge.py",
     "python/av_engine/semdiff.py",

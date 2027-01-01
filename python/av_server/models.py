@@ -743,7 +743,7 @@ class DBTenant(Base):
 class DBProject(Base):
     """The tenant that owns a `project_id`. Was purely virtual before v1.3.2 — `av init`
     mints `project_id` client-side and no server-side row ever existed for it (`GET
-    /api/projects` was a `GROUP BY DBCommit.project_id`, see server.py::list_projects).
+    /api/projects` was a `GROUP BY DBCommit.project_id`, see routes/repository.py::list_projects).
     `id` reuses the existing free-text project_id string verbatim — no rename anywhere
     else in the schema. First writer for an unseen project_id claims it for their tenant
     (`_enforce_project_tenant()`, server.py) — this table is lazily populated, not

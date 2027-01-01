@@ -32,7 +32,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | plans | Plans | test_formal_differential_plans.py | python/av_server/plan_rules.py | property + boundary |
 | ref_names | RefNames | test_formal_differential_ref_names.py | python/av_core/refnames.py | boundary + mutation; fuzz: ref_name |
 | rev_parse | RevParse | test_formal_differential_rev_parse.py | python/av_engine/revparse.py | boundary + mutation; fuzz: rev_parse |
-| review_gate | ReviewGate | test_formal_differential_review_gate.py | python/av_cli/review_gate.py | mutation |
+| review_gate | ReviewGate | test_formal_differential_review_gate.py | python/av_core/review_gate.py | mutation |
 | semdiff | Semdiff | test_formal_differential_semdiff.py | python/av_engine/semdiff.py | |
 | signing_canonical | SigningCanonical | test_formal_differential_signing_canonical.py | python/av_core/signing.py | boundary + mutation |
 | stage_workers | StageWorkers | test_formal_differential_stage_workers.py | python/av_engine/stage_math.py | |

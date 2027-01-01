@@ -1,13 +1,6 @@
-"""The improver-promotion review rule (exit 19 when it denies)."""
-from __future__ import annotations
+"""Moved to `av_core.review_gate`. This name stays so that code written for 1.16 keeps working."""
+import sys
 
+from av_core import review_gate as _moved
 
-def review_decision(decisions: list[str], open_critiques: int) -> tuple[bool, str | None]:
-    """(allowed, reason): at least one `approve` is needed and no critique may stay open
-    (resolve or waive it first)."""
-    if not any(d == "approve" for d in decisions):
-        return False, "require_review: no approving review on file for this improver version"
-    if open_critiques:
-        return False, (f"require_review: {open_critiques} open critique(s) must be "
-                       "resolved or waived first")
-    return True, None
+sys.modules[__name__] = _moved

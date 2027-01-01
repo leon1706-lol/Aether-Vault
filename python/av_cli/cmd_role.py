@@ -2,7 +2,7 @@
 (v1.3.2), remote over HTTP like `av token`/`av user`.
 
 Roles are expressed in the SAME scope vocabulary `av auth add-user --scope` already
-uses (`server.py::require_scope`'s scope strings) — a role binding is just a different,
+uses (`services/auth.py::require_scope`'s scope strings) — a role binding is just a different,
 DB-backed way to arrive at the same scopes list, not a parallel permission system.
 """
 

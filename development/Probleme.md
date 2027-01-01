@@ -13,6 +13,19 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 434. Four route tests only saw part of the server
+
+**Severity:** 6 (guards that passed while checking nothing for many routes) · **Status:** 🟢 `fixed` (2027-01-01)
+
+**Problem:** Newer FastAPI keeps an included router as one wrapper in `app.routes`, so the tests for route
+classification, cross-tenant reads, bad input and bounded limits never saw the account, billing, platform, migration
+and other router routes.
+**Fix:** `tests/_routes.py::all_routes` walks into every router; the 171 routes that had no class are classified, and
+four platform limits that the handler clamps are named as such.
+**Verification:** The four tests pass over all routers; none of them found a route without a rights check.
+
+---
+
 ### 433. The C++ decompressor accepted compressed data that zlib refuses
 
 **Severity:** 3 (the output is still checked against its checksum and hash) · **Status:** fixed

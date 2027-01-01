@@ -4,7 +4,7 @@ import pytest
 
 from python.av_cli.freeze_gate import frozen_blocks
 from python.av_cli.policy_gate import evaluate
-from python.av_cli.review_gate import review_decision
+from python.av_core.review_gate import review_decision
 from python.av_server.budget_rules import exceeded_dims
 
 

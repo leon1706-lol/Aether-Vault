@@ -119,7 +119,7 @@ async def grant(request: Request, body: dict = Body(...), db=Depends(get_session
 @router.get("/api/fabric/commits/{commit}")
 async def commit_objects(commit: str, project_id: str, request: Request, db=Depends(get_session)):
     """The objects of a commit, so that a node can tell what a grant for it covers."""
-    from .server import resolve_tree
+    from .services.trees import resolve_tree
 
     _, tenant_id, _who = _caller(request)
     row = await _commit_of(db, tenant_id, project_id, commit)

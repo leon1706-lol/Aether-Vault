@@ -1,6 +1,8 @@
 """Stack-free server checks for the V1.6.3 footprint work: request validation maxima
 (422 before any DB is touched), the bounded in-process dicts, the RSS gauges, and the
 upload cap -- none of these need Postgres/Redis, so they run in the plain `test` job."""
+import sys
+from pathlib import Path
 import asyncio
 import os
 import tempfile
@@ -19,6 +21,9 @@ from fastapi.testclient import TestClient  # noqa: E402
 import python.av_server.server as server_module  # noqa: E402
 from python.av_server import identity, metrics  # noqa: E402
 from python.av_server.server import app  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _routes import all_routes  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -48,9 +53,12 @@ def test_every_list_route_declares_a_bounded_limit():
 
     # audit/verify: limit=0 means "walk the whole chain" (streamed, a cursor, not a
     # materialized list). run metrics: clamped in the handler to _RUN_METRICS_MAX_LIMIT.
-    exempt = {"/api/admin/audit/verify:limit", "/api/runs/{run_id}/metrics:limit"}
+    exempt = {"/api/admin/audit/verify:limit", "/api/runs/{run_id}/metrics:limit",
+              # clamped in the handler
+              "/api/platform/accounts:limit", "/api/platform/workspaces:limit", "/api/platform/audit:limit",
+              "/api/platform/prices/history:limit"}
     unbounded = []
-    for route in app.routes:
+    for route in all_routes(app.routes):
         if not isinstance(route, APIRoute) or "GET" not in route.methods:
             continue
         for param in route.dependant.query_params:

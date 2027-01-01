@@ -497,7 +497,7 @@ def _evaluate_improver_policy(repo_root, client, cfg, pol, candidate) -> tuple[b
         reviews = (online.look(client, "/api/reviews", params={"target_type": "improver", "target_id": candidate}) or {}).get("reviews", [])
         open_critiques = (online.look(client, "/api/critiques", params={"target_type": "improver", "target_id": candidate,
                                                "status": "open"}) or {}).get("critiques", [])
-        from .review_gate import review_decision
+        from av_core.review_gate import review_decision
 
         ok, why = review_decision([r["decision"] for r in reviews], len(open_critiques))
         if not ok:

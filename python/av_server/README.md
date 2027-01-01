@@ -6,17 +6,14 @@ dashboard APIs, admin GC + audit, and the delivery ledger with its retry worker.
 Deployed inside the engine container (see `docker/README.md`) or bare-metal with a
 writable `AV_DATA_DIR`.
 
-- `server.py` - all routes (`/api/objects`, `/api/commits` incl.
-  `/api/commits/{a}/diff/{b}` (the same schema `av diff` produces client-side),
-  `/api/refs`, `/api/projects`, `/api/runs*` incl. `/api/runs/{id}/metrics` and
-  `/api/runs/{id}/lineage` (cursor-paginated full history/chain — `/summary`
-  keeps its capped inline copy) and `/api/runs/{id}/policy-outcome`, `/api/events`
-  (`run_id` filter + gap detection), `/api/webhooks*`, `/api/sync/*`,
-  `/api/admin/gc`, `/api/admin/audit` + prune (with `dry_run`),
-  `/api/admin/webhook-deliveries`, `/api/health` + `/api/ready` (liveness vs.
-  readiness — see `development/infrastructure.md`)), Merkle-tree construction,
-  retention sweeps, webhook fan-out ledger, optional shared-secret token middleware
-  with per-user expiry, CORS + rate limiting pipeline.
+- `app.py` - the application: middleware (token, rate limit, CORS), the order of the routes, and the routes that write
+  no audit row. `server.py` is only the old name: `av_server.server:app` and every name it had still work.
+- `routes/` - one file per topic: `system`, `objects`, `commits`, `repository` (refs, stats, GC, sync, projects,
+  dashboard), `events`, `runs`, `improvers`, `policies`, `evaluation`, `planning`, `knowledge`, `sandbox`, `audit_log`,
+  `webhooks`, `tenants`, `users`, `sso_providers`.
+- `services/` - what several routes share: `auth`, `events` (events, webhook delivery and retry), `trees`, `store`,
+  `limits`, `quota`, `runs`, `cursors`, `background`, `settings`, `idle`.
+- `audit.py` - the one audit writer; `callers.py` - who is asking and what they may do.
 - `models.py` - SQLAlchemy schema: `DBObject`, `DBTree` (per-layer + per-chunk
   manifests), `DBCommit` (`extra_parents`, `signature`/`env_snapshot_id`),
   `DBRef`, and `DBRun` (incl. `policy_outcome`)/`DBRunCommit`/`DBEvent`/`DBWebhook`/

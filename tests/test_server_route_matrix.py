@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_server import client, db, scoped_users, server_module  # noqa: E402,F401
+from _routes import all_routes  # noqa: E402
 
 ADMIN = {"Authorization": "Bearer trainer-token-12345"}
 SKIP = re.compile(r"restore|/api/events|/ws|backup/create|/shutdown|stream|/docs|/redoc|openapi|/metrics")
@@ -20,7 +21,7 @@ BODIES = [None, {}, {"project_id": "p", "id": "x", "name": "n"}, [], "text"]
 
 def routes():
     out = []
-    for route in server_module.app.routes:
+    for route in all_routes(server_module.app.routes):
         methods = getattr(route, "methods", None)
         path = getattr(route, "path", None)
         if not methods or not path or SKIP.search(path):

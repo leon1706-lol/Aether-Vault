@@ -420,7 +420,7 @@ def _copy(sha256: str, source, target) -> int:
 async def migrate(request: Request, body: dict = Body(default={}), db=Depends(get_session)):
     """Moves one batch to the connected bucket (`to: bucket`) or back (`to: local`). Call until `remaining` is 0.
     An old copy is removed only after the new one was read back and matched."""
-    from .server import CAS_ISOLATION, storage
+    from .services.store import CAS_ISOLATION, storage
 
     tenant_id, who = await _admin(db, request)
     to, keep = body.get("to", "bucket"), bool(body.get("keep_old"))
