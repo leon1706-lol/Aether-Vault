@@ -58,7 +58,7 @@ def _to_libpq_url(url: str) -> str:
 
 
 def _av_version() -> str:
-    from . import _version
+    from av_core import _version
 
     try:
         return _version.__version__

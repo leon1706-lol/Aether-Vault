@@ -18,7 +18,7 @@ WORKSTATION_MIN_CPUS = 16
 def build_resources_report(repo_root: Path | None) -> dict:
     from av_engine import sysres
     from . import core
-    from ._version import __version__
+    from av_core._version import __version__
 
     snap = sysres.snapshot()
     daemon: dict = {"running": False, "rss_mb": None, "peak_rss_mb": None}

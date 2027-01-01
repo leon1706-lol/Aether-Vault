@@ -78,7 +78,7 @@ def test_is_secret(path, secret):
 
 @pytest.mark.parametrize("path,excluded", [
     ("venv/Lib/x.py", True), ("webui/node_modules/a/b.js", True), ("a/__pycache__/x.pyc", True),
-    ("build/lib/x", True), ("python/aether_core.cp314-win_amd64.pyd", True), ("python/av_cli/_version.py", True),
+    ("build/lib/x", True), ("python/aether_core.cp314-win_amd64.pyd", True), ("python/av_core/_version.py", True),
     ("python/aether_vault.egg-info/PKG-INFO", True), ("aether-vault-server.tar", True),
     ("webui/tsconfig.tsbuildinfo", True), (".av/HEAD", False), ("Aether-vault-Obsidian-Vault/a.md", False)])
 def test_is_excluded(path, excluded):

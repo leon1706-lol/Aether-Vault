@@ -424,11 +424,11 @@ class _AuthRetryGroup(click.Group):
         # without importing `.client` up front) also catches `click.exceptions.Exit` -- which
         # `--version`'s own handler raises on every single call -- so a plain
         # `from .client import AuthenticationError` + isinstance check right here would
-        # import `.client` (and its `requests` dependency) on literally every invocation,
+        # import it on literally every invocation,
         # reintroducing the exact cost this fix removes. Instead: peek at `sys.modules`
         # first. Whatever raised a real AuthenticationError must have already imported
-        # `.client` to construct one, so "not imported yet" cheaply proves "not this
-        # exception" without ever triggering the import ourselves.
+        # `av_engine.refusals` to construct one, so "not imported yet" cheaply proves "not
+        # this exception" without ever triggering the import ourselves.
         try:
             return super().invoke(ctx)
         except IntegrityFailedError as exc:
@@ -444,8 +444,8 @@ class _AuthRetryGroup(click.Group):
             refused = getattr(exc, "av_code", None)
             if refused:
                 fail(ctx, refused, str(exc))
-            client_mod = sys.modules.get(f"{__name__.rsplit('.', 1)[0]}.client")
-            auth_error_cls = getattr(client_mod, "AuthenticationError", None) if client_mod else None
+            refusals = sys.modules.get("av_engine.refusals")
+            auth_error_cls = getattr(refusals, "AuthenticationError", None)
             if auth_error_cls is None or not isinstance(exc, auth_error_cls):
                 raise
             from . import ui
@@ -520,7 +520,7 @@ def json_envelope(command: str, data=None, error_code: str | None = None,
     """Builds the one-and-only agent-facing response shape. `error_data` is an optional
     dict of machine-readable failure context (conflict file lists, racing run/commit ids,
     remediation lines), omitted entirely when empty so old clients see no shape change."""
-    from . import _version
+    from av_core import _version
 
     try:
         version = _version.__version__

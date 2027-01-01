@@ -17,7 +17,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, unquote, urljoin
 
-from av_integrations.core.endpoint import SourceError, check_endpoint
+from av_integrations.core.endpoint import SourceError as SourceError
+from av_integrations.core.endpoint import check_endpoint as check_endpoint
 
 PAGE = 1000
 MULTIPART = 64 * 1024 * 1024
@@ -414,7 +415,7 @@ class AzureSource(Source):
 
     def details(self, path: str, version: str = "") -> dict[str, Any]:
         blob = self.container.get_blob_client(self.prefix + path)
-        which = {"version_id": version} if version else {}
+        which: dict[str, Any] = {"version_id": version} if version else {}
         found = self._call("stat", lambda: blob.get_blob_properties(**which))
         try:
             tags = self._call("tags", lambda: blob.get_blob_tags(**which))
@@ -499,7 +500,7 @@ class GcsSource(Source):
             return None
         try:
             credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/devstorage.read_write"])
-            credentials.refresh(Request())
+            credentials.refresh(Request())  # type: ignore[no-untyped-call]
         except Exception:
             return None  # a public bucket needs none
         return str(credentials.token)

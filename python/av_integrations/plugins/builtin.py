@@ -47,7 +47,7 @@ def _summary(text: str) -> str:
 def automatic() -> list[dict[str, Any]]:
     """The plugins that commit by themselves (AV Main), described by their own docstrings; nothing is imported."""
     import av_plugins
-    from av_cli._version import version
+    from av_core._version import version
 
     folder = Path(av_plugins.__file__).parent
     return [{"id": name, "name": name, "kind": kind, "label": "admin", "included": True, "status": "active",
@@ -68,7 +68,7 @@ def _checked(cls: type) -> list[str]:
 
 
 def entries() -> list[dict[str, Any]]:
-    from av_cli._version import version
+    from av_core._version import version
 
     from ..adapters import SOURCES
 

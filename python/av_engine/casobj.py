@@ -12,7 +12,8 @@ import os
 from pathlib import Path
 
 from av_core.canonical import DEFAULT_EXCLUDE, canonical_bytes, object_id  # noqa: F401 - offered here since 1.3
-from av_core.signing import sign_object, verify_object  # noqa: F401 - offered here since 1.3
+from av_core.signing import sign_object as sign_object  # offered here since 1.3
+from av_core.signing import verify_object as verify_object
 
 def object_path(repo_root: Path, oid: str) -> Path:
     return repo_root / ".av" / "objects" / oid[:2] / oid[2:]

@@ -10,7 +10,15 @@ from av_engine import hints
 from av_engine.client_objects import ObjectCalls
 from av_engine.exceptions import InsecureTransportError
 from av_engine.refusals import (  # noqa: F401 -- callers catch them through this module
-    AuthenticationError, PlanRequiredError, InTrashError, PolicyDeniedError, AccountLockedError, RefRaceError, ObjectIntegrityError, _PLAN_REASONS)
+    AuthenticationError as AuthenticationError,
+    PlanRequiredError as PlanRequiredError,
+    InTrashError as InTrashError,
+    PolicyDeniedError as PolicyDeniedError,
+    AccountLockedError as AccountLockedError,
+    RefRaceError as RefRaceError,
+    ObjectIntegrityError as ObjectIntegrityError,
+    _PLAN_REASONS as _PLAN_REASONS,
+)
 
 
 def _default_timeout() -> tuple[float, float]:

@@ -49,7 +49,7 @@ def support_bundle(output_dir: str | None, migration_id: str | None) -> None:
     """Collect a redacted diagnostics bundle (versions, health/ready, repo config,
     migration state, container status) for a support engineer. Never includes a raw
     token/password/secret value — see this module's own docstring."""
-    from . import _version
+    from av_core import _version
     from av_engine.client import VaultClient
 
     repo_root = ensure_repo()

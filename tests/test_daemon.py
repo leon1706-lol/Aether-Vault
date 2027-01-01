@@ -192,7 +192,7 @@ def test_allowlisted_command_modules_never_prompt():
     assert set(command_modules) == daemon_common.ALLOWED_COMMANDS, (
         "this test's own module map is out of sync with ALLOWED_COMMANDS -- update both"
     )
-    src_dir = Path(daemon_common.__file__).resolve().parent
+    src_dir = Path(daemon_module.__file__).resolve().parent
     forbidden_imports = {"questionary", "prompt_toolkit"}
     forbidden_calls = {"input"}  # click.prompt/click.confirm are attribute calls, caught below
     for module_file in set(command_modules.values()):

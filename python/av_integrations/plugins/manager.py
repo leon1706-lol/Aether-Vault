@@ -33,7 +33,7 @@ FRAMEWORK_KINDS = ("framework", "workflow")  # imported by training code, so ins
 
 
 def versions_here() -> dict[str, str]:
-    from av_cli._version import version
+    from av_core._version import version
 
     return {"av": version, "sdk": av_plugin_sdk.__version__,
             "python": ".".join(str(part) for part in sys.version_info[:3])}
