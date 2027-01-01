@@ -258,8 +258,8 @@
    "wp": "WP2",
    "source": "plan",
    "text": "app.py (app, middleware, lifespan, loads the routes named in the generated registry), services/ for what belongs to no single feature (trees, limits, collection). The 149 routes move into server/route",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_server/app.py, routes/ (17 topics) and services/ (11), every file under 480 lines; tests/test_server_parts.py; events.emit() is services/events._emit_event. Difference: the routes move to their areas in WP4A. Four route tests saw only part of the server (Probleme #434)",
    "places": []
   },
   {
@@ -267,8 +267,8 @@
    "wp": "WP2",
    "source": "plan",
    "text": "server.py stays as a thin module, so av_server.server:app and existing imports and monkeypatches work. models.py becomes a package with the same names; the tables move to their areas in WP4A, one shar",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "server.py is a forwarding module (av_server.server:app, imports and monkeypatches work); models/ is a package with the same names; tests/golden/surface/schema.json unchanged",
    "places": []
   },
   {
