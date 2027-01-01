@@ -213,8 +213,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "One local JSON file helper for the four copies of _load_registry/load_policies; one _science helper for math, physics, quant.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_engine/fsutil.read_json for the four loaders, av_cli/science.py for aero, math, physics, quant; difference: av aero now reports an unreadable file as validation too; tests/test_science.py",
    "places": []
   },
   {
@@ -222,8 +222,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "av_integrations/core/service.py: one signed-in, paged, rate-limited base for the repeated _client, _call, _listing of the adapters. Http gets timeout, attempts, max_wait.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_integrations/core/service.py for eleven adapters, Http(timeout, attempts, max_wait), tests/integrations/test_core_service.py; difference: only the client and sign-in repeated. _call and _listing differ per service, paging and pace already live in Http. SageMaker (boto3) and ClearML (own login) keep theirs",
    "places": []
   },
   {
@@ -231,8 +231,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "One training callback base in av_plugins/_shared.py.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_plugins/_shared.TrainingPlugin in seven callbacks; LightGBM's is a function and stays",
    "places": []
   },
   {
@@ -240,8 +240,8 @@
    "wp": "WP2",
    "source": "plan",
    "text": "First extend tests/test_audit_coverage.py to all routers; a planted route without audit must fail.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/test_audit_coverage.py follows helpers in each route's module and fails for a planted route without audit",
    "places": []
   },
   {

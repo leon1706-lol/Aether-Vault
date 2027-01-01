@@ -13,6 +13,7 @@ One architecture for every feature, one client and output layer, and a garbage c
 - **One way to talk to the registry.** Commands build their client, check that the registry answers and turn a refusal
   into an exit code through `av_engine.remote`. Every request now has a time limit, and a listing with a rejected
   token says so instead of coming back empty.
+- **`av aero` reports an unreadable input file as `validation`**, like the other research heads.
 - **One way to answer.** Commands print their JSON envelope through `output.finish`, and sizes read the same everywhere
   (1 KB = 1024 bytes), also in `av stats` and `av migrate`.
 

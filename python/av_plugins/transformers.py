@@ -7,7 +7,7 @@ Usage:
 import json
 from pathlib import Path
 
-from ._shared import GpuSaver, commit_scoped, push_pending, require_main, resolve_repo_root
+from ._shared import TrainingPlugin, GpuSaver, commit_scoped, push_pending, resolve_repo_root
 
 try:
     from transformers import TrainerCallback
@@ -18,7 +18,7 @@ except ImportError as exc:
     ) from exc
 
 
-class AetherVaultTrainerCallback(TrainerCallback):
+class AetherVaultTrainerCallback(TrainerCallback, TrainingPlugin):
     """Stages and commits HF `Trainer` checkpoints as they're saved.
 
     Reads the most recent numeric metrics from `state.log_history` and
@@ -29,11 +29,7 @@ class AetherVaultTrainerCallback(TrainerCallback):
     """
 
     def __init__(self, dataset_paths: str | list[str] | None = None, tag: str | None = None):
-        require_main("AetherVaultTrainerCallback")
-        if isinstance(dataset_paths, str):
-            dataset_paths = [dataset_paths]
-        self.dataset_paths = dataset_paths
-        self.tag = tag
+        self._setup("AetherVaultTrainerCallback", tag, dataset_paths)
 
     @staticmethod
     def _checkpoint_dir(args, state) -> str:
@@ -48,12 +44,7 @@ class AetherVaultTrainerCallback(TrainerCallback):
         return {}
 
     def on_train_begin(self, args, state, control, **kwargs) -> None:
-        if not self.dataset_paths:
-            return
-        repo_root = resolve_repo_root(Path(self.dataset_paths[0]).parent)
-        # Scoped: a dataset commit must not sweep unrelated staged files into the tree.
-        commit_scoped(repo_root, list(self.dataset_paths),
-                      f"datasets for {self.tag or 'run'}", tags=("dataset",))
+        self._commit_datasets()
 
     def on_save(self, args, state, control, **kwargs) -> None:
         ckpt_dir = self._checkpoint_dir(args, state)
@@ -63,9 +54,7 @@ class AetherVaultTrainerCallback(TrainerCallback):
         repo_root = resolve_repo_root(Path(ckpt_dir))
 
         metrics = self._latest_numeric_metrics(state)
-        tags = (self.tag,) if self.tag else ()
-        commit_scoped(repo_root, [ckpt_dir], f"step={state.global_step}",
-                      tags=tags, metrics=metrics)
+        self._commit_checkpoint(repo_root, [ckpt_dir], f"step={state.global_step}", metrics)
 
     def on_train_end(self, args, state, control, **kwargs) -> None:
         repo_root = resolve_repo_root(Path(args.output_dir))

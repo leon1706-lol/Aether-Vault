@@ -6,7 +6,7 @@ Usage:
 """
 from pathlib import Path
 
-from ._shared import GpuSaver, commit_scoped, filter_existing_files, push_pending, require_main, resolve_repo_root
+from ._shared import TrainingPlugin, GpuSaver, commit_scoped, filter_existing_files, push_pending, resolve_repo_root
 
 try:
     from lightning.pytorch.callbacks import Callback
@@ -20,7 +20,7 @@ except ImportError:
         ) from exc
 
 
-class AetherVaultCallback(Callback):
+class AetherVaultCallback(Callback, TrainingPlugin):
     """Stages and commits Lightning checkpoints as they're saved.
 
     `checkpoint_paths`, if given, overrides which file(s) to stage instead of
@@ -37,14 +37,10 @@ class AetherVaultCallback(Callback):
         dataset_paths: str | list[str] | None = None,
         tag: str | None = None,
     ):
-        require_main("AetherVaultCallback")
+        self._setup("AetherVaultCallback", tag, dataset_paths)
         if isinstance(checkpoint_paths, str):
             checkpoint_paths = [checkpoint_paths]
-        if isinstance(dataset_paths, str):
-            dataset_paths = [dataset_paths]
         self.checkpoint_paths = checkpoint_paths
-        self.dataset_paths = dataset_paths
-        self.tag = tag
 
     def _resolve_checkpoint_paths(self, trainer) -> list[str]:
         if self.checkpoint_paths:
@@ -59,12 +55,7 @@ class AetherVaultCallback(Callback):
         return filter_existing_files(paths)
 
     def on_train_start(self, trainer, pl_module) -> None:
-        if not self.dataset_paths:
-            return
-        repo_root = resolve_repo_root(Path(self.dataset_paths[0]).parent)
-        # Scoped: a dataset commit must not sweep unrelated staged files into the tree.
-        commit_scoped(repo_root, list(self.dataset_paths),
-                      f"datasets for {self.tag or 'run'}", tags=("dataset",))
+        self._commit_datasets()
 
     def on_save_checkpoint(self, trainer, pl_module, checkpoint) -> None:
         paths = self._resolve_checkpoint_paths(trainer)
@@ -77,10 +68,7 @@ class AetherVaultCallback(Callback):
             k: v.item() if hasattr(v, "item") else v
             for k, v in trainer.callback_metrics.items()
         }
-        tags = (self.tag,) if self.tag else ()
-        commit_scoped(repo_root, paths,
-                      f"epoch={trainer.current_epoch} step={trainer.global_step}",
-                      tags=tags, metrics=metrics)
+        self._commit_checkpoint(repo_root, paths, f"epoch={trainer.current_epoch} step={trainer.global_step}", metrics)
 
     def on_train_end(self, trainer, pl_module) -> None:
         paths = self._resolve_checkpoint_paths(trainer)

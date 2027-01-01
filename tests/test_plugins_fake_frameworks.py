@@ -31,6 +31,9 @@ def load_plugin(monkeypatch, name, fake_modules, base_attr):
     monkeypatch.setattr(module, "commit_scoped", rec.commit)
     monkeypatch.setattr(module, "push_pending", rec.push)
     monkeypatch.setattr(module, "resolve_repo_root", lambda p: Path(p))
+    shared = importlib.import_module("av_plugins._shared")  # the training mixin commits from there
+    monkeypatch.setattr(shared, "commit_scoped", rec.commit)
+    monkeypatch.setattr(shared, "resolve_repo_root", lambda p: Path(p))
     return module, rec
 
 

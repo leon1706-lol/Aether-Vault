@@ -13,7 +13,7 @@ Usage:
 import itertools
 from pathlib import Path
 
-from ._shared import commit_scoped, push_pending, require_main, resolve_repo_root
+from ._shared import TrainingPlugin, commit_scoped, push_pending, resolve_repo_root
 
 try:
     import torch
@@ -35,7 +35,7 @@ def _numeric_metrics(metrics: dict | None) -> dict:
     return {k: v for k, v in unwrapped.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
 
 
-class AetherVaultCheckpointer:
+class AetherVaultCheckpointer(TrainingPlugin):
     """Saves a checkpoint to disk AND versions it in one call. Vanilla PyTorch has no
     callback system to hook, so unlike the Lightning/Transformers plugins this is an
     object the training loop calls explicitly rather than a framework-injected callback.
@@ -54,13 +54,9 @@ class AetherVaultCheckpointer:
         filename_template: str = "epoch{epoch}.pt",
         repo_root: Path | None = None,
     ):
-        require_main("AetherVaultCheckpointer")
-        if isinstance(dataset_paths, str):
-            dataset_paths = [dataset_paths]
+        self._setup("AetherVaultCheckpointer", tag, dataset_paths)
         self.checkpoint_dir = Path(checkpoint_dir)
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
-        self.tag = tag
-        self.dataset_paths = dataset_paths
         self.filename_template = filename_template
         self.repo_root = repo_root if repo_root is not None else resolve_repo_root(self.checkpoint_dir)
         self._started = False
@@ -73,11 +69,7 @@ class AetherVaultCheckpointer:
         if self._started:
             return
         self._started = True
-        if not self.dataset_paths:
-            return
-        # Scoped: a dataset commit must not sweep unrelated staged files into the tree.
-        commit_scoped(self.repo_root, list(self.dataset_paths),
-                      f"datasets for {self.tag or 'run'}", tags=("dataset",))
+        self._commit_datasets(self.repo_root)
 
     def save(
         self,
@@ -133,9 +125,7 @@ class AetherVaultCheckpointer:
         if step is not None:
             parts.append(f"step={step}")
         message = " ".join(parts) if parts else checkpoint_path.name
-        tags = (self.tag,) if self.tag else ()
-        return commit_scoped(self.repo_root, [str(checkpoint_path)], message,
-                              tags=tags, metrics=numeric_metrics)
+        return self._commit_checkpoint(self.repo_root, [checkpoint_path], message, numeric_metrics)
 
     def finish(self) -> dict:
         """Drains `.av/pending_push` — the training-end flush every plugin calls."""

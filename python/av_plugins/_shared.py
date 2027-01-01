@@ -72,6 +72,28 @@ def filter_existing_files(paths: list[str]) -> list[str]:
     return [p for p in paths if Path(p).is_file()]
 
 
+class TrainingPlugin:
+    """What the training callbacks share. `_setup` instead of `__init__`, which belongs to the framework."""
+
+    tag: str | None = None
+    dataset_paths: list[str] | None = None
+
+    def _setup(self, what: str, tag: str | None = None, dataset_paths: str | list[str] | None = None) -> None:
+        require_main(what)
+        self.tag = tag
+        self.dataset_paths = [dataset_paths] if isinstance(dataset_paths, str) else dataset_paths
+
+    def _commit_datasets(self, root: Path | None = None) -> None:
+        """Called once when training starts; scoped, so unrelated staged files stay out of the tree."""
+        if self.dataset_paths:
+            root = root or resolve_repo_root(Path(self.dataset_paths[0]).parent)
+            commit_scoped(root, list(self.dataset_paths), f"datasets for {self.tag or 'run'}", tags=("dataset",))
+
+    def _commit_checkpoint(self, root: Path, paths: list, message: str, metrics: dict | None = None) -> str | None:
+        return commit_scoped(root, [str(p) for p in paths], message, tags=(self.tag,) if self.tag else (),
+                             metrics=metrics)
+
+
 class GpuSaver:
     """Saves a model from the graphics card into `path` of its repository (needs AV Driver). Training waits only while the
     values are copied; the file is written and committed in the background through `commit_scoped()`."""

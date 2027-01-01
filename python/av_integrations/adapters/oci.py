@@ -18,6 +18,7 @@ from av_plugin_sdk.types import Detection, FileItem, Inspection, Revision, Scope
 
 from ..core.http import Http, stream_of
 from ..core.limits import load_json
+from ..core.service import Service
 
 CHECKED_AGAINST = ("https://github.com/opencontainers/distribution-spec/blob/main/spec.md", "2026-12-28")
 _ADDRESS = re.compile(r"oci://(?P<host>[A-Za-z0-9.-]+(?::\d+)?)/(?P<name>[a-z0-9]+(?:(?:[._]|__|-+|/)[a-z0-9]+)*)"
@@ -31,7 +32,7 @@ MAX_MANIFEST = 4 * 1024 * 1024
 MAX_MANIFESTS = 10_000
 
 
-class OciSource(Source):
+class OciSource(Service, Source):
     """OCI registries: images, ORAS and model artifacts."""
 
     VERSION = "1.0.0"
@@ -46,21 +47,15 @@ class OciSource(Source):
     )
 
     host = name = wanted = ""
-    _http: Any = None
     _found: dict[str, tuple[bytes, dict[str, Any], list[str]]] | None = None
 
     def _options(self) -> tuple[dict[str, str], str]:
         connection = self.context.connection
         return (dict(connection.options), connection.secret) if connection else ({}, "")
 
-    def _client(self) -> Any:
-        if self._http is None:
-            options, _ = self._options()
-            scheme = "http" if options.get("plain_http") == "true" else "https"
-            self._http = self.context.http or Http(f"{scheme}://{self.host}",
-                                                   allow_private=options.get("allow_private") == "true",
-                                                   challenge=self._token)
-        return self._http
+    def _new_client(self) -> Any:
+        scheme = "http" if self._option("plain_http") == "true" else "https"
+        return self._http_to(f"{scheme}://{self.host}", challenge=self._token)
 
     def _token(self, asked: str) -> str | None:
         """The registry's token sign-in: `Bearer realm=...,service=...,scope=...`, or plain Basic."""

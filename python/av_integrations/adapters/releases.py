@@ -14,7 +14,8 @@ from av_plugin_sdk.mapping import Field
 from av_plugin_sdk.testing import safe_path
 from av_plugin_sdk.types import Detection, FileItem, Identity, Inspection, Revision, Scope, Warn
 
-from ..core.http import Http, stream_of
+from ..core.http import stream_of
+from ..core.service import Service
 
 _MAX = 10_000
 
@@ -27,7 +28,7 @@ def _name(value: Any) -> str:
     return text
 
 
-class _Releases(Source):
+class _Releases(Service, Source):
     PLATFORM: ClassVar[str] = ""
     API: ClassVar[str] = ""
     ADDRESS: ClassVar[re.Pattern[str]]
@@ -36,21 +37,14 @@ class _Releases(Source):
     VERSION = "1.0.0"
 
     target = ""
-    _http: Any = None
     _found: list[tuple[Revision, list[FileItem]]] | None = None
     warnings: list[Warn]
 
     def _sign_in(self, secret: str) -> dict[str, str]:
         return {"Authorization": f"Bearer {secret}"} if secret else {}
 
-    def _client(self) -> Any:
-        if self._http is None:
-            connection = self.context.connection
-            options = connection.options if connection else {}
-            self._http = self.context.http or Http((connection.url if connection else "") or self.API,
-                                                   headers=self._sign_in(connection.secret if connection else ""),
-                                                   allow_private=options.get("allow_private") == "true")
-        return self._http
+    def _new_client(self) -> Any:
+        return self._http_to(self._server_url(self.API), self._sign_in(self._secret()))
 
     def _match(self, location: str) -> str | None:
         match = self.ADDRESS.fullmatch(location.rstrip("/"))

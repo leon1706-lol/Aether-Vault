@@ -16,9 +16,10 @@ from av_plugin_sdk.mapping import Field, timestamp
 from av_plugin_sdk.testing import safe_path
 from av_plugin_sdk.types import Detection, FileItem, RunRecord, Scope, Warn
 
-from ..core.http import Http, stream_of
+from ..core.http import stream_of
 from .runsource import RunSource, inside, local_item, series_of
 from .tfevents import fields
+from ..core.service import Service
 
 _ADDRESS = re.compile(r"wandb://([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)")
 _BLOCK, _HEADER, _MAX_RECORD = 32 * 1024, 7, 256 * 1024 * 1024
@@ -125,7 +126,7 @@ def _plain_config(config: dict[str, Any]) -> dict[str, Any]:
             for k, v in config.items() if not k.startswith("_")}
 
 
-class WandbSource(RunSource):
+class WandbSource(Service, RunSource):
     """Weights & Biases runs, metric history and artifacts."""
 
     PLATFORM = "wandb"
@@ -148,7 +149,6 @@ class WandbSource(RunSource):
 
     api: Any = None
     target = ""
-    _http: Any = None
 
     def _folders(self, root: Path) -> list[Path]:
         for base in (root, root / "wandb"):
@@ -288,17 +288,15 @@ class WandbSource(RunSource):
             reports = []  # the project's, so once
         self.warnings = [Warn("service", "report contents and dashboards stay in Weights & Biases", self.target)]
 
+    def _new_client(self) -> Any:
+        """Only for the files a run names by address; everything else goes through `self.api`."""
+        headers = {}
+        if self._secret():
+            headers["Authorization"] = "Basic " + base64.b64encode(f"api:{self._secret()}".encode()).decode()
+        return self._http_to(self._server_url("https://api.wandb.ai"), headers)
+
     def open(self, item: FileItem, offset: int = 0) -> BinaryIO:
         if not item.key.startswith("url:"):
             return super().open(item, offset)
-        if self._http is None:
-            connection = self.context.connection
-            headers = {}
-            if connection and connection.secret:
-                headers["Authorization"] = "Basic " + base64.b64encode(f"api:{connection.secret}".encode()).decode()
-            self._http = self.context.http or Http((connection.url if connection else "") or "https://api.wandb.ai",
-                                                   headers=headers,
-                                                   allow_private=bool(connection) and
-                                                   connection.options.get("allow_private") == "true")  # type: ignore[union-attr]
-        return stream_of(self._http, item.key[4:], offset)
+        return stream_of(self._client(), item.key[4:], offset)
 
