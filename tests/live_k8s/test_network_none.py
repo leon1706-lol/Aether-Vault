@@ -28,7 +28,9 @@ def cluster_config(monkeypatch):
 
 
 def kubectl(*args, input=None, check=True):
-    return subprocess.run(["kubectl", *args], input=input, capture_output=True, text=True, check=check)
+    done = subprocess.run(["kubectl", *args], input=input, capture_output=True, text=True)
+    assert not check or done.returncode == 0, f"kubectl {' '.join(args)}: {done.stderr}"
+    return done
 
 
 @pytest.fixture(scope="module")

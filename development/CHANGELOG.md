@@ -19,6 +19,7 @@ One architecture for every feature, one client and output layer, and a garbage c
 - **Large repositories are faster.** With 100,000 files, `av checkout` of another branch takes about 10 s instead of
   6 minutes because it writes only the files that differ, and `av status` takes 0.75 s instead of 1.1 s.
 - **Engine and Driver share one C++ header for Windows text** (`src/common/`); the Driver's source package carries it.
+- **AV Driver mounts start up to 0.1 s sooner:** a starting runtime is checked every 10 ms instead of every 100 ms.
 - **Features live in areas** (`python/av_areas/`), such as `runs`, `research` and `evaluation`: command, SDK and server routes
   run the same operations, and the command table comes from a generated registry.
 - **`Repo.run_start` and `run_finish` do what `av run` does:** a scoring run needs an environment and a code revision,

@@ -75,7 +75,7 @@ def test_a_missing_file_is_restored(two_branches):
     assert (two_branches / "same.txt").read_text() == "stays"
 
 
-def test_a_link_in_place_of_the_file_is_replaced(two_branches):
+def test_a_link_in_place_of_the_file_is_never_written_through(two_branches):
     target = two_branches / "elsewhere.bin"
     target.write_text("other")
     (two_branches / "same.txt").unlink()
@@ -83,9 +83,9 @@ def test_a_link_in_place_of_the_file_is_replaced(two_branches):
         os.symlink(target, two_branches / "same.txt")
     except (OSError, NotImplementedError):
         pytest.skip("this system does not let the test make a link")
-    av("checkout", "other", "--force")
-    assert not (two_branches / "same.txt").is_symlink() and (two_branches / "same.txt").read_text() == "stays"
-    assert target.read_text() == "other"
+    result = CliRunner().invoke(cli, ["checkout", "other", "--force"])
+    assert result.exit_code == 15 and "the target is a link" in result.output
+    assert (two_branches / "same.txt").is_symlink() and target.read_text() == "other"
 
 
 def test_an_unchanged_file_whose_stored_object_is_gone_still_stops_the_switch(two_branches):

@@ -509,7 +509,7 @@ def ensure_runtime(wait: float = 15.0) -> dict[str, Any]:
                     return dict(client.call("ping"))
             except DriverError:
                 pass
-        time.sleep(0.1)
+        time.sleep(0.01)  # a mount waits for this: a coarse step rounds its time up to the next step
     raise DriverError("driver_required", f"the AV Driver runtime did not start; see {log_path()}")
 
 
