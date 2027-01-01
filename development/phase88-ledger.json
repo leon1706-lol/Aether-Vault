@@ -321,8 +321,8 @@
    "wp": "WP4",
    "source": "plan",
    "text": "Profile status, log, diff, ignore matching, tree merge and tree storage at 100,000 files. Move to src/ only what makes the whole command at least 1.5 times faster; Python stays as fallback and checker",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "Profiled at 100,000 files (add 89 s, commit 1,000 changed 0.87 s, status 1.09 s, log 0.88 s, diff 5.1 s, checkout 377 s, merge 1,000 files 23 s). Nothing moved to src/: status 1.09 to 0.75 s in Python (test_ignore_rules, test_core_gap_paths), where C++ could not reach 1.5x again (free file reads give 1.33x, more means a second copy of the ignore rules); checkout 377 to 10 s by writing only differing files (test_checkout_unchanged); merge time is Python presence checks, not the merge algorithm, so not moved; first-commit diff 32 to 1.6 s (test_semdiff).",
    "places": []
   },
   {
@@ -330,8 +330,8 @@
    "wp": "WP4",
    "source": "plan",
    "text": "Driver and engine share C++ helpers for paths and errors (src/common/), if both packages still build alone.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "src/common/win_text.h used by net_http.cpp, the launcher and driver win_path.h; engine, launcher and driver build; the driver sdist carries a copy (tests/driver/core/test_sdist.py).",
    "places": []
   },
   {
