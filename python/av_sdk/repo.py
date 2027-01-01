@@ -563,18 +563,6 @@ def _recording(name: str, method):
     return _recorded(method, words) if is_mutating(words) else method
 
 
-def _record_agent_methods(cls) -> None:
-    for name, method in list(vars(cls).items()):
-        if name.startswith("_") or not callable(method):
-            continue
-        recorded = _recording(name, method)
-        if recorded is not method:
-            setattr(cls, name, recorded)
-
-
-_record_agent_methods(Repo)
-
-
 # Methods that need AV Main: in AV Lite they raise `edition_required` with the way to install it.
 MAIN_METHODS = (
     "run_start",

@@ -22,9 +22,12 @@ WANT = "av-echo-says-hi"
 KUBECONFIG = os.environ.get("KUBECONFIG") or os.path.join(os.environ["AV_TEST_REAL_HOME"], ".kube", "config")
 
 
-@pytest.fixture(autouse=True)
-def cluster_config(monkeypatch):
-    monkeypatch.setenv("KUBECONFIG", KUBECONFIG)
+@pytest.fixture(scope="module", autouse=True)
+def cluster_config():
+    """For the whole file: the echo pod is set up once, before any per-test environment."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("KUBECONFIG", KUBECONFIG)
+        yield
 
 
 def kubectl(*args, input=None, check=True):
@@ -34,7 +37,7 @@ def kubectl(*args, input=None, check=True):
 
 
 @pytest.fixture(scope="module")
-def echo():
+def echo(cluster_config):
     manifests = [
         {"apiVersion": "v1", "kind": "Pod", "metadata": {"name": SERVICE, "labels": {"app": SERVICE}},
          "spec": {"containers": [{"name": "echo", "image": IMAGE, "command": [

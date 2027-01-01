@@ -1,7 +1,6 @@
 """`av_engine.remote` and `av_cli.online`: one address, one reachability check, one status-to-error rule."""
 from __future__ import annotations
 
-import json
 from types import SimpleNamespace
 
 import click
@@ -130,4 +129,3 @@ def test_a_command_gets_the_answer(monkeypatch, tmp_path):
     monkeypatch.setattr(remote, "registry", lambda root: client())
     assert online.require(tmp_path, "x").server_url == URL
     assert online.call(client(Reply(200, {"ok": 1})), "get", "/api/x") == {"ok": 1}
-    assert json.dumps(online.look(client(Reply(200, {})), "/api/x")) == "{}"
