@@ -9,10 +9,11 @@ from av_core import operations
 from av_core.area import Operation
 from av_core.errors import AVError
 from av_engine import editions
+from av_engine.freeze import refuse_if_frozen
 
 from .core import fail
 
-__all__ = ["run"]
+__all__ = ["freeze_guard", "run"]
 
 
 def run(operation: Operation, request: object, root: Path | None = None, *,
@@ -26,3 +27,11 @@ def run(operation: Operation, request: object, root: Path | None = None, *,
         if before_refusal:
             before_refusal(refusal)
         fail(None, refusal.code, refusal.message, data=refusal.data or None)
+
+
+def freeze_guard(repo_root: Path) -> None:
+    """At the top of every promotion and self-edit command outside an operation: exit 18 while the project is frozen."""
+    try:
+        refuse_if_frozen(repo_root)
+    except AVError as refusal:
+        fail(None, refusal.code, refusal.message)

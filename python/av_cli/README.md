@@ -32,18 +32,13 @@ objects, so code written for 1.16 keeps working.
   `cmd_maintenance.py` (doctor/gc), `cmd_devtools.py` (test/benchmark/badge),
   `cmd_integrations.py` (graph/handoff/webui/plugin imports), `cmd_daemon.py`
   (V1.5.0, `av daemon` start/stop/status/restart).
-- agent-facing groups - `cmd_diff.py`, `cmd_context.py`, `cmd_run.py`, `cmd_env.py`
+- agent-facing groups - `cmd_diff.py`, `cmd_run.py`, `cmd_env.py`
   (snapshot/replay incl. the top-level `av replay` alias),
   `cmd_watch.py`, `cmd_registry.py` (export/restore/keygen/attest/verify),
   `cmd_webhooks.py`, `cmd_audit.py`, `cmd_support.py` (redacted diagnostics bundle).
-- RSI control plane groups - `cmd_improver.py` (versioned improver artifacts, self-edit
-  proposals, the improver promotion gate), `cmd_freeze.py` (global promote/self-edit kill-switch),
-  `cmd_sandbox.py` (sandboxed execution + tool manifests, `cmd_tools.py`),
-  `cmd_blackboard.py` (durable shared claims), `cmd_strategy.py`/`cmd_lessons.py` (what
-  worked/failed, distilled lessons), `cmd_plan.py` (experiment planner objects),
-  `cmd_critique.py` (structured objections, `av critique`),
-  `cmd_task.py` (curriculum task proposals), `cmd_scheduler.py` (external
-  scheduler hooks).
+- RSI control plane - the improver, task, plan, strategy, lessons, blackboard, critique, context, tools, freeze and
+  incident commands live in `av_areas/agents/`; `cmd_sandbox.py` (sandboxed execution) and `cmd_scheduler.py`
+  (external scheduler hooks) are still here.
 - Enterprise groups - `cmd_tenant.py`/`cmd_user.py`/`cmd_role.py`/`cmd_token.py`
   (DB-backed tenant/user/RBAC/token administration), `cmd_login.py` (SSO device-code
   login, `av login`/`logout`/`whoami`), `cmd_idp.py` (SSO identity provider admin),

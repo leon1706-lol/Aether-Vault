@@ -130,7 +130,7 @@ def promote(ctx, candidate: str | None, into_branch: str, force: bool, dry_run: 
         return
 
     # Freeze blocks the real landing (never a dry run), also with --force: it is the stronger gate.
-    from av_cli.cmd_freeze import freeze_guard
+    from av_cli.frame import freeze_guard
 
     freeze_guard(repo_root)
 
@@ -223,7 +223,7 @@ def policy_pack() -> None:
 def pack_publish(file: str, sign: bool) -> None:
     """Publish FILE (any JSON document — typically .av/policies.json and/or
     .av/improver_policy.json) as the next entry on this project's policy-pack chain."""
-    from av_cli.cmd_freeze import freeze_guard
+    from av_cli.frame import freeze_guard
 
     freeze_guard(ensure_repo())
     data = _run(area.PUBLISH_PACK, contracts.PublishPack(file, sign))

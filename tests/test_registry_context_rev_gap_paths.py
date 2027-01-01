@@ -137,9 +137,9 @@ def test_context_diff_export_markdown_and_errors(repo, monkeypatch):
     written = json.loads(av("--output", "json", "context", "export", "--out", str(repo / "d.json")).output)
     assert written["data"]["written"].endswith("d.json")
     assert "# Aether-Vault Context" in av("context", "export", "--format", "md").output
-    from python.av_engine import handoff
+    from av_areas.agents.service import context as context_service
 
-    monkeypatch.setattr(handoff, "validate_handoff", lambda doc: ["broken"])
+    monkeypatch.setattr(context_service, "validate_handoff", lambda doc: ["broken"])
     assert "failed validation" in av("context", "export").output
     monkeypatch.undo()
 

@@ -7,9 +7,9 @@ from pathlib import Path
 
 from av_core.errors import AVError
 from av_engine import casobj, remote
+from av_engine.callsite import online, repository
 
 from .. import contracts
-from .registry import online, repository
 
 _WHY = "policy packs are server-authoritative."
 
@@ -40,6 +40,10 @@ def publish(request: contracts.PublishPack, context) -> dict:
 
 
 def rollback(request: contracts.Nothing, context) -> dict:
+    return restore_previous(context)
+
+
+def restore_previous(context) -> dict:
     """Publish the previous pack's document again as the newest entry: the chain only grows, so a rollback is a new
     entry. No freeze check: `av incident rollback` calls this right after freezing."""
     _, cfg, client = online(context, _WHY)

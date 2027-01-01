@@ -47,7 +47,7 @@
       "tried": 24,
       "survivors": []
     },
-    "python/av_cli/freeze_gate.py": {
+    "python/av_core/freeze_gate.py": {
       "tried": 1,
       "survivors": []
     },

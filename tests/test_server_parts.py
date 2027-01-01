@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import importlib
 import sys
 from pathlib import Path
 
@@ -17,8 +18,8 @@ from av_server import tablebase as base  # noqa: E402
 from av_server.models import activity, identity, migration, research, workspace  # noqa: E402
 from av_server.models import repository as repository_tables  # noqa: E402
 from av_server.routes import (  # noqa: E402
-    audit_log, commits, events, improvers, knowledge, objects, planning, policies, repository,
-    sandbox, sso_providers, system, tenants, users, webhooks,
+    audit_log, commits, events, objects, planning, repository, sandbox, sso_providers, system, tenants, users,
+    webhooks,
 )
 from av_server.services import auth, background, cursors, idle, limits, quota, settings, store, trees  # noqa: E402
 from av_server.services import events as event_service  # noqa: E402
@@ -31,6 +32,8 @@ from av_areas.research.server import tables as research_tables  # noqa: E402
 from av_areas.evaluation.server import routes as evaluation_routes  # noqa: E402
 from av_areas.evaluation.server import service as evaluation_service  # noqa: E402
 from av_areas.evaluation.server import tables as evaluation_tables  # noqa: E402
+from av_areas.agents.server import tables as agents_tables  # noqa: E402
+from av_areas.agents.server.routes import control, improvers, knowledge  # noqa: E402
 
 
 def test_every_name_is_still_there_and_read_from_the_part_that_has_it(monkeypatch):
@@ -63,8 +66,8 @@ def test_a_name_of_its_own_behaves_as_in_any_module():
 
 ROUTE_FILES = {
     audit_log: "/api/admin/audit", commits: "/api/commits", evaluation_routes: "/api/eval/suites", events: "/api/events",
-    improvers: "/api/improvers", knowledge: "/api/strategy", research_routes: "/api/causal-links", objects: "/api/objects/{hash}", planning: "/api/tasks",
-    policies: "/api/freeze/{project_id}", repository: "/api/refs/{ref_name:path}", runs: "/api/runs", sandbox: "/api/sandbox/jobs",
+    improvers: "/api/improvers", knowledge: "/api/strategy", research_routes: "/api/causal-links", objects: "/api/objects/{hash}",
+    planning: "/api/scheduler/queue", control: "/api/freeze/{project_id}", repository: "/api/refs/{ref_name:path}", runs: "/api/runs", sandbox: "/api/sandbox/jobs",
     sso_providers: "/api/sso-providers", system: "/api/health", tenants: "/api/tokens", users: "/api/users",
     webhooks: "/api/webhooks",
 }
@@ -81,7 +84,11 @@ def test_every_route_file_serves_its_topic():
     assert not missing
     files = {f"av_server.routes.{p.stem}" for p in Path(app.__file__).parent.joinpath("routes").glob("[!_]*.py")
              if "sys.modules[__name__]" not in p.read_text(encoding="utf-8")}  # a moved file keeps its old name only
-    of_areas = {entry.partition(":")[0] for entry in AREA_ROUTES}
+    of_areas = set()
+    for entry in AREA_ROUTES:  # an area's routes are one module, or a folder of them
+        module = importlib.import_module(entry.partition(":")[0])
+        of_areas |= ({f"{module.__name__}.{p.stem}" for p in Path(module.__path__[0]).glob("[!_]*.py")}
+                     if hasattr(module, "__path__") else {module.__name__})
     assert files | of_areas == {module.__name__ for module in ROUTE_FILES}
 
 
@@ -106,7 +113,7 @@ def test_imports_only_go_down():
 
 
 def test_every_table_file_is_re_exported():
-    of_areas = (run_tables, research_tables, evaluation_tables)
+    of_areas = (run_tables, research_tables, evaluation_tables, agents_tables)
     files = (account_tables, activity, base, identity, migration, repository_tables, research, workspace, *of_areas)
     folder = Path(models.__file__).parent
     own = {p.stem for p in folder.glob("[!_]*.py") if "sys.modules[__name__]" not in p.read_text(encoding="utf-8")}

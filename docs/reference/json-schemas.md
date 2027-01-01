@@ -453,7 +453,7 @@ python/av_cli/cmd_admin.py::backup_create(). Written alongside db.dump and the o
 
 ## `change-set-1.0`
 
-python/av_server/routes/improvers.py::_change_set_to_dict(). A structured self-edit proposal — diff + rationale + predicted risk, content-addressed (object_id). See docs/agents/contracts.md.
+python/av_areas/agents/server/routes/improvers.py::_change_set_to_dict(). A structured self-edit proposal — diff + rationale + predicted risk, content-addressed (object_id). See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -461,7 +461,7 @@ python/av_server/routes/improvers.py::_change_set_to_dict(). A structured self-e
     {
       "$id": "https://aether-vault.dev/schemas/change-set-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/routes/improvers.py::_change_set_to_dict(). A structured self-edit proposal \u2014 diff + rationale + predicted risk, content-addressed (object_id). See docs/agents/contracts.md.",
+      "description": "python/av_areas/agents/server/routes/improvers.py::_change_set_to_dict(). A structured self-edit proposal \u2014 diff + rationale + predicted risk, content-addressed (object_id). See docs/agents/contracts.md.",
       "properties": {
         "created_at": {
           "type": [
@@ -1449,7 +1449,7 @@ One row of the resumable, ordered event feed. See python/av_server/routes/events
 
 ## `improver-1.0`
 
-python/av_server/routes/improvers.py::_improver_to_dict(). See docs/agents/contracts.md.
+python/av_areas/agents/server/routes/improvers.py::_improver_to_dict(). See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -1457,7 +1457,7 @@ python/av_server/routes/improvers.py::_improver_to_dict(). See docs/agents/contr
     {
       "$id": "https://aether-vault.dev/schemas/improver-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/routes/improvers.py::_improver_to_dict(). See docs/agents/contracts.md.",
+      "description": "python/av_areas/agents/server/routes/improvers.py::_improver_to_dict(). See docs/agents/contracts.md.",
       "properties": {
         "created_at": {
           "type": [
@@ -2661,7 +2661,7 @@ Every item in exactly one state, with moved, checked and converted counted apart
 
 ## `policy-pack-1.0`
 
-python/av_server/routes/policies.py::_policy_pack_to_dict(). One entry in the append-only, hash-chained policy publication log — chain_hash = sha256(f"{prev_id or ''}:{object_id}"). See docs/agents/contracts.md.
+python/av_areas/evaluation/server/routes.py::_policy_pack_to_dict(). One entry in the append-only, hash-chained policy publication log — chain_hash = sha256(f"{prev_id or ''}:{object_id}"). See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -2669,7 +2669,7 @@ python/av_server/routes/policies.py::_policy_pack_to_dict(). One entry in the ap
     {
       "$id": "https://aether-vault.dev/schemas/policy-pack-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/routes/policies.py::_policy_pack_to_dict(). One entry in the append-only, hash-chained policy publication log \u2014 chain_hash = sha256(f\"{prev_id or ''}:{object_id}\"). See docs/agents/contracts.md.",
+      "description": "python/av_areas/evaluation/server/routes.py::_policy_pack_to_dict(). One entry in the append-only, hash-chained policy publication log \u2014 chain_hash = sha256(f\"{prev_id or ''}:{object_id}\"). See docs/agents/contracts.md.",
       "properties": {
         "chain_hash": {
           "pattern": "^[a-f0-9]{64}$",
@@ -3501,7 +3501,7 @@ python/av_engine/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v
 
 ## `tool-manifest-1.0`
 
-python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_cli/sandbox/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.
+python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_areas/agents/service/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -3509,7 +3509,7 @@ python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-publi
     {
       "$id": "https://aether-vault.dev/schemas/tool-manifest-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_cli/sandbox/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.",
+      "description": "python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_areas/agents/service/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.",
       "properties": {
         "created_at": {
           "type": [
@@ -3531,7 +3531,7 @@ python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-publi
           "type": "string"
         },
         "object_id": {
-          "description": "CAS object id of {writable_paths, network, network_destinations, gpu} \u2014 python/av_cli/sandbox/manifest.py.",
+          "description": "CAS object id of {writable_paths, network, network_destinations, gpu} \u2014 python/av_areas/agents/service/manifest.py.",
           "type": "string"
         },
         "project_id": {

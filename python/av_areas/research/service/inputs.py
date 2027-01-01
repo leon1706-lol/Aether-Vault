@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from pathlib import Path
 
 from av_core.errors import AVError
+from av_engine.callsite import repository
 from av_engine.sci.formats import SciError
 
 from .recording import record_report
@@ -17,14 +17,6 @@ def reading():
         yield
     except (SciError, OSError) as error:
         raise AVError("validation", str(error)) from None
-
-
-def repository(context) -> Path:
-    """The repository of the call. A frame that looks for one only when it is needed gives `context.extra["repo"]`."""
-    root = context.root or context.extra.get("repo", lambda: None)()
-    if root is None:
-        raise AVError("not_a_repo", "Not an Aether-Vault repository. Run 'av init' first.")
-    return root
 
 
 def record(context, domain: str, kind: str, report: dict, metrics: dict, report_path: str) -> str | None:

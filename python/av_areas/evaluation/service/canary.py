@@ -7,12 +7,12 @@ from pathlib import Path
 
 from av_core.errors import AVError
 from av_engine import casobj, remote
+from av_engine.callsite import repository
 from av_engine.fsutil import atomic_write_json, read_json
 from av_engine.handoff import load_commit, resolve_head
 from av_engine.repo import current_improver_id, load_config
 
 from .. import contracts, rules
-from .registry import repository
 
 _WHY = "canary results are server-authoritative."
 

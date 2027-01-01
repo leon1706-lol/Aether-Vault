@@ -694,16 +694,16 @@ class Repository:
 
     def writable_paths(self, improver_id: str) -> list[str]:
         """The path patterns the improver's tool manifest lets its jobs write to; none when it has no manifest."""
-        from av_cli.sandbox.manifest import load_manifest
+        from av_areas.agents.service.manifest import load_manifest
 
         return [str(p) for p in load_manifest(self.root if isinstance(self.root, Path) else Path(self.root), improver_id)
                 .get("writable_paths") or []]
 
     def frozen(self) -> tuple[bool, str]:
         """(True, reason) while the project is frozen (`av freeze on`): nothing should be committed by itself then."""
-        from av_cli import cmd_freeze
+        from av_engine import freeze
 
-        frozen, reason = cmd_freeze.project_frozen(self.root)
+        frozen, reason = freeze.project_frozen(self.root)
         return bool(frozen), str(reason or "")
 
     # -- the registry's copy of a branch (write-back) ------------------------------------------------------

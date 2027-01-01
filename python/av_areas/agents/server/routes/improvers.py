@@ -1,18 +1,18 @@
-"""Part of the registry server: improvers."""
+"""Improver versions, their promotion decision and the change sets that lead to the next version."""
 
 
 import re
 from typing import Any, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Body, Depends, HTTPException, Query, Request
-from ..models import DBCanaryResult, DBChangeSet, DBCritique, DBEvent, DBImproverVersion, DBPolicyPack, DBProjectFreeze, DBReview, _new_uuid, utcnow_naive
-from ..audit import request_audit as _audit
-from ..services.store import _cas_tenant_id, _fetch_improver, _object_exists, _read_cas_json, _require_uploaded_object_id
-from ..services.events import _emit_event
-from ..services.auth import _identity, _principal, require_scope
-from .. import authz as authz_module, org_rules
+from av_server.models import DBCanaryResult, DBChangeSet, DBCritique, DBEvent, DBImproverVersion, DBPolicyPack, DBProjectFreeze, DBReview, _new_uuid, utcnow_naive
+from av_server.audit import request_audit as _audit
+from av_server.services.store import _cas_tenant_id, _fetch_improver, _object_exists, _read_cas_json, _require_uploaded_object_id
+from av_server.services.events import _emit_event
+from av_server.services.auth import _identity, _principal, require_scope
+from av_server import authz as authz_module, org_rules
 from sqlalchemy import func, select
-from ..database import get_session
+from av_server.database import get_session
 from fastapi import APIRouter
 
 

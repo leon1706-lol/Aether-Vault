@@ -5,6 +5,7 @@ import types
 import pytest
 from click.testing import CliRunner
 
+from av_areas.agents.rules import PLAN_KEYS
 from python.av_areas.runs.service import reports as report_service
 from python.av_areas.evaluation.command import canary as cmd_canary
 from python.av_cli import cmd_plan, cmd_sandbox
@@ -156,7 +157,7 @@ def test_plan_validation_text_and_registry_failures(repo, monkeypatch):
     assert "Issues:" in out and "'hypotheses' must be a list" in out and "'stop_rules' must be a list" in out
     doc.write_text("[1]")
     assert "plan document must be a JSON object" in av("plan", "validate", str(doc)).output
-    doc.write_text(json.dumps({k: [] for k in cmd_plan._EXPECTED_KEYS}))
+    doc.write_text(json.dumps({k: [] for k in PLAN_KEYS}))
     assert "looks complete" in av("plan", "validate", str(doc)).output
     doc.write_text("{broken")
     assert "not valid JSON" in av("plan", "validate", str(doc)).output

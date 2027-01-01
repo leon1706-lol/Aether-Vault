@@ -2,7 +2,7 @@
 import pytest
 
 from python.av_cli.sandbox.base import JobSpec, Mount, get_driver
-from python.av_cli.sandbox.manifest import (
+from python.av_areas.agents.service.manifest import (
     DEFAULT_MANIFEST,
     load_manifest,
     save_manifest,

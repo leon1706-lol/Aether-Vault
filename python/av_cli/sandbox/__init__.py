@@ -5,7 +5,7 @@ synchronous), `docker` (real `docker run` isolation, async), and `kubernetes`/`s
 driver must satisfy.
 """
 from .base import JobSpec, JobStatus, SandboxDriver, get_driver
-from .manifest import ToolManifest, load_manifest, save_manifest, verify_spec_against_manifest
+from av_areas.agents.service.manifest import ToolManifest, load_manifest, save_manifest, verify_spec_against_manifest
 
 __all__ = ["JobSpec", "JobStatus", "SandboxDriver", "get_driver",
           "ToolManifest", "load_manifest", "save_manifest", "verify_spec_against_manifest"]

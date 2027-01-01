@@ -1,5 +1,158 @@
 {
  "modules": {
+  "av_areas.agents.area": {
+   "_asks": "excluded:tested",
+   "_changes": "excluded:tested",
+   "_reads": "excluded:tested",
+   "_registry": "excluded:tested"
+  },
+  "av_areas.agents.rules": {
+   "plan_problems": "excluded:tested"
+  },
+  "av_areas.agents.server.routes.control": {
+   "_freeze_to_dict": "excluded:tested",
+   "_plan_to_dict": "excluded:tested",
+   "_task_to_dict": "excluded:tested",
+   "_tool_manifest_to_dict": "excluded:tested",
+   "create_plan": "excluded:io",
+   "create_task": "excluded:io",
+   "create_tool_manifest": "excluded:io",
+   "get_freeze_state": "excluded:io",
+   "get_latest_tool_manifest": "excluded:io",
+   "get_plan": "excluded:io",
+   "get_tool_manifest": "excluded:io",
+   "list_plans": "excluded:io",
+   "list_tasks": "excluded:io",
+   "set_freeze_state": "excluded:io",
+   "update_task_status": "excluded:io"
+  },
+  "av_areas.agents.server.routes.improvers": {
+   "_change_set_to_dict": "excluded:tested",
+   "_evaluate_improver_promotion": "excluded:io",
+   "_improver_to_dict": "excluded:tested",
+   "create_change_set": "excluded:io",
+   "create_improver_version": "excluded:io",
+   "get_change_set": "excluded:io",
+   "get_improver_lineage": "excluded:io",
+   "get_improver_version": "excluded:io",
+   "list_change_sets": "excluded:io",
+   "list_improver_promotions": "excluded:io",
+   "list_improver_versions": "excluded:io",
+   "promote_improver": "excluded:io",
+   "update_change_set_status": "excluded:io"
+  },
+  "av_areas.agents.server.routes.knowledge": {
+   "_blackboard_to_dict": "excluded:tested",
+   "_critique_to_dict": "excluded:tested",
+   "_lessons_to_dict": "excluded:tested",
+   "_like_escape": "excluded:tested",
+   "_set_critique_status": "excluded:io",
+   "_strategy_to_dict": "excluded:tested",
+   "create_critique": "excluded:io",
+   "create_lessons": "excluded:io",
+   "create_strategy_entry": "excluded:io",
+   "get_latest_lessons": "excluded:io",
+   "get_lessons": "excluded:io",
+   "list_blackboard": "excluded:io",
+   "list_critiques": "excluded:io",
+   "post_blackboard_entry": "excluded:io",
+   "resolve_blackboard_entry": "excluded:io",
+   "resolve_critique": "excluded:io",
+   "search_lessons": "excluded:io",
+   "search_strategy": "excluded:io",
+   "waive_critique": "excluded:io"
+  },
+  "av_areas.agents.service.change_sets": {
+   "_transition": "excluded:io",
+   "apply": "excluded:io",
+   "empty_manifest": "excluded:io",
+   "parent_manifest": "excluded:io",
+   "propose": "excluded:io",
+   "review": "excluded:io"
+  },
+  "av_areas.agents.service.context": {
+   "_markdown": "excluded:tested",
+   "_previous": "excluded:io",
+   "compare": "excluded:io",
+   "export": "excluded:io",
+   "note": "excluded:io",
+   "notes": "excluded:tested",
+   "search": "excluded:io",
+   "validate": "excluded:tested"
+  },
+  "av_areas.agents.service.freeze": {
+   "_refuse": "excluded:tested",
+   "set_state": "excluded:io",
+   "status": "excluded:tested"
+  },
+  "av_areas.agents.service.improver": {
+   "_row": "excluded:io",
+   "current": "excluded:tested",
+   "hash_paths": "excluded:io",
+   "improver_dir": "excluded:tested",
+   "is_within": "excluded:io",
+   "lineage": "excluded:io",
+   "listing": "excluded:io",
+   "now": "excluded:io",
+   "register": "excluded:io",
+   "set_current": "excluded:tested",
+   "show": "excluded:io",
+   "use": "excluded:io"
+  },
+  "av_areas.agents.service.incident": {
+   "rollback": "excluded:io"
+  },
+  "av_areas.agents.service.knowledge": {
+   "add_critique": "excluded:io",
+   "add_strategy": "excluded:io",
+   "claims": "excluded:io",
+   "critiques": "excluded:io",
+   "current_lessons": "excluded:io",
+   "finish_critique": "excluded:io",
+   "post_claim": "excluded:io",
+   "resolve_claim": "excluded:io",
+   "search_lessons": "excluded:io",
+   "search_strategy": "excluded:io",
+   "show_strategy": "excluded:io",
+   "update_lessons": "excluded:io"
+  },
+  "av_areas.agents.service.manifest": {
+   "_manifest_path": "excluded:io",
+   "load_manifest": "excluded:io",
+   "save_manifest": "excluded:io",
+   "verify_spec_against_manifest": "spec:SandboxNames"
+  },
+  "av_areas.agents.service.planning": {
+   "attach_plan": "excluded:io",
+   "check_plan": "excluded:io",
+   "create_plan": "excluded:io",
+   "propose_task": "excluded:io",
+   "read_plan": "excluded:io",
+   "set_task_status": "excluded:io",
+   "show_plan": "excluded:io",
+   "tasks": "excluded:io"
+  },
+  "av_areas.agents.service.promotion": {
+   "evaluate_gate": "excluded:io",
+   "gates": "excluded:tested",
+   "load_improver_policies": "excluded:tested",
+   "policy_path": "excluded:tested",
+   "promote": "excluded:io",
+   "remove_gate": "excluded:io",
+   "rollback": "excluded:io",
+   "save_improver_policies": "excluded:tested",
+   "server_decision": "excluded:io",
+   "set_gate": "excluded:io"
+  },
+  "av_areas.agents.service.shared": {
+   "fetch": "excluded:io",
+   "upload": "excluded:io"
+  },
+  "av_areas.agents.service.tools": {
+   "set_manifest": "excluded:io",
+   "show": "excluded:io",
+   "verify": "excluded:io"
+  },
   "av_areas.evaluation.area": {
    "_changes": "excluded:tested",
    "_reads": "excluded:tested",
@@ -65,6 +218,7 @@
    "_pack": "excluded:io",
    "log": "excluded:io",
    "publish": "excluded:io",
+   "restore_previous": "excluded:io",
    "rollback": "excluded:io",
    "show": "excluded:io",
    "verify": "excluded:io"
@@ -80,10 +234,6 @@
    "report_outcome": "excluded:tested",
    "resolve_ref_ancestor": "excluded:tested",
    "set_policy": "excluded:io"
-  },
-  "av_areas.evaluation.service.registry": {
-   "online": "excluded:tested",
-   "repository": "excluded:io"
   },
   "av_areas.evaluation.service.review": {
    "listing": "excluded:io",
@@ -133,8 +283,7 @@
   "av_areas.research.service.inputs": {
    "fields_of": "excluded:tested",
    "reading": "excluded:tested",
-   "record": "excluded:tested",
-   "repository": "excluded:io"
+   "record": "excluded:tested"
   },
   "av_areas.research.service.lineage": {
    "_registry": "excluded:tested",
@@ -542,10 +691,8 @@
    "to_float": "excluded:tested"
   },
   "av_cli.frame": {
+   "freeze_guard": "excluded:io",
    "run": "excluded:io"
-  },
-  "av_cli.freeze_gate": {
-   "frozen_blocks": "spec:FreezeGate"
   },
   "av_cli.graph": {
    "add_parents": "excluded:tested",
@@ -632,34 +779,27 @@
    "_load_audit": "excluded:io",
    "_load_auth": "excluded:io",
    "_load_backend": "excluded:io",
-   "_load_blackboard": "excluded:io",
    "_load_bridge": "excluded:io",
    "_load_capabilities": "excluded:io",
    "_load_collab": "excluded:tested",
    "_load_compliance": "excluded:tested",
    "_load_connection": "excluded:io",
-   "_load_context": "excluded:io",
-   "_load_critique": "excluded:io",
    "_load_daemon": "excluded:io",
    "_load_devtools": "excluded:io",
    "_load_diff": "excluded:io",
    "_load_docs": "excluded:io",
    "_load_driver": "excluded:io",
    "_load_edition": "excluded:io",
-   "_load_freeze": "excluded:io",
    "_load_fs": "excluded:io",
    "_load_fsck": "excluded:io",
    "_load_history": "excluded:io",
    "_load_hold": "excluded:io",
    "_load_idp": "excluded:io",
-   "_load_improver": "excluded:io",
    "_load_integrations": "excluded:io",
-   "_load_lessons": "excluded:io",
    "_load_licenses": "excluded:tested",
    "_load_login": "excluded:io",
    "_load_machine": "excluded:io",
    "_load_maintenance": "excluded:io",
-   "_load_plan": "excluded:io",
    "_load_plugin": "excluded:io",
    "_load_quiet": "excluded:io",
    "_load_registry": "excluded:io",
@@ -674,14 +814,11 @@
    "_load_shell": "excluded:io",
    "_load_staging": "excluded:io",
    "_load_storage": "excluded:tested",
-   "_load_strategy": "excluded:io",
    "_load_support": "excluded:io",
    "_load_sync": "excluded:io",
    "_load_tag": "excluded:io",
-   "_load_task": "excluded:io",
    "_load_tenant": "excluded:io",
    "_load_token": "excluded:io",
-   "_load_tools": "excluded:io",
    "_load_trash": "excluded:tested",
    "_load_upgrade": "excluded:io",
    "_load_user": "excluded:io",
@@ -750,12 +887,6 @@
   },
   "av_cli.sandbox.ids": {
    "validate_job_id": "excluded:tested"
-  },
-  "av_cli.sandbox.manifest": {
-   "_manifest_path": "excluded:io",
-   "load_manifest": "excluded:io",
-   "save_manifest": "excluded:io",
-   "verify_spec_against_manifest": "spec:SandboxNames"
   },
   "av_cli.sandbox.replay_policy": {
    "command_problem": "excluded:tested",
@@ -842,6 +973,9 @@
   },
   "av_core.errors": {
    "exit_code": "spec:ExitCodes"
+  },
+  "av_core.freeze_gate": {
+   "frozen_blocks": "spec:FreezeGate"
   },
   "av_core.hashing": {
    "sha256_file": "excluded:io",
@@ -2213,6 +2347,10 @@
    "parse": "excluded:tested",
    "wanted": "excluded:io"
   },
+  "av_engine.callsite": {
+   "online": "excluded:tested",
+   "repository": "excluded:io"
+  },
   "av_engine.casobj": {
    "object_path": "excluded:io",
    "read_object": "excluded:io",
@@ -2268,6 +2406,10 @@
    "env_snapshot_file": "excluded:io",
    "env_snapshot_id": "excluded:third-party",
    "load_env_snapshot": "excluded:io"
+  },
+  "av_engine.freeze": {
+   "project_frozen": "excluded:io",
+   "refuse_if_frozen": "excluded:io"
   },
   "av_engine.fsutil": {
    "_os_unlock": "excluded:io",
@@ -4227,42 +4369,6 @@
    "list_events": "excluded:io",
    "prune_events": "excluded:io"
   },
-  "av_server.routes.improvers": {
-   "_change_set_to_dict": "excluded:tested",
-   "_evaluate_improver_promotion": "excluded:io",
-   "_improver_to_dict": "excluded:tested",
-   "create_change_set": "excluded:io",
-   "create_improver_version": "excluded:io",
-   "get_change_set": "excluded:io",
-   "get_improver_lineage": "excluded:io",
-   "get_improver_version": "excluded:io",
-   "list_change_sets": "excluded:io",
-   "list_improver_promotions": "excluded:io",
-   "list_improver_versions": "excluded:io",
-   "promote_improver": "excluded:io",
-   "update_change_set_status": "excluded:io"
-  },
-  "av_server.routes.knowledge": {
-   "_blackboard_to_dict": "excluded:tested",
-   "_critique_to_dict": "excluded:tested",
-   "_lessons_to_dict": "excluded:tested",
-   "_like_escape": "excluded:tested",
-   "_set_critique_status": "excluded:io",
-   "_strategy_to_dict": "excluded:tested",
-   "create_critique": "excluded:io",
-   "create_lessons": "excluded:io",
-   "create_strategy_entry": "excluded:io",
-   "get_latest_lessons": "excluded:io",
-   "get_lessons": "excluded:io",
-   "list_blackboard": "excluded:io",
-   "list_critiques": "excluded:io",
-   "post_blackboard_entry": "excluded:io",
-   "resolve_blackboard_entry": "excluded:io",
-   "resolve_critique": "excluded:io",
-   "search_lessons": "excluded:io",
-   "search_strategy": "excluded:io",
-   "waive_critique": "excluded:io"
-  },
   "av_server.routes.objects": {
    "_decoded_stream": "excluded:io",
    "_drain": "excluded:tested",
@@ -4275,21 +4381,8 @@
    "upload_object": "excluded:io"
   },
   "av_server.routes.planning": {
-   "_plan_to_dict": "excluded:tested",
-   "_task_to_dict": "excluded:tested",
-   "create_plan": "excluded:io",
-   "create_task": "excluded:io",
-   "get_plan": "excluded:io",
-   "list_plans": "excluded:io",
-   "list_tasks": "excluded:io",
    "scheduler_queue": "excluded:io",
-   "stop_run": "excluded:io",
-   "update_task_status": "excluded:io"
-  },
-  "av_server.routes.policies": {
-   "_freeze_to_dict": "excluded:tested",
-   "get_freeze_state": "excluded:io",
-   "set_freeze_state": "excluded:io"
+   "stop_run": "excluded:io"
   },
   "av_server.routes.repository": {
    "check_objects_batch": "excluded:io",
@@ -4308,15 +4401,11 @@
   "av_server.routes.sandbox": {
    "_action_log_to_dict": "excluded:tested",
    "_sandbox_job_to_dict": "excluded:tested",
-   "_tool_manifest_to_dict": "excluded:tested",
    "cancel_sandbox_job_record": "excluded:io",
    "create_action_log": "excluded:io",
    "create_sandbox_job": "excluded:io",
-   "create_tool_manifest": "excluded:io",
    "get_action_log": "excluded:io",
-   "get_latest_tool_manifest": "excluded:io",
    "get_sandbox_job": "excluded:io",
-   "get_tool_manifest": "excluded:io",
    "list_action_logs": "excluded:io",
    "list_sandbox_jobs": "excluded:io",
    "update_sandbox_job_status": "excluded:io"

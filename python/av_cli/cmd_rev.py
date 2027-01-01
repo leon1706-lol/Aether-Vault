@@ -104,7 +104,7 @@ def show(rev: str, stat: bool, name_only: bool) -> None:
 
 
 def _refuse_frozen(repo_root) -> None:
-    from .cmd_freeze import freeze_guard
+    from .frame import freeze_guard
 
     freeze_guard(repo_root)
 

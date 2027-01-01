@@ -91,7 +91,7 @@ CI mirrors the runtime split as five jobs in `.github/workflows/tests.yml`: the 
   - `daemon_protocol.py`/`av_engine/daemon_common.py`/`daemon_client.py`/`daemon.py`/`cmd_daemon.py` (V1.5.0) — the background daemon (auto-spawned by default); see the Daemon Contract below.
   - command modules — `cmd_repo.py` (init/update), `cmd_staging.py` (config/add/file/unstage/status), `cmd_history.py` (commit/branch/checkout/log/stash/list-meta/push), `cmd_sync.py` (clone/pull/merge), `cmd_auth.py` (Protected-mode tokens + per-user add-user/list-users/remove-user), `cmd_maintenance.py` (doctor/gc), `cmd_devtools.py` (test/benchmark/badge), `cmd_integrations.py` (graph/handoff/webui/plugin imports).
   - feature modules — `repl.py`, `docker_runtime.py`, `update_check.py`, `speedcheck.py`, `graph.py`, `ui.py`.
-  - agent-facing command groups — `cmd_diff.py`, `cmd_context.py`, `cmd_run.py` (+ SDK), `cmd_env.py` (snapshot/replay incl. top-level `av replay` alias), the `evaluation` area, `cmd_watch.py`, `cmd_registry.py` (export/restore/keygen/attest/verify), `cmd_webhooks.py`, `cmd_audit.py` (audit-trail query).
+  - agent-facing command groups — `cmd_diff.py`, `cmd_run.py` (+ SDK), `cmd_env.py` (snapshot/replay incl. top-level `av replay` alias), the `evaluation` and `agents` areas, `cmd_watch.py`, `cmd_registry.py` (export/restore/keygen/attest/verify), `cmd_webhooks.py`, `cmd_audit.py` (audit-trail query).
 - `python/av_engine/`: the vault on this computer — `repo.py`, `ignore.py`, `threads.py`; `staging.py`, `objects.py`, `index.py`, `objstore.py`, `casobj.py`; `commitpath.py` (`commit_staged()` → `_finalize_commit()`, the one commit writer); `materialize.py` (`_materialize_tree()`, the one restore path), `worktree.py`, `mergeflow.py`, `merge.py`; `pending.py`, `sync.py`, `client.py`, `client_objects.py` (`VaultClient`); refs, history, handoff, sign-ins. Imports only `av_core`.
 - `python/av_core/`: the base every package shares — codec, canonical bytes, signing, path and ref rules, errors and exit codes, operations.
 - `python/av_server/`: the FastAPI CAS registry — `app.py` (middleware, CORS, rate limiting), `routes/` and `services/` (routes, GC, auth), `models/` (SQLAlchemy schema incl. `extra_parents`/`chunks`), `database.py` (Alembic runner), `migrations/` (versioned schema chain), `rate_limit.py` (fixed-window limiter), `redis_cache.py`, `storage.py` (`CASStorage`).
@@ -807,8 +807,8 @@ result shape.
 
 Global per-project kill-switch, scoped precisely to "no promotes, no
 self-edits, only read + rollback" — not a blanket gate over every CLI invocation.
-`freeze_guard()` (`cmd_freeze.py`) is called explicitly from exactly the promotion/self-
-edit gate commands: `av promote`, `av improver register/propose/apply`, `av policy pack
+The check (`av_engine/freeze.py::refuse_if_frozen`) is called explicitly from exactly the promotion/self-
+edit gates: `av promote`, `av improver register/propose/apply`, `av policy pack
 publish`. It is deliberately NOT wired into `_AuthRetryGroup.invoke()` as a hook over
 every command — those specific gate commands already talk to the registry (promotion and
 publishing are inherently online operations), so the freeze check adds no network round
@@ -1072,24 +1072,9 @@ matching typed `SDKError` subclass (`ScopeDeniedError`, `BudgetExhaustedError`,
 `ReviewRequiredError`, …) rather than a bare exit code, continuing the pattern
 `av_sdk/exceptions.py` already established for the substrate surfaces.
 
-**Single code path, with one necessary exception.** Every method reuses the SAME plain
-(non-click) data/decision functions the CLI commands themselves call, wherever a command
-module had already factored that logic out of its click function body independently of
-this work (`current_improver_id`, `_evaluate_improver_policy`, `project_frozen`,
-`latest_canary_passed`, `_hash_paths`, `_report_job`/`_report_status`, every `casobj.*`
-function) — this is `commit_staged()`'s single-code-path principle applied to the RSI
-surfaces. A handful of those "already-factored-out" helpers
-(`_transition`, `_set_freeze`, `freeze_guard`) still call the CLI's `fail()`, which raises
-a bare `SystemExit` — correct for a click command (the whole process is expected to exit
-with that code) but wrong for a library call, which must raise something the caller can
-catch. `improver_review()`/the internal transition inside `improver_apply()`/`freeze_set()`
-reimplement that one request-plus-typed-error step inline instead (a few lines each),
-while still sharing every actual DECISION function (`_evaluate_improver_policy`,
-`project_frozen`) with the CLI. `Repo._freeze_guard()`/`Repo._transition_change_set()` are
-the SDK-side, typed-error equivalents of `cmd_freeze.py::freeze_guard()`/
-`cmd_improver.py::_transition()` for exactly this reason — not a duplicate for its own
-sake, but the boundary where "raise for the caller to catch" and "exit the process" must
-diverge.
+**Single code path.** Every method runs the same operation as the command (`av_areas/<area>/service/`) through
+`operations.run`. A refusal is an `AVError` there; the command turns it into `fail` and an exit code, the SDK into a
+typed `SDKError` with the same code and message.
 
 **Scope decision, documented rather than silently cut:** pure list/search/show-many
 endpoints (`av improver list`, `av task list`, `av strategy search`, `av eval adapter
@@ -1101,8 +1086,7 @@ remove` (local-only config, never a network call) is CLI/SDK-`self._client()`-on
 same reason.
 
 `run_start()` captures `code_pointer` via `core.capture_code_pointer()`; `context_note()`
-stamps `run_id` via `resolve_run_id()`, matching `cmd_context.py::note()` exactly — the
-SDK and CLI carry identical shapes here, pinned by `tests/test_av_sdk.py`'s parity test.
+and `av context note` are one operation (`agents.context-note`), pinned by `tests/test_av_sdk.py`'s parity test.
 
 ## Anomaly Alerts Contract (RSI)
 

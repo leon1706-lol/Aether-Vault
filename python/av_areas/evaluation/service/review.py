@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from av_core.errors import AVError
 from av_engine import remote
+from av_engine.callsite import online
 
 from .. import contracts
-from .registry import online
 
 _WHY = "reviews are server-authoritative."
 

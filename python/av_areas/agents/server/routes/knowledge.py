@@ -1,16 +1,16 @@
-"""Part of the registry server: knowledge."""
+"""Strategy memory, lessons, critiques and the shared board."""
 
 
 from typing import Any, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Body, Depends, HTTPException, Query, Request
-from ..models import DBBlackboardEntry, DBCritique, DBLessons, DBStrategyEntry, _new_uuid, utcnow_naive
+from av_server.models import DBBlackboardEntry, DBCritique, DBLessons, DBStrategyEntry, _new_uuid, utcnow_naive
 from sqlalchemy import String, cast, or_, select
-from ..audit import request_audit as _audit
-from ..services.store import _cas_tenant_id, _object_exists, _read_cas_text, _require_uploaded_object_id
-from ..services.events import _emit_event
-from ..services.auth import _identity, require_scope
-from ..database import get_session
+from av_server.audit import request_audit as _audit
+from av_server.services.store import _cas_tenant_id, _object_exists, _read_cas_text, _require_uploaded_object_id
+from av_server.services.events import _emit_event
+from av_server.services.auth import _identity, require_scope
+from av_server.database import get_session
 from av_areas.evaluation.server.service import _reviewable_target
 from fastapi import APIRouter
 

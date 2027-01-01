@@ -1,10 +1,6 @@
-"""Which actions a project freeze blocks."""
-from __future__ import annotations
+"""Moved to `av_core.freeze_gate`. This name stays so that code written for 1.16 keeps working."""
+import sys
 
-BLOCKED_WHEN_FROZEN = frozenset({"promote", "self_edit"})
+from av_core import freeze_gate as _moved
 
-
-def frozen_blocks(frozen: bool, action: str) -> bool:
-    """True when `action` must be refused: only promotions and self-edits, and only while frozen.
-    Reads and rollbacks are never blocked."""
-    return frozen and action in BLOCKED_WHEN_FROZEN
+sys.modules[__name__] = _moved

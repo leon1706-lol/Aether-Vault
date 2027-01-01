@@ -18,7 +18,7 @@ from python.av_cli.sandbox.drivers.kubernetes import KubernetesDriver
 from python.av_cli.sandbox.drivers.local import LocalDriver
 from python.av_cli.sandbox.drivers.slurm import SlurmDriver
 from python.av_cli.sandbox.ids import validate_job_id
-from python.av_cli.sandbox.manifest import DEFAULT_MANIFEST, verify_spec_against_manifest
+from python.av_areas.agents.service.manifest import DEFAULT_MANIFEST, verify_spec_against_manifest
 
 
 def invoke_json(*args):

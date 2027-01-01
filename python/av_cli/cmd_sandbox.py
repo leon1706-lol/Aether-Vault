@@ -88,7 +88,7 @@ def sandbox_run(command: tuple, driver: str, job_id: str | None, improver_id: st
 
     from .sandbox.base import JobSpec, get_driver
     from .sandbox.ids import validate_job_id
-    from .sandbox.manifest import load_manifest, verify_spec_against_manifest
+    from av_areas.agents.service.manifest import load_manifest, verify_spec_against_manifest
 
     repo_root = ensure_repo()
     job_id = validate_job_id(job_id or str(_uuid.uuid4()))

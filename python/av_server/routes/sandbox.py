@@ -4,7 +4,7 @@
 from typing import Any, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Body, Depends, HTTPException, Query, Request
-from ..models import DBActionLog, DBSandboxJob, DBToolManifest, _new_uuid, utcnow_naive
+from ..models import DBActionLog, DBSandboxJob, _new_uuid, utcnow_naive
 from ..audit import request_audit as _audit
 from ..services.store import _cas_tenant_id, _object_exists, _require_uploaded_object_id
 from ..services.events import _emit_event
@@ -111,56 +111,6 @@ async def cancel_sandbox_job_record(job_id: str, request: Request,
     _audit(db, _identity(request), "sandbox.cancel", row.project_id, {"job_id": job_id}, status_code=200)
     await db.commit()
     return _sandbox_job_to_dict(row)
-
-
-# --- Tool permission manifests -------------------------------------------------
-
-@router.post("/api/tool-manifests", dependencies=[Depends(require_scope("improver:write"))])
-async def create_tool_manifest(request: Request, body: Dict[str, Any] = Body(...),
-                               db: AsyncSession = Depends(get_session)):
-    project_id = body.get("project_id")
-    improver_id = body.get("improver_id")
-    if not project_id or not improver_id:
-        raise HTTPException(status_code=422, detail="project_id and improver_id are required")
-    object_id = _require_uploaded_object_id("object_id", body.get("object_id"))
-    if not await _object_exists(db, object_id, _cas_tenant_id(request)):
-        raise HTTPException(status_code=422,
-                            detail="object_id must reference an already-uploaded object")
-    manifest_id = body.get("id") or _new_uuid()
-    row = DBToolManifest(id=manifest_id, project_id=project_id, improver_id=improver_id,
-                         object_id=object_id, created_by=_identity(request), created_at=utcnow_naive())
-    db.add(row)
-    _audit(db, _identity(request), "tools.manifest_set", project_id,
-          {"manifest_id": manifest_id, "improver_id": improver_id}, status_code=201)
-    await db.commit()
-    return {"status": "created", "id": manifest_id}
-
-
-def _tool_manifest_to_dict(r: DBToolManifest) -> dict:
-    return {"id": r.id, "project_id": r.project_id, "improver_id": r.improver_id,
-            "object_id": r.object_id, "created_by": r.created_by,
-            "created_at": r.created_at.isoformat() if r.created_at else None}
-
-
-@router.get("/api/tool-manifests/latest")
-async def get_latest_tool_manifest(project_id: str, improver_id: str,
-                                   db: AsyncSession = Depends(get_session)):
-    row = (await db.execute(
-        select(DBToolManifest)
-        .where(DBToolManifest.project_id == project_id, DBToolManifest.improver_id == improver_id)
-        .order_by(DBToolManifest.created_at.desc()).limit(1)
-    )).scalar_one_or_none()
-    if not row:
-        raise HTTPException(status_code=404, detail="No tool manifest published for this improver version")
-    return _tool_manifest_to_dict(row)
-
-
-@router.get("/api/tool-manifests/{manifest_id}")
-async def get_tool_manifest(manifest_id: str, db: AsyncSession = Depends(get_session)):
-    row = (await db.execute(select(DBToolManifest).where(DBToolManifest.id == manifest_id))).scalar_one_or_none()
-    if not row:
-        raise HTTPException(status_code=404, detail="Tool manifest not found")
-    return _tool_manifest_to_dict(row)
 
 
 # --- Action logs (deterministic replay, todo.md G.31) --------------------------

@@ -7,9 +7,9 @@ from pathlib import Path
 
 from av_core.errors import AVError
 from av_engine import casobj, remote
+from av_engine.callsite import online
 
 from .. import contracts
-from .registry import online
 
 _WHY = "the eval registry is server-authoritative."
 

@@ -39,6 +39,9 @@ class FakeClient:
         self.session = Session(status, body)
         self.uploaded = True
 
+    def server_available(self):
+        return True
+
     def upload_object(self, path, object_id):
         return self.uploaded
 
@@ -57,8 +60,8 @@ def repo(tmp_path, monkeypatch):
 
 def wire(monkeypatch, status, body=None):
     client = FakeClient(status, body if body is not None else {})
-    monkeypatch.setattr(Repo, "_online_client", lambda self: client)
     monkeypatch.setattr("av_engine.remote.require_online", lambda root, why: client)
+    monkeypatch.setattr("av_engine.remote.registry", lambda root: client)
     return client
 
 

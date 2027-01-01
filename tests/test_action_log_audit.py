@@ -108,7 +108,8 @@ def test_every_mutating_sdk_method_records_and_reads_do_not(repo, unreachable_cl
 
 def test_a_non_sdk_failure_is_recorded_as_exit_1(repo, monkeypatch):
     with Repo(repo) as r:
-        monkeypatch.setattr(r, "_online_client", lambda: (_ for _ in ()).throw(RuntimeError("boom")))
+        monkeypatch.setattr("av_engine.remote.registry",
+                            lambda root: (_ for _ in ()).throw(RuntimeError("boom")))
         with pytest.raises(RuntimeError):
             r.freeze_set(True)
     assert actions(repo)[-1]["details"]["exit_code"] == 1

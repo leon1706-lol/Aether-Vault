@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from av_core.errors import AVError
 from av_engine import remote
+from av_engine.callsite import repository
 from av_engine.commitpath import resolve_run_id
 from av_engine.policies import load_policies, save_policies
 
 from .. import contracts, rules
-from .registry import repository
 
 
 def resolve_ref_ancestor(repo_root, ref_name: str | None) -> str | None:

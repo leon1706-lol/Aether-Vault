@@ -366,8 +366,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area agents:  improver, task, plan, strategy, lessons, blackboard, critique, context, tools, freeze, incident",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_areas/agents (improver task plan strategy lessons blackboard critique context tools freeze incident): 44 operations, SDK, routes, 10 tables; freeze check in av_engine/freeze.py, gate in av_core, freeze_guard in av_cli/frame.py; callsite.py shared with evaluation; incident's branch move is a frame hook until 4A.10. SDK refusals carry the command's message; bad JSON in plan create / lessons update is validation. Noted, unchanged: 'av improver current' names the non-existent 'av improver init' in its empty answer. tests/areas/agents; full suite green; snapshot unchanged",
    "places": []
   },
   {

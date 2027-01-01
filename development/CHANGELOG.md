@@ -20,13 +20,14 @@ One architecture for every feature, one client and output layer, and a garbage c
   6 minutes because it writes only the files that differ, and `av status` takes 0.75 s instead of 1.1 s.
 - **Engine and Driver share one C++ header for Windows text** (`src/common/`); the Driver's source package carries it.
 - **AV Driver mounts start up to 0.1 s sooner:** a starting runtime is checked every 10 ms instead of every 100 ms.
-- **Features live in areas** (`python/av_areas/`), such as `runs`, `research` and `evaluation`: command, SDK and server routes
+- **Features live in areas** (`python/av_areas/`), such as `runs`, `research`, `evaluation` and `agents`: command, SDK and server routes
   run the same operations, and the command table comes from a generated registry.
 - **`Repo.run_start` and `run_finish` do what `av run` does:** a scoring run needs an environment and a code revision,
   the environment snapshot is linked, and finishing writes the handoff.
 - **`Repo.quant_metrics(record=True)` writes the same report file as `av quant metrics`.**
-- **The SDK's evaluation, budget and review refusals carry the command's message** (with the HTTP status), and an
-  exhausted budget names the stopped runs.
+- **The SDK's refusals carry the command's message** (with the HTTP status) in evaluation, budget, review and the
+  agent methods, and an exhausted budget names the stopped runs.
+- **A plan or lessons file that is not JSON is refused as `validation`** instead of ending in a traceback.
 
 ### Fixed
 - **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,

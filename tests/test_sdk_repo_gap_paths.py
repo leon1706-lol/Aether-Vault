@@ -83,10 +83,13 @@ class Client:
         self.posts = []
         self.session = types.SimpleNamespace(post=self.post)
 
+    def server_available(self):
+        return True
+
     def upload_object(self, path, object_id):
         return True
 
-    def post(self, url, json=None):
+    def post(self, url, json=None, **kwargs):
         self.posts.append(json)
         return types.SimpleNamespace(status_code=201, json=lambda: {}, text="")
 
@@ -95,8 +98,8 @@ def test_signed_improver_documents_carry_the_signature(repo, monkeypatch):
     from av_engine import casobj
 
     client = Client()
-    monkeypatch.setattr(Repo, "_online_client", lambda self: client)
-    monkeypatch.setattr(Repo, "_cfg", lambda self: {"project_id": "p"})
+    monkeypatch.setattr("av_engine.remote.require_online", lambda root, why: client)
+    monkeypatch.setattr("av_engine.remote.registry", lambda root: client)
     monkeypatch.setattr(casobj, "sign_object", lambda doc, root: {"algo": "ed25519", "sig": "s"})
     written = []
     real = casobj.write_object

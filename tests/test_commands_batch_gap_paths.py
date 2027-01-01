@@ -129,10 +129,11 @@ def test_lowmem_runner_chunking_and_filters(tmp_path, monkeypatch):
 
 
 def test_incident_rollback_in_text_mode(repo, monkeypatch):
-    from python.av_cli import cmd_freeze, cmd_improver
+    from av_areas.agents.service import freeze, promotion
 
-    monkeypatch.setattr(cmd_freeze, "_set_freeze", lambda root, frozen, reason: None)
+    monkeypatch.setattr(freeze, "set_state", lambda request, context: {})
     invoked = []
-    monkeypatch.setattr(cmd_improver, "improver_rollback", __import__("click").Command("rb", callback=lambda target_id: invoked.append(target_id), params=[__import__("click").Option(["--target-id"], default=None)]))
-    av("incident", "rollback")
+    monkeypatch.setattr(promotion, "rollback",
+                        lambda request, context: invoked.append(request.target_id) or {"active_improver_id": "v1"})
+    assert "active improver version is now v1" in av("incident", "rollback").output
     assert invoked == [None]

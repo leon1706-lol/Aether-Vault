@@ -12,6 +12,9 @@ from test_improver import _fake_client, _FakeRegistry, fake_reg  # noqa: E402,F4
 from python.av_cli import cmd_improver  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
 from av_engine import remote
+from av_core.errors import AVError
+from av_areas.agents.service import change_sets, promotion
+from av_areas.agents.service import improver as improver_service
 
 
 def invoke(*args):
@@ -23,14 +26,14 @@ def invoke_json(*args):
 
 
 def test_corrupt_policy_file_and_outside_paths(repo):
-    cmd_improver._improver_policy_path(repo).parent.mkdir(parents=True, exist_ok=True)
-    cmd_improver._improver_policy_path(repo).write_text("{broken")
+    promotion.policy_path(repo).parent.mkdir(parents=True, exist_ok=True)
+    promotion.policy_path(repo).write_text("{broken")
     assert cmd_improver.load_improver_policies(repo) == {}
     outside = repo.parent / "outside.py"
     outside.write_text("x")
-    hashed = cmd_improver._hash_paths(repo, (str(outside), str(repo / "missing.py")))
+    hashed = improver_service.hash_paths(repo, (str(outside), str(repo / "missing.py")))
     assert len(hashed) == 1 and hashed[0]["path"].endswith("outside.py")
-    assert cmd_improver._is_within(outside, repo) is False
+    assert improver_service.is_within(outside, repo) is False
 
 
 def test_show_prints_manifest_counts(repo, fake_reg):
@@ -90,7 +93,7 @@ def test_apply_reports_mint_failure_and_builds_empty_manifest(repo, fake_reg, mo
         def upload_object(self, *a, **k):
             return True
 
-    oid = cmd_improver._empty_manifest_object_id(repo, Down("http://x"))
+    oid = change_sets.empty_manifest(repo, Down("http://x"))
     assert len(oid) == 64
 
 
@@ -148,26 +151,26 @@ def test_server_promotion_returns_the_registry_decision_or_none(repo, monkeypatc
     body = {"allowed": True, "policy_pack_id": "p1", "rule": None, "reason": "ok"}
     session = _Session(body=body)
     _stub_client(monkeypatch, session)
-    assert cmd_improver._server_promotion(repo, "imp", "main", False, True) == body
+    assert promotion.server_decision(repo, "imp", "main", False, True) == body
     assert session.calls == [("http://registry/api/improvers/imp/promote",
                               {"into_branch": "main", "force": False, "dry_run": True})]
     _stub_client(monkeypatch, _Session(), available=False)
-    assert cmd_improver._server_promotion(repo, "imp", "main", False, False) is None
+    assert promotion.server_decision(repo, "imp", "main", False, False) is None
     _stub_client(monkeypatch, _Session(error=RuntimeError("boom")))
-    assert cmd_improver._server_promotion(repo, "imp", "main", False, False) is None
+    assert promotion.server_decision(repo, "imp", "main", False, False) is None
     _stub_client(monkeypatch, _Session(status=500))
-    assert cmd_improver._server_promotion(repo, "imp", "main", False, False) is None
+    assert promotion.server_decision(repo, "imp", "main", False, False) is None
     _stub_client(monkeypatch, _Session(status=403))
-    with __import__("pytest").raises(SystemExit) as exc:
-        cmd_improver._server_promotion(repo, "imp", "main", True, False)
-    assert exc.value.code == 20
+    with __import__("pytest").raises(AVError) as exc:
+        promotion.server_decision(repo, "imp", "main", True, False)
+    assert exc.value.code == "scope_denied"
 
 
 def _promote(repo, monkeypatch, server, *extra):
     calls = []
-    monkeypatch.setattr(cmd_improver, "_server_promotion", lambda *a: calls.append(a) or server)
+    monkeypatch.setattr(promotion, "server_decision", lambda *a: calls.append(a) or server)
     result = invoke_json("improver", "promote", "imp-1", *extra)
-    return result, calls, cmd_improver._promoted_path(repo, "main")
+    return result, calls, repo / ".av" / "improver" / "promoted" / "main"
 
 
 def test_a_registry_denial_outranks_a_locally_open_gate(repo, monkeypatch):
@@ -195,6 +198,6 @@ def test_a_locally_denied_promotion_is_never_shown_to_the_registry(repo, fake_re
     invoke("improver", "policy", "set", "main", "--require-signature")
     improver_id = json.loads(invoke_json("improver", "register", "--no-sign").output)["data"]["id"]
     calls = []
-    monkeypatch.setattr(cmd_improver, "_server_promotion", lambda *a: calls.append(a))
+    monkeypatch.setattr(promotion, "server_decision", lambda *a: calls.append(a))
     assert invoke_json("improver", "promote", improver_id).exit_code == 16
     assert calls == []

@@ -80,7 +80,7 @@ def test_sandbox_run_local_failure_exits_validation(repo):
 
 
 def test_sandbox_run_rejects_mount_outside_manifest(repo, tmp_path):
-    from python.av_cli.sandbox.manifest import save_manifest
+    from python.av_areas.agents.service.manifest import save_manifest
 
     save_manifest(repo, "imp-1", {"writable_paths": ["/allowed/*"]})
     result = invoke("sandbox", "run", "--driver", "local", "--improver", "imp-1",
@@ -90,7 +90,7 @@ def test_sandbox_run_rejects_mount_outside_manifest(repo, tmp_path):
 
 
 def test_sandbox_run_allows_mount_matching_manifest(repo):
-    from python.av_cli.sandbox.manifest import save_manifest
+    from python.av_areas.agents.service.manifest import save_manifest
 
     save_manifest(repo, "imp-2", {"writable_paths": ["/allowed/*"]})
     result = invoke_json("sandbox", "run", "--driver", "local", "--improver", "imp-2",

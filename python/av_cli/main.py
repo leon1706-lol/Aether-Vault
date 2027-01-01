@@ -358,14 +358,6 @@ def _load_diff(group: click.Group) -> None:
     group.add_command(diff)
 
 
-def _load_context(group: click.Group) -> None:
-    from .cmd_context import context
-
-    group.add_command(context)
-
-
-
-
 def _load_watch(group: click.Group) -> None:
     from .cmd_watch import watch
 
@@ -394,65 +386,16 @@ def _load_audit(group: click.Group) -> None:
     group.add_command(audit_group)
 
 
-def _load_improver(group: click.Group) -> None:
-    from .cmd_improver import improver
-
-    group.add_command(improver)
-
-
 def _load_backend(group: click.Group) -> None:
     from .cmd_backend import backend
 
     group.add_command(backend)
 
 
-def _load_freeze(group: click.Group) -> None:
-    from .cmd_freeze import freeze, incident
-
-    group.add_command(freeze)
-    group.add_command(incident)
-
-
-def _load_task(group: click.Group) -> None:
-    from .cmd_task import task
-
-    group.add_command(task)
-
-
-def _load_plan(group: click.Group) -> None:
-    from .cmd_plan import plan
-
-    group.add_command(plan)
-
-
 def _load_scheduler(group: click.Group) -> None:
     from .cmd_scheduler import scheduler
 
     group.add_command(scheduler)
-
-
-def _load_critique(group: click.Group) -> None:
-    from .cmd_critique import critique
-
-    group.add_command(critique)
-
-
-def _load_strategy(group: click.Group) -> None:
-    from .cmd_strategy import strategy
-
-    group.add_command(strategy)
-
-
-def _load_lessons(group: click.Group) -> None:
-    from .cmd_lessons import lessons
-
-    group.add_command(lessons)
-
-
-def _load_blackboard(group: click.Group) -> None:
-    from .cmd_blackboard import blackboard
-
-    group.add_command(blackboard)
 
 
 def _load_sandbox(group: click.Group) -> None:
@@ -462,18 +405,10 @@ def _load_sandbox(group: click.Group) -> None:
     group.add_command(replay_actions)
 
 
-def _load_tools(group: click.Group) -> None:
-    from .cmd_tools import tools
-
-    group.add_command(tools)
-
-
 def _load_daemon(group: click.Group) -> None:
     from .cmd_daemon import daemon
 
     group.add_command(daemon)
-
-
 
 
 def _load_docs(group: click.Group) -> None:
@@ -650,22 +585,12 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("graph", "handoff", "webui", "import-lightning", "import-transformers",
       "import-mlflow", "import-pytorch"), _load_integrations),
     (("diff",), _load_diff),
-    (("context",), _load_context),
     (("watch",), _load_watch),
     (("registry", "verify"), _load_registry),
     (("webhooks",), _load_webhooks),
     (("audit",), _load_audit),
-    (("improver",), _load_improver),
-    (("freeze", "incident"), _load_freeze),
-    (("task",), _load_task),
-    (("plan",), _load_plan),
     (("scheduler",), _load_scheduler),
-    (("critique",), _load_critique),
-    (("strategy",), _load_strategy),
-    (("lessons",), _load_lessons),
-    (("blackboard",), _load_blackboard),
     (("sandbox", "replay-actions"), _load_sandbox),
-    (("tools",), _load_tools),
     (("daemon",), _load_daemon),
     (("migrate", "hardware"), _load_machine),
     (("connection",), _load_connection),
