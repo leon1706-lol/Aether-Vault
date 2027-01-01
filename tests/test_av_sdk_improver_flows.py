@@ -82,6 +82,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(Repo, "_cfg", lambda self: {"project_id": "proj"})
     monkeypatch.setattr(Repo, "_online_client", lambda self: client)
     monkeypatch.setattr("av_engine.remote.require_online", lambda root, why: client)
+    monkeypatch.setattr("av_engine.remote.registry", lambda root: client)
     monkeypatch.setattr(Repo, "_client", lambda self: client)
     return r, client, tmp_path
 
@@ -281,11 +282,11 @@ def test_canary_run_reports_checks_against_head_metrics(env):
         {"metric": "missing", "threshold": 1},
     ]}
     object_id = casobj.write_object(root, suite)
-    import av_cli.cmd_canary as canary
+    import av_areas.evaluation.command.canary as canary
 
     registry = root / ".av" / "canaries.json"
     registry.write_text(json.dumps({"smoke": object_id}))
-    assert canary._load_registry(root).get("smoke") == object_id
+    assert canary.load_registry(root).get("smoke") == object_id
     with pytest.raises(SDKError) as exc:
         repo.canary_run("nope")
     assert "Unknown canary suite" in str(exc.value)

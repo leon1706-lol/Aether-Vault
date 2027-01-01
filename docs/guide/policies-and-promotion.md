@@ -14,7 +14,7 @@ av promote candidate --into main --dry-run   # evaluate without merging
 
 ## Decision rules
 
-The gate (`python/av_cli/policy_gate.py`) denies when the candidate's metric is missing or not a number, denies when the baseline has no
+The gate (`python/av_areas/evaluation/rules.py`) denies when the candidate's metric is missing or not a number, denies when the baseline has no
 such metric, and otherwise applies the operator (`<`, `<=`, `>`, `>=`, `==`) against the baseline or the fixed threshold. A policy with
 neither a baseline nor a threshold denies. These cases are specified in Lean and boundary-tested at the limit and one step either side.
 

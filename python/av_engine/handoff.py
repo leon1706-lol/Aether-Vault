@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 
 from av_engine.index import Index
+from av_engine.repo import current_improver_id
 
 DATASET_EXTS = {'.csv', '.parquet', '.h5', '.arrow', '.json', '.jsonl'}
 MODEL_EXTS = {'.pt', '.pth', '.safetensors', '.onnx', '.ckpt'}
@@ -35,17 +36,6 @@ def _code_pointer(repo_root: Path) -> dict | None:
     remote = _git("remote", "get-url", "origin")
     dirty = bool(_git("status", "--porcelain"))
     return {"git_remote": remote, "git_sha": sha, "dirty": dirty}
-
-
-def _current_improver_id(repo_root: Path) -> str | None:
-    """The locally active improver version pointer — deliberately re-read here rather
-    than importing `cmd_improver.current_improver_id` (same one-line file read; avoids a
-    handoff.py -> cmd_improver.py import for a single string)."""
-    path = repo_root / ".av" / "improver" / "current"
-    if not path.exists():
-        return None
-    val = path.read_text(encoding="utf-8").strip()
-    return val or None
 
 
 def _load_run_state(repo_root: Path) -> dict:
@@ -229,7 +219,7 @@ def build_handoff_dict(repo_root: Path, agent_instructions: str | None) -> dict:
             "code_pointer": _code_pointer(repo_root),
             # The locally active improver version pointer, null when none is set --
             # `.avh` generation is local-only/offline, so this is never a network fetch.
-            "improver_id": _current_improver_id(repo_root),
+            "improver_id": current_improver_id(repo_root),
         },
         "semantic_summary": build_semantic_summary(repo_root, commit_data),
         "replay": replay,

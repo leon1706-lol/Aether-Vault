@@ -366,16 +366,6 @@ def _load_context(group: click.Group) -> None:
 
 
 
-def _load_policy(group: click.Group) -> None:
-    from .cmd_collab import company
-    from .cmd_policy import policy as policy_group
-    from .cmd_policy import promote
-
-    policy_group.add_command(company)
-    group.add_command(policy_group)
-    group.add_command(promote)
-
-
 def _load_watch(group: click.Group) -> None:
     from .cmd_watch import watch
 
@@ -423,18 +413,6 @@ def _load_freeze(group: click.Group) -> None:
     group.add_command(incident)
 
 
-def _load_canary(group: click.Group) -> None:
-    from .cmd_canary import canary
-
-    group.add_command(canary)
-
-
-def _load_eval(group: click.Group) -> None:
-    from .cmd_eval import eval_group
-
-    group.add_command(eval_group)
-
-
 def _load_task(group: click.Group) -> None:
     from .cmd_task import task
 
@@ -447,22 +425,15 @@ def _load_plan(group: click.Group) -> None:
     group.add_command(plan)
 
 
-def _load_budget(group: click.Group) -> None:
-    from .cmd_budget import budget
-
-    group.add_command(budget)
-
-
 def _load_scheduler(group: click.Group) -> None:
     from .cmd_scheduler import scheduler
 
     group.add_command(scheduler)
 
 
-def _load_review(group: click.Group) -> None:
-    from .cmd_review import critique, review
+def _load_critique(group: click.Group) -> None:
+    from .cmd_critique import critique
 
-    group.add_command(review)
     group.add_command(critique)
 
 
@@ -680,20 +651,16 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
       "import-mlflow", "import-pytorch"), _load_integrations),
     (("diff",), _load_diff),
     (("context",), _load_context),
-    (("policy", "promote"), _load_policy),
     (("watch",), _load_watch),
     (("registry", "verify"), _load_registry),
     (("webhooks",), _load_webhooks),
     (("audit",), _load_audit),
     (("improver",), _load_improver),
     (("freeze", "incident"), _load_freeze),
-    (("canary",), _load_canary),
-    (("eval",), _load_eval),
     (("task",), _load_task),
     (("plan",), _load_plan),
-    (("budget",), _load_budget),
     (("scheduler",), _load_scheduler),
-    (("review", "critique"), _load_review),
+    (("critique",), _load_critique),
     (("strategy",), _load_strategy),
     (("lessons",), _load_lessons),
     (("blackboard",), _load_blackboard),

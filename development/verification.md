@@ -14,7 +14,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | attributes | Attributes | test_formal_differential_attributes.py | python/av_engine/attributes.py | fuzz: avattributes |
 | audit_chain | AuditChain | test_formal_differential_audit_chain.py | python/av_core/audit_chain.py | boundary + mutation; fuzz: audit_export_verify |
 | authorize | Authorize | test_formal_differential_authorize.py | python/av_server/authz.py | boundary + mutation |
-| budget | Budget | test_formal_differential_budget.py | python/av_server/budget_rules.py | mutation |
+| budget | Budget | test_formal_differential_budget.py | python/av_areas/evaluation/rules.py | mutation |
 | cas_object | CasObject | test_formal_differential_cas_object.py | python/av_core/canonical.py | fuzz: casobj_verify |
 | cdc | Cdc | test_formal_differential_cdc.py | src/core.cpp (CdcCutter) | property: test_properties_cdc.py |
 | daemon_protocol | DaemonProtocol | test_formal_differential_daemon_protocol.py | python/av_cli/daemon_protocol.py | fuzz: daemon_frame |
@@ -27,7 +27,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | merge_base | MergeBase | test_formal_differential_merge_base.py | python/av_engine/merge.py | mutation |
 | path_safe | PathSafe | test_formal_differential_path_safe.py | python/av_core/relpath.py | boundary + mutation; fuzz: rel_path, tree_validate |
 | pointer | Pointer | test_formal_differential_pointer.py | python/av_engine/pointer.py | fuzz: pointer |
-| policy_gate | PolicyGate | test_formal_differential_policy_gate.py | python/av_cli/policy_gate.py | boundary + mutation |
+| policy_gate | PolicyGate | test_formal_differential_policy_gate.py | python/av_areas/evaluation/rules.py | boundary + mutation |
 | rate_limit | RateLimit | test_formal_differential_rate_limit.py | python/av_server/rate_limit.py | boundary + mutation |
 | plans | Plans | test_formal_differential_plans.py | python/av_server/plan_rules.py | property + boundary |
 | ref_names | RefNames | test_formal_differential_ref_names.py | python/av_core/refnames.py | boundary + mutation; fuzz: ref_name |

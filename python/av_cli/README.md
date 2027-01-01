@@ -20,7 +20,8 @@ objects, so code written for 1.16 keeps working.
 - `machine.py`/`cmd_machine.py` (V1.8.0) - `av migrate` (git bundle + untracked files + user home + Claude
   memory, sha256 manifest, FAT32 guard) and `av hardware`.
 - Shared readers live in `av_engine/sci/`; the commands of experiment runs and of the research heads live in the
-  areas `av_areas/runs/` and `av_areas/research/` (each has a README).
+  areas `av_areas/runs/` and `av_areas/research/`; evaluation, canaries, policies, reviews and budgets in
+  `av_areas/evaluation/` (each area has a README).
 - `daemon_protocol.py`/`daemon_common.py`/`daemon_client.py`/`daemon.py`/`cmd_daemon.py`
   (V1.5.0) - the opt-in `av daemon` background command executor (`add`/`status`/`commit`
   only); see `development/architecture.md`'s Daemon Contract for the full design.
@@ -32,18 +33,15 @@ objects, so code written for 1.16 keeps working.
   `cmd_integrations.py` (graph/handoff/webui/plugin imports), `cmd_daemon.py`
   (V1.5.0, `av daemon` start/stop/status/restart).
 - agent-facing groups - `cmd_diff.py`, `cmd_context.py`, `cmd_run.py`, `cmd_env.py`
-  (snapshot/replay incl. the top-level `av replay` alias), `cmd_policy.py`,
+  (snapshot/replay incl. the top-level `av replay` alias),
   `cmd_watch.py`, `cmd_registry.py` (export/restore/keygen/attest/verify),
   `cmd_webhooks.py`, `cmd_audit.py`, `cmd_support.py` (redacted diagnostics bundle).
 - RSI control plane groups - `cmd_improver.py` (versioned improver artifacts, self-edit
-  proposals, the improver promotion gate), `cmd_canary.py` (capability canaries),
-  `cmd_eval.py` (task/eval registry, held-out vault, blind scoring), `cmd_budget.py`
-  (compute/storage/step quotas), `cmd_freeze.py` (global promote/self-edit kill-switch),
+  proposals, the improver promotion gate), `cmd_freeze.py` (global promote/self-edit kill-switch),
   `cmd_sandbox.py` (sandboxed execution + tool manifests, `cmd_tools.py`),
-  `cmd_blackboard.py` (durable shared claims), `cmd_lineage.py` (causal run graphs +
-  cross-run search, `av search`), `cmd_strategy.py`/`cmd_lessons.py` (what
+  `cmd_blackboard.py` (durable shared claims), `cmd_strategy.py`/`cmd_lessons.py` (what
   worked/failed, distilled lessons), `cmd_plan.py` (experiment planner objects),
-  `cmd_review.py` (reviewer gate + structured objections, `av critique`),
+  `cmd_critique.py` (structured objections, `av critique`),
   `cmd_task.py` (curriculum task proposals), `cmd_scheduler.py` (external
   scheduler hooks).
 - Enterprise groups - `cmd_tenant.py`/`cmd_user.py`/`cmd_role.py`/`cmd_token.py`

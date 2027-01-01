@@ -40,12 +40,12 @@ def test_code_pointer_variants(repo, monkeypatch):
 
 def test_small_readers(repo):
     av = repo / ".av"
-    assert handoff._current_improver_id(repo) is None
+    assert handoff.current_improver_id(repo) is None
     (av / "improver").mkdir()
     (av / "improver" / "current").write_text("imp-1\n")
-    assert handoff._current_improver_id(repo) == "imp-1"
+    assert handoff.current_improver_id(repo) == "imp-1"
     (av / "improver" / "current").write_text("  \n")
-    assert handoff._current_improver_id(repo) is None
+    assert handoff.current_improver_id(repo) is None
     assert handoff._load_run_state(repo) == {}
     (av / "run.json").write_text("{broken")
     assert handoff._load_run_state(repo) == {}

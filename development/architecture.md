@@ -91,7 +91,7 @@ CI mirrors the runtime split as five jobs in `.github/workflows/tests.yml`: the 
   - `daemon_protocol.py`/`av_engine/daemon_common.py`/`daemon_client.py`/`daemon.py`/`cmd_daemon.py` (V1.5.0) — the background daemon (auto-spawned by default); see the Daemon Contract below.
   - command modules — `cmd_repo.py` (init/update), `cmd_staging.py` (config/add/file/unstage/status), `cmd_history.py` (commit/branch/checkout/log/stash/list-meta/push), `cmd_sync.py` (clone/pull/merge), `cmd_auth.py` (Protected-mode tokens + per-user add-user/list-users/remove-user), `cmd_maintenance.py` (doctor/gc), `cmd_devtools.py` (test/benchmark/badge), `cmd_integrations.py` (graph/handoff/webui/plugin imports).
   - feature modules — `repl.py`, `docker_runtime.py`, `update_check.py`, `speedcheck.py`, `graph.py`, `ui.py`.
-  - agent-facing command groups — `cmd_diff.py`, `cmd_context.py`, `cmd_run.py` (+ SDK), `cmd_env.py` (snapshot/replay incl. top-level `av replay` alias), `cmd_policy.py`, `cmd_watch.py`, `cmd_registry.py` (export/restore/keygen/attest/verify), `cmd_webhooks.py`, `cmd_audit.py` (audit-trail query).
+  - agent-facing command groups — `cmd_diff.py`, `cmd_context.py`, `cmd_run.py` (+ SDK), `cmd_env.py` (snapshot/replay incl. top-level `av replay` alias), the `evaluation` area, `cmd_watch.py`, `cmd_registry.py` (export/restore/keygen/attest/verify), `cmd_webhooks.py`, `cmd_audit.py` (audit-trail query).
 - `python/av_engine/`: the vault on this computer — `repo.py`, `ignore.py`, `threads.py`; `staging.py`, `objects.py`, `index.py`, `objstore.py`, `casobj.py`; `commitpath.py` (`commit_staged()` → `_finalize_commit()`, the one commit writer); `materialize.py` (`_materialize_tree()`, the one restore path), `worktree.py`, `mergeflow.py`, `merge.py`; `pending.py`, `sync.py`, `client.py`, `client_objects.py` (`VaultClient`); refs, history, handoff, sign-ins. Imports only `av_core`.
 - `python/av_core/`: the base every package shares — codec, canonical bytes, signing, path and ref rules, errors and exit codes, operations.
 - `python/av_server/`: the FastAPI CAS registry — `app.py` (middleware, CORS, rate limiting), `routes/` and `services/` (routes, GC, auth), `models/` (SQLAlchemy schema incl. `extra_parents`/`chunks`), `database.py` (Alembic runner), `migrations/` (versioned schema chain), `rate_limit.py` (fixed-window limiter), `redis_cache.py`, `storage.py` (`CASStorage`).
@@ -530,7 +530,7 @@ bounded response size for the common case, never a silent drop (it reports
 the uncapped complements for a WebUI chart or an agent that wants everything.
 `runs.policy_outcome` (JSON: `{decision, rule, at}`) records the most recent
 `av promote`/merge policy decision for the run's active commit —
-`POST /api/runs/{id}/policy-outcome`, called by `cmd_policy.py::_report_policy_outcome()`
+`POST /api/runs/{id}/policy-outcome`, called by `av_areas/evaluation/service/policy.py::report_outcome()`
 as best-effort telemetry right after `enforce_policy()`/`promote()` decide (never a gate
 itself; a reporting failure never blocks the promotion). Surfaced on `_run_to_dict()`
 (so both `GET /api/runs/{id}` and `/summary`'s `run` field carry it) and as a badge in the
@@ -791,7 +791,7 @@ the routes the client-side/server-side authz split now genuinely differs on.
 
 A canary suite is a small, fixed set of metric-threshold checks that must not regress —
 `{"checks": [{"name", "metric", "op", "threshold"}, ...]}`, evaluated against the CURRENT
-HEAD commit's metrics using `cmd_policy.py`'s own `_OPS`/comparison primitives (reused,
+HEAD commit's metrics using `av_engine/policies.py`'s `OPERATORS` (reused,
 not reimplemented). `av canary register NAME FILE` content-addresses the suite and records
 `name -> object_id` in `.av/canaries.json`; `av canary run NAME [--improver ID]` evaluates
 it locally and, when an improver id is known and the registry is reachable, reports the
@@ -910,7 +910,7 @@ precedent this code follows.
 
 **Branch exploration policy:** `av run branch-policy set/show/check` is
 advisory-only by design — `.av/branch_policy.json` (`{branch_if, merge_if, abandon_if}`,
-each `{metric, op, threshold}`, reusing `cmd_policy.py`'s own `_OPS` comparison table) is
+each `{metric, op, threshold}`, reusing the policy gate's comparison table) is
 evaluated against a run's LIVE `metrics_summary` and returns a recommendation
 (`abandon` > `merge` > `branch` > `continue`, most consequential first), but never itself
 branches, merges, or stops anything — those remain separate, deliberate calls
@@ -1636,7 +1636,7 @@ its bound role's permissions to its members, end to end.
 | Agent surface | `tests/test_v120.py`, `tests/test_av_sdk.py`, `tests/test_semdiff.py`, `tests/test_webhooks_cli.py` | Envelope/exit codes, SDK seam, semdiff math, webhooks CLI |
 | RSI — CAS objects | `tests/test_casobj.py` | Canonicalization, id/round-trip, sign/verify, signing.py delegation guard |
 | RSI — improver lifecycle | `tests/test_improver.py` | register/list/show/lineage/current/use, propose→review→apply→rollback, dual-gate promote, in-memory fake registry |
-| RSI — canaries | `tests/test_canary.py` | Check evaluation against HEAD metrics (reuses `cmd_policy._OPS`), offline degrade-gracefully reporting |
+| RSI — canaries | `tests/test_canary.py` | Check evaluation against HEAD metrics (reuses the policy operators), offline degrade-gracefully reporting |
 | RSI — freeze | `tests/test_freeze.py` | fail-open when unreachable, gate commands blocked/exempt, `av incident rollback` |
 | RSI — policy packs | `tests/test_policy_pack.py` | Chain-hash computation, publish/show/log/verify, freeze gating |
 | RSI — server routes (live) | `tests/test_server.py::TestImproverVersions/TestChangeSets/TestPolicyPacks/TestCanaryResults/TestProjectFreeze` | Idempotent create, 422s on unresolved object ids, the change-set transition state machine, chain-hash formula, scope 403s (`policy:write`/`admin`) |
@@ -1682,8 +1682,8 @@ The pure decision logic is specified in Lean 4 under `formal/AetherVaultFormal/`
 writes `tests/formal_cases/<target>.json` (with the spec's SHA-256) and `tests/test_formal_differential_*.py` run the real Python, or the
 C++ `aether_core` for chunking, on those cases; (2) a drift test fails when a spec changes without regenerated cases; (3)
 `formal/inventory.json` classifies every top-level function outside `cmd_*.py` as `spec:<Target>` or `excluded:<reason>`, with no backlog
-bucket. Logic that was buried in commands or the server was extracted into importable modules first (`policy_gate`, `freeze_gate`,
-`review_gate`, `revparse`, `refnames`, `budget_rules`, `authz`, `gc_mark`, and `src/cdc.h` for the chunker). `scripts/check_axioms.py`
+bucket. Logic that was buried in commands or the server was extracted into importable modules first (the evaluation area's `rules`, `freeze_gate`,
+`review_gate`, `revparse`, `refnames`, `authz`, `gc_mark`, and `src/cdc.h` for the chunker). `scripts/check_axioms.py`
 allows only the standard Lean axioms and `av prove --check-sorry` forbids `sorry`. The map of what covers what is
 `development/verification.md`; the safety modules are additionally mutation-checked (`scripts/mutation_check.py`, baseline
 `development/mutation-baseline.json`) and fuzzed (`fuzz/`).

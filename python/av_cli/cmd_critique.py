@@ -1,0 +1,89 @@
+"""av critique — structured objections on a change set or an improver version (v1.3.1, RSI R4: todo.md H.35). The
+reviewer gate itself, `av review`, is part of the evaluation area."""
+import click
+
+from .core import ensure_repo
+from . import online
+from . import output
+
+_WHY = "reviews are server-authoritative."
+
+
+_TARGET_TYPES = ("change_set", "improver")
+
+
+# ---------------------------------------------------------------------------
+# Critiques (todo.md H.35) — structured objections on a change set; must be resolved
+# or explicitly waived before promotion clears.
+# ---------------------------------------------------------------------------
+
+@click.group()
+def critique() -> None:
+    """Structured objections attached to a change set or an improver version."""
+
+
+@critique.command("add")
+@click.argument("target_id")
+@click.argument("objection")
+@click.option("--target-type", type=click.Choice(_TARGET_TYPES), default="improver", show_default=True)
+def critique_add(target_id: str, objection: str, target_type: str) -> None:
+    repo_root = ensure_repo()
+    client = online.require(repo_root, _WHY)
+    body = online.call(client, "post", "/api/critiques", failed="Could not raise critique",
+        json={"target_type": target_type, "target_id": target_id,
+                                     "objection": objection})
+    if output.finish("critique add", body):
+        return
+    click.secho(f"Critique {body['id'][:8]} raised on {target_type}:{target_id}.", fg="yellow")
+
+
+@critique.command("list")
+@click.option("--target-type", type=click.Choice(_TARGET_TYPES), default=None)
+@click.option("--target", "target_id", default=None)
+@click.option("--status", type=click.Choice(["open", "resolved", "waived"]), default=None)
+def critique_list(target_type: str | None, target_id: str | None, status: str | None) -> None:
+    repo_root = ensure_repo()
+    client = online.require(repo_root, _WHY)
+    params = {}
+    if target_type:
+        params["target_type"] = target_type
+    if target_id:
+        params["target_id"] = target_id
+    if status:
+        params["status"] = status
+    rows = (online.look(client, "/api/critiques", params=params) or {}).get("critiques", [])
+    if output.finish("critique list", {"critiques": rows}):
+        return
+    for r in rows:
+        click.echo(f"  [{r['status']:>8}] {r['id'][:8]} ({r['target_type']}:{r['target_id'][:8]}): {r['objection']}")
+
+
+def _finalize_critique(critique_id: str, action: str, resolution: str | None) -> dict:
+    repo_root = ensure_repo()
+    client = online.require(repo_root, _WHY)
+    answer = online.call(client, "post", f"/api/critiques/{critique_id}/{action}", json={"resolution": resolution},
+        failed=f"Could not {action} critique",
+        errors={403: ("scope_denied", f"Token lacks the 'review' scope required to {action} a critique."), 409: ("validation", f"Critique {critique_id} is already finalized.")})
+    return answer
+
+
+@critique.command("resolve")
+@click.argument("critique_id")
+@click.option("--resolution", default=None, help="How the objection was addressed.")
+def critique_resolve(critique_id: str, resolution: str | None) -> None:
+    body = _finalize_critique(critique_id, "resolve", resolution)
+    if output.finish("critique resolve", body):
+        return
+    click.secho(f"Critique {critique_id} resolved.", fg="green")
+
+
+@critique.command("waive")
+@click.argument("critique_id")
+@click.option("--resolution", required=True, help="Why the objection is being overridden.")
+def critique_waive(critique_id: str, resolution: str) -> None:
+    """Waiving (unlike resolving) means the objection STANDS but is deliberately
+    overridden — requires the `review` scope, always audited."""
+    body = _finalize_critique(critique_id, "waive", resolution)
+    if output.finish("critique waive", body):
+        return
+    click.secho(f"Critique {critique_id} waived: {resolution}", fg="yellow")

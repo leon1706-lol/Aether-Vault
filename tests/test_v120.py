@@ -437,7 +437,7 @@ def test_promote_denies_worse_metric_exit_16(repo):
     _two_runs_with_metrics(repo, better_second=False)  # candidate is WORSE (0.6)
     jinv("--output", "json", "policy", "set", "main", "val_loss", "<", "--threshold", "0.45")
     # candidate = current tip; policy compares against absolute threshold:
-    from python.av_cli.cmd_policy import evaluate
+    from python.av_areas.evaluation.command.policy import evaluate
     ok, reason = evaluate({"metric": "val_loss", "op": "<", "threshold": 0.45},
                           {"val_loss": 0.6}, None)
     assert ok is False and "DENY" in reason
@@ -447,7 +447,7 @@ def test_promote_allows_better_metric_and_lands_merge(repo):
     tip = _two_runs_with_metrics(repo, better_second=True)
     jinv("--output", "json", "policy", "set", "main", "val_loss", "<", "--threshold", "0.45")
     # candidate commit exists on main already; promote re-lands it via merge path:
-    from python.av_cli.cmd_policy import evaluate
+    from python.av_areas.evaluation.command.policy import evaluate
     ok, reason = evaluate({"metric": "val_loss", "op": "<", "threshold": 0.45},
                           {"val_loss": 0.4}, None)
     assert ok is True and "PASS" in reason
@@ -455,7 +455,7 @@ def test_promote_allows_better_metric_and_lands_merge(repo):
 
 
 def test_evaluate_operator_matrix():
-    from python.av_cli.cmd_policy import evaluate
+    from python.av_areas.evaluation.command.policy import evaluate
     pol = {"metric": "m", "op": "<=", "threshold": 1}
     for value, expected in [(1.0, True), (0.5, True), (1.5, False)]:
         ok, _ = evaluate(pol, {"m": value}, None)
@@ -467,11 +467,11 @@ def test_evaluate_operator_matrix():
 def test_example_policies_load_and_evaluate():
     """v1.3.0 (todo.md item 12): examples/policies/*.json are real, loaded, exercised
     fixtures, not just illustrative prose — this fails the moment one of them stops
-    matching the shape av_cli.cmd_policy actually understands."""
+    matching the shape av_areas.evaluation.command.policy actually understands."""
     import json
     from pathlib import Path
 
-    from python.av_cli.cmd_policy import evaluate
+    from python.av_areas.evaluation.command.policy import evaluate
 
     examples_dir = Path(__file__).resolve().parents[1] / "examples" / "policies"
     assert examples_dir.is_dir(), "examples/policies/ is missing"
@@ -580,7 +580,7 @@ def test_enforce_policy_reports_outcome_directly(repo, monkeypatch):
     (enforce_policy) call — covers the require_signature-denial reporting path, which
     promote() takes a different code branch to reach than the metric path above does."""
     from python.av_engine import client as client_module
-    from python.av_cli.cmd_policy import enforce_policy, save_policies
+    from python.av_areas.evaluation.command.policy import enforce_policy, save_policies
 
     calls = []
     monkeypatch.setattr(

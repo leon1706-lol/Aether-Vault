@@ -7,7 +7,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_engine import casobj
-from python.av_cli import cmd_policy
+from python.av_areas.evaluation.command import policy as cmd_policy
 from python.av_cli.main import cli
 from av_engine import remote
 
@@ -131,9 +131,10 @@ def test_ref_resolution_and_metric_walk(repo):
 
 
 def test_report_policy_outcome_is_best_effort(repo, monkeypatch):
+    from av_areas.evaluation.service import policy as service
     from python.av_engine import client as client_mod
 
-    monkeypatch.setattr(cmd_policy, "resolve_run_id", lambda root: "run1")
+    monkeypatch.setattr(service, "resolve_run_id", lambda root: "run1")
     calls = []
 
     class C:
@@ -146,9 +147,9 @@ def test_report_policy_outcome_is_best_effort(repo, monkeypatch):
     monkeypatch.setattr(client_mod, "VaultClient", C)
     cmd_policy._report_policy_outcome(repo, "allow", "r")
     assert calls == [("run1", "allow", "r")]
-    monkeypatch.setattr(cmd_policy, "resolve_run_id", lambda root: None)
+    monkeypatch.setattr(service, "resolve_run_id", lambda root: None)
     cmd_policy._report_policy_outcome(repo, "allow", "r")
-    monkeypatch.setattr(cmd_policy, "resolve_run_id", lambda root: (_ for _ in ()).throw(RuntimeError("x")))
+    monkeypatch.setattr(service, "resolve_run_id", lambda root: (_ for _ in ()).throw(RuntimeError("x")))
     cmd_policy._report_policy_outcome(repo, "deny", None)
     assert len(calls) == 1
 

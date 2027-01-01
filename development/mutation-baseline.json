@@ -43,8 +43,8 @@
       "tried": 10,
       "survivors": []
     },
-    "python/av_cli/policy_gate.py": {
-      "tried": 18,
+    "python/av_areas/evaluation/rules.py": {
+      "tried": 24,
       "survivors": []
     },
     "python/av_cli/freeze_gate.py": {
@@ -53,10 +53,6 @@
     },
     "python/av_core/review_gate.py": {
       "tried": 5,
-      "survivors": []
-    },
-    "python/av_server/budget_rules.py": {
-      "tried": 6,
       "survivors": []
     },
     "python/av_server/authz.py": {

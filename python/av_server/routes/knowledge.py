@@ -4,13 +4,14 @@
 from typing import Any, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Body, Depends, HTTPException, Query, Request
-from ..models import DBBlackboardEntry, DBChangeSet, DBCritique, DBLessons, DBReview, DBStrategyEntry, _new_uuid, utcnow_naive
+from ..models import DBBlackboardEntry, DBCritique, DBLessons, DBStrategyEntry, _new_uuid, utcnow_naive
 from sqlalchemy import String, cast, or_, select
 from ..audit import request_audit as _audit
-from ..services.store import _cas_tenant_id, _fetch_improver, _object_exists, _read_cas_text, _require_uploaded_object_id
+from ..services.store import _cas_tenant_id, _object_exists, _read_cas_text, _require_uploaded_object_id
 from ..services.events import _emit_event
 from ..services.auth import _identity, require_scope
 from ..database import get_session
+from av_areas.evaluation.server.service import _reviewable_target
 from fastapi import APIRouter
 
 
@@ -150,72 +151,6 @@ async def get_lessons(lessons_id: str, db: AsyncSession = Depends(get_session)):
 
 
 # --- Reviewer gate + critiques (todo.md H.34/H.35) --------------------------------
-
-async def _reviewable_target(target_type: str, target_id: str, db: AsyncSession):
-    """Returns (project_id, proposer_identity) for a change_set or improver target, or
-    raises 404/422. `proposer_identity` is who self-review is checked against."""
-    if target_type == "change_set":
-        row = (await db.execute(select(DBChangeSet).where(DBChangeSet.id == target_id))).scalar_one_or_none()
-        if not row:
-            raise HTTPException(status_code=404, detail="Change set not found")
-        return row.project_id, row.created_by
-    if target_type == "improver":
-        row = await _fetch_improver(db, target_id)
-        if not row:
-            raise HTTPException(status_code=404, detail="Improver version not found")
-        return row.project_id, row.created_by
-    raise HTTPException(status_code=422, detail="target_type must be 'change_set' or 'improver'")
-
-
-@router.post("/api/reviews", dependencies=[Depends(require_scope("review"))])
-async def create_review(request: Request, body: Dict[str, Any] = Body(...),
-                        db: AsyncSession = Depends(get_session)):
-    """Requires the `review` scope. The reviewer must NOT be the target's own proposer --
-    a self-review is rejected with 422, not silently accepted. `target_type` ∈
-    {"change_set","improver"}: `av improver promote`'s dual gate checks reviews against
-    the candidate improver id directly."""
-    decision = body.get("decision")
-    target_type = body.get("target_type")
-    target_id = body.get("target_id")
-    if decision not in ("approve", "reject"):
-        raise HTTPException(status_code=422, detail="decision must be 'approve' or 'reject'")
-    if not target_id:
-        raise HTTPException(status_code=422, detail="target_id is required")
-    project_id, proposer = await _reviewable_target(target_type, target_id, db)
-    reviewer = _identity(request)
-    if reviewer is not None and reviewer == proposer:
-        raise HTTPException(status_code=422, detail="A target's own proposer cannot review it")
-    review_id = _new_uuid()
-    row = DBReview(id=review_id, project_id=project_id, target_type=target_type,
-                   target_id=target_id, reviewer=reviewer, decision=decision,
-                   comment=body.get("comment"), created_at=utcnow_naive())
-    db.add(row)
-    await _emit_event(db, project_id, "review",
-                      {"action": decision, "target_type": target_type, "target_id": target_id,
-                       "review_id": review_id})
-    _audit(db, reviewer, f"review.{decision}", project_id,
-          {"target_type": target_type, "target_id": target_id, "review_id": review_id},
-          status_code=201)
-    await db.commit()
-    return {"status": "created", "id": review_id, "decision": decision}
-
-
-@router.get("/api/reviews")
-async def list_reviews(target_type: Optional[str] = None, target_id: Optional[str] = None,
-                       limit: int = Query(500, ge=1, le=2000), offset: int = Query(0, ge=0),
-                       db: AsyncSession = Depends(get_session)):
-    stmt = select(DBReview).order_by(DBReview.created_at.desc())
-    if target_type:
-        stmt = stmt.where(DBReview.target_type == target_type)
-    if target_id:
-        stmt = stmt.where(DBReview.target_id == target_id)
-    rows = (await db.execute(stmt.limit(limit).offset(offset))).scalars().all()
-    return {"reviews": [
-        {"id": r.id, "target_type": r.target_type, "target_id": r.target_id,
-         "reviewer": r.reviewer, "decision": r.decision, "comment": r.comment,
-         "created_at": r.created_at.isoformat() if r.created_at else None}
-        for r in rows]}
-
 
 @router.post("/api/critiques")
 async def create_critique(request: Request, body: Dict[str, Any] = Body(...),

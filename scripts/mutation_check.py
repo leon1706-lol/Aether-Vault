@@ -30,10 +30,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_engine/merge.py": ("tests/test_merge.py", "tests/test_properties_merge.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_merge.py", "tests/test_formal_differential_merge_base.py"),
-    "python/av_cli/policy_gate.py": ("tests/test_boundaries_gates.py", "tests/test_policy_pack.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_policy_gate.py"),
+    "python/av_areas/evaluation/rules.py": ("tests/test_boundaries_gates.py", "tests/test_policy_pack.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_policy_gate.py",
+                                           "tests/test_plan_budget.py", "tests/test_formal_differential_budget.py"),
     "python/av_cli/freeze_gate.py": ("tests/test_boundaries_gates.py", "tests/test_freeze.py", "tests/test_formal_differential_freeze_gate.py"),
     "python/av_core/review_gate.py": ("tests/test_boundaries_gates.py", "tests/test_review.py", "tests/test_formal_differential_review_gate.py"),
-    "python/av_server/budget_rules.py": ("tests/test_boundaries_gates.py", "tests/test_plan_budget.py", "tests/test_formal_differential_budget.py"),
     "python/av_server/authz.py": ("tests/test_authz_refnames.py", "tests/test_properties_core.py", "tests/test_scopes.py", "tests/test_tenancy_coverage.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_authorize.py"),
     "python/av_core/refnames.py": ("tests/test_authz_refnames.py", "tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_ref_names.py"),
     "python/av_engine/revparse.py": ("tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_rev_parse.py"),

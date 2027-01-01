@@ -10,14 +10,13 @@ MODULES = [
     "python/av_sdk",
     "packaging/aether-vault-plugin-sdk/av_plugin_sdk",
     "python/av_integrations",
-    "python/av_cli/policy_gate.py",
+    "python/av_areas/evaluation/rules.py",
     "python/av_cli/freeze_gate.py",
     "python/av_core/review_gate.py",
     "python/av_engine/revparse.py",
     "python/av_engine/merge.py",
     "python/av_engine/semdiff.py",
     "python/av_core/refnames.py",
-    "python/av_server/budget_rules.py",
     "python/av_server/authz.py",
 ]
 

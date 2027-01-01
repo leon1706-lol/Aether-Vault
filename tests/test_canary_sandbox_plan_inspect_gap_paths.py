@@ -6,7 +6,8 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_areas.runs.service import reports as report_service
-from python.av_cli import cmd_canary, cmd_plan, cmd_sandbox
+from python.av_areas.evaluation.command import canary as cmd_canary
+from python.av_cli import cmd_plan, cmd_sandbox
 from python.av_cli.main import cli
 from av_engine import remote
 
@@ -70,10 +71,10 @@ def patch(monkeypatch, module, client):
 
 
 def test_canary_registry_file_and_listing(repo, monkeypatch):
-    path = cmd_canary._registry_path(repo)
+    path = cmd_canary.registry_path(repo)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("{broken")
-    assert cmd_canary._load_registry(repo) == {}
+    assert cmd_canary.load_registry(repo) == {}
     suite = repo / "suite.json"
     suite.write_text("{broken")
     assert "not valid JSON" in av("canary", "register", "c", str(suite)).output

@@ -16,6 +16,6 @@ reference when calling `av policy set` by hand):
   `av policy set main val_loss "<" --threshold 0.5 --require-signature`
 
 `tests/test_v120.py::test_example_policies_load_and_evaluate` loads each of these files
-for real and exercises `av_cli.cmd_policy.evaluate()`/`candidate_is_signed()` against
+for real and exercises `av_areas.evaluation.command.policy.evaluate()`/`candidate_is_signed()` against
 them, so they can't silently drift out of sync with the schema `av policy set` actually
 writes.

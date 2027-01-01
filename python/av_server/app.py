@@ -18,7 +18,7 @@ from .redis_cache import cache
 from .services import idle
 from .services.background import lifespan
 from .services.settings import logger
-from .routes import system, objects, commits, repository, events, improvers, policies, evaluation, planning, knowledge, sandbox, audit_log, webhooks, tenants, users, sso_providers
+from .routes import system, objects, commits, repository, events, improvers, policies, planning, knowledge, sandbox, audit_log, webhooks, tenants, users, sso_providers
 
 
 app = FastAPI(title="Aether-Vault Server", version="1.4.0", lifespan=lifespan,
@@ -170,7 +170,6 @@ for _entry in AREA_ROUTES:  # the routes the areas declare
     app.include_router(getattr(importlib.import_module(_module), _name))
 app.include_router(improvers.router)
 app.include_router(policies.router)
-app.include_router(evaluation.router)
 app.include_router(planning.router)
 app.include_router(knowledge.router)
 app.include_router(sandbox.router)

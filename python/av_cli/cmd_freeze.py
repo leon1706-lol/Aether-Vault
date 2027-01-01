@@ -169,7 +169,7 @@ def incident(action: str, reason: str, everything: bool, model_to: str | None) -
 
 def _rollback_rest(repo_root, model_to: str | None, as_data: bool = False):
     """The `--all` steps after the improver rollback: policy pack, then (if asked) the model ref."""
-    from .cmd_policy import rollback_policy_pack
+    from av_areas.evaluation.command.policy import rollback_policy_pack
 
     pack = rollback_policy_pack(repo_root)
     model = None

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from av_cli.formal import load_cases, to_float
-from av_cli.policy_gate import evaluate
+from av_areas.evaluation.rules import evaluate
 
 
 def test_python_matches_the_lean_model():

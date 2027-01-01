@@ -1,5 +1,107 @@
 {
  "modules": {
+  "av_areas.evaluation.area": {
+   "_changes": "excluded:tested",
+   "_reads": "excluded:tested",
+   "_registry": "excluded:tested"
+  },
+  "av_areas.evaluation.rules": {
+   "_is_number": "excluded:tested",
+   "evaluate": "spec:PolicyGate",
+   "exceeded_dims": "excluded:tested",
+   "run_checks": "excluded:tested"
+  },
+  "av_areas.evaluation.server.routes": {
+   "_budget_to_dict": "excluded:tested",
+   "_canary_result_to_dict": "excluded:tested",
+   "_eval_result_to_dict": "excluded:tested",
+   "_eval_suite_to_dict": "excluded:tested",
+   "_policy_pack_to_dict": "excluded:tested",
+   "consume_budget": "excluded:io",
+   "create_budget": "excluded:io",
+   "create_eval_adapter": "excluded:io",
+   "create_eval_result": "excluded:io",
+   "create_eval_suite": "excluded:io",
+   "create_policy_pack": "excluded:io",
+   "create_review": "excluded:io",
+   "freeze_eval_suite": "excluded:io",
+   "get_budget": "excluded:io",
+   "get_eval_suite": "excluded:io",
+   "get_latest_policy_pack": "excluded:io",
+   "get_policy_pack": "excluded:io",
+   "list_budgets": "excluded:io",
+   "list_canary_results": "excluded:io",
+   "list_eval_adapters": "excluded:io",
+   "list_eval_results": "excluded:io",
+   "list_eval_suites": "excluded:io",
+   "list_policy_packs": "excluded:io",
+   "list_reviews": "excluded:io",
+   "report_canary_result": "excluded:io",
+   "reveal_eval_result": "excluded:io",
+   "update_eval_suite": "excluded:io"
+  },
+  "av_areas.evaluation.server.service": {
+   "_auto_stop_runs": "excluded:io",
+   "_budget_exceeded_dims": "excluded:tested",
+   "_fetch_eval_suite": "excluded:io",
+   "_reviewable_target": "excluded:io"
+  },
+  "av_areas.evaluation.service.budget": {
+   "attach": "excluded:io",
+   "consume": "excluded:io",
+   "set_budget": "excluded:io",
+   "show": "excluded:io"
+  },
+  "av_areas.evaluation.service.canary": {
+   "latest_canary_passed": "excluded:io",
+   "listing": "excluded:tested",
+   "load_registry": "excluded:tested",
+   "register": "excluded:io",
+   "registry_path": "excluded:tested",
+   "run": "excluded:io",
+   "status": "excluded:io"
+  },
+  "av_areas.evaluation.service.packs": {
+   "_pack": "excluded:io",
+   "log": "excluded:io",
+   "publish": "excluded:io",
+   "rollback": "excluded:io",
+   "show": "excluded:io",
+   "verify": "excluded:io"
+  },
+  "av_areas.evaluation.service.policy": {
+   "candidate_is_signed": "excluded:tested",
+   "decide": "excluded:io",
+   "enforce": "excluded:tested",
+   "latest_metrics_for_ref": "excluded:tested",
+   "listing": "excluded:tested",
+   "remove": "excluded:io",
+   "report_decision": "excluded:io",
+   "report_outcome": "excluded:tested",
+   "resolve_ref_ancestor": "excluded:tested",
+   "set_policy": "excluded:io"
+  },
+  "av_areas.evaluation.service.registry": {
+   "online": "excluded:tested",
+   "repository": "excluded:io"
+  },
+  "av_areas.evaluation.service.review": {
+   "listing": "excluded:io",
+   "submit": "excluded:io"
+  },
+  "av_areas.evaluation.service.suites": {
+   "_look": "excluded:io",
+   "adapters": "excluded:io",
+   "add_adapter": "excluded:io",
+   "freeze": "excluded:io",
+   "listing": "excluded:io",
+   "register": "excluded:io",
+   "results": "excluded:io",
+   "reveal": "excluded:io",
+   "run_adapter": "excluded:io",
+   "score": "excluded:io",
+   "show": "excluded:io"
+  },
   "av_areas.research.area": {
    "_computes": "excluded:tested"
   },
@@ -532,20 +634,18 @@
    "_load_backend": "excluded:io",
    "_load_blackboard": "excluded:io",
    "_load_bridge": "excluded:io",
-   "_load_budget": "excluded:io",
-   "_load_canary": "excluded:io",
    "_load_capabilities": "excluded:io",
    "_load_collab": "excluded:tested",
    "_load_compliance": "excluded:tested",
    "_load_connection": "excluded:io",
    "_load_context": "excluded:io",
+   "_load_critique": "excluded:io",
    "_load_daemon": "excluded:io",
    "_load_devtools": "excluded:io",
    "_load_diff": "excluded:io",
    "_load_docs": "excluded:io",
    "_load_driver": "excluded:io",
    "_load_edition": "excluded:io",
-   "_load_eval": "excluded:io",
    "_load_freeze": "excluded:io",
    "_load_fs": "excluded:io",
    "_load_fsck": "excluded:io",
@@ -561,13 +661,11 @@
    "_load_maintenance": "excluded:io",
    "_load_plan": "excluded:io",
    "_load_plugin": "excluded:io",
-   "_load_policy": "excluded:io",
    "_load_quiet": "excluded:io",
    "_load_registry": "excluded:io",
    "_load_remote": "excluded:io",
    "_load_repo": "excluded:io",
    "_load_rev": "excluded:io",
-   "_load_review": "excluded:io",
    "_load_role": "excluded:io",
    "_load_sandbox": "excluded:io",
    "_load_scheduler": "excluded:io",
@@ -610,10 +708,6 @@
    "random_key": "excluded:tested",
    "read": "excluded:tested",
    "save": "excluded:tested"
-  },
-  "av_cli.policy_gate": {
-   "_is_number": "excluded:tested",
-   "evaluate": "spec:PolicyGate"
   },
   "av_cli.quiet": {
    "_full_screen": "excluded:io",
@@ -2215,7 +2309,6 @@
    "_code_pointer": "excluded:io",
    "_commit_parent": "spec:Handoff",
    "_context_notes": "excluded:io",
-   "_current_improver_id": "excluded:io",
    "_load_run_state": "excluded:io",
    "_metrics_history_tail": "excluded:io",
    "_validate_handoff_structural": "spec:Handoff",
@@ -2484,6 +2577,7 @@
    "_opted_in": "excluded:tested",
    "commit_author": "excluded:io",
    "configured_remote": "excluded:tested",
+   "current_improver_id": "excluded:io",
    "find_repo_root": "excluded:io",
    "load_config": "excluded:io",
    "load_registry": "excluded:io",
@@ -3643,9 +3737,6 @@
    "portal_url": "excluded:tested",
    "verify_webhook": "excluded:tested"
   },
-  "av_server.budget_rules": {
-   "exceeded_dims": "spec:Budget"
-  },
   "av_server.callers": {
    "caller": "excluded:io",
    "require": "excluded:io",
@@ -4132,21 +4223,6 @@
    "get_commit_diff": "excluded:io",
    "push_commit": "excluded:io"
   },
-  "av_server.routes.evaluation": {
-   "_eval_result_to_dict": "excluded:tested",
-   "_eval_suite_to_dict": "excluded:tested",
-   "_fetch_eval_suite": "excluded:io",
-   "create_eval_adapter": "excluded:io",
-   "create_eval_result": "excluded:io",
-   "create_eval_suite": "excluded:io",
-   "freeze_eval_suite": "excluded:io",
-   "get_eval_suite": "excluded:io",
-   "list_eval_adapters": "excluded:io",
-   "list_eval_results": "excluded:io",
-   "list_eval_suites": "excluded:io",
-   "reveal_eval_result": "excluded:io",
-   "update_eval_suite": "excluded:io"
-  },
   "av_server.routes.events": {
    "list_events": "excluded:io",
    "prune_events": "excluded:io"
@@ -4171,18 +4247,15 @@
    "_critique_to_dict": "excluded:tested",
    "_lessons_to_dict": "excluded:tested",
    "_like_escape": "excluded:tested",
-   "_reviewable_target": "excluded:io",
    "_set_critique_status": "excluded:io",
    "_strategy_to_dict": "excluded:tested",
    "create_critique": "excluded:io",
    "create_lessons": "excluded:io",
-   "create_review": "excluded:io",
    "create_strategy_entry": "excluded:io",
    "get_latest_lessons": "excluded:io",
    "get_lessons": "excluded:io",
    "list_blackboard": "excluded:io",
    "list_critiques": "excluded:io",
-   "list_reviews": "excluded:io",
    "post_blackboard_entry": "excluded:io",
    "resolve_blackboard_entry": "excluded:io",
    "resolve_critique": "excluded:io",
@@ -4202,18 +4275,11 @@
    "upload_object": "excluded:io"
   },
   "av_server.routes.planning": {
-   "_auto_stop_runs": "excluded:io",
-   "_budget_exceeded_dims": "excluded:tested",
-   "_budget_to_dict": "excluded:tested",
    "_plan_to_dict": "excluded:tested",
    "_task_to_dict": "excluded:tested",
-   "consume_budget": "excluded:io",
-   "create_budget": "excluded:io",
    "create_plan": "excluded:io",
    "create_task": "excluded:io",
-   "get_budget": "excluded:io",
    "get_plan": "excluded:io",
-   "list_budgets": "excluded:io",
    "list_plans": "excluded:io",
    "list_tasks": "excluded:io",
    "scheduler_queue": "excluded:io",
@@ -4221,16 +4287,8 @@
    "update_task_status": "excluded:io"
   },
   "av_server.routes.policies": {
-   "_canary_result_to_dict": "excluded:tested",
    "_freeze_to_dict": "excluded:tested",
-   "_policy_pack_to_dict": "excluded:tested",
-   "create_policy_pack": "excluded:io",
    "get_freeze_state": "excluded:io",
-   "get_latest_policy_pack": "excluded:io",
-   "get_policy_pack": "excluded:io",
-   "list_canary_results": "excluded:io",
-   "list_policy_packs": "excluded:io",
-   "report_canary_result": "excluded:io",
    "set_freeze_state": "excluded:io"
   },
   "av_server.routes.repository": {

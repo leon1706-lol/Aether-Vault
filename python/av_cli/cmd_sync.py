@@ -430,7 +430,7 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
     # Promotion guardrail (v1.2.0): a policy armed for the CURRENT branch is evaluated
     # against OUR latest metrics before any merge lands on it. --force bypasses.
     if not force:
-        from .cmd_policy import _latest_metrics_for_ref, enforce_policy
+        from av_areas.evaluation.command.policy import _latest_metrics_for_ref, enforce_policy
 
         enforce_policy(
             repo_root, branch,

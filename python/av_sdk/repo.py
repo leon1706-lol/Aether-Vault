@@ -600,7 +600,8 @@ class Repo(_AreaMethods):
                           parent_id: str | None = None, policy_pack_id: str | None = None,
                           sign: bool = True) -> dict:
         from av_engine import casobj
-        from av_cli.cmd_improver import _hash_paths, _set_current, current_improver_id
+        from av_cli.cmd_improver import _hash_paths, _set_current
+        from av_engine.repo import current_improver_id
 
         self._freeze_guard()
         client = self._online_client()
@@ -634,7 +635,7 @@ class Repo(_AreaMethods):
                 "signed": "signature" in manifest}
 
     def improver_current(self) -> str | None:
-        from av_cli.cmd_improver import current_improver_id
+        from av_engine.repo import current_improver_id
 
         return current_improver_id(self.path)
 
@@ -669,7 +670,7 @@ class Repo(_AreaMethods):
     def improver_propose(self, diff_text: str, rationale: str, *, risk: str = "low",
                          improver_id: str | None = None) -> dict:
         from av_engine import casobj
-        from av_cli.cmd_improver import current_improver_id
+        from av_engine.repo import current_improver_id
 
         self._freeze_guard()
         client = self._online_client()
@@ -701,9 +702,8 @@ class Repo(_AreaMethods):
         return self._transition_change_set(client, change_set_id, decision)
 
     def improver_apply(self, change_set_id: str) -> dict:
-        from av_cli.cmd_improver import (_empty_manifest_object_id, _improver_dir,
-                                         _parent_manifest_object_id, _set_current,
-                                         current_improver_id)
+        from av_cli.cmd_improver import _empty_manifest_object_id, _improver_dir, _parent_manifest_object_id, _set_current
+        from av_engine.repo import current_improver_id
 
         self._freeze_guard()
         client = self._online_client()
@@ -739,9 +739,8 @@ class Repo(_AreaMethods):
 
     def improver_promote(self, candidate: str | None = None, *, into_branch: str = "main",
                          force: bool = False, dry_run: bool = False) -> dict:
-        from av_cli.cmd_improver import (_evaluate_improver_policy, _promoted_path,
-                                         _server_promotion, current_improver_id,
-                                         load_improver_policies)
+        from av_cli.cmd_improver import _evaluate_improver_policy, _promoted_path, _server_promotion, load_improver_policies
+        from av_engine.repo import current_improver_id
         from av_engine.fsutil import atomic_write_text
 
         candidate = candidate or current_improver_id(self.path)
@@ -786,46 +785,6 @@ class Repo(_AreaMethods):
         _set_current(self.path, target_id)
         return {"active_improver_id": target_id}
 
-    # -- canaries -----------------------------------------------------------------
-
-    def canary_run(self, name: str, *, improver_id: str | None = None) -> dict:
-        from av_engine import casobj
-        from av_cli.cmd_canary import _load_registry
-        from av_cli.cmd_improver import current_improver_id
-        from av_cli.cmd_policy import _OPS  # type: ignore[attr-defined]
-        from av_engine.handoff import load_commit, resolve_head
-
-        object_id = _load_registry(self.path).get(name)
-        if not object_id:
-            self._fail("validation", f"Unknown canary suite: {name} — register it via `av canary register` first.")
-        suite = casobj.read_object(self.path, object_id)
-        if suite is None:
-            self._fail("validation", f"Canary suite object {object_id} is missing locally.")
-        _, head_hash = resolve_head(self.path)
-        metrics = (load_commit(self.path, head_hash) or {}).get("metrics", {}) if head_hash else {}
-
-        results, all_passed = [], True
-        for check in suite["checks"]:
-            metric, op, threshold = check.get("metric"), check.get("op", "<"), check.get("threshold")
-            value = metrics.get(metric)
-            ok = value is not None and op in _OPS and threshold is not None and _OPS[op](value, threshold)
-            all_passed = all_passed and ok
-            results.append({"name": check.get("name", metric), "metric": metric, "op": op,
-                            "threshold": threshold, "value": value, "passed": ok})
-
-        improver_id = improver_id or current_improver_id(self.path)
-        client = self._client()
-        reported = False
-        if improver_id and not getattr(client, "locked", False) and client.server_available() and client.upload_object(
-                casobj.object_path(self.path, object_id), object_id):
-            resp = client.session.post(f"{client.server_url}/api/canary-results", json={
-                "project_id": self._cfg()["project_id"], "improver_id": improver_id,
-                "suite_object_id": object_id, "passed": all_passed, "details": {"checks": results},
-            })
-            reported = resp.status_code in (200, 201)
-        return {"name": name, "passed": all_passed, "checks": results,
-                "reported": reported, "improver_id": improver_id}
-
     # -- freeze ---------------------------------------------------------------
 
     def freeze_status(self) -> dict:
@@ -846,89 +805,6 @@ class Repo(_AreaMethods):
         if resp.status_code != 200:
             self._fail("validation", f"Registry rejected the freeze request: {resp.text[:200]}")
         return resp.json()
-
-    # -- eval registry ---------------------------------------------------------
-
-    def eval_show(self, suite_id: str) -> dict:
-        client = self._online_client()
-        resp = client.session.get(f"{client.server_url}/api/eval/suites/{suite_id}")
-        if resp.status_code != 200:
-            self._fail("validation", f"Unknown eval suite: {suite_id}")
-        return resp.json()
-
-    def eval_freeze(self, suite_id: str) -> dict:
-        client = self._online_client()
-        resp = client.session.post(f"{client.server_url}/api/eval/suites/{suite_id}/freeze")
-        if resp.status_code == 403:
-            self._fail("scope_denied", "Token lacks the 'eval:write' scope required to freeze a suite.")
-        if resp.status_code != 200:
-            self._fail("validation", f"Could not freeze {suite_id}: {resp.text[:200]}")
-        return resp.json()
-
-    def eval_score(self, suite_id: str, *, run_id: str | None = None,
-                   score: dict | None = None) -> dict:
-        client = self._online_client()
-        resp = client.session.post(f"{client.server_url}/api/eval/results", json={
-            "project_id": self._cfg()["project_id"], "suite_id": suite_id,
-            "run_id": run_id, "score": score or {},
-        })
-        if resp.status_code == 403:
-            self._fail("scope_denied", "Token lacks the 'scorer' scope required to record a score.")
-        if resp.status_code not in (200, 201):
-            self._fail("validation", f"Registry rejected the score: {resp.text[:200]}")
-        return resp.json()
-
-    def eval_reveal(self, result_id: int) -> dict:
-        client = self._online_client()
-        resp = client.session.post(f"{client.server_url}/api/eval/results/{result_id}/reveal")
-        if resp.status_code == 403:
-            self._fail("scope_denied", "Token lacks the 'scorer' scope required to reveal a result.")
-        if resp.status_code != 200:
-            self._fail("validation", f"Could not reveal result {result_id}: {resp.text[:200]}")
-        return resp.json()
-
-    # -- budgets ----------------------------------------------------------------
-
-    def budget_set(self, scope_ref: str, *, scope: str = "run",
-                   compute_seconds_limit: float | None = None,
-                   storage_bytes_limit: int | None = None, step_limit: int | None = None) -> dict:
-        if compute_seconds_limit is None and storage_bytes_limit is None and step_limit is None:
-            self._fail("validation", "Provide at least one of the three limit kwargs.")
-        client = self._online_client()
-        resp = client.session.post(f"{client.server_url}/api/budgets", json={
-            "project_id": self._cfg()["project_id"], "scope": scope, "scope_ref": scope_ref,
-            "compute_seconds_limit": compute_seconds_limit,
-            "storage_bytes_limit": storage_bytes_limit, "step_limit": step_limit,
-        })
-        if resp.status_code not in (200, 201):
-            self._fail("validation", f"Registry rejected the budget: {resp.text[:200]}")
-        return resp.json()
-
-    def budget_show(self, budget_id: str) -> dict:
-        client = self._online_client()
-        resp = client.session.get(f"{client.server_url}/api/budgets/{budget_id}")
-        if resp.status_code != 200:
-            self._fail("validation", f"Unknown budget: {budget_id}")
-        return resp.json()
-
-    def budget_consume(self, budget_id: str, *, compute_seconds: float = 0,
-                       storage_bytes: int = 0, steps: int = 0, auto_stop: bool = False) -> dict:
-        """Spend is recorded server-side FIRST either way (never lost); raises
-        `BudgetExhaustedError` (exit 17) if any dimension is now over its limit, with
-        `.message` naming the exceeded dimensions. `auto_stop` also stops the runs the budget covers."""
-        client = self._online_client()
-        resp = client.session.post(f"{client.server_url}/api/budgets/{budget_id}/consume", json={
-            "compute_seconds": compute_seconds, "storage_bytes": storage_bytes, "steps": steps,
-            **({"auto_stop": True} if auto_stop else {}),
-        })
-        if resp.status_code != 200:
-            self._fail("validation", f"Could not record spend: {resp.text[:200]}")
-        body = resp.json()
-        if body["exhausted"]:
-            self._fail("budget_exhausted",
-                       f"Budget {budget_id} exhausted on: {', '.join(body['exceeded_dims'])} "
-                       "(the spend above was still recorded).")
-        return body
 
     # -- plans --------------------------------------------------------------------
 
@@ -953,22 +829,7 @@ class Repo(_AreaMethods):
             self._fail("validation", f"Could not attach plan: {resp.text[:200]}")
         return resp.json()
 
-    # -- reviewer gate + critiques ------------------------------------------------
-
-    def review_submit(self, target_id: str, decision: str, *, target_type: str = "improver",
-                      comment: str | None = None) -> dict:
-        client = self._online_client()
-        resp = client.session.post(f"{client.server_url}/api/reviews", json={
-            "target_type": target_type, "target_id": target_id, "decision": decision,
-            "comment": comment,
-        })
-        if resp.status_code == 403:
-            self._fail("scope_denied", "Token lacks the 'review' scope.")
-        if resp.status_code == 422 and "own proposer" in resp.text:
-            self._fail("validation", "You proposed this — another identity must review it.")
-        if resp.status_code not in (200, 201):
-            self._fail("validation", f"Registry rejected the review: {resp.text[:200]}")
-        return resp.json()
+    # -- critiques ------------------------------------------------
 
     def critique_add(self, target_id: str, objection: str, *, target_type: str = "improver") -> dict:
         client = self._online_client()

@@ -9,7 +9,8 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_areas.runs.service import cards
-from python.av_cli import cmd_eval, cmd_tag
+from python.av_areas.evaluation.command import eval as cmd_eval
+from python.av_cli import cmd_tag
 from python.av_cli.main import cli
 from _engine_patch import patch_engine  # noqa: E402
 from av_engine import remote

@@ -56,6 +56,14 @@ def _opted_in(cfg: dict) -> dict:
     return cfg
 
 
+def current_improver_id(repo_root: Path) -> str | None:
+    """The locally active improver version (`.av/improver/current`), or None if none is set yet."""
+    path = repo_root / ".av" / "improver" / "current"
+    if not path.exists():
+        return None
+    return path.read_text(encoding="utf-8").strip() or None
+
+
 def load_config(repo_root: Path) -> dict:
     config_path = repo_root / ".av" / "config"
     if config_path.exists():

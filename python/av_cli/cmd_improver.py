@@ -14,7 +14,7 @@ import click
 
 from av_core.errors import EXIT_POLICY_DENIED, EXIT_REVIEW_REQUIRED
 from av_engine.fsutil import atomic_write_text
-from av_engine.repo import load_config
+from av_engine.repo import current_improver_id, load_config
 from av_engine.staging import hash_file_safe
 
 from .core import ensure_repo, fail
@@ -34,15 +34,6 @@ def _improver_dir(repo_root):
 
 def _current_path(repo_root):
     return _improver_dir(repo_root) / "current"
-
-
-def current_improver_id(repo_root) -> str | None:
-    """The locally active improver version id, or None if none is set yet."""
-    p = _current_path(repo_root)
-    if not p.exists():
-        return None
-    val = p.read_text(encoding="utf-8").strip()
-    return val or None
 
 
 def _set_current(repo_root, improver_id: str) -> None:
@@ -474,7 +465,7 @@ def _evaluate_improver_policy(repo_root, client, cfg, pol, candidate) -> tuple[b
     three independent gates — a fourth is a one-branch addition here, not a rewrite."""
     from av_engine import casobj
 
-    from .cmd_canary import latest_canary_passed
+    from av_areas.evaluation.command.canary import latest_canary_passed
 
     if pol.get("require_canaries"):
         if not latest_canary_passed(repo_root, client, cfg["project_id"], candidate):

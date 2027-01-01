@@ -357,8 +357,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area evaluation:  eval, canary, policy, review, budget",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_areas/evaluation (eval canary policy promote review budget): 30 operations, SDK, routes, 7 tables; critique split to cmd_critique until 4A.4; budget_rules merged into rules; current_improver_id moved to av_engine.repo. SDK refusals now carry the command's message. tests/areas/evaluation; full suite green; server routes covered by the server tests (3 optional-filter branches partial)",
    "places": []
   },
   {
