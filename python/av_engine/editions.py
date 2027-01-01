@@ -25,9 +25,9 @@ _LITE = frozenset("""
 # Every other top-level command. Listed so that a new command cannot be added without choosing its edition.
 _MAIN = frozenset("""
     add-user admin alerts ask audit backend benchmark comment compliance device docs graph
-    handoff hold idp license list-users owner page project prove registry remove-user
-    replay-actions role sandbox scheduler scim secrets storage support support-bundle
-    tenant test token trash user watch webhooks webui
+    handoff hold idp license list-users owner page project prove registry remove-user role
+    scim secrets storage support support-bundle tenant test token trash user watch
+    webhooks webui
 """.split())
 
 #: The hand-kept names are those of commands not yet in an area; the areas declare the rest.

@@ -105,7 +105,7 @@ def test_tool_manifest_publishing_failures(repo, monkeypatch):
 
 
 def test_local_sandbox_ignores_a_corrupt_job_record(tmp_path):
-    from python.av_cli.sandbox.drivers.local import LocalDriver
+    from python.av_areas.sandbox.adapters.local import LocalDriver
 
     driver = LocalDriver(tmp_path)
     driver.jobs_dir.mkdir(parents=True, exist_ok=True)

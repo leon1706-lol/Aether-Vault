@@ -392,19 +392,6 @@ def _load_backend(group: click.Group) -> None:
     group.add_command(backend)
 
 
-def _load_scheduler(group: click.Group) -> None:
-    from .cmd_scheduler import scheduler
-
-    group.add_command(scheduler)
-
-
-def _load_sandbox(group: click.Group) -> None:
-    from .cmd_sandbox import replay_actions, sandbox
-
-    group.add_command(sandbox)
-    group.add_command(replay_actions)
-
-
 def _load_daemon(group: click.Group) -> None:
     from .cmd_daemon import daemon
 
@@ -589,8 +576,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("registry", "verify"), _load_registry),
     (("webhooks",), _load_webhooks),
     (("audit",), _load_audit),
-    (("scheduler",), _load_scheduler),
-    (("sandbox", "replay-actions"), _load_sandbox),
     (("daemon",), _load_daemon),
     (("migrate", "hardware"), _load_machine),
     (("connection",), _load_connection),

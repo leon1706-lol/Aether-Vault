@@ -384,7 +384,8 @@
    "link_run_plan": "excluded:io",
    "list_runs": "excluded:io",
    "set_run_integrity_signals": "excluded:io",
-   "set_run_policy_outcome": "excluded:io"
+   "set_run_policy_outcome": "excluded:io",
+   "stop_run": "excluded:io"
   },
   "av_areas.runs.server.service": {
    "_fetch_run": "excluded:io",
@@ -502,6 +503,64 @@
    "save_sweep": "excluded:io",
    "sweeps_dir": "excluded:io",
    "validate_spec": "excluded:tested"
+  },
+  "av_areas.sandbox.adapters.base": {
+   "get_driver": "excluded:io"
+  },
+  "av_areas.sandbox.adapters.kubernetes": {
+   "_allowed_roots": "excluded:io",
+   "_build_network_policy": "excluded:tested",
+   "_build_pod_manifest": "excluded:tested",
+   "_pod_name": "spec:SandboxNames",
+   "_policy_name": "excluded:tested",
+   "mount_problem": "excluded:io"
+  },
+  "av_areas.sandbox.adapters.slurm": {
+   "_job_name": "spec:SandboxNames"
+  },
+  "av_areas.sandbox.area": {
+   "_changes": "excluded:tested",
+   "_reads": "excluded:tested"
+  },
+  "av_areas.sandbox.server.routes": {
+   "_action_log_to_dict": "excluded:tested",
+   "_sandbox_job_to_dict": "excluded:tested",
+   "cancel_sandbox_job_record": "excluded:io",
+   "create_action_log": "excluded:io",
+   "create_sandbox_job": "excluded:io",
+   "get_action_log": "excluded:io",
+   "get_sandbox_job": "excluded:io",
+   "list_action_logs": "excluded:io",
+   "list_sandbox_jobs": "excluded:io",
+   "scheduler_queue": "excluded:io",
+   "update_sandbox_job_status": "excluded:io"
+  },
+  "av_areas.sandbox.service.ids": {
+   "validate_job_id": "excluded:tested"
+  },
+  "av_areas.sandbox.service.jobs": {
+   "cancel": "excluded:io",
+   "driver_for": "excluded:io",
+   "logs": "excluded:io",
+   "report_job": "excluded:io",
+   "report_status": "excluded:io",
+   "run": "excluded:io",
+   "status": "excluded:io"
+  },
+  "av_areas.sandbox.service.queues": {
+   "_ask": "excluded:io",
+   "jobs": "excluded:io",
+   "runs": "excluded:io"
+  },
+  "av_areas.sandbox.service.replay": {
+   "_execute": "excluded:io",
+   "_find_log": "excluded:io",
+   "replay": "excluded:io"
+  },
+  "av_areas.sandbox.service.replay_policy": {
+   "command_problem": "excluded:tested",
+   "log_signer_problem": "excluded:io",
+   "trusted_keys": "excluded:io"
   },
   "av_cli.account_api": {
    "account_token": "excluded:tested",
@@ -807,8 +866,6 @@
    "_load_repo": "excluded:io",
    "_load_rev": "excluded:io",
    "_load_role": "excluded:io",
-   "_load_sandbox": "excluded:io",
-   "_load_scheduler": "excluded:io",
    "_load_scim": "excluded:io",
    "_load_secrets": "excluded:io",
    "_load_shell": "excluded:io",
@@ -870,28 +927,6 @@
   "av_cli.resources_report": {
    "build_resources_report": "excluded:io",
    "render_resources_report": "excluded:presentation"
-  },
-  "av_cli.sandbox.base": {
-   "get_driver": "excluded:io"
-  },
-  "av_cli.sandbox.drivers.kubernetes": {
-   "_allowed_roots": "excluded:io",
-   "_build_network_policy": "excluded:tested",
-   "_build_pod_manifest": "excluded:tested",
-   "_pod_name": "spec:SandboxNames",
-   "_policy_name": "excluded:tested",
-   "mount_problem": "excluded:io"
-  },
-  "av_cli.sandbox.drivers.slurm": {
-   "_job_name": "spec:SandboxNames"
-  },
-  "av_cli.sandbox.ids": {
-   "validate_job_id": "excluded:tested"
-  },
-  "av_cli.sandbox.replay_policy": {
-   "command_problem": "excluded:tested",
-   "log_signer_problem": "excluded:io",
-   "trusted_keys": "excluded:io"
   },
   "av_cli.speedcheck": {
    "_budget_class_for": "excluded:tested",
@@ -980,6 +1015,9 @@
   "av_core.hashing": {
    "sha256_file": "excluded:io",
    "sha256_python": "excluded:io"
+  },
+  "av_core.jobs": {
+   "parse_mount": "excluded:tested"
   },
   "av_core.netaddress": {
    "is_public": "excluded:tested"
@@ -4380,10 +4418,6 @@
    "head_object": "excluded:io",
    "upload_object": "excluded:io"
   },
-  "av_server.routes.planning": {
-   "scheduler_queue": "excluded:io",
-   "stop_run": "excluded:io"
-  },
   "av_server.routes.repository": {
    "check_objects_batch": "excluded:io",
    "dashboard_summary": "excluded:io",
@@ -4397,18 +4431,6 @@
    "run_garbage_collection": "excluded:io",
    "sync_refs": "excluded:io",
    "update_ref": "excluded:io"
-  },
-  "av_server.routes.sandbox": {
-   "_action_log_to_dict": "excluded:tested",
-   "_sandbox_job_to_dict": "excluded:tested",
-   "cancel_sandbox_job_record": "excluded:io",
-   "create_action_log": "excluded:io",
-   "create_sandbox_job": "excluded:io",
-   "get_action_log": "excluded:io",
-   "get_sandbox_job": "excluded:io",
-   "list_action_logs": "excluded:io",
-   "list_sandbox_jobs": "excluded:io",
-   "update_sandbox_job_status": "excluded:io"
   },
   "av_server.routes.sso_providers": {
    "create_sso_provider": "excluded:io",

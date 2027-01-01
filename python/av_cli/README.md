@@ -37,8 +37,7 @@ objects, so code written for 1.16 keeps working.
   `cmd_watch.py`, `cmd_registry.py` (export/restore/keygen/attest/verify),
   `cmd_webhooks.py`, `cmd_audit.py`, `cmd_support.py` (redacted diagnostics bundle).
 - RSI control plane - the improver, task, plan, strategy, lessons, blackboard, critique, context, tools, freeze and
-  incident commands live in `av_areas/agents/`; `cmd_sandbox.py` (sandboxed execution) and `cmd_scheduler.py`
-  (external scheduler hooks) are still here.
+  incident commands live in `av_areas/agents/`; `sandbox`, `replay-actions` and `scheduler` in `av_areas/sandbox/`.
 - Enterprise groups - `cmd_tenant.py`/`cmd_user.py`/`cmd_role.py`/`cmd_token.py`
   (DB-backed tenant/user/RBAC/token administration), `cmd_login.py` (SSO device-code
   login, `av login`/`logout`/`whoami`), `cmd_idp.py` (SSO identity provider admin),

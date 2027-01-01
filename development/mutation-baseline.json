@@ -207,7 +207,7 @@
       "tried": 1,
       "survivors": []
     },
-    "python/av_cli/sandbox/ids.py": {
+    "python/av_areas/sandbox/service/ids.py": {
       "tried": 4,
       "survivors": [
         {
@@ -217,7 +217,7 @@
         }
       ]
     },
-    "python/av_cli/sandbox/replay_policy.py": {
+    "python/av_areas/sandbox/service/replay_policy.py": {
       "tried": 10,
       "survivors": []
     },

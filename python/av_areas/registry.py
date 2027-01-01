@@ -5,6 +5,7 @@ AREAS = {
     'evaluation': 'main',
     'research': 'main',
     'runs': 'main',
+    'sandbox': 'main',
 }
 
 COMMANDS = {
@@ -31,9 +32,12 @@ COMMANDS = {
     'promote': ('av_areas.evaluation.command.policy', 'promote', 'main'),
     'quant': ('av_areas.research.command.quant', 'quant', 'main'),
     'replay': ('av_areas.runs.command.env', 'replay', 'main'),
+    'replay-actions': ('av_areas.sandbox.command.sandbox', 'replay_actions', 'main'),
     'repro': ('av_areas.runs.command.repro', 'repro', 'main'),
     'review': ('av_areas.evaluation.command.review', 'review', 'main'),
     'run': ('av_areas.runs.command.run', 'run', 'main'),
+    'sandbox': ('av_areas.sandbox.command.sandbox', 'sandbox', 'main'),
+    'scheduler': ('av_areas.sandbox.command.scheduler', 'scheduler', 'main'),
     'search': ('av_areas.research.command.lineage', 'search', 'main'),
     'stats': ('av_areas.runs.command.stats', 'stats_command', 'lite'),
     'strategy': ('av_areas.agents.command.strategy', 'strategy', 'main'),
@@ -162,6 +166,13 @@ OPERATIONS = {
     'runs.start': 'av_areas.runs.area',
     'runs.stats': 'av_areas.runs.area',
     'runs.stop': 'av_areas.runs.area',
+    'sandbox.cancel_job': 'av_areas.sandbox.area',
+    'sandbox.job_logs': 'av_areas.sandbox.area',
+    'sandbox.job_queue': 'av_areas.sandbox.area',
+    'sandbox.job_status': 'av_areas.sandbox.area',
+    'sandbox.replay_actions': 'av_areas.sandbox.area',
+    'sandbox.run_job': 'av_areas.sandbox.area',
+    'sandbox.run_queue': 'av_areas.sandbox.area',
 }
 
 ROUTES = (
@@ -169,6 +180,7 @@ ROUTES = (
     'av_areas.evaluation.server.routes:router',
     'av_areas.research.server.routes:router',
     'av_areas.runs.server.routes:router',
+    'av_areas.sandbox.server.routes:router',
 )
 
 SDK = (
@@ -176,6 +188,7 @@ SDK = (
     'av_areas.evaluation.sdk:Methods',
     'av_areas.research.sdk:Methods',
     'av_areas.runs.sdk:Methods',
+    'av_areas.sandbox.sdk:Methods',
 )
 
 KINDS = (

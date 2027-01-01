@@ -1,40 +1,6 @@
-"""av scheduler — external scheduler hooks (v1.3.1, RSI R3: todo.md D.20).
+"""Moved to `av_areas.sandbox.command.scheduler`. This name stays so that code written for 1.16 keeps working."""
+import sys
 
-`GET /api/scheduler/queue` + `POST /api/runs/{id}/stop` (see `cmd_run.py::run_stop`) are
-the two primitives an external bandit/scheduler needs: see what's running, stop what it
-decides to stop. No new event kinds beyond the existing `run` kind (a `stop` action rides
-the same `run` event `av watch`/an agent already polls via `GET /api/events?kinds=run`).
-"""
-import click
+from av_areas.sandbox.command import scheduler as _moved
 
-from av_engine.repo import load_config
-
-from .core import ensure_repo, fail
-from . import online
-from . import output
-
-
-@click.group()
-def scheduler() -> None:
-    """External scheduler hooks: what's running, right now."""
-
-
-@scheduler.command("queue")
-@click.option("--project", "project_id", default=None)
-def scheduler_queue(project_id: str | None) -> None:
-    """List runs currently in flight (status == running) for a scheduler to act on."""
-    repo_root = ensure_repo()
-    cfg = load_config(repo_root)
-    client = online.registry(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued", "Registry unreachable — cannot read the scheduler queue.")
-    rows = (online.look(client, "/api/scheduler/queue", params={"project_id": project_id or cfg.get("project_id")}) or {}).get("queue", [])
-    if output.finish("scheduler queue", {"queue": rows}):
-        return
-    if not rows:
-        click.secho("Nothing currently running.", fg="yellow")
-        return
-    for r in rows:
-        ms = r.get("metrics_summary") or {}
-        tail = ", ".join(f"{k}={v}" for k, v in list(ms.items())[:3])
-        click.echo(f"  {r['id'][:8]}  {(r.get('name') or '-'):<20} {tail}")
+sys.modules[__name__] = _moved

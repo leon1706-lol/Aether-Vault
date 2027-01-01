@@ -10,14 +10,14 @@ from click.testing import CliRunner
 from python.av_engine import casobj
 from python.av_engine.exceptions import UnsafePathError
 from python.av_cli.main import cli
-from python.av_cli.sandbox import replay_policy
-from python.av_cli.sandbox.base import JobSpec, Mount, get_driver
-from python.av_cli.sandbox.drivers import kubernetes as k8s
-from python.av_cli.sandbox.drivers.docker import DockerDriver
-from python.av_cli.sandbox.drivers.kubernetes import KubernetesDriver
-from python.av_cli.sandbox.drivers.local import LocalDriver
-from python.av_cli.sandbox.drivers.slurm import SlurmDriver
-from python.av_cli.sandbox.ids import validate_job_id
+from python.av_areas.sandbox.service import replay_policy
+from python.av_areas.sandbox.adapters.base import JobSpec, Mount, get_driver
+from python.av_areas.sandbox.adapters import kubernetes as k8s
+from python.av_areas.sandbox.adapters.docker import DockerDriver
+from python.av_areas.sandbox.adapters.kubernetes import KubernetesDriver
+from python.av_areas.sandbox.adapters.local import LocalDriver
+from python.av_areas.sandbox.adapters.slurm import SlurmDriver
+from python.av_areas.sandbox.service.ids import validate_job_id
 from python.av_areas.agents.service.manifest import DEFAULT_MANIFEST, verify_spec_against_manifest
 
 
@@ -372,11 +372,11 @@ def test_signed_trusted_log_runs_on_the_chosen_driver(repo, monkeypatch):
 
         def submit(self, spec):
             submitted.append(spec.command)
-            from python.av_cli.sandbox.base import JobStatus
+            from python.av_areas.sandbox.adapters.base import JobStatus
 
             return JobStatus(job_id=spec.job_id, state="succeeded", exit_code=0)
 
-    import python.av_cli.sandbox.base as base
+    import python.av_areas.sandbox.adapters.base as base
 
     monkeypatch.setattr(base, "get_driver", lambda name, root: FakeDriver())
     result = invoke_json("replay-actions", "log-9", "--execute", "--driver", "docker", "--yes")
@@ -398,14 +398,14 @@ def test_a_shell_command_in_a_signed_log_is_still_refused(repo, monkeypatch):
 
 
 def test_a_bare_launcher_with_no_arguments_is_not_refused_as_a_launcher():
-    from python.av_cli.sandbox import replay_policy
+    from python.av_areas.sandbox.service import replay_policy
 
     assert replay_policy.command_problem(["env"]) is None
     assert "arbitrary program" in replay_policy.command_problem(["env", "ls"])
 
 
 def test_an_unresolvable_mount_path_is_refused(monkeypatch):
-    from python.av_cli.sandbox.drivers import kubernetes
+    from python.av_areas.sandbox.adapters import kubernetes
 
     def boom(self, *a, **k):
         raise OSError("loop")

@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 from hypothesis import given, settings, strategies as st
 
-from av_cli.sandbox.drivers.kubernetes import _pod_name
-from av_cli.sandbox.drivers.slurm import _job_name
+from av_areas.sandbox.adapters.kubernetes import _pod_name
+from av_areas.sandbox.adapters.slurm import _job_name
 from av_areas.agents.service.manifest import verify_spec_against_manifest
 from av_areas.runs.service.sweeps import _slug, best_trial
 from av_server.sso_common import _derive_username

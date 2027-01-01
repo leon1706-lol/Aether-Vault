@@ -15,7 +15,6 @@ from typing import TYPE_CHECKING, Any, NoReturn
 import functools
 import importlib
 import os
-import uuid
 from pathlib import Path
 
 from av_areas.registry import SDK
@@ -538,57 +537,6 @@ class Repo(_AreaMethods):
             self._fail("validation",
                        f"Failed to link the .avh to run {run_id}: HTTP {resp.status_code}")
         return {"run_id": run_id, "avh_object_id": avh_hash, "path": str(avh_path)}
-
-    # -- sandbox -------------------------------------------------
-
-    def sandbox_run(self, command: list[str], *, driver: str, job_id: str | None = None,
-                    improver_id: str | None = None, mounts=None, network: str = "none",
-                    cpu_limit: float | None = None, memory_limit_mb: int | None = None,
-                    gpu: bool = False, timeout_secs: int = 3600) -> dict:
-        from av_cli.cmd_sandbox import _report_job
-        from av_cli.sandbox.base import JobSpec, get_driver
-        from av_areas.agents.service.manifest import load_manifest, verify_spec_against_manifest
-
-        from av_engine.exceptions import UnsafePathError
-        from av_cli.sandbox.ids import validate_job_id
-
-        try:
-            job_id = validate_job_id(job_id or str(uuid.uuid4()))
-        except UnsafePathError as exc:
-            self._fail("validation", str(exc))
-        spec = JobSpec(job_id=job_id, command=list(command), cwd=self.path,
-                       mounts=list(mounts or []), network=network, cpu_limit=cpu_limit,
-                       memory_limit_mb=memory_limit_mb, gpu=gpu, timeout_secs=timeout_secs)
-        manifest = load_manifest(self.path, improver_id or "")
-        ok, reason = verify_spec_against_manifest(spec, manifest)
-        if not ok:
-            _report_job(self.path, job_id, driver, improver_id, list(command), "failed")
-            self._fail("validation", f"Tool manifest violation: {reason}")
-        try:
-            drv = get_driver(driver, self.path)
-            status = drv.submit(spec)
-        except ValueError as exc:
-            self._fail("validation", str(exc))
-        _report_job(self.path, job_id, driver, improver_id, list(command), status.state)
-        result = {"job_id": job_id, "driver": driver, "isolation": getattr(drv, "isolation", "none"), "state": status.state,
-                 "exit_code": status.exit_code, "message": status.message}
-        if status.state == "failed":
-            # Matches `av sandbox run`'s contract: a failed job is a failure the caller
-            # must handle, not a silent success-shaped dict.
-            self._fail("validation", f"Sandbox job {job_id} failed: {status.message}")
-        return result
-
-    def sandbox_status(self, job_id: str, *, driver: str) -> dict:
-        from av_cli.cmd_sandbox import _report_status
-        from av_cli.sandbox.base import get_driver
-
-        try:
-            status = get_driver(driver, self.path).status(job_id)
-        except ValueError as exc:
-            self._fail("validation", str(exc))
-        _report_status(self.path, job_id, status.state, status.exit_code)
-        return {"job_id": job_id, "state": status.state, "exit_code": status.exit_code,
-                "message": status.message}
 
 
 def _recorded(method, words: list[str]):

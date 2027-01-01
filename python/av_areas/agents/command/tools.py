@@ -5,8 +5,9 @@ import json
 import click
 
 from av_cli import frame, output
-from av_cli.core import ensure_repo
-from av_core.errors import EXIT_VALIDATION
+from av_cli.core import ensure_repo, fail
+from av_core.errors import EXIT_VALIDATION, AVError
+from av_core.jobs import JobSpec, parse_mount
 
 from .. import area, contracts
 
@@ -64,12 +65,12 @@ def manifest_set(improver_id: str, writable_paths: tuple, network: str | None,
 def manifest_verify(improver_id: str, command: tuple, mounts_raw: tuple, network: str, gpu: bool) -> None:
     """Dry-run check: would `av sandbox run --improver IMPROVER_ID` be allowed to run
     COMMAND with these mounts/network/gpu? Touches nothing either way."""
-    from av_cli.cmd_sandbox import _parse_mount
-    from av_cli.sandbox.base import JobSpec
-
     ensure_repo()
-    spec = JobSpec(job_id="verify-only", command=list(command),
-                   mounts=[_parse_mount(m) for m in mounts_raw], network=network, gpu=gpu)
+    try:
+        mounts = [parse_mount(m) for m in mounts_raw]
+    except AVError as refusal:
+        fail(None, refusal.code, refusal.message)
+    spec = JobSpec(job_id="verify-only", command=list(command), mounts=mounts, network=network, gpu=gpu)
     done = _run(area.VERIFY_MANIFEST, contracts.VerifyManifest(improver_id, spec))
     if output.finish("tools manifest verify", done):
         return

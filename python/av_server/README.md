@@ -9,7 +9,7 @@ writable `AV_DATA_DIR`.
 - `app.py` - the application: middleware (token, rate limit, CORS), the order of the routes, and the routes that write
   no audit row. `server.py` is only the old name: `av_server.server:app` and every name it had still work.
 - `routes/` - one file per topic: `system`, `objects`, `commits`, `repository` (refs, stats, GC, sync, projects,
-  dashboard), `events`, `planning`, `sandbox`, `audit_log`, `webhooks`, `tenants`, `users`, `sso_providers`. The routes
+  dashboard), `events`, `audit_log`, `webhooks`, `tenants`, `users`, `sso_providers`. The routes
   of a feature live with its area in `av_areas/<area>/server/`.
 - `services/` - what several routes share: `auth`, `events` (events, webhook delivery and retry), `trees`, `store`,
   `limits`, `quota`, `runs`, `cursors`, `background`, `settings`, `idle`.

@@ -7,11 +7,11 @@ backend. LocalDriver is the one exception — it runs REAL subprocesses (`echo`,
 import sys
 
 
-from python.av_cli.sandbox.base import JobSpec, Mount
-from python.av_cli.sandbox.drivers.local import LocalDriver
-from python.av_cli.sandbox.drivers.docker import DockerDriver
-from python.av_cli.sandbox.drivers.kubernetes import KubernetesDriver
-from python.av_cli.sandbox.drivers.slurm import SlurmDriver
+from python.av_areas.sandbox.adapters.base import JobSpec, Mount
+from python.av_areas.sandbox.adapters.local import LocalDriver
+from python.av_areas.sandbox.adapters.docker import DockerDriver
+from python.av_areas.sandbox.adapters.kubernetes import KubernetesDriver
+from python.av_areas.sandbox.adapters.slurm import SlurmDriver
 
 
 class _FakeCompleted:
@@ -90,7 +90,7 @@ def test_local_env_is_merged_not_replaced(tmp_path, monkeypatch):
 
 def _patch_docker(monkeypatch, responses):
     """`responses`: dict mapping the joined argv[:2] (e.g. "docker run") to a _FakeCompleted."""
-    import python.av_cli.sandbox.drivers.docker as docker_mod
+    import python.av_areas.sandbox.adapters.docker as docker_mod
 
     def fake_run(args, **kwargs):
         key = " ".join(args[:2])
@@ -108,7 +108,7 @@ def test_docker_submit_builds_expected_args(monkeypatch, tmp_path):
         captured["args"] = args
         return _FakeCompleted(returncode=0, stdout="containerid123\n")
 
-    import python.av_cli.sandbox.drivers.docker as docker_mod
+    import python.av_areas.sandbox.adapters.docker as docker_mod
     monkeypatch.setattr(docker_mod.subprocess, "run", fake_run)
 
     driver = DockerDriver(tmp_path)
@@ -133,7 +133,7 @@ def test_docker_submit_requests_bridge_network(monkeypatch, tmp_path):
         captured["args"] = args
         return _FakeCompleted(returncode=0)
 
-    import python.av_cli.sandbox.drivers.docker as docker_mod
+    import python.av_areas.sandbox.adapters.docker as docker_mod
     monkeypatch.setattr(docker_mod.subprocess, "run", fake_run)
 
     driver = DockerDriver(tmp_path)
@@ -146,7 +146,7 @@ def test_docker_submit_failure_is_reported(monkeypatch, tmp_path):
     def fake_run(args, **kwargs):
         return _FakeCompleted(returncode=1, stderr="no such image")
 
-    import python.av_cli.sandbox.drivers.docker as docker_mod
+    import python.av_areas.sandbox.adapters.docker as docker_mod
     monkeypatch.setattr(docker_mod.subprocess, "run", fake_run)
 
     driver = DockerDriver(tmp_path)
@@ -159,7 +159,7 @@ def test_docker_status_running(monkeypatch, tmp_path):
     def fake_run(args, **kwargs):
         return _FakeCompleted(returncode=0, stdout="running \n")
 
-    import python.av_cli.sandbox.drivers.docker as docker_mod
+    import python.av_areas.sandbox.adapters.docker as docker_mod
     monkeypatch.setattr(docker_mod.subprocess, "run", fake_run)
     driver = DockerDriver(tmp_path)
     assert driver.status("job-1").state == "running"
@@ -169,7 +169,7 @@ def test_docker_status_succeeded(monkeypatch, tmp_path):
     def fake_run(args, **kwargs):
         return _FakeCompleted(returncode=0, stdout="exited 0\n")
 
-    import python.av_cli.sandbox.drivers.docker as docker_mod
+    import python.av_areas.sandbox.adapters.docker as docker_mod
     monkeypatch.setattr(docker_mod.subprocess, "run", fake_run)
     driver = DockerDriver(tmp_path)
     status = driver.status("job-1")
@@ -181,7 +181,7 @@ def test_docker_status_failed_nonzero_exit(monkeypatch, tmp_path):
     def fake_run(args, **kwargs):
         return _FakeCompleted(returncode=0, stdout="exited 137\n")
 
-    import python.av_cli.sandbox.drivers.docker as docker_mod
+    import python.av_areas.sandbox.adapters.docker as docker_mod
     monkeypatch.setattr(docker_mod.subprocess, "run", fake_run)
     driver = DockerDriver(tmp_path)
     status = driver.status("job-1")
@@ -198,7 +198,7 @@ def test_docker_cancel_only_stops_running_jobs(monkeypatch, tmp_path):
             return _FakeCompleted(returncode=0, stdout="exited 0\n")
         return _FakeCompleted(returncode=0)
 
-    import python.av_cli.sandbox.drivers.docker as docker_mod
+    import python.av_areas.sandbox.adapters.docker as docker_mod
     monkeypatch.setattr(docker_mod.subprocess, "run", fake_run)
     driver = DockerDriver(tmp_path)
     assert driver.cancel("job-1") is False  # already terminal
@@ -209,7 +209,7 @@ def test_docker_logs(monkeypatch, tmp_path):
     def fake_run(args, **kwargs):
         return _FakeCompleted(returncode=0, stdout="line1\n", stderr="err1\n")
 
-    import python.av_cli.sandbox.drivers.docker as docker_mod
+    import python.av_areas.sandbox.adapters.docker as docker_mod
     monkeypatch.setattr(docker_mod.subprocess, "run", fake_run)
     driver = DockerDriver(tmp_path)
     assert driver.logs("job-1") == "line1\nerr1\n"
@@ -229,7 +229,7 @@ def test_kubernetes_submit_applies_manifest(monkeypatch, tmp_path):
             captured["args"] = args
         return _FakeCompleted(returncode=0)
 
-    import python.av_cli.sandbox.drivers.kubernetes as k8s_mod
+    import python.av_areas.sandbox.adapters.kubernetes as k8s_mod
     monkeypatch.setattr(k8s_mod.subprocess, "run", fake_run)
 
     driver = KubernetesDriver(tmp_path)
@@ -251,7 +251,7 @@ def test_kubernetes_status_running(monkeypatch, tmp_path):
     def fake_run(args, **kwargs):
         return _FakeCompleted(returncode=0, stdout="Running ")
 
-    import python.av_cli.sandbox.drivers.kubernetes as k8s_mod
+    import python.av_areas.sandbox.adapters.kubernetes as k8s_mod
     monkeypatch.setattr(k8s_mod.subprocess, "run", fake_run)
     driver = KubernetesDriver(tmp_path)
     assert driver.status("k1").state == "running"
@@ -261,7 +261,7 @@ def test_kubernetes_status_succeeded(monkeypatch, tmp_path):
     def fake_run(args, **kwargs):
         return _FakeCompleted(returncode=0, stdout="Succeeded 0")
 
-    import python.av_cli.sandbox.drivers.kubernetes as k8s_mod
+    import python.av_areas.sandbox.adapters.kubernetes as k8s_mod
     monkeypatch.setattr(k8s_mod.subprocess, "run", fake_run)
     driver = KubernetesDriver(tmp_path)
     status = driver.status("k1")
@@ -273,7 +273,7 @@ def test_kubernetes_status_failed(monkeypatch, tmp_path):
     def fake_run(args, **kwargs):
         return _FakeCompleted(returncode=0, stdout="Failed 1")
 
-    import python.av_cli.sandbox.drivers.kubernetes as k8s_mod
+    import python.av_areas.sandbox.adapters.kubernetes as k8s_mod
     monkeypatch.setattr(k8s_mod.subprocess, "run", fake_run)
     driver = KubernetesDriver(tmp_path)
     status = driver.status("k1")
@@ -285,7 +285,7 @@ def test_kubernetes_status_pod_not_found(monkeypatch, tmp_path):
     def fake_run(args, **kwargs):
         return _FakeCompleted(returncode=1, stderr="not found")
 
-    import python.av_cli.sandbox.drivers.kubernetes as k8s_mod
+    import python.av_areas.sandbox.adapters.kubernetes as k8s_mod
     monkeypatch.setattr(k8s_mod.subprocess, "run", fake_run)
     driver = KubernetesDriver(tmp_path)
     assert driver.status("nope").state == "failed"
@@ -300,7 +300,7 @@ def test_kubernetes_cancel_deletes_running_pod(monkeypatch, tmp_path):
             return _FakeCompleted(returncode=0, stdout="Running ")
         return _FakeCompleted(returncode=0)
 
-    import python.av_cli.sandbox.drivers.kubernetes as k8s_mod
+    import python.av_areas.sandbox.adapters.kubernetes as k8s_mod
     monkeypatch.setattr(k8s_mod.subprocess, "run", fake_run)
     driver = KubernetesDriver(tmp_path)
     assert driver.cancel("k1") is True
@@ -318,7 +318,7 @@ def test_slurm_submit_writes_script_and_calls_sbatch(monkeypatch, tmp_path):
         captured["args"] = args
         return _FakeCompleted(returncode=0, stdout="Submitted batch job 42\n")
 
-    import python.av_cli.sandbox.drivers.slurm as slurm_mod
+    import python.av_areas.sandbox.adapters.slurm as slurm_mod
     monkeypatch.setattr(slurm_mod.subprocess, "run", fake_run)
 
     driver = SlurmDriver(tmp_path)
@@ -341,7 +341,7 @@ def test_slurm_status_running_from_squeue(monkeypatch, tmp_path):
             return _FakeCompleted(returncode=0, stdout="RUNNING\n")
         return _FakeCompleted(returncode=0, stdout="")
 
-    import python.av_cli.sandbox.drivers.slurm as slurm_mod
+    import python.av_areas.sandbox.adapters.slurm as slurm_mod
     monkeypatch.setattr(slurm_mod.subprocess, "run", fake_run)
     driver = SlurmDriver(tmp_path)
     assert driver.status("s1").state == "running"
@@ -353,7 +353,7 @@ def test_slurm_status_completed_from_sacct(monkeypatch, tmp_path):
             return _FakeCompleted(returncode=0, stdout="")  # not in live queue anymore
         return _FakeCompleted(returncode=0, stdout="COMPLETED|0:0\n")
 
-    import python.av_cli.sandbox.drivers.slurm as slurm_mod
+    import python.av_areas.sandbox.adapters.slurm as slurm_mod
     monkeypatch.setattr(slurm_mod.subprocess, "run", fake_run)
     driver = SlurmDriver(tmp_path)
     status = driver.status("s1")
@@ -367,7 +367,7 @@ def test_slurm_status_failed_from_sacct(monkeypatch, tmp_path):
             return _FakeCompleted(returncode=0, stdout="")
         return _FakeCompleted(returncode=0, stdout="FAILED|1:0\n")
 
-    import python.av_cli.sandbox.drivers.slurm as slurm_mod
+    import python.av_areas.sandbox.adapters.slurm as slurm_mod
     monkeypatch.setattr(slurm_mod.subprocess, "run", fake_run)
     driver = SlurmDriver(tmp_path)
     status = driver.status("s1")
@@ -386,7 +386,7 @@ def test_slurm_cancel_only_when_running(monkeypatch, tmp_path):
             return _FakeCompleted(returncode=0, stdout="COMPLETED|0:0\n")
         return _FakeCompleted(returncode=0)
 
-    import python.av_cli.sandbox.drivers.slurm as slurm_mod
+    import python.av_areas.sandbox.adapters.slurm as slurm_mod
     monkeypatch.setattr(slurm_mod.subprocess, "run", fake_run)
     driver = SlurmDriver(tmp_path)
     assert driver.cancel("s1") is False

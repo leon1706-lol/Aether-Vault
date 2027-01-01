@@ -6,7 +6,7 @@ Every published, versioned JSON Schema, from `python/av_cli/schemas/`.
 
 ## `action-log-1.0`
 
-python/av_server/routes/sandbox.py::_action_log_to_dict(). The registry-published INDEX ROW pointing at an append-only agent-decision log; the log itself ({"kind": "action_log", "actions": [{ts, actor, action, details, command}, ...]}, see python/av_engine/actionlog.py) is the referenced CAS object. `av replay-actions` fetches and optionally re-executes it. See docs/agents/contracts.md.
+python/av_areas/sandbox/server/routes.py::_action_log_to_dict(). The registry-published INDEX ROW pointing at an append-only agent-decision log; the log itself ({"kind": "action_log", "actions": [{ts, actor, action, details, command}, ...]}, see python/av_engine/actionlog.py) is the referenced CAS object. `av replay-actions` fetches and optionally re-executes it. See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -14,7 +14,7 @@ python/av_server/routes/sandbox.py::_action_log_to_dict(). The registry-publishe
     {
       "$id": "https://aether-vault.dev/schemas/action-log-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/routes/sandbox.py::_action_log_to_dict(). The registry-published INDEX ROW pointing at an append-only agent-decision log; the log itself ({\"kind\": \"action_log\", \"actions\": [{ts, actor, action, details, command}, ...]}, see python/av_engine/actionlog.py) is the referenced CAS object. `av replay-actions` fetches and optionally re-executes it. See docs/agents/contracts.md.",
+      "description": "python/av_areas/sandbox/server/routes.py::_action_log_to_dict(). The registry-published INDEX ROW pointing at an append-only agent-decision log; the log itself ({\"kind\": \"action_log\", \"actions\": [{ts, actor, action, details, command}, ...]}, see python/av_engine/actionlog.py) is the referenced CAS object. `av replay-actions` fetches and optionally re-executes it. See docs/agents/contracts.md.",
       "properties": {
         "created_at": {
           "type": [
@@ -3501,7 +3501,7 @@ python/av_engine/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v
 
 ## `tool-manifest-1.0`
 
-python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_areas/agents/service/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.
+python/av_areas/agents/server/routes/control.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_areas/agents/service/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -3509,7 +3509,7 @@ python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-publi
     {
       "$id": "https://aether-vault.dev/schemas/tool-manifest-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/routes/sandbox.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_areas/agents/service/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.",
+      "description": "python/av_areas/agents/server/routes/control.py::_tool_manifest_to_dict(). The registry-published INDEX ROW pointing at a manifest document; the document itself (writable_paths/network/network_destinations/gpu, see python/av_areas/agents/service/manifest.py::DEFAULT_MANIFEST) is the referenced CAS object, fetched separately via GET /api/objects/{object_id}. See docs/agents/contracts.md.",
       "properties": {
         "created_at": {
           "type": [

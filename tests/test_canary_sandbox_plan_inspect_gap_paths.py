@@ -118,7 +118,7 @@ def test_canary_status_and_the_promotion_gate(repo, monkeypatch):
 def test_sandbox_mount_parsing_and_cancel_reporting(repo, monkeypatch):
     with pytest.raises(SystemExit):
         cmd_sandbox._parse_mount("/a:/b:zz")
-    from python.av_cli.sandbox import base
+    from python.av_areas.sandbox.adapters import base
 
     class Driver:
         def cancel(self, job_id):
@@ -140,7 +140,8 @@ def test_replay_actions_prints_the_log_and_its_replay_results(repo, monkeypatch)
     patch(monkeypatch, cmd_sandbox, Client(routes))
     from types import SimpleNamespace
 
-    from python.av_cli.sandbox import base, replay_policy
+    from python.av_areas.sandbox.adapters import base
+    from python.av_areas.sandbox.service import replay_policy
 
     monkeypatch.setattr(replay_policy, "log_signer_problem", lambda doc, root: None)
     monkeypatch.setattr(base, "get_driver", lambda name, root: SimpleNamespace(

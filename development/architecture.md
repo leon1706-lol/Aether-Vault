@@ -996,12 +996,12 @@ convention throughout).
 
 ## Sandbox Execution Contract (RSI, migration 0010)
 
-**Sandbox executor:** `python/av_cli/sandbox/` defines one driver
-protocol (`base.py::SandboxDriver` — `submit`/`status`/`cancel`/`logs`) resolved by name
-via `get_driver(name, repo_root)`. `local` (`drivers/local.py`) is deliberately
+**Sandbox executor:** the `sandbox` area (`python/av_areas/sandbox/`) defines one driver
+protocol (`adapters/base.py::SandboxDriver` — `submit`/`status`/`cancel`/`logs`) resolved by name
+via `get_driver(name, repo_root)`. `local` (`adapters/local.py`) is deliberately
 **synchronous** — it runs the real command inside `submit()` via `subprocess.run()` and
 persists the terminal result to `.av/sandbox/jobs/<job_id>.json`; `docker`
-(`drivers/docker.py`) is **asynchronous**, starting a detached container
+(`adapters/docker.py`) is **asynchronous**, starting a detached container
 (`docker run -d --name av-sandbox-<job_id>`) that `status()`/`cancel()`/`logs()`
 re-query by name from a later, separate CLI invocation. A bare subprocess PID is not a
 safe handle to re-attach to days later (PIDs recycle); a container name, Kubernetes pod,
@@ -1011,22 +1011,22 @@ submit-and-wait into one call — see `base.py`'s module docstring for the full 
 `sandbox_jobs` (`POST/GET /api/sandbox/jobs`) after the local operation completes, never
 blocking it — a reporting failure never masks or reverses a real sandbox result.
 
-**V1.12.0 — isolation you choose and can read back.** `av sandbox run --driver` is required (the SDK's `sandbox_run(driver=...)` too) and every result carries `isolation`: `none` (local), `container` (docker) or `cluster` (kubernetes, slurm). Job ids must match `^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$` (`sandbox/ids.py`), checked in the CLI, the SDK and every driver before any path or name is built. The Docker driver runs as 65534 with all capabilities dropped, no-new-privileges, a read-only root, a `/tmp` tmpfs and pid, cpu and memory limits. The Kubernetes driver applies a per-job deny-all NetworkPolicy before the pod (`AV_K8S_NETWORK_POLICY=preprovisioned` expects an operator-provided one), runs unprivileged on an `emptyDir`, and mounts host paths only below `AV_SANDBOX_ALLOWED_ROOTS`. A non-empty `network_destinations` is refused: no driver can enforce a destination allowlist. `av replay-actions --execute` needs a non-local driver, a log signed by a trusted key (`.av/trusted_keys`, `AV_TRUSTED_KEYS`), a structured argv with no shell or inline-code wrapper, and `--yes` in json mode; a denial exits 16 `policy_denied`.
+**V1.12.0 — isolation you choose and can read back.** `av sandbox run --driver` is required (the SDK's `sandbox_run(driver=...)` too) and every result carries `isolation`: `none` (local), `container` (docker) or `cluster` (kubernetes, slurm). Job ids must match `^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$` (`service/ids.py`), checked in the CLI, the SDK and every driver before any path or name is built. The Docker driver runs as 65534 with all capabilities dropped, no-new-privileges, a read-only root, a `/tmp` tmpfs and pid, cpu and memory limits. The Kubernetes driver applies a per-job deny-all NetworkPolicy before the pod (`AV_K8S_NETWORK_POLICY=preprovisioned` expects an operator-provided one), runs unprivileged on an `emptyDir`, and mounts host paths only below `AV_SANDBOX_ALLOWED_ROOTS`. A non-empty `network_destinations` is refused: no driver can enforce a destination allowlist. `av replay-actions --execute` needs a non-local driver, a log signed by a trusted key (`.av/trusted_keys`, `AV_TRUSTED_KEYS`), a structured argv with no shell or inline-code wrapper, and `--yes` in json mode; a denial exits 16 `policy_denied`.
 
 **Tool permission manifests:** a per-improver-version allowlist CAS object
-(`sandbox/manifest.py`) — `{"writable_paths": [glob,...], "network": "none"|"bridge",
+(`av_areas/agents/service/manifest.py`) — `{"writable_paths": [glob,...], "network": "none"|"bridge",
 "network_destinations": [...], "gpu": bool}` — stored locally at
 `.av/tool_manifests/<improver_id>.json` and optionally published to `tool_manifests`
 (`POST /api/tool-manifests`, `improver:write` scope). `load_manifest()` fails **closed**:
 a missing manifest resolves to `DEFAULT_MANIFEST` (no writable paths, no network, no GPU),
 matching this project's freeze/scope convention of denying by default rather than
 allowing. `verify_spec_against_manifest(spec, manifest)` is the ONE place a `JobSpec` is
-checked against its manifest — `cmd_sandbox.py::sandbox_run()` calls it before
-`get_driver(...).submit(spec)`, so a violation aborts before any driver ever runs
+checked against its manifest — `sandbox/service/jobs.py::run()` calls it before
+`driver.submit(spec)`, so a violation aborts before any driver ever runs
 anything; no driver re-implements the parsing, each only enforces what it is actually
 capable of (`docker`'s `--network none` is a real, binary block; `local` cannot sandbox
 network access without extra OS tooling this project doesn't depend on, which
-`drivers/local.py`'s own docstring says plainly rather than implying a guarantee it can't
+`adapters/local.py`'s own docstring says plainly rather than implying a guarantee it can't
 keep). `av tools manifest show/set/verify` — `verify` is a pure dry-run that touches
 nothing, letting an agent check a prospective job against a manifest before ever
 submitting it.

@@ -2,15 +2,15 @@
 import subprocess
 
 
-from python.av_cli.sandbox.base import FAILED, RUNNING, JobSpec, Mount
-from python.av_cli.sandbox.drivers.docker import DockerDriver
-from python.av_cli.sandbox.drivers.kubernetes import KubernetesDriver, _build_pod_manifest
-from python.av_cli.sandbox.drivers.slurm import SlurmDriver
+from python.av_areas.sandbox.adapters.base import FAILED, RUNNING, JobSpec, Mount
+from python.av_areas.sandbox.adapters.docker import DockerDriver
+from python.av_areas.sandbox.adapters.kubernetes import KubernetesDriver, _build_pod_manifest
+from python.av_areas.sandbox.adapters.slurm import SlurmDriver
 
 MODULES = {
-    "docker": "python.av_cli.sandbox.drivers.docker",
-    "kubernetes": "python.av_cli.sandbox.drivers.kubernetes",
-    "slurm": "python.av_cli.sandbox.drivers.slurm",
+    "docker": "python.av_areas.sandbox.adapters.docker",
+    "kubernetes": "python.av_areas.sandbox.adapters.kubernetes",
+    "slurm": "python.av_areas.sandbox.adapters.slurm",
 }
 
 

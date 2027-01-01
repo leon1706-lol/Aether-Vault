@@ -10,8 +10,8 @@ import time
 
 import pytest
 
-from python.av_cli.sandbox.base import JobSpec
-from python.av_cli.sandbox.drivers.kubernetes import KubernetesDriver
+from python.av_areas.sandbox.adapters.base import JobSpec
+from python.av_areas.sandbox.adapters.kubernetes import KubernetesDriver
 
 pytestmark = [pytest.mark.live_k8s, pytest.mark.skipif(os.environ.get("AV_LIVE_K8S") != "1", reason="needs a cluster: set AV_LIVE_K8S=1")]
 

@@ -401,3 +401,24 @@ async def _finish_run(run_id: str, request: Request, status: str, body: dict, db
     _audit(db, _identity(request), f"run.{status}", r.project_id, {"run_id": run_id}, status_code=200)
     await db.commit()
     return {"status": status, "id": run_id}
+
+
+@router.post("/api/runs/{run_id}/stop")
+async def stop_run(run_id: str, request: Request, body: Dict[str, Any] = Body(default={}),
+                   db: AsyncSession = Depends(get_session)):
+    """External stop (a scheduler, an auto-stop check) -- distinct from `/complete`/
+    `/fail`: `status` becomes `"stopped"`, not `"failed"`, so a dashboard can tell
+    "training genuinely failed" apart from "something outside decided to end it"."""
+    r = (await db.execute(select(DBRun).where(DBRun.id == run_id))).scalar_one_or_none()
+    if not r:
+        raise HTTPException(status_code=404, detail="Run not found")
+    reason = (body or {}).get("reason")
+    r.status = "stopped"
+    r.stop_reason = reason
+    r.completed_at = utcnow_naive()
+    r.updated_at = r.completed_at
+    await _emit_event(db, r.project_id, "run", {"action": "stopped", "run_id": run_id, "reason": reason})
+    _audit(db, _identity(request), "run.stopped", r.project_id, {"run_id": run_id, "reason": reason},
+          status_code=200)
+    await db.commit()
+    return {"status": "stopped", "id": run_id, "stop_reason": reason}

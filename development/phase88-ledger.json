@@ -375,8 +375,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area sandbox:  sandbox, scheduler",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_areas/sandbox (sandbox replay-actions scheduler): 7 operations, drivers as adapters, SDK, jobs/action-log/queue routes, 2 tables; job data in av_core/jobs.py so agents' manifest check needs no area; run stop moved to the runs routes; models/research.py and routes sandbox/planning (new in this phase) deleted. tests/areas/sandbox, server tests for the moved routes, snapshot unchanged, real local-driver run",
    "places": []
   },
   {

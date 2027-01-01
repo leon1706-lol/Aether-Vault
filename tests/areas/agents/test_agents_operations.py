@@ -7,7 +7,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_areas.agents import area, contracts, rules
-from av_areas.agents.service import incident, shared, tools
+from av_areas.agents.service import incident, planning, shared, tools
 from av_cli.main import cli
 from av_core import operations
 from av_core.errors import AVError
@@ -140,3 +140,10 @@ def test_an_incident_freezes_and_goes_back_to_the_last_good_version(repo, regist
     done = incident.rollback(contracts.Incident("broke", False, None), operations.Context(root=repo))
     assert done["rollback"]["active_improver_id"] == "v1"
     assert registry.asked[0] == ("post", f"/api/freeze/{project}", {"frozen": True, "reason": "broke"})
+
+
+def test_a_plan_file_that_is_not_json_is_named(tmp_path):
+    broken = tmp_path / "plan.json"
+    broken.write_text("{broken", encoding="utf-8")
+    with pytest.raises(AVError, match="plan.json is not valid JSON"):
+        planning.read_plan(str(broken))

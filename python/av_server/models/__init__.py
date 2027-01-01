@@ -2,7 +2,13 @@
 from av_server.tablebase import Base, DEFAULT_TENANT_ID, utcnow_naive, _new_uuid
 from .repository import DBCommit, DBObject, DBRef, DBTree
 from .activity import DBAuditLog, DBEvent, DBRun, DBRunCommit, DBWebhook, DBWebhookDelivery
-from .research import DBActionLog, DBBlackboardEntry, DBBudget, DBCanaryResult, DBCausalLink, DBChangeSet, DBCritique, DBEvalAdapter, DBEvalResult, DBEvalSuite, DBImproverVersion, DBLessons, DBPlan, DBPolicyPack, DBProjectFreeze, DBReview, DBSandboxJob, DBStrategyEntry, DBTask, DBToolManifest
+from av_areas.agents.server.tables import (DBBlackboardEntry, DBChangeSet, DBCritique, DBImproverVersion,
+                                           DBLessons, DBPlan, DBProjectFreeze, DBStrategyEntry, DBTask,
+                                           DBToolManifest)
+from av_areas.evaluation.server.tables import (DBBudget, DBCanaryResult, DBEvalAdapter, DBEvalResult, DBEvalSuite,
+                                               DBPolicyPack, DBReview)
+from av_areas.research.server.tables import DBCausalLink
+from av_areas.sandbox.server.tables import DBActionLog, DBSandboxJob
 from .identity import DBApiToken, DBGroup, DBGroupMember, DBProject, DBRole, DBRoleBinding, DBSession, DBSsoProvider, DBTenant, DBUser, DBUserIdentity
 from .accounts import DBAccount, DBAccountIdentity, DBBillingEvent, DBDevice, DBDiscountSlot, DBEmailOutbox, DBEmailToken, DBJobRun, DBOwnerKey, DBOwnerKeyReset, DBPriceBook, DBPriceChange, DBPriceConsent, DBReferral, DBSpentRefreshToken, DBTrial
 from .workspace import DBAlertRule, DBComment, DBDiscount, DBFabricAuthority, DBFabricMember, DBLicense, DBMention, DBObjectLocation, DBOrgRules, DBPublicPage, DBStorageBackend, DBSubscription, DBSupportGrant, DBSupportMessage, DBSupportTicket, DBTenantUsage, DBTrashItem, DBUsageDaily, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadProfile, DBWorkloadToken, DBWorkspaceInvite

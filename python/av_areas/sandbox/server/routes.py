@@ -1,18 +1,20 @@
-"""Part of the registry server: sandbox."""
-
-
+"""The registry's side of the sandbox: the index of submitted jobs, published action logs and the scheduler's
+queue. The registry runs nothing itself."""
 from typing import Any, Dict, Optional
-from sqlalchemy.ext.asyncio import AsyncSession
-from fastapi import Body, Depends, HTTPException, Query, Request
-from ..models import DBActionLog, DBSandboxJob, _new_uuid, utcnow_naive
-from ..audit import request_audit as _audit
-from ..services.store import _cas_tenant_id, _object_exists, _require_uploaded_object_id
-from ..services.events import _emit_event
-from ..services.auth import _identity, require_scope
-from ..database import get_session
-from sqlalchemy import select
-from fastapi import APIRouter
 
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from av_areas.runs.server.service import _run_to_dict
+from av_server.audit import request_audit as _audit
+from av_server.database import get_session
+from av_server.models import DBRun, _new_uuid, utcnow_naive
+from av_server.services.auth import _identity, require_scope
+from av_server.services.events import _emit_event
+from av_server.services.store import _cas_tenant_id, _object_exists, _require_uploaded_object_id
+
+from .tables import DBActionLog, DBSandboxJob
 
 router = APIRouter()
 
@@ -160,3 +162,17 @@ async def list_action_logs(project_id: Optional[str] = None, run_id: Optional[st
         stmt = stmt.where(DBActionLog.run_id == run_id)
     rows = (await db.execute(stmt.limit(limit).offset(offset))).scalars().all()
     return {"action_logs": [_action_log_to_dict(r) for r in rows]}
+
+
+# --- Scheduler hooks (todo.md D.20) --------------------------------------------
+
+@router.get("/api/scheduler/queue")
+async def scheduler_queue(project_id: Optional[str] = None, limit: int = Query(100, ge=1, le=500),
+                          db: AsyncSession = Depends(get_session)):
+    """The live set of running runs a scheduler can act on -- same fields as
+    `GET /api/runs` but purpose-named for "what's currently in flight"."""
+    stmt = select(DBRun).where(DBRun.status == "running").order_by(DBRun.created_at.asc())
+    if project_id:
+        stmt = stmt.where(DBRun.project_id == project_id)
+    rows = (await db.execute(stmt.limit(limit))).scalars().all()
+    return {"queue": [_run_to_dict(r) for r in rows]}

@@ -1,12 +1,6 @@
-"""The research control plane: improvers, evaluation, planning, knowledge, sandbox and action logs."""
+"""Tables of the sandbox area."""
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, JSON, String
 
-from av_areas.agents.server.tables import (DBBlackboardEntry, DBChangeSet, DBCritique, DBImproverVersion,  # noqa: F401
-                                           DBLessons, DBPlan, DBProjectFreeze, DBStrategyEntry, DBTask,
-                                           DBToolManifest)
-from av_areas.evaluation.server.tables import (DBBudget, DBCanaryResult, DBEvalAdapter, DBEvalResult,  # noqa: F401
-                                               DBEvalSuite, DBPolicyPack, DBReview)
-from av_areas.research.server.tables import DBCausalLink  # noqa: F401
 from av_server.tablebase import Base, _new_uuid, utcnow_naive
 
 
@@ -19,7 +13,7 @@ class DBSandboxJob(Base):
     # no call site needs to set it explicitly. RLS-enforced once AV_TENANCY_ENFORCE=1.
     tenant_id = Column(String, ForeignKey("tenants.id"), nullable=False, index=True)
 
-    id = Column(String, primary_key=True)  # the caller-assigned job_id (see sandbox.base.JobSpec)
+    id = Column(String, primary_key=True)  # the caller-assigned job_id (see av_core.jobs.JobSpec)
     project_id = Column(String, nullable=False, index=True)
     improver_id = Column(String, nullable=True, index=True)
     driver = Column(String, nullable=False)  # local | docker | kubernetes | slurm

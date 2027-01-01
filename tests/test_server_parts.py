@@ -15,11 +15,10 @@ from _routes import all_routes  # noqa: E402
 from av_server import app, models, server  # noqa: E402
 from av_server.models import accounts as account_tables  # noqa: E402
 from av_server import tablebase as base  # noqa: E402
-from av_server.models import activity, identity, migration, research, workspace  # noqa: E402
+from av_server.models import activity, identity, migration, workspace  # noqa: E402
 from av_server.models import repository as repository_tables  # noqa: E402
 from av_server.routes import (  # noqa: E402
-    audit_log, commits, events, objects, planning, repository, sandbox, sso_providers, system, tenants, users,
-    webhooks,
+    audit_log, commits, events, objects, repository, sso_providers, system, tenants, users, webhooks,
 )
 from av_server.services import auth, background, cursors, idle, limits, quota, settings, store, trees  # noqa: E402
 from av_server.services import events as event_service  # noqa: E402
@@ -33,6 +32,8 @@ from av_areas.evaluation.server import routes as evaluation_routes  # noqa: E402
 from av_areas.evaluation.server import service as evaluation_service  # noqa: E402
 from av_areas.evaluation.server import tables as evaluation_tables  # noqa: E402
 from av_areas.agents.server import tables as agents_tables  # noqa: E402
+from av_areas.sandbox.server import routes as sandbox_routes  # noqa: E402
+from av_areas.sandbox.server import tables as sandbox_tables  # noqa: E402
 from av_areas.agents.server.routes import control, improvers, knowledge  # noqa: E402
 
 
@@ -67,7 +68,7 @@ def test_a_name_of_its_own_behaves_as_in_any_module():
 ROUTE_FILES = {
     audit_log: "/api/admin/audit", commits: "/api/commits", evaluation_routes: "/api/eval/suites", events: "/api/events",
     improvers: "/api/improvers", knowledge: "/api/strategy", research_routes: "/api/causal-links", objects: "/api/objects/{hash}",
-    planning: "/api/scheduler/queue", control: "/api/freeze/{project_id}", repository: "/api/refs/{ref_name:path}", runs: "/api/runs", sandbox: "/api/sandbox/jobs",
+    control: "/api/freeze/{project_id}", repository: "/api/refs/{ref_name:path}", runs: "/api/runs", sandbox_routes: "/api/sandbox/jobs",
     sso_providers: "/api/sso-providers", system: "/api/health", tenants: "/api/tokens", users: "/api/users",
     webhooks: "/api/webhooks",
 }
@@ -113,8 +114,8 @@ def test_imports_only_go_down():
 
 
 def test_every_table_file_is_re_exported():
-    of_areas = (run_tables, research_tables, evaluation_tables, agents_tables)
-    files = (account_tables, activity, base, identity, migration, repository_tables, research, workspace, *of_areas)
+    of_areas = (run_tables, research_tables, evaluation_tables, agents_tables, sandbox_tables)
+    files = (account_tables, activity, base, identity, migration, repository_tables, workspace, *of_areas)
     folder = Path(models.__file__).parent
     own = {p.stem for p in folder.glob("[!_]*.py") if "sys.modules[__name__]" not in p.read_text(encoding="utf-8")}
     assert own == {m.__name__.rsplit(".", 1)[1] for m in files if m not in (*of_areas, base)}
