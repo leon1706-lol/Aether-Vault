@@ -312,8 +312,8 @@
    "wp": "WP4",
    "source": "plan",
    "text": "In webui/src/ui/: useResource (load, live, error, empty, signed out), DataTable, Panel, StatTile, Drawer, one chart frame, one graph canvas (used later by Lineage and Workflow Studio); existing panels",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "webui/src/ui/ and areas/<area>/ with data.ts and index.ts; ESLint boundary rule proven by areas/__tests__/boundaries.test.ts; useResource, StatTile, ChartFrame, GraphCanvas, t() with en.json; 460 web tests, 13 browser tests, lines 100%, branches 93.47 to 93.91. Differences: web tests stay in __tests__ next to the code; the graph canvas is a plain SVG, the editable one comes with Workflow Studio (18.28)",
    "places": []
   },
   {
