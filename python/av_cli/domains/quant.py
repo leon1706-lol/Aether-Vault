@@ -411,7 +411,7 @@ def run_backtest(repo_root: Path, directory: Path, *, equity_file: str | None, t
     (equity, trades, config), the data snapshot noted, the run closed. Local-first."""
     from ..cmd_run import _register_remote
     from ..core import capture_code_pointer, commit_scoped_paths, load_config
-    from ..refs import resolve_commit
+    from av_engine.refs import resolve_commit
     from ..sweeps import _finish_remote
 
     try:

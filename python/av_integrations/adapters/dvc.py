@@ -10,7 +10,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, BinaryIO
 
-from av_cli import remotes_io
+from av_integrations import remotes_io
 from av_plugin_sdk.errors import Damaged, NotFound
 from av_plugin_sdk.mapping import Field
 from av_plugin_sdk.testing import safe_path

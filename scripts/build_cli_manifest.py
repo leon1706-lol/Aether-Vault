@@ -93,7 +93,7 @@ def commands() -> list[dict]:
     import click
 
     sys.path.insert(0, str(ROOT / "python"))
-    from av_cli import editions
+    from av_engine import editions
     from av_cli.main import cli
 
     found: list[dict] = []

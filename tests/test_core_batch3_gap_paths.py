@@ -6,6 +6,7 @@ from click.testing import CliRunner
 
 from python.av_cli import core
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def av(*args):
@@ -16,7 +17,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     return tmp_path
 
@@ -67,7 +68,7 @@ def test_missing_objects_without_a_server_leave_the_tree_untouched(repo):
 
 
 def test_a_server_that_cannot_supply_an_object_leaves_the_tree_untouched(repo, monkeypatch):
-    from python.av_cli import sync
+    from python.av_engine import sync
     from python.av_engine.index import Index
 
     (repo / "keep.txt").write_text("old")
@@ -79,7 +80,7 @@ def test_a_server_that_cannot_supply_an_object_leaves_the_tree_untouched(repo, m
 
 
 def test_a_validation_failure_while_fetching_surfaces_as_a_cli_error(repo, monkeypatch):
-    from python.av_cli import sync
+    from python.av_engine import sync
     from python.av_engine.index import Index
 
     monkeypatch.setattr(sync, "ensure_objects_local", lambda *a: (_ for _ in ()).throw(core.ValidationError("bad object")))
@@ -105,7 +106,7 @@ def test_commits_on_a_detached_head_move_head_itself(repo):
 
 
 def commit_online(repo, monkeypatch, **client):
-    from python.av_cli import client as client_mod
+    from python.av_engine import client as client_mod
 
     monkeypatch.setattr(client_mod.VaultClient, "server_available", lambda self: True)
     for name, value in client.items():
@@ -125,12 +126,12 @@ def test_push_failure_messages(repo, monkeypatch):
 
 
 def test_a_rejected_token_during_the_queue_flush_keeps_the_commit_queued(repo, monkeypatch):
-    from python.av_cli import client as client_mod
+    from python.av_engine import client as client_mod
 
     def rejected(*a, **k):
         raise client_mod.AuthenticationError("401")
 
-    monkeypatch.setattr(core, "flush_pending_push", rejected)
+    patch_engine(monkeypatch, "flush_pending_push", rejected)
     result = commit_online(repo, monkeypatch, upload_object=lambda self, *a, **k: False, push_commit=lambda self, *a, **k: False)
     assert result.exit_code == 0
     assert core.load_pending_push(repo)

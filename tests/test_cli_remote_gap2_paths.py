@@ -5,15 +5,17 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_rev, cmd_scheduler, handoff
+from python.av_engine import handoff
+from python.av_cli import cmd_rev, cmd_scheduler
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
 
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0
     return tmp_path
 
@@ -44,7 +46,7 @@ def test_commit_of_rejects_a_revision_that_is_not_stored(repo, monkeypatch):
 
 
 def test_diff_rejects_an_unknown_commit(repo, monkeypatch):
-    monkeypatch.setattr("python.av_cli.core.resolve_rev", lambda _r, rev: rev)
+    patch_engine(monkeypatch, "resolve_rev", lambda _r, rev: rev)
     monkeypatch.setattr(handoff, "load_commit", lambda _r, _h: None)
     result = CliRunner().invoke(cli, ["--output", "json", "diff", "deadbeef", "--from", "cafebabe"])
     assert result.exit_code == 15

@@ -8,7 +8,7 @@ from .core import _collect_dirty_paths, _materialize_tree, current_output_mode, 
 
 
 def _commit_of(repo_root, rev: str) -> tuple[str, dict]:
-    from .handoff import load_commit
+    from av_engine.handoff import load_commit
 
     commit_hash = resolve_rev(repo_root, rev)
     commit = load_commit(repo_root, commit_hash)
@@ -18,7 +18,7 @@ def _commit_of(repo_root, rev: str) -> tuple[str, dict]:
 
 
 def _client(repo_root):
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     cfg = load_config(repo_root)
     return VaultClient(*resolve_remote(repo_root, cfg))
@@ -38,8 +38,8 @@ def _signature_status(commit: dict) -> str:
 
 def show_data(repo_root, rev: str) -> dict:
     """The payload of `av show`; also what `Repo.show()` returns."""
-    from . import refs as _refs
-    from .handoff import _commit_parent, load_commit
+    from av_engine import refs as _refs
+    from av_engine.handoff import _commit_parent, load_commit
     from av_engine.semdiff import diff_trees, human_summary
 
     tag = None
@@ -115,8 +115,8 @@ def _refuse_frozen(repo_root) -> None:
               help="For a merge commit: which parent (1-based) to revert relative to.")
 def revert(rev: str, message: str | None, no_commit: bool, mainline: int | None) -> None:
     """Undo one commit by recording a NEW commit that inverts its changes (history is kept)."""
-    from . import refs as _refs
-    from .handoff import load_commit
+    from av_engine import refs as _refs
+    from av_engine.handoff import load_commit
     from av_engine.merge import three_way_tree_merge
 
     repo_root = ensure_repo()
@@ -197,7 +197,7 @@ def reset(rev: str, mode: str, yes: bool) -> None:
 
 def move_branch_to(repo_root, rev: str, mode: str, yes: bool) -> tuple[str, str | None, str]:
     """The guard-free core of `av reset`: returns (branch, old tip, new tip). Callers own the freeze check."""
-    from . import refs as _refs
+    from av_engine import refs as _refs
 
     branch, old = _refs.head_state(repo_root)
     if not branch:
@@ -240,7 +240,7 @@ def _reset_index(repo_root, idx, tree: dict) -> None:
 @click.option("-n", "--limit", default=30, show_default=True, help="Maximum entries.")
 def reflog(ref: str, limit: int) -> None:
     """Show where HEAD (or a branch) has pointed, newest first: the way back after a reset."""
-    from . import refs as _refs
+    from av_engine import refs as _refs
 
     repo_root = ensure_repo()
     name = ref if ref == "HEAD" or ref.startswith("refs/") else f"refs/heads/{ref}"

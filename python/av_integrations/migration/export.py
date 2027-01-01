@@ -14,7 +14,9 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 from av_engine import pathsafe
-from av_cli import cards, core, refs, sync
+from av_engine import refs
+from av_engine import sync
+from av_cli import cards, core
 from av_integrations.rules.history import order_revisions
 
 from ..core import transfer

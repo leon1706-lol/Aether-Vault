@@ -11,7 +11,7 @@ from av_engine.exceptions import AetherVaultException
 
 def require_main(what: str) -> None:
     """Plugins that commit by themselves belong to AV Main; `av import-*` works in both editions."""
-    from av_cli import editions
+    from av_engine import editions
 
     if editions.is_lite():
         raise AetherVaultException(editions.requirement_message(what))
@@ -38,7 +38,7 @@ def numbers(values: Any) -> dict:
 def resolve_repo_root(start: Path) -> Path:
     """Walks upward from `start` looking for a `.av` directory.
 
-    Mirrors `find_repo_root()` in av_cli/core.py, but takes an explicit start
+    Mirrors `find_repo_root()` in av_engine/repo.py, but takes an explicit start
     path so plugins work regardless of the training script's cwd.
     """
     start = start.resolve()
@@ -53,7 +53,7 @@ def resolve_repo_root(start: Path) -> Path:
 def push_pending(repo_root: Path) -> dict:
     """Drains `.av/pending_push` via `core.flush_pending_push()` -- the training-end
     flush every plugin callback calls."""
-    from av_cli.client import VaultClient
+    from av_engine.client import VaultClient
     from av_cli.core import flush_pending_push, load_pending_push, resolve_remote
 
     client = VaultClient(*resolve_remote(repo_root))

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from av_cli import remotes_io
+from av_integrations import remotes_io
 from av_integrations import adapters
 from av_integrations.adapters.storage import StorageSource, _checked, _Ranged
 from av_plugin_sdk.context import Connection, Context

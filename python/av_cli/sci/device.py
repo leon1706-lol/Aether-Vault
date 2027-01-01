@@ -23,7 +23,7 @@ def resolve(device: str | None) -> str:
     """`cpu` or `cuda` for a requested `cpu|cuda|auto|None`. None means the profile's default;
     asking for cuda where none is usable is an error, `auto` quietly falls back to cpu."""
     if device is None:
-        from .. import perfprofile
+        from av_engine import perfprofile
 
         device = perfprofile.profile_value("device", "cpu")
     device = str(device).lower()

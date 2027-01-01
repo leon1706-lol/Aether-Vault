@@ -12,7 +12,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from python.av_cli import editions
+from python.av_engine import editions
 
 #: What every Lite command is allowed to write under `.av/`; anything else there belongs to AV Main.
 from .conftest import needs_main

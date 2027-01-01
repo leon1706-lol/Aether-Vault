@@ -15,6 +15,7 @@ from python.av_engine import fsutil
 from python.av_engine import accounts_store
 from python.av_cli import account_api, cmd_owner, cmd_owner_price, owner_key, sweeps
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
 
 NOW = datetime(2026, 12, 1)
 URL = "http://cloud.test"
@@ -154,7 +155,8 @@ def test_a_sweep_and_a_registry_helper_reach_the_registry(home, monkeypatch):
     monkeypatch.setattr("python.av_cli.cmd_run._client", lambda root: fake)
     sweeps._finish_remote(home, "r1", True, {"loss": 1})
     assert posted == [f"{URL}/api/runs/r1/complete"]
-    from python.av_cli import client as client_module, cmd_registry
+    from python.av_engine import client as client_module
+    from python.av_cli import cmd_registry
 
     monkeypatch.setattr(client_module, "VaultClient", lambda *a: a)
     monkeypatch.setattr(cmd_registry, "resolve_remote", lambda root: (URL, "t"))
@@ -175,7 +177,7 @@ def test_a_finished_run_that_the_registry_drops(home, monkeypatch):
 def test_push_reports_what_still_waits_for_the_cloud(home, monkeypatch):
     base = {"remote": "origin", "reachable": True, "drained": 0, "tags_pushed": 0, "tag_conflicts": [],
             "still_queued": 0, "tags_queued": 0}
-    monkeypatch.setattr("python.av_cli.sync.push_queued",
+    monkeypatch.setattr("python.av_engine.sync.push_queued",
                         lambda root, remote=None, **k: {**base, "still_queued": 2 if remote == "cloud" else 0})
     monkeypatch.setattr("python.av_cli.cmd_history._cloud_sync_on", lambda root: True)
     assert "2 commit(s) still waiting for the cloud" in av("push")
@@ -194,15 +196,15 @@ def test_sdk_refusals_keep_their_type(home, monkeypatch):
         raise RuntimeError("other")
 
     repo = sdk.Repo(home)
-    monkeypatch.setattr("av_cli.sync.push_queued", locked)
+    monkeypatch.setattr("av_engine.sync.push_queued", locked)
     with pytest.raises(Exception) as stopped:
         repo.push()
     assert type(stopped.value).__name__ == "AccountLockedError"
-    monkeypatch.setattr("av_cli.sync.push_queued", broken)
+    monkeypatch.setattr("av_engine.sync.push_queued", broken)
     with pytest.raises(RuntimeError):
         repo.push()
-    monkeypatch.setattr("av_cli.sync.resolve_fetch_targets", broken)
-    monkeypatch.setattr("av_cli.core.resolve_head_tree", lambda path: {})
+    monkeypatch.setattr("av_engine.sync.resolve_fetch_targets", broken)
+    patch_engine(monkeypatch, "resolve_head_tree", lambda path: {})
     with pytest.raises(RuntimeError):
         repo.fetch(fetch_all=True)
 

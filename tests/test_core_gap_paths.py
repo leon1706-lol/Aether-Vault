@@ -6,6 +6,7 @@ import pytest
 
 from python.av_cli import core
 from python.av_cli.core import _compute_stage_result
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def _repo(tmp_path):
@@ -37,9 +38,9 @@ class RaisingCore:
 def test_hash_file_falls_back_when_the_extension_raises(tmp_path, monkeypatch, capsys):
     f = tmp_path / "f.bin"
     f.write_bytes(b"abc")
-    monkeypatch.setattr(core, "_get_aether_core", lambda: RaisingCore())
-    monkeypatch.setattr(core, "_native_threads_configured", False)
-    monkeypatch.setattr(core, "configure_native_threads", lambda root: None)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: RaisingCore())
+    patch_engine(monkeypatch, "_native_threads_configured", False)
+    patch_engine(monkeypatch, "configure_native_threads", lambda root: None)
     assert core.hash_file_safe(str(f)) == hashlib.sha256(b"abc").hexdigest()
     assert "hash_file failed" in capsys.readouterr().err
 
@@ -49,9 +50,9 @@ def test_whole_file_publish_falls_back_when_native_copy_fails(tmp_path, monkeypa
     f = repo / "big.bin"
     data = b"x" * (core._INLINE_PUBLISH_MAX_BYTES + 10)
     f.write_bytes(data)
-    monkeypatch.setattr(core, "_get_aether_core", lambda: RaisingCore())
-    monkeypatch.setattr(core, "_native_threads_configured", False)
-    monkeypatch.setattr(core, "configure_native_threads", lambda root: None)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: RaisingCore())
+    patch_engine(monkeypatch, "_native_threads_configured", False)
+    patch_engine(monkeypatch, "configure_native_threads", lambda root: None)
     h = core.hash_and_publish_whole_file(repo, f)
     assert h == hashlib.sha256(data).hexdigest()
     assert (repo / ".av" / "objects" / h[:2] / h[2:]).read_bytes() == data
@@ -71,9 +72,9 @@ def test_native_whole_file_publish_dedupes_and_publishes(tmp_path, monkeypatch):
     repo = _repo(tmp_path)
     f = repo / "big.bin"
     f.write_bytes(b"y" * (core._INLINE_PUBLISH_MAX_BYTES + 10))
-    monkeypatch.setattr(core, "_get_aether_core", lambda: CopyingCore())
-    monkeypatch.setattr(core, "_native_threads_configured", False)
-    monkeypatch.setattr(core, "configure_native_threads", lambda root: None)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: CopyingCore())
+    patch_engine(monkeypatch, "_native_threads_configured", False)
+    patch_engine(monkeypatch, "configure_native_threads", lambda root: None)
     h = core.hash_and_publish_whole_file(repo, f)
     obj = repo / ".av" / "objects" / h[:2] / h[2:]
     assert obj.exists()
@@ -86,9 +87,9 @@ def test_staging_falls_back_to_whole_file_when_every_split_path_fails(tmp_path, 
     repo = _repo(tmp_path)
     f = repo / name
     f.write_bytes(b"z" * (2 * 1024 * 1024))
-    monkeypatch.setattr(core, "_get_aether_core", lambda: RaisingCore())
-    monkeypatch.setattr(core, "_fused_staging_enabled", lambda: True)
-    monkeypatch.setattr(core, "configure_native_threads", lambda root: None)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: RaisingCore())
+    patch_engine(monkeypatch, "_fused_staging_enabled", lambda: True)
+    patch_engine(monkeypatch, "configure_native_threads", lambda root: None)
     result = _compute_stage_result(repo, 1024 * 1024, f, name, "artifact", None, flags)
     assert result["layers"] == [] and result["chunks"] == []
     assert "whole-file" in result["message"]

@@ -14,7 +14,7 @@ from click.testing import CliRunner  # noqa: E402
 from hypothesis import settings, strategies as st  # noqa: E402
 from hypothesis.stateful import RuleBasedStateMachine, initialize, invariant, precondition, rule  # noqa: E402
 
-from python.av_cli import client as client_module  # noqa: E402
+from python.av_engine import client as client_module  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
 
 NAMES = st.sampled_from(["a.txt", "b.txt", "d/c.txt"])

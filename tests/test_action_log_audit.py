@@ -11,7 +11,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_sdk import Repo
-from python.av_cli import actionlog
+from python.av_engine import actionlog
 from python.av_cli.main import cli
 
 
@@ -122,7 +122,7 @@ def test_run_finish_publishes_the_log_under_the_run(repo, monkeypatch):
     from python.av_cli import cmd_run
 
     published = []
-    monkeypatch.setattr("python.av_cli.actionlog.publish_action_log",
+    monkeypatch.setattr("python.av_engine.actionlog.publish_action_log",
                         lambda root, client, project, run: published.append((project, run)) or "obj")
 
     class Client:

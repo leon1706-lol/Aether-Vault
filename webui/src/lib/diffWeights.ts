@@ -1,6 +1,6 @@
 // lib/diffWeights.ts — client-side per-layer weight diff
 //
-// Pure port of python/av_cli/handoff.py's diff_model_weights(): no network calls,
+// Pure port of python/av_engine/handoff.py's diff_model_weights(): no network calls,
 // operates purely on two already-fetched Commit["tree"] objects.
 
 import type { Commit, TreeLayer } from "./api";
@@ -27,7 +27,7 @@ export interface FileDiff {
   totalCount: number;
 }
 
-// Mirrors python/av_cli/handoff.py:9 (MODEL_EXTS) so the checkpoint picker only surfaces
+// Mirrors python/av_engine/handoff.py:9 (MODEL_EXTS) so the checkpoint picker only surfaces
 // actual model artifacts, not datasets or code files.
 export const MODEL_EXTS = new Set([".pt", ".pth", ".safetensors", ".onnx", ".ckpt"]);
 

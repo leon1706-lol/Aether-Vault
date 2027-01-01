@@ -13,6 +13,7 @@ from av_cli import cmd_driver, cmd_fs
 from av_driver import api
 from av_driver.fs import mountpoint
 from tests.driver.core.test_cmd_driver import run as run_driver
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def fs(*args, json_mode=True):
@@ -159,7 +160,7 @@ def test_a_registry_repository_needs_a_repository_to_find_the_remote(tmp_path, m
     from av_cli import driver_repo
     from av_sdk.storage import StorageError
 
-    monkeypatch.setattr("av_cli.core.find_repo_root", lambda: None)
+    patch_engine(monkeypatch, "find_repo_root", lambda: None)
     with pytest.raises(StorageError) as caught:
         driver_repo.remote_spec("remote://x")
     assert "inside one" in str(caught.value)

@@ -96,7 +96,7 @@ class _Resp:
     (_Resp(500), False),
 ])
 def test_client_does_not_treat_conflicting_duplicate_as_success(resp, expected):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     client_ = VaultClient("http://registry.invalid", None)
     client_.session = type("S", (), {"post": staticmethod(lambda *a, **k: resp)})()

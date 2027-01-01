@@ -8,7 +8,7 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 from av_engine import accounts_store
-from av_cli import journal
+from av_engine import journal
 from av_integrations import adapters
 from av_integrations.adapters import project
 from av_integrations.migration import export_remote, plan

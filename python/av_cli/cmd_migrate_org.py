@@ -405,7 +405,7 @@ def worker_command(server: str, work: str | None, worker_name: str | None, once:
 
     from av_integrations.migration import worker
 
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     token = os.environ.get("AV_API_TOKEN")
     if not token:

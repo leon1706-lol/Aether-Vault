@@ -28,7 +28,7 @@ def _save_registry(repo_root, reg: dict) -> None:
 
 
 def _client(repo_root):
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     return VaultClient(*resolve_remote(repo_root))
 
@@ -101,7 +101,7 @@ def canary_run(name: str, improver_id: str | None) -> None:
     from av_engine import casobj
     from .cmd_improver import current_improver_id
     from .cmd_policy import _OPS
-    from .handoff import load_commit, resolve_head
+    from av_engine.handoff import load_commit, resolve_head
 
     repo_root = ensure_repo()
     reg = _load_registry(repo_root)

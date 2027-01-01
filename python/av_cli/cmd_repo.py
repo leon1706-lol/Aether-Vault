@@ -7,7 +7,7 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import _init_repo_structure, require_main
-from . import editions
+from av_engine import editions
 from . import main as _root
 from .cmd_auth import _generate_and_apply_token
 from . import __version__
@@ -79,7 +79,7 @@ def _handle_init_protection_choice(
         click.secho("No token entered — leaving this registry Anonymous.", fg="yellow")
         return None
 
-    from .client import AuthenticationError, VaultClient  # pulls in `requests`: only this path needs it
+    from av_engine.client import AuthenticationError, VaultClient  # pulls in `requests`: only this path needs it
 
     cfg = load_config(repo_root)
     client = VaultClient(cfg.get("remote_url", ""), existing_token)

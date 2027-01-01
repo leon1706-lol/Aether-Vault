@@ -57,7 +57,7 @@ def units_check(expected: tuple, metrics_file: str | None, ref: str | None) -> N
             fail(None, "validation", f"{metrics_file} must hold a JSON object")
         source = metrics_file
     else:
-        from .refs import resolve_commit
+        from av_engine.refs import resolve_commit
 
         commit = resolve_commit(ensure_repo(), ref or "HEAD")
         if commit is None:

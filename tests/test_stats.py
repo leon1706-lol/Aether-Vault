@@ -5,7 +5,8 @@ import sys
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import hints, savings
+from python.av_engine import hints
+from python.av_cli import savings
 from python.av_cli.cmd_stats import _size
 from python.av_cli.main import cli
 
@@ -55,12 +56,12 @@ def test_the_tip_is_rare_and_only_for_people(home, monkeypatch, capsys):
     assert hints.show("no_plan", now=2e9) is False
     result = CliRunner().invoke(cli, ["--output", "json", "stats", "--hints", "on"])
     assert json.loads(result.output)["data"] == {"hints": "on"} and hints.enabled()
-    from python.av_cli import core
+    from python.av_core import outputmode
 
-    monkeypatch.setattr(core, "current_output_mode", lambda: "json")
+    monkeypatch.setattr(outputmode, "current_output_mode", lambda: "json")
     assert hints.show("no_plan", now=3e9) is False
     hints._path().write_text("[]", encoding="utf-8")
     assert hints.enabled()
     monkeypatch.setattr(sys.stderr, "isatty", lambda: False, raising=False)
-    monkeypatch.setattr(core, "current_output_mode", lambda: "text")
+    monkeypatch.setattr(outputmode, "current_output_mode", lambda: "text")
     assert hints.show("no_plan", now=4e9) is False

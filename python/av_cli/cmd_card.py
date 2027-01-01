@@ -10,7 +10,7 @@ def card() -> None:
 
 def _make(kind: str, ref: str, out_path: str | None, commit_it: bool, inspect: bool, max_inspect_mb: int) -> None:
     from .cards import build_card
-    from .refs import resolve_commit
+    from av_engine.refs import resolve_commit
 
     repo_root = ensure_repo()
     commit = resolve_commit(repo_root, ref)

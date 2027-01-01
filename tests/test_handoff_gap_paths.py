@@ -6,8 +6,9 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import handoff
+from python.av_engine import handoff
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
 
 
 @pytest.fixture
@@ -92,10 +93,9 @@ def test_build_dict_replay_and_run(repo):
 
 
 def test_replay_id_type_error_is_ignored(repo, monkeypatch):
-    import python.av_cli.core as core
 
     (repo / ".av" / "env_snapshot.json").write_text("{}")
-    monkeypatch.setattr(core, "env_snapshot_id", lambda snap: (_ for _ in ()).throw(TypeError()))
+    patch_engine(monkeypatch, "env_snapshot_id", lambda snap: (_ for _ in ()).throw(TypeError()))
     assert "snapshot_id" not in handoff.build_handoff_dict(repo, None)["replay"]
 
 
@@ -158,7 +158,7 @@ def test_note_with_no_models_and_no_diff(repo):
 
 
 def test_the_avh_semantic_summary_always_carries_the_dedup_block(repo, monkeypatch):
-    from python.av_cli import handoff
+    from python.av_engine import handoff
 
     commit = {"hash": "c" * 64, "tree": {"m.pt": {"hash": "n" * 64, "size": 5, "type": "artifact", "layers": [],
                                                   "chunks": [{"hash": "a" * 64, "size": 5}]}}, "parents": []}

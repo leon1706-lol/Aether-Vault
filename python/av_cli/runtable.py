@@ -13,7 +13,7 @@ UNIT_SUFFIX = "__unit"
 
 def commit_metrics_for_run(repo_root: Path, run_id: str) -> dict:
     """Merged metrics of every local commit tagged run:<id>, oldest first so the last value wins."""
-    from .history import collect_all_commits
+    from av_engine.history import collect_all_commits
 
     tag = f"run:{run_id}"
     merged: dict = {}

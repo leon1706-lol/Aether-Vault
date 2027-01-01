@@ -251,7 +251,7 @@ def resolve_replay_target(repo_root: Path, target: str | None):
     """
     client = None
     try:
-        from .client import VaultClient
+        from av_engine.client import VaultClient
         from .core import resolve_remote
 
         client = VaultClient(*resolve_remote(repo_root))
@@ -279,7 +279,7 @@ def resolve_replay_target(repo_root: Path, target: str | None):
         return _by_sid(sid), f"run {target}"
 
     # Commit hash: prefer local history, fall back to the registry.
-    from .handoff import load_commit
+    from av_engine.handoff import load_commit
 
     commit = load_commit(repo_root, target)
     sid = (commit or {}).get("env_snapshot_id")

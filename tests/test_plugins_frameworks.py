@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from python.av_cli import editions
+from python.av_engine import editions
 
 
 def commits(repo: Path) -> list[dict]:
@@ -315,7 +315,7 @@ def test_trackers_that_need_an_account(repo, monkeypatch, name, module):
 
 
 def test_lite_has_no_plugins_that_commit_by_themselves(repo, monkeypatch):
-    from av_cli import editions as installed
+    from av_engine import editions as installed
 
     for module in (editions, installed):
         monkeypatch.setattr(module, "is_lite", lambda: True)

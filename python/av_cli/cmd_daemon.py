@@ -35,7 +35,8 @@ def _cli_version() -> str:
 def daemon_start(idle_timeout: float | None, foreground: bool) -> None:
     """Start the daemon for the current repo, if one isn't already running."""
     from . import daemon as daemon_module
-    from . import daemon_client, daemon_common
+    from av_engine import daemon_common
+    from . import daemon_client
 
     repo_root = ensure_repo()
     cli_version = _cli_version()
@@ -109,7 +110,8 @@ def daemon_start(idle_timeout: float | None, foreground: bool) -> None:
 def daemon_stop() -> None:
     """Stop the daemon running for the current repo, if any."""
     from . import daemon as daemon_module
-    from . import daemon_client, daemon_common
+    from av_engine import daemon_common
+    from . import daemon_client
 
     repo_root = ensure_repo()
     cli_version = _cli_version()

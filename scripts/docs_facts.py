@@ -44,7 +44,7 @@ def _cli_leaf_count() -> int:
 
 def _lite_command_count() -> int:
     """Read from the source, like the other facts: importing av_cli is not needed."""
-    text = (ROOT / "python" / "av_cli" / "editions.py").read_text(encoding="utf-8")
+    text = (ROOT / "python" / "av_engine" / "editions.py").read_text(encoding="utf-8")
     block = re.search(r'LITE_COMMANDS = frozenset\("""(.*?)"""', text, re.S)
     return len(block.group(1).split()) if block else 0
 

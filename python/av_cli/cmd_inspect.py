@@ -14,7 +14,7 @@ def resolve_target(target: str) -> tuple[str, str | None, str | None]:
     `REF:path` naming a committed file (reassembled into a temp dir by the one restore path)."""
     import os
 
-    from .refs import resolve_commit
+    from av_engine.refs import resolve_commit
 
     if os.path.isfile(target):
         return target, None, None

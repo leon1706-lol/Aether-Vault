@@ -5,7 +5,7 @@ from typing import Any
 
 import html as _html
 
-from av_cli import objstore
+from av_engine import objstore
 from av_plugin_sdk.types import STATES
 
 from ..rules.health import health, percent

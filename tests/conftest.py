@@ -137,7 +137,7 @@ def _isolate_user_config(isolated_home, monkeypatch):
     for var in _LEAKY_ENV:
         monkeypatch.delenv(var, raising=False)
     from python.av_engine import fsutil
-    from python.av_cli import perfprofile
+    from python.av_engine import perfprofile
 
     # `av_cli` and `python.av_cli` are separate module objects, each with its own copy of the path.
     for module in (fsutil, importlib.import_module("av_engine.fsutil")):
@@ -182,10 +182,10 @@ def unreachable_client(monkeypatch):
     case a test's "no server configured" assumption silently becomes false. Any test
     asserting `unreachable_queued`/13 behavior must request this fixture.
 
-    Patches BOTH `python.av_cli.client` and the bare `av_cli.client` import: they resolve
+    Patches BOTH `python.av_engine.client` and the bare `av_engine.client` import: they resolve
     to the same file but are distinct module objects, and core.py/av_sdk each import via
     a different one -- patching only one leaves the SDK seam hitting the real server."""
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _UnreachableClient(client_module.VaultClient):
         def server_available(self) -> bool:
@@ -193,7 +193,7 @@ def unreachable_client(monkeypatch):
 
     monkeypatch.setattr(client_module, "VaultClient", _UnreachableClient)
     try:
-        import av_cli.client as bare_client_module
+        import av_engine.client as bare_client_module
     except ImportError:
         bare_client_module = None
     if bare_client_module is not None and bare_client_module is not client_module:
@@ -274,9 +274,9 @@ def _isolate_license_keys(tmp_path_factory, monkeypatch):
 @pytest.fixture(autouse=True)
 def _no_shared_registry_clients():
     """`client.shared_client` caches per process; tests patch VaultClient, so each starts and ends with an empty cache.
-    `av_cli.client` and `python.av_cli.client` are distinct module objects with a cache each, so both are cleared."""
+    `av_engine.client` and `python.av_engine.client` are distinct module objects with a cache each, so both are cleared."""
     def clear():
-        for name in ("python.av_cli.client", "av_cli.client"):
+        for name in ("python.av_engine.client", "av_engine.client"):
             module = sys.modules.get(name)  # never import here: a test may have patched importlib.import_module
             if module is None:
                 continue

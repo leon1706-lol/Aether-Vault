@@ -82,7 +82,7 @@ def test_torch_state_round_trips_including_cuda(monkeypatch):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     return tmp_path
 
@@ -131,7 +131,7 @@ def test_check_run_failure_modes(repo, monkeypatch):
     with pytest.raises(ReproError, match="could not re-run"):
         cmd_repro.check_run(repo, "ghost", command="python -c pass", outputs=["out/f.txt"])
     monkeypatch.undo()
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     with pytest.raises(ReproError, match="re-run exited"):
         cmd_repro.check_run(repo, "ghost", command=f'"{sys.executable}" -c "import sys; sys.exit(3)"', outputs=["out/f.txt"])
     script = repo / "rm.py"

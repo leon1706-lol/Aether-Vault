@@ -20,7 +20,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     (tmp_path / "a.txt").write_text("1")
     av("add", "a.txt")
@@ -137,7 +137,7 @@ def test_context_diff_export_markdown_and_errors(repo, monkeypatch):
     written = json.loads(av("--output", "json", "context", "export", "--out", str(repo / "d.json")).output)
     assert written["data"]["written"].endswith("d.json")
     assert "# Aether-Vault Context" in av("context", "export", "--format", "md").output
-    from python.av_cli import handoff
+    from python.av_engine import handoff
 
     monkeypatch.setattr(handoff, "validate_handoff", lambda doc: ["broken"])
     assert "failed validation" in av("context", "export").output

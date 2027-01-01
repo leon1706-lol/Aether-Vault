@@ -20,7 +20,7 @@ import sys
 import time
 import uuid
 
-from . import daemon_common
+from av_engine import daemon_common
 from .daemon_protocol import (
     PROTOCOL_VERSION,
     ProtocolError,

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from av_engine import fsutil
-from av_cli import editions
+from av_engine import editions
 from click.testing import CliRunner
 
 from plugin_wheels import Store, manifest, wheel
@@ -113,7 +113,7 @@ def test_enable_refuses_a_blocked_plugin(shop, tmp_path):
 
 def test_lite_refuses_a_framework_plugin(shop, tmp_path, monkeypatch):
     monkeypatch.setattr(editions, "is_lite", lambda: True)
-    import python.av_cli.editions as tree_editions
+    import python.av_engine.editions as tree_editions
 
     monkeypatch.setattr(tree_editions, "is_lite", lambda: True)
     path = wheel(tmp_path, manifest(id="my-framework", kind="framework"))

@@ -45,7 +45,7 @@ class _FakeRegistry:
 
 
 def _install_fake(monkeypatch, reg: _FakeRegistry):
-    import av_cli.client as client_module
+    import av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):

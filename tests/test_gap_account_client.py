@@ -8,7 +8,8 @@ from click.testing import CliRunner
 
 from python.av_engine import fsutil
 from python.av_engine import accounts_store
-from python.av_cli import account_api, cmd_account, sync
+from python.av_engine import sync
+from python.av_cli import account_api, cmd_account
 from python.av_cli.main import cli
 
 URL = "http://cloud.test"

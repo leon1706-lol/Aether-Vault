@@ -28,6 +28,7 @@ TREE = {
     "formal/inventory.json": '{"av_cli.box": {}}\n',
     ".github/workflows/ci.yml": "paths: [python/av_cli/box.py]\r\n",
     "development/CHANGELOG.md": "av_cli.box came in 1.0.\n",
+    "development/phase87-ledger.json": '{"av_cli.box": "done"}\n',
     "picture.bin": "av_cli.box",
 }
 
@@ -66,6 +67,7 @@ def test_a_module_moves_and_keeps_its_old_name(tmp_path, capsys):
     assert _read(root, "formal/inventory.json") == '{"av_engine.box": {}}\n'
     assert _read(root, ".github/workflows/ci.yml") == "paths: [python/av_engine/box.py]\r\n"
     assert _read(root, "development/CHANGELOG.md") == TREE["development/CHANGELOG.md"]
+    assert _read(root, "development/phase87-ledger.json") == TREE["development/phase87-ledger.json"]
     assert _read(root, "picture.bin") == "av_cli.box"
     assert "many.py" in capsys.readouterr().out.split("check by hand")[1]
 

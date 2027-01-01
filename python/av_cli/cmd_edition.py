@@ -7,7 +7,7 @@ import sys
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, fail
 from av_engine import fsutil
-from . import editions
+from av_engine import editions
 
 LABELS = {"lite": "Lite", "main": "Main"}
 
@@ -96,7 +96,7 @@ def edition(setting: str | None, yes: bool) -> None:
 
 
 def low_memory_hint() -> str | None:
-    from .perfprofile import active_profile_name
+    from av_engine.perfprofile import active_profile_name
     from av_engine.sysres import total_ram_mb
 
     total = total_ram_mb()

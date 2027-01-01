@@ -80,7 +80,7 @@ class TestNoBotOrAutoMergeInWorkflows:
 
 def test_the_release_install_check_runs_only_lite_commands():
     # It installs the Lite wheel alone, and only a tag runs it: a Main command there fails the release.
-    from av_cli import editions
+    from av_engine import editions
 
     text = (WORKFLOWS_DIR / "release.yml").read_text(encoding="utf-8")
     job = text[text.index("  verify-install:"):text.index("  verify-main-and-upgrade:")]

@@ -7,7 +7,10 @@ import re
 from pathlib import Path
 from typing import Any
 
-from av_cli import core, journal, objstore, sync
+from av_engine import objstore
+from av_engine import journal
+from av_engine import sync
+from av_cli import core
 from av_integrations.core import transfer
 
 _OID = re.compile(r"[0-9a-f]{64}")

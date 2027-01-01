@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Moves a module or package to another name and keeps the old one working.
 
-    python scripts/move_module.py av_cli.objstore av_engine.objstore [--dry-run]
+    python scripts/move_module.py av_engine.objstore av_engine.objstore [--dry-run]
 
 The file moves with `git mv`, the old name becomes an alias of the same module object, imports and patches in Python
 and dotted names and paths in other files follow. What it cannot decide is printed and has to be checked by hand."""
@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 #: History stays as it was written.
 KEEP = ("development/CHANGELOG.md", "development/Probleme.md", "development/driver-ledger.json",
-        "development/phase88-ledger.json", "Aether-vault-Obsidian-Vault/", "tests/golden/", "webui/node_modules/")
+        "development/phase", "Aether-vault-Obsidian-Vault/", "tests/golden/", "webui/node_modules/")
 TEXT = {".cfg", ".json", ".lean", ".md", ".py", ".sh", ".toml", ".ts", ".tsx", ".rs", ".txt", ".yaml", ".yml"}
 STUB = '''"""Moved to `{new}`. This name stays so that code written for 1.16 keeps working."""
 import sys

@@ -1,7 +1,8 @@
 """The discovery file the native launcher reads: written by the daemon itself, idempotent, never speculative."""
 import json
 
-from python.av_cli import daemon_client, daemon_common
+from python.av_engine import daemon_common
+from python.av_cli import daemon_client
 
 
 def test_not_written_without_launcher_env(tmp_path, monkeypatch):

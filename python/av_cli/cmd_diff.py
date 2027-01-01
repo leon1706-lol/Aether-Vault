@@ -135,7 +135,7 @@ def diff(refs: tuple, base_ref: str | None, staged: bool, working: bool, content
     except ValueError as exc:
         fail(None, "validation", str(exc), command="diff")
     base_hash, new_hash = sd["base"], sd["target"]
-    from .handoff import load_commit
+    from av_engine.handoff import load_commit
 
     # A staged comparison has no target commit; it only needs the trees for notebook cells, which it skips.
     old_tree = ((load_commit(repo_root, base_hash) if base_hash else None) or {}).get("tree", {})

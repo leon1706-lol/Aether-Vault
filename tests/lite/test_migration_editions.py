@@ -1,5 +1,5 @@
 """A project migrated in AV Lite needs no second import in AV Main, and going back to Lite rewrites nothing."""
-from python.av_cli import editions
+from python.av_engine import editions
 from python.av_cli.cmd_edition import store_setting
 
 from .conftest import needs_main

@@ -7,6 +7,7 @@ import click
 import pytest
 
 from python.av_cli import core
+from _engine_patch import patch_engine  # noqa: E402
 
 
 class Remote:
@@ -110,10 +111,10 @@ def test_read_committed_to_temp(root, tmp_path_factory, monkeypatch):
             super().__init__(True, {missing: b"nope"})
             built.append((url, token))
 
-    import python.av_cli.client as client_mod
+    import python.av_engine.client as client_mod
 
     monkeypatch.setattr(client_mod, "VaultClient", Client)
-    monkeypatch.setattr(core, "resolve_remote", lambda r: ("http://x", "t"))
+    patch_engine(monkeypatch, "resolve_remote", lambda r: ("http://x", "t"))
     got = core.read_committed_to_temp(root, "n.txt", {"hash": missing}, temp)
     assert got.read_bytes() == b"nope" and built == [("http://x", "t")]
 

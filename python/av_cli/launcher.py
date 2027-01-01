@@ -46,7 +46,7 @@ def _try_daemon(argv: list[str]) -> int | None:
     `"daemon": {"enabled": true}`), fires one off in the background for NEXT time -- this
     invocation still always falls back in-process rather than waiting on a cold daemon's
     warm-up."""
-    from . import daemon_common
+    from av_engine import daemon_common
 
     mode = daemon_common.enabled_mode()  # cheap env-only check first
     if mode == "never":
@@ -88,7 +88,7 @@ def main() -> None:
     # --help and anything not a bare allowlisted-command invocation always takes the
     # normal path without even trying the daemon.
     if "--help" not in argv:
-        from . import daemon_common
+        from av_engine import daemon_common
 
         first = daemon_common.first_subcommand(argv)
         if first is not None:

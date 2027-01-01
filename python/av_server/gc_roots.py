@@ -1,5 +1,5 @@
 """Objects that database rows name and no commit tree holds. The collection keeps them, and everything the JSON
-documents among them name, as `av_cli.localgc.reachable` does for a local repository."""
+documents among them name, as `av_engine.localgc.reachable` does for a local repository."""
 from __future__ import annotations
 
 import asyncio

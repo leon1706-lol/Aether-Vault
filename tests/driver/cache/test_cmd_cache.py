@@ -12,6 +12,7 @@ from av_cli.main import cli
 from av_driver import api
 from av_sdk import storage
 from tests.driver.core.test_cmd_driver import data, run
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def av(*args):
@@ -143,10 +144,9 @@ def registry(vault, monkeypatch):
         seen.append(remote)
         return stub.url, "tok"
 
-    import av_cli.core as core
 
-    monkeypatch.setattr(core, "resolve_remote", fake_resolve)
-    monkeypatch.setattr(core, "find_repo_root", lambda *a, **k: vault)
+    patch_engine(monkeypatch, "resolve_remote", fake_resolve)
+    patch_engine(monkeypatch, "find_repo_root", lambda *a, **k: vault)
     stub.seen = seen
     yield stub
     stub.stop()
@@ -170,10 +170,9 @@ def test_a_registry_that_sends_wrong_bytes_fails_the_warm_and_caches_nothing_wro
 
 
 def test_a_repository_without_a_remote_says_how_to_add_one(vault, monkeypatch):
-    import av_cli.core as core
 
-    monkeypatch.setattr(core, "resolve_remote", lambda *a, **k: ("", None))
-    monkeypatch.setattr(core, "find_repo_root", lambda *a, **k: vault)
+    patch_engine(monkeypatch, "resolve_remote", lambda *a, **k: ("", None))
+    patch_engine(monkeypatch, "find_repo_root", lambda *a, **k: vault)
     out = run("cache", "warm", "--repo", "remote://demo", json_mode=True)
     assert out.exit_code == 15 and "av remote add" in json.loads(out.output)["error"]["message"]
 
@@ -185,9 +184,8 @@ def test_the_scope_separates_folders_and_accounts(vault, monkeypatch, registry):
     assert scope == f"local:{repo.root}"
     r1, s1 = open_spec("remote://demo")
     r1.close()
-    import av_cli.core as core
 
-    monkeypatch.setattr(core, "resolve_remote", lambda *a, **k: (registry.url, "other-token"))
+    patch_engine(monkeypatch, "resolve_remote", lambda *a, **k: (registry.url, "other-token"))
     r2, s2 = open_spec("remote://demo")
     r2.close()
     assert s1.startswith("remote:") and s1 != s2

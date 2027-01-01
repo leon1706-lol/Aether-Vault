@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from av_cli import core, machine, perfprofile
+from av_engine import perfprofile
+from av_cli import core, machine
 from av_engine.fsutil import long_path
 from av_cli.main import cli
 

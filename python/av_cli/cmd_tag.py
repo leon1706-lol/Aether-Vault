@@ -59,7 +59,7 @@ def tag() -> None:
 @click.option("--force", "-f", is_flag=True, default=False, help="Move an existing tag.")
 def tag_create(name: str, rev: str, message: str | None, force: bool) -> None:
     """Tag REV (default HEAD) as NAME."""
-    from .tags_sync import TagProtected, create_tag
+    from av_engine.tags_sync import TagProtected, create_tag
 
     repo_root = ensure_repo()
     try:
@@ -79,7 +79,7 @@ def tag_create(name: str, rev: str, message: str | None, force: bool) -> None:
 @click.argument("pattern", required=False, default="*")
 def tag_list(pattern: str) -> None:
     """List tags, optionally only those matching PATTERN (a glob)."""
-    from .tags_sync import list_tags
+    from av_engine.tags_sync import list_tags
 
     rows = list_tags(ensure_repo(), pattern)
     if current_output_mode() == "json":
@@ -93,7 +93,7 @@ def tag_list(pattern: str) -> None:
 @click.argument("name")
 def tag_delete(name: str) -> None:
     """Delete tag NAME here and, when the registry is reachable, there."""
-    from .tags_sync import delete_tag
+    from av_engine.tags_sync import delete_tag
 
     data = delete_tag(ensure_repo(), name)
     if current_output_mode() == "json":
@@ -106,8 +106,8 @@ def tag_delete(name: str) -> None:
 @click.argument("name")
 def tag_show(name: str) -> None:
     """Show tag NAME: annotation, signature status and the commit it names."""
-    from . import refs as _refs
-    from .handoff import load_commit
+    from av_engine import refs as _refs
+    from av_engine.handoff import load_commit
 
     repo_root = ensure_repo()
     info = _refs.read_tag(repo_root, name)

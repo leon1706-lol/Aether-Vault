@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_doctor_flows import Remote, av, make_artifact, messages, repo, report  # noqa: E402,F401,F811
 
-from python.av_cli import client as client_mod  # noqa: E402
+from python.av_engine import client as client_mod  # noqa: E402
 from python.av_cli import cmd_maintenance  # noqa: E402
 
 

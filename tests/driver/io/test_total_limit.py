@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from av_cli.client import VaultClient
+from av_engine.client import VaultClient
 from av_driver.io import limiter as limiter_mod
 from av_driver.io.engine import Engine
 from av_driver.io.limiter import Limiter

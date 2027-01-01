@@ -17,7 +17,7 @@ def invoke_json(*args):
 
 def _fake_client(monkeypatch, get_map=None, post_map=None):
     """`get_map`/`post_map`: {url_suffix: (status, body)}, matched by `url.endswith()`."""
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):

@@ -44,7 +44,7 @@ def build_resources_report(repo_root: Path | None) -> dict:
     total = snap["total_ram_mb"] or 0.0
     available = snap["available_mb"] or 0.0
     lowmem = (total and total < LOWMEM_TOTAL_MB) or (available and available < LOWMEM_AVAILABLE_MB)
-    from . import perfprofile
+    from av_engine import perfprofile
 
     workstation = bool(total) and total >= WORKSTATION_TOTAL_MB and core.cpu_count_for_threading() >= WORKSTATION_MIN_CPUS
     profile = "lowmem" if lowmem else ("workstation" if workstation else "default")

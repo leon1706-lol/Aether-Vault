@@ -232,7 +232,7 @@ def test_a_tampered_object_is_refused_by_both_paths(env, make_registry, tmp_path
 
 def test_the_sdk_fetch_uses_the_same_downloader(env, registry, tmp_path, monkeypatch):
     from python.av_cli import core
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
     from python.av_sdk import Repo
 
     if not hasattr(core._get_aether_core(), "download_objects"):

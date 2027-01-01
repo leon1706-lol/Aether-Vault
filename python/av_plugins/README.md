@@ -42,7 +42,7 @@ artifacts that already exist. Installed via extras:
 ## Adding a new framework plugin
 
 A new integration is a new module in this package plus a lazy-import guard plus a call
-into the existing seam — it should never need to touch `av_cli/core.py` or duplicate any
+into the existing seam — it should never need to touch the engine (`av_engine/`) or duplicate any
 staging/commit/push logic. Using `transformers.py` as the template:
 
 1. **New module, `python/av_plugins/yourframework.py`.** Import your framework lazily

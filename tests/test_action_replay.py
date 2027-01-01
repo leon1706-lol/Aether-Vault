@@ -17,7 +17,7 @@ def invoke_json(*args):
 
 
 def _fake_client(monkeypatch, get_map=None, post_map=None):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):
@@ -195,7 +195,7 @@ def test_tools_manifest_verify_denied(repo):
 # ---------------------------------------------------------------------------
 
 def test_log_action_appends_jsonl(repo):
-    from python.av_cli.actionlog import log_action, read_actions
+    from python.av_engine.actionlog import log_action, read_actions
 
     log_action(repo, "proposed_change", details={"risk": "low"})
     log_action(repo, "applied_change", command=["echo", "hi"])
@@ -206,13 +206,13 @@ def test_log_action_appends_jsonl(repo):
 
 
 def test_read_actions_empty_when_no_log(repo):
-    from python.av_cli.actionlog import read_actions
+    from python.av_engine.actionlog import read_actions
 
     assert read_actions(repo) == []
 
 
 def test_read_actions_tolerates_corrupt_trailing_line(repo):
-    from python.av_cli.actionlog import log_action, read_actions
+    from python.av_engine.actionlog import log_action, read_actions
 
     log_action(repo, "good_action")
     (repo / ".av" / "actions.jsonl").open("a", encoding="utf-8").write("not json\n")

@@ -66,7 +66,7 @@ def traced(tmp_path, monkeypatch):
 def edition_known():
     """The edition is looked up once per process. Looked up here, before a test can hide packages, so the cache never keeps a
     test's answer for the next one."""
-    from av_cli import editions
+    from av_engine import editions
 
     editions.main_installed()
 

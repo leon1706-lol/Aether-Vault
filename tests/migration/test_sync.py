@@ -11,7 +11,9 @@ import pytest
 from click.testing import CliRunner
 
 from av_cli.main import cli
-from av_cli import core, journal, remotes_io
+from av_engine import journal
+from av_integrations import remotes_io
+from av_cli import core
 from av_engine.index import Index
 from av_integrations.migration import engine, plan, state, sync
 from av_integrations.migration.state import MigrationError

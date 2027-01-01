@@ -70,7 +70,7 @@ def test_nothing_to_commit_exits_11_json(repo):
 # ---------------------------------------------------------------------------
 
 def _make_push_401(monkeypatch, repo):
-    from python.av_cli.client import AuthenticationError, VaultClient
+    from python.av_engine.client import AuthenticationError, VaultClient
 
     # Force unreachable for the setup commit, so it queues (giving `push` below something
     # to retry) instead of pushing for real against a dev stack that may genuinely be up.
@@ -276,7 +276,7 @@ def _fake_registry_client(monkeypatch, get_response=None, post_response=None):
     """v1.3.1: a `VaultClient` subclass whose session returns canned responses instead of
     hitting a real socket — same pattern `test_sdk_run_start_registration_payload_includes_
     project_id` (test_av_sdk.py) already established for a reachable-but-fake server."""
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):
@@ -639,7 +639,7 @@ def test_promote_dry_run_allow_exits_0_and_lands_nothing(repo):
 
 def test_entitlement_denied_is_reported_as_a_plan_limit_with_exit_20(repo, monkeypatch):
     from python.av_cli import admin_http
-    from python.av_cli import client as client_module
+    from python.av_engine import client as client_module
 
     class Resp:
         status_code = 403

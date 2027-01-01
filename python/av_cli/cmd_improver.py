@@ -61,7 +61,7 @@ def save_improver_policies(repo_root, policies: dict) -> None:
 
 
 def _client(repo_root):
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     return VaultClient(*resolve_remote(repo_root))
 

@@ -57,7 +57,7 @@ def note(note: str, agent: str | None) -> None:
 def search(query: str, run_id_filter: str | None, since_ts: str | None, case_sensitive: bool) -> None:
     """Search context-memory notes by substring. Plain substring match, no full-text
     index; --run and --since narrow first, then QUERY filters what's left."""
-    from .handoff import _context_notes
+    from av_engine.handoff import _context_notes
 
     repo_root = ensure_repo()
     notes = _context_notes(repo_root)
@@ -92,7 +92,7 @@ def search(query: str, run_id_filter: str | None, since_ts: str | None, case_sen
 @context.command()
 def show() -> None:
     """Print all remembered notes, oldest first."""
-    from .handoff import _context_notes
+    from av_engine.handoff import _context_notes
 
     repo_root = ensure_repo()
     notes = _context_notes(repo_root)
@@ -111,7 +111,7 @@ def show() -> None:
 @context.command()
 def validate() -> None:
     """Structurally validate handoff.avh against the v2 shape."""
-    from .handoff import upgrade_handoff, validate_handoff
+    from av_engine.handoff import upgrade_handoff, validate_handoff
 
     repo_root = ensure_repo()
     avh_path = repo_root / "handoff.avh"
@@ -134,7 +134,7 @@ def validate() -> None:
               help="Compare against this .avh file (default: the Aether-Handoff snapshot before latest).")
 def diff(against_path: str | None) -> None:
     """Diff the current .avh v2 document against a previous one (sections + notes + metrics)."""
-    from .handoff import build_handoff_dict, upgrade_handoff
+    from av_engine.handoff import build_handoff_dict, upgrade_handoff
 
     repo_root = ensure_repo()
     current = upgrade_handoff(build_handoff_dict(repo_root, None))
@@ -204,7 +204,7 @@ def diff(against_path: str | None) -> None:
 @click.option("--out", default=None, help="Write to file instead of stdout.")
 def export(fmt: str, out: str | None) -> None:
     """Export the current .avh v2 document (freshly built)."""
-    from .handoff import build_handoff_dict, validate_handoff
+    from av_engine.handoff import build_handoff_dict, validate_handoff
 
     repo_root = ensure_repo()
     doc = build_handoff_dict(repo_root, None)

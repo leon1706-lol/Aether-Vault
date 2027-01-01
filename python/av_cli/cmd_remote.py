@@ -4,7 +4,7 @@ take `--remote NAME`."""
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, fail, load_config, save_config
-from . import remotes as _remotes
+from av_engine import remotes as _remotes
 
 
 def _apply(command: str, change):
@@ -16,7 +16,7 @@ def _apply(command: str, change):
         fail(None, "validation", str(exc), command=command)
     save_config(repo_root, new_cfg)
     if new_cfg.get("remote_url") and not cfg.get("remote_url"):
-        from .sync import adopt_remote
+        from av_engine.sync import adopt_remote
 
         adopt_remote(repo_root)
     return new_cfg
@@ -101,7 +101,7 @@ def remote_set_url(name: str, url: str, allow_insecure_auth: bool) -> None:
 @click.argument("name")
 def remote_show(name: str) -> None:
     """Show remote NAME and whether its registry answers."""
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)

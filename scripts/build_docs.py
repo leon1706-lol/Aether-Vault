@@ -114,7 +114,7 @@ def readme_expected(text: str) -> str:
 
 
 def edition_line(words: list[str]) -> str:
-    from av_cli import editions
+    from av_engine import editions
 
     name = words[0]
     if not editions.is_lite_command(*words[:2]) or (len(words) > 2 and words[2] in editions.MAIN_SUBCOMMANDS.get(" ".join(words[:2]), ())):
@@ -126,7 +126,7 @@ def edition_line(words: list[str]) -> str:
 
 def editions_page() -> str:
     from av_engine import repoformat
-    from av_cli import editions
+    from av_engine import editions
 
     def commands(wanted: bool) -> str:
         rows = []

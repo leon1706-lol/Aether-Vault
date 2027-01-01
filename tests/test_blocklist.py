@@ -8,9 +8,11 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from av_cli import blocklist, core
+from av_engine import blocklist
+from av_cli import core
 from av_cli.main import cli
 from python.av_server.gc_mark import TreeRow, mark_alive
+from _engine_patch import patch_engine  # noqa: E402
 
 MIB = 1 << 20
 
@@ -386,7 +388,7 @@ def test_an_export_takes_the_checksum_lists_along():
 @pytest.mark.parametrize("environment,repository,expected", [
     (None, None, True), (None, "on", True), (None, "off", False), ("on", "off", True), ("off", "on", False)])
 def test_the_environment_wins_over_the_repository_setting(monkeypatch, environment, repository, expected):
-    from av_cli import blocklist
+    from av_engine import blocklist
 
     monkeypatch.delenv("AV_BLOCKLISTS", raising=False)
     if environment:
@@ -396,7 +398,8 @@ def test_the_environment_wins_over_the_repository_setting(monkeypatch, environme
 
 
 def test_layer_lists_are_skipped_for_a_header_nobody_could_read(tmp_path, monkeypatch):
-    from av_cli import blocklist, core
+    from av_engine import blocklist
+    from av_cli import core
 
     monkeypatch.setattr(blocklist, "wanted", lambda size, setting: True)
     monkeypatch.setattr(blocklist, "MAX_HEADER", 1024)
@@ -472,7 +475,7 @@ def test_lists_beside_a_split_are_started_only_for_a_readable_header_and_large_t
 def test_a_layer_split_without_the_fused_pass_still_gets_lists(big_repo, monkeypatch):
     header = json.dumps({"w": {"dtype": "U8", "shape": [3 * MIB], "data_offsets": [0, 3 * MIB]}}).encode()
     (big_repo / "m.safetensors").write_bytes(len(header).to_bytes(8, "little") + header + os.urandom(3 * MIB))
-    monkeypatch.setattr(core, "_fused_staging_enabled", lambda: False)
+    patch_engine(monkeypatch, "_fused_staging_enabled", lambda: False)
     assert CliRunner().invoke(cli, ["add", "m.safetensors"]).exit_code == 0
     entry = _entry(big_repo, "m.safetensors")
     assert [bool(layer.get("blocks")) for layer in entry["layers"]] == [False, True]  # the header part is small
@@ -487,8 +490,8 @@ def test_a_hash_known_from_a_split_that_found_no_parts_is_kept(tmp_path, monkeyp
         def stage_safetensors(self, *args):
             return {"whole_hash": _sha(data), "parts": []}
 
-    monkeypatch.setattr(core, "_get_aether_core", lambda: Splitter())
-    monkeypatch.setattr(core, "_fused_staging_enabled", lambda: True)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: Splitter())
+    patch_engine(monkeypatch, "_fused_staging_enabled", lambda: True)
     (tmp_path / ".av" / "objects").mkdir(parents=True)
     staged = core._compute_stage_result(tmp_path, 1, target, target.name, "artifact", None)
     assert staged["hash"] == _sha(data) and not staged["layers"] and not staged["chunks"]

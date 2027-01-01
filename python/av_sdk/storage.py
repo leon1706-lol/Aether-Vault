@@ -26,7 +26,9 @@ from av_engine import fsutil
 from av_engine import pathsafe
 from av_engine import gguf_header
 from av_engine import repoformat
-from av_cli import integrity, objstore, refs
+from av_engine import objstore
+from av_engine import integrity
+from av_engine import refs
 from av_engine.exceptions import AetherVaultException
 from av_core import codec as objcodec
 
@@ -151,8 +153,9 @@ def gguf_tensors(header: bytes) -> tuple[int, list[tuple[str, str, tuple[int, ..
 
 
 def _fetch_from_registry(root: Path, digest: str, target: Path) -> bool:
-    from av_cli import core, sync
-    from av_cli.client import VaultClient
+    from av_engine import sync
+    from av_cli import core
+    from av_engine.client import VaultClient
 
     try:
         url, token = core.resolve_remote(root)
@@ -344,8 +347,8 @@ def workload_may_read(url: str, credential: str, commit: str, digest: str) -> bo
 
 
 def data_sources() -> Any:
-    """The sources of data that is not in a repository (folders, S3, Azure, GCS, HTTP): `av_cli.remotes_io`."""
-    from av_cli import remotes_io
+    """The sources of data that is not in a repository (folders, S3, Azure, GCS, HTTP): `av_integrations.remotes_io`."""
+    from av_integrations import remotes_io
 
     return remotes_io
 
@@ -724,8 +727,9 @@ class Repository:
     def follow(self, branch: str) -> Followed:
         """Asks the registry where `branch` is, fetches the commits this repository lacks, and moves the local branch forward
         when the registry is simply ahead. Nothing local is ever overwritten."""
-        from av_cli import core, sync
-        from av_cli.client import VaultClient
+        from av_engine import sync
+        from av_cli import core
+        from av_engine.client import VaultClient
 
         local = self.branches().get(branch)
         try:
@@ -764,7 +768,7 @@ class Repository:
     def driver_policy(self) -> dict[str, object]:
         """The company rules of the registry this repository pushes to; empty without one. Raises when it can't be asked."""
         from av_cli import core
-        from av_cli.client import VaultClient
+        from av_engine.client import VaultClient
 
         if core.configured_remote(core.load_config(self.root)) is None:
             return {}
@@ -779,7 +783,7 @@ class Repository:
     def push_queued(self) -> set[str]:
         """Sends what is queued, oldest first, and returns what is still waiting."""
         from av_cli import core
-        from av_cli.client import VaultClient
+        from av_engine.client import VaultClient
 
         try:
             core.flush_pending_push(self.root, VaultClient(*core.resolve_remote(self.root)))
@@ -795,7 +799,7 @@ class Repository:
 
     def added_bytes(self, commit: str) -> int:
         """The size of the files `commit` added or changed."""
-        from av_cli import sync
+        from av_engine import sync
 
         data = sync.load_local_commit(self.root, commit) or {}
         before = self._tree(next(iter(data.get("parents") or []), None))
@@ -807,7 +811,7 @@ class Repository:
         return {p for p in set(before) | set(after) if before.get(p) != after.get(p)}
 
     def _tree(self, commit: str | None) -> dict[str, Any]:
-        from av_cli import sync
+        from av_engine import sync
 
         data = sync.load_local_commit(self.root, commit) if commit else None
         if commit and data is None:
@@ -819,7 +823,8 @@ class Repository:
         replayed on top of the registry's. The same file on both sides: ours go to the branch `aside` as they are, and
         `branch` follows the registry. Both sides are kept either way."""
         from av_engine import merge
-        from av_cli import core, sync
+        from av_engine import sync
+        from av_cli import core
 
         def load(commit: str) -> dict[str, Any] | None:
             return sync.load_local_commit(self.root, commit)
@@ -931,7 +936,7 @@ def _driver_policy(client: Any) -> dict[str, object]:
 
 def _remote_error(exc: BaseException) -> StorageError:
     """Maps what the registry client raises to the published codes."""
-    from av_cli import client as vc
+    from av_engine import client as vc
     from av_engine import exceptions as ex
 
     if isinstance(exc, StorageError):
@@ -1050,7 +1055,7 @@ class RemoteRepository:
     def resolve(self, ref: str, allow_unverified: bool = False) -> Snapshot:
         """The commit `ref` names on the registry: a full hash, a branch, or a tag. A row the registry sends without
         its original payload cannot be re-hashed, so it is refused unless `allow_unverified` (then `verified` is False)."""
-        from av_cli import sync
+        from av_engine import sync
 
         try:
             commit_hash = ref if _is_full_hash(ref) else self._ref_target(ref)
@@ -1167,8 +1172,8 @@ def open_remote(url: str, project: str, credential: str | None = None) -> Remote
     """Connects to the registry at `url` and picks `project` (id, name or unique name prefix). The credential is sent
     only to this `url`, and never over plain HTTP to a remote host."""
     from av_engine import transport
-    from av_cli import sync
-    from av_cli.client import VaultClient
+    from av_engine import sync
+    from av_engine.client import VaultClient
 
     try:
         transport.check(url, credential)
@@ -1211,7 +1216,7 @@ def frame_decode(read: Callable[[int], bytes]) -> dict[str, Any]:
 
 def user_runtime_dir() -> Path:
     """Where per-user runtime files (sockets, locks, secrets) live."""
-    from av_cli import daemon_common
+    from av_engine import daemon_common
 
     return daemon_common.user_runtime_dir()
 
@@ -1252,7 +1257,8 @@ def repository_beside(path: str | Path, remote: RemoteRepository, commit: str) -
     """The local repository that takes a commit made on top of `commit` of a registry project: the one at `path`, which must
     hold that project, or a new one in an empty folder, without files and without a stored credential. The record of
     `commit` is fetched into it; the files of the version stay on the registry."""
-    from av_cli import core, sync
+    from av_engine import sync
+    from av_cli import core
 
     target = Path(path).resolve()
     made = target / ".av"

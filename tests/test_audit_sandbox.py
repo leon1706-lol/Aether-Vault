@@ -293,7 +293,7 @@ def _log_with(repo, command, signed):
 
 
 def _serve(monkeypatch, object_id):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class Resp:
         status_code = 200

@@ -42,7 +42,7 @@ def math() -> None:
 def committed_inventory(repo_root, directory, ref: str) -> dict:
     """Inventory of DIRECTORY's .lean files as they were at REF (reassembled by the one restore path)."""
     from .domains import maths
-    from .refs import resolve_commit
+    from av_engine.refs import resolve_commit
 
     commit = resolve_commit(repo_root, ref)
     if commit is None:

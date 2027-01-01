@@ -13,6 +13,7 @@ from python.av_cli import core
 from python.av_engine.index import Index
 from python.av_cli.main import cli
 from _isolated_env import point_at_dead_registry, subprocess_env
+from _engine_patch import patch_engine  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -136,7 +137,7 @@ def test_commit_is_queued_before_the_ref_moves(repo, unreachable_client, monkeyp
     from python.av_engine import fsutil
 
     real_write = fsutil.atomic_write_text
-    monkeypatch.setattr(core, "_persist_natively", lambda *args: False)  # the Python writer's order
+    patch_engine(monkeypatch, "_persist_natively", lambda *args: False)  # the Python writer's order
 
     def spy(path, text, **kwargs):
         if Path(path).parent.name == "heads":
@@ -150,7 +151,7 @@ def test_commit_is_queued_before_the_ref_moves(repo, unreachable_client, monkeyp
 
 
 def test_a_commit_killed_before_upload_stays_queued(repo, monkeypatch):
-    from python.av_cli import client as client_module
+    from python.av_engine import client as client_module
 
     monkeypatch.setattr(client_module.VaultClient, "server_available", lambda self: True)
 
@@ -160,7 +161,7 @@ def test_a_commit_killed_before_upload_stays_queued(repo, monkeypatch):
     def die(*_args, **_kwargs):
         raise Killed
 
-    monkeypatch.setattr(core, "upload_commit_objects", die)
+    patch_engine(monkeypatch, "upload_commit_objects", die)
     (repo / "a.txt").write_text("v1")
     invoke("add", "a.txt")
     with pytest.raises(Killed):
@@ -175,7 +176,7 @@ def test_queue_holds_one_entry_per_commit(repo):
 
 
 def test_no_upload_never_touches_the_network(repo, monkeypatch):
-    from python.av_cli import client as client_module
+    from python.av_engine import client as client_module
 
     def forbid(self, *args, **kwargs):
         raise AssertionError("--no-upload reached the network")
@@ -191,7 +192,7 @@ def test_no_upload_never_touches_the_network(repo, monkeypatch):
 
 
 def test_flush_keeps_an_entry_queued_while_it_ran(repo, unreachable_client, monkeypatch):
-    from python.av_cli import client as client_module
+    from python.av_engine import client as client_module
 
     commit_file(repo, "a.txt", "v1", "first")
     monkeypatch.setattr(client_module.VaultClient, "server_available", lambda self: True)
@@ -202,8 +203,8 @@ def test_flush_keeps_an_entry_queued_while_it_ran(repo, unreachable_client, monk
         core.queue_pending_push(repo, "arrived-meanwhile", None)
         return True
 
-    monkeypatch.setattr(core, "upload_commit_objects", upload)
-    from python.av_cli.client import VaultClient
+    patch_engine(monkeypatch, "upload_commit_objects", upload)
+    from python.av_engine.client import VaultClient
 
     core.flush_pending_push(repo, VaultClient("http://localhost:1"))
     assert [entry["commit_hash"] for entry in core.load_pending_push(repo)] == ["arrived-meanwhile"]
@@ -430,7 +431,7 @@ def test_metric_policy_on_a_text_value_denies_instead_of_crashing(repo, unreacha
 
 
 def test_download_progress_stays_out_of_json_output(repo, monkeypatch):
-    from python.av_cli import client as client_module
+    from python.av_engine import client as client_module
 
     first = commit_file(repo, "a.txt", "v1", "v1")
     commit_file(repo, "a.txt", "v2", "v2")
@@ -534,7 +535,7 @@ def _queued_chain(tmp_path, monkeypatch):
         parents = [hashes[index - 1]] if index else []
         (tmp_path / ".av" / "commits" / f"{commit_hash}.json").write_text(json.dumps({"hash": commit_hash, "parents": parents, "tree": {}}), encoding="utf-8")
     (tmp_path / ".av" / "pending_push").write_text(json.dumps([{"commit_hash": commit_hash, "ref_name": "main"} for commit_hash in hashes]), encoding="utf-8")
-    monkeypatch.setattr(core, "upload_commit_objects", lambda repo_root, client, tree: True)
+    patch_engine(monkeypatch, "upload_commit_objects", lambda repo_root, client, tree: True)
     return core, hashes
 
 
@@ -551,7 +552,7 @@ class _RaceClient:
         return True
 
     def update_ref(self, ref_name, commit_hash, expected_hash=None):
-        from av_cli.client import RefRaceError
+        from av_engine.client import RefRaceError
 
         if expected_hash == self.current:
             self.current = commit_hash

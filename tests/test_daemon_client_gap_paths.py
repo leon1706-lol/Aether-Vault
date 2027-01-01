@@ -10,7 +10,7 @@ import time
 import pytest
 
 from python.av_cli import daemon_client as dc
-from python.av_cli import daemon_common
+from python.av_engine import daemon_common
 from python.av_cli.daemon_protocol import PROTOCOL_VERSION, encode_frame
 
 VERSION = "9.9.9"

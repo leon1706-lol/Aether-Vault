@@ -50,7 +50,7 @@ def support_bundle(output_dir: str | None, migration_id: str | None) -> None:
     migration state, container status) for a support engineer. Never includes a raw
     token/password/secret value — see this module's own docstring."""
     from . import _version
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)

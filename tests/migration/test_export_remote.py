@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from av_cli import remotes_io
+from av_integrations import remotes_io
 from av_integrations import adapters
 from av_integrations.migration import engine, export_remote
 from av_integrations.migration.state import MigrationError

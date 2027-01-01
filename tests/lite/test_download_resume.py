@@ -6,7 +6,7 @@ import hashlib
 import pytest
 import requests
 
-from python.av_cli.client import VaultClient
+from python.av_engine.client import VaultClient
 
 DATA = bytes(range(256)) * 10_000
 DIGEST = hashlib.sha256(DATA).hexdigest()

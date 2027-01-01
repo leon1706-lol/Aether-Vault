@@ -8,7 +8,7 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 import datetime  # V1.6.0 (WS2.1): core.py no longer re-exports these via `import *` --
 import uuid       # this module's own stash-id generation needs them explicitly.
 
-from . import worktree
+from av_engine import worktree
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import RepoLock
 from av_engine.pathsafe import validate_tree_paths
@@ -239,7 +239,7 @@ def _switch_new(name: str, start: str | None, force: bool, command: str) -> None
 
 
 def _checkout(repo_root, target: str, force: bool) -> dict:
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     cfg = load_config(repo_root)
     client = VaultClient(*resolve_remote(repo_root, cfg))
@@ -285,7 +285,7 @@ def restore(source: str, force: bool, paths: tuple) -> None:
     changes that are in no commit is not overwritten without --force. HEAD is the commit you
     are on, HEAD~1 the one before it.
     """
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
@@ -313,7 +313,7 @@ def restore(source: str, force: bool, paths: tuple) -> None:
               help="List every local commit across all branches (newest first).")
 def log(limit: int, branch: str | None, show_all: bool) -> None:
     """Show local commit history, newest first."""
-    from . import history
+    from av_engine import history
 
     repo_root = ensure_repo()
     json_mode = current_output_mode() == "json"
@@ -400,7 +400,7 @@ def _changed_since_stash(repo_root, entries) -> list[str]:
 
 def _refuse_during_merge(repo_root) -> None:
     if (repo_root / ".av" / "last_conflict.json").exists() or (repo_root / ".av" / "merge_state.json").exists():
-        from . import mergeflow
+        from av_engine import mergeflow
 
         if mergeflow.in_progress(repo_root):
             fail(None, "validation", "A merge is in progress: `av merge --continue` or `av merge --abort` first.",
@@ -408,7 +408,7 @@ def _refuse_during_merge(repo_root) -> None:
 
 
 def _stash_push(message: str | None, include_untracked: bool = False) -> None:
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     repo_root = ensure_repo()
     _refuse_during_merge(repo_root)
@@ -589,7 +589,7 @@ def _apply_deletion(repo_root, client, idx, entry: dict) -> None:
 
 
 def _stash_apply_or_pop(stash_id: str | None, delete_after: bool, force: bool = False) -> None:
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     repo_root = ensure_repo()
     _refuse_during_merge(repo_root)
@@ -814,7 +814,7 @@ def _cloud_sync_on(repo_root) -> bool:
               help="Also (re)queue every local tag for this push, not only the pending ones.")
 def push(remote_name: str | None, all_tags: bool, remote_arg: str | None) -> None:
     """Retry pushing locally committed but not-yet-synced commits (and tags) to the registry."""
-    from . import sync
+    from av_engine import sync
 
     repo_root = ensure_repo()
     if remote_arg:

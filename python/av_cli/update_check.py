@@ -29,7 +29,8 @@ except ImportError:
         "  pip install -e .                     (if installed from source)"
     )
 
-from . import __version__, editions
+from av_engine import editions
+from . import __version__
 from av_engine import fsutil
 from av_engine import sysres
 from av_engine.fsutil import USER_CONFIG_DIR, atomic_write_json

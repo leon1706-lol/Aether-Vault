@@ -168,7 +168,7 @@ def test_a_member_that_does_not_match_its_checksum_is_an_error(compression):
 
 
 def test_the_committer_stores_the_index_and_the_mount_uses_it(home, repo, monkeypatch):  # noqa: F811
-    from av_cli import blocklist
+    from av_engine import blocklist
 
     monkeypatch.setenv("AV_BLOCKLISTS", "on")
     monkeypatch.setattr(blocklist, "MIN_SIZE", 1000)
@@ -203,7 +203,7 @@ def test_the_committer_stores_the_index_and_the_mount_uses_it(home, repo, monkey
 
 
 def test_the_index_of_the_committer_matches_the_readers_own(tmp_path):
-    from av_cli import blocklist
+    from av_engine import blocklist
 
     for name, data in (("x.zip", zipped({"a": b"alpha", "d/b": b"b" * 100, "d/": b""})),
                        ("x.tar", tarred({"./a": b"alpha", "d/b": b"b" * 100}, "/etc"))):
@@ -225,7 +225,8 @@ def test_a_stored_index_that_is_not_as_it_should_be_is_ignored(rows):
 
 
 def test_a_chunked_archive_gets_a_list_only_when_it_can_be_indexed(tmp_path, monkeypatch):
-    from av_cli import blocklist, core
+    from av_engine import blocklist
+    from av_cli import core
 
     monkeypatch.setenv("AV_BLOCKLISTS", "on")
     monkeypatch.setattr(blocklist, "MIN_SIZE", 1000)

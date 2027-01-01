@@ -337,9 +337,10 @@ def test_whoever_approved_a_restricted_job_does_not_run_it(db, clock):
 
 
 def test_what_stays_behind_is_named_in_the_summary_and_the_dry_run(monkeypatch):
-    from python.av_cli import cmd_migrate_org, core
+    from python.av_cli import cmd_migrate_org
+    from python.av_core import outputmode
 
-    monkeypatch.setattr(core, "_OUTPUT_MODE", "text")  # an earlier test's `--output json` stays set
+    monkeypatch.setattr(outputmode, "_OUTPUT_MODE", "text")  # an earlier test's `--output json` stays set
     row = {"order": 1, "id": "job-1", "target_project": "p", "bytes": None, "seconds": 3, "owner": "ann",
            "users": [], "region": None, "secrets": "asks", "stays_behind": ["issues"], "refusals": []}
     answers = {"dry-run": {"jobs": [row], "bytes": 0, "size_unknown": 1, "seconds": 3, "time_unknown": 0, "users": 0,

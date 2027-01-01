@@ -30,7 +30,8 @@ import threading
 import time
 from pathlib import Path
 
-from . import daemon_common, statcache
+from av_engine import statcache
+from av_engine import daemon_common
 from .daemon_protocol import (
     PROTOCOL_VERSION,
     ProtocolError,
@@ -221,7 +222,7 @@ class DaemonServer:
 
     def _execute(self, request: dict) -> dict:
         from .main import cli  # heavy import -- fine here, the daemon pays it once at startup
-        from . import editions
+        from av_engine import editions
 
         editions.main_installed.cache_clear()  # AV Main may have been installed while this process lived
 
@@ -395,7 +396,7 @@ class DaemonServer:
 
                 core._config_cache.clear()
             with contextlib.suppress(ImportError):
-                from .client import drop_shared_clients
+                from av_engine.client import drop_shared_clients
 
                 drop_shared_clients()
             gc.collect()
@@ -428,7 +429,9 @@ class DaemonServer:
         with contextlib.suppress(Exception):
             import click
 
-            from . import client, core, sync  # noqa: F401 -- `requests` and the sync path
+            from av_engine import client  # noqa: F401 -- `requests` and the sync path
+            from av_engine import sync  # noqa: F401 -- `requests` and the sync path
+            from . import core  # noqa: F401 -- `requests` and the sync path
             from .main import cli
 
             ctx = click.Context(cli)

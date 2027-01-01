@@ -11,31 +11,14 @@ import json
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import EXIT_POLICY_DENIED, current_output_mode, emit_json
-
-
-def _policies_path(repo_root):
-    return repo_root / ".av" / "policies.json"
-
-
-def load_policies(repo_root) -> dict:
-    path = _policies_path(repo_root)
-    if not path.exists():
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-
-
-def save_policies(repo_root, policies: dict) -> None:
-    atomic_write_text(_policies_path(repo_root), json.dumps(policies, indent=2, sort_keys=True))
+from av_engine.policies import load_policies, save_policies
 
 
 def _resolve_ref_ancestor(repo_root, ref_name: str | None) -> str | None:
     """Resolves REF or REF~N (e.g. `main~1`) to a commit hash. `~N` walks N first-parent
     hops back from REF's tip via `handoff._commit_parent()`."""
-    from .handoff import _commit_parent, load_commit, resolve_head
-    from .refs import RevisionError, resolve_rev
+    from av_engine.handoff import _commit_parent, load_commit, resolve_head
+    from av_engine.refs import RevisionError, resolve_rev
 
     if ref_name and ref_name != "HEAD":
         try:
@@ -73,7 +56,7 @@ def _latest_metrics_for_ref(repo_root, ref_name: str | None) -> dict | None:
     `ref_name` may be a branch name, `branch~N` ancestry, or a raw commit hash. Walks via
     `handoff._commit_parent()`, which tolerates both the local `parents`-list shape and
     the registry's `parent_hash` shape."""
-    from .handoff import _commit_parent, load_commit
+    from av_engine.handoff import _commit_parent, load_commit
 
     cur = _resolve_ref_ancestor(repo_root, ref_name)
     seen = set()
@@ -183,7 +166,7 @@ def policy_remove(branch: str):
 def candidate_is_signed(repo_root, candidate_ref) -> tuple[bool, str]:
     """For `require_signature` policies — verifies the candidate's own embedded signature
     (not a detached one). Returns (signed_and_valid, reason) so a denial can say why."""
-    from .handoff import load_commit
+    from av_engine.handoff import load_commit
     from av_core.signing import SigningUnavailable, verify_signature
 
     commit = load_commit(repo_root, candidate_ref) if candidate_ref else None
@@ -202,7 +185,7 @@ def _report_policy_outcome(repo_root, decision: str, rule: str | None) -> None:
     """Best-effort telemetry pointer from the active run to the policy decision just made
     — never raises, and a silent no-op with no active run or no reachable server."""
     try:
-        from .client import VaultClient
+        from av_engine.client import VaultClient
         from .core import resolve_remote
 
         run_id = resolve_run_id(repo_root)
@@ -260,7 +243,7 @@ def promote(ctx, candidate: str | None, into_branch: str, force: bool, dry_run: 
     repo_root = ensure_repo()
     pol_entry = load_policies(repo_root).get(into_branch)
 
-    from .handoff import load_commit, resolve_head
+    from av_engine.handoff import load_commit, resolve_head
 
     cand_ref = candidate or resolve_head(repo_root)[1]
     cand_commit = load_commit(repo_root, cand_ref) if cand_ref else None
@@ -387,7 +370,7 @@ def ctx_exit(code):
 # ---------------------------------------------------------------------------
 
 def _client(repo_root):
-    from .client import VaultClient
+    from av_engine.client import VaultClient
     from .core import resolve_remote
 
     return VaultClient(*resolve_remote(repo_root))

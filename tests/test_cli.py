@@ -95,7 +95,7 @@ def test_init_protected_flag_generates_and_saves_a_token(tmp_path, monkeypatch):
 
 
 def test_init_token_flag_validates_and_saves_without_touching_env(tmp_path, monkeypatch):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
@@ -111,7 +111,7 @@ def test_init_token_flag_validates_and_saves_without_touching_env(tmp_path, monk
 
 
 def test_init_token_flag_rejected_token_is_not_saved(tmp_path, monkeypatch):
-    from python.av_cli.client import AuthenticationError, VaultClient
+    from python.av_engine.client import AuthenticationError, VaultClient
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
@@ -130,7 +130,7 @@ def test_init_token_flag_rejected_token_is_not_saved(tmp_path, monkeypatch):
 
 
 def test_init_token_flag_saves_anyway_when_server_unreachable(tmp_path, monkeypatch):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(VaultClient, "server_available", lambda self: False)
@@ -503,7 +503,7 @@ def test_commit_queues_for_retry_instead_of_losing_it_when_token_is_rejected(rep
     # server_available() staying True doesn't mean this client's token is valid; an
     # AuthenticationError used to propagate straight out of `commit()`, skipping the
     # queue_pending_push() fallback and silently losing the commit instead of retrying it.
-    from python.av_cli.client import AuthenticationError, VaultClient
+    from python.av_engine.client import AuthenticationError, VaultClient
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
     monkeypatch.setattr(
@@ -525,7 +525,7 @@ def test_commit_queues_for_retry_instead_of_losing_it_when_token_is_rejected(rep
 def test_commit_ref_race_attributes_the_winning_run_and_gives_remediation(repo, monkeypatch):
     # The commit-time ref race (a losing compare-and-swap on push) must attribute the
     # collision to the winning run with copy-paste remediation, not a generic message.
-    from python.av_cli.client import RefRaceError, VaultClient
+    from python.av_engine.client import RefRaceError, VaultClient
 
     # A prior commit tagged with a run — this is the "winner" the race will report.
     (repo / "winner.txt").write_text("w")
@@ -568,7 +568,7 @@ def test_commit_ref_race_attributes_the_winning_run_and_gives_remediation(repo, 
 def test_flush_pending_push_preserves_queue_on_auth_failure(repo, monkeypatch):
     # Companion regression test: flush_pending_push() must not lose *other* already-queued
     # commits either when a bad/stale token is hit partway through retrying them.
-    from python.av_cli.client import AuthenticationError, VaultClient
+    from python.av_engine.client import AuthenticationError, VaultClient
     import python.av_cli.main as main_module
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
@@ -1087,7 +1087,8 @@ def test_test_command_workers_and_lowmem_conflict(repo):
 
 def test_resolve_test_workers(monkeypatch):
     import click
-    from python.av_cli import cmd_devtools, machine, perfprofile
+    from python.av_engine import perfprofile
+    from python.av_cli import cmd_devtools, machine
 
     monkeypatch.setattr(machine, "cpu_facts", lambda *a, **k: {"physical": 16})
     monkeypatch.setattr(machine, "total_ram_gb", lambda: 32.0)
@@ -2011,7 +2012,7 @@ def test_auth_rotate_unknown_user_fails_validation(repo, monkeypatch):
 
 
 def test_auth_doctor_reports_anonymous_repo(repo, monkeypatch):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     monkeypatch.setattr(client_module.VaultClient, "server_available", lambda self: False)
     result = invoke("--output", "json", "auth", "doctor")
@@ -2024,8 +2025,8 @@ def test_auth_doctor_reports_anonymous_repo(repo, monkeypatch):
 
 
 def test_auth_doctor_flags_rejected_token(repo, monkeypatch):
-    import python.av_cli.client as client_module
-    from python.av_cli.client import AuthenticationError
+    import python.av_engine.client as client_module
+    from python.av_engine.client import AuthenticationError
 
     _sandbox_compose_dir(repo, monkeypatch)
     import python.av_cli.docker_runtime as docker_runtime_module

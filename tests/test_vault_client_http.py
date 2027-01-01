@@ -4,8 +4,8 @@ import hashlib
 import pytest
 import requests
 
-from python.av_cli import client as client_mod
-from python.av_cli.client import AuthenticationError, ObjectIntegrityError, RefRaceError, VaultClient
+from python.av_engine import client as client_mod
+from python.av_engine.client import AuthenticationError, ObjectIntegrityError, RefRaceError, VaultClient
 
 
 class Resp:

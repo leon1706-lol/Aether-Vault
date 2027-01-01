@@ -49,7 +49,7 @@ def test_sdk_run_start_registration_payload_includes_project_id(repo, monkeypatc
     payload independently of cmd_run.py::start() and had the exact same bug —
     project_id missing entirely, which the server requires (422 without one). Every
     existing SDK run test ran fully offline, so this never got exercised."""
-    import av_cli.client as client_module
+    import av_engine.client as client_module
 
     captured: dict = {}
 
@@ -159,7 +159,7 @@ def test_fetch_parity_sdk_vs_cli_when_everything_already_local(repo):
 
 
 def test_fetch_via_sdk_downloads_missing_object(repo):
-    import av_cli.client as client_module
+    import av_engine.client as client_module
     from av_engine.index import Index
 
     (repo / "m.bin").write_bytes(b"x" * 500)
@@ -303,7 +303,7 @@ def inv_cli_json(repo, *args):
 
 
 def test_sdk_tags_show_and_protected_tag(repo, monkeypatch):
-    import av_cli.client as client_module
+    import av_engine.client as client_module
     from av_sdk.exceptions import SDKError
 
     monkeypatch.setattr(client_module.VaultClient, "server_available", lambda self: False)

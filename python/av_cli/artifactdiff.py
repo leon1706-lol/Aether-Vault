@@ -9,7 +9,7 @@ from pathlib import Path
 
 from av_engine import semdiff
 from av_engine import gguf_header
-from . import objstore
+from av_engine import objstore
 
 TEXT_DIFF_MAX_BYTES = 2 * 1024 * 1024
 TEXT_DIFF_MAX_LINES = 400
@@ -187,7 +187,7 @@ def compare_commits(repo_root: Path, a: str | None = None, b: str | None = None,
     """Commits A against B. With only B (or neither: HEAD), B against its parent. Raises `ValueError` for an
     unknown revision."""
     from .core import resolve_rev
-    from .handoff import _commit_parent, load_commit, resolve_head
+    from av_engine.handoff import _commit_parent, load_commit, resolve_head
 
     def commit(ref: str) -> dict:
         found = load_commit(repo_root, resolve_rev(repo_root, ref))
@@ -214,7 +214,7 @@ def compare_working(repo_root: Path, paths=()) -> dict:
     """HEAD against the tracked files as they are now, added or not. The index is not changed; `target` is None."""
     from av_engine import attributes
     from . import core
-    from .handoff import load_commit, resolve_head
+    from av_engine.handoff import load_commit, resolve_head
     from av_engine.index import Index
 
     head_hash = resolve_head(repo_root)[1]
@@ -235,7 +235,7 @@ def compare_working(repo_root: Path, paths=()) -> dict:
 
 def compare_staged(repo_root: Path, paths=()) -> dict:
     """HEAD against the index: what `av commit` would record now. `target` is None."""
-    from .handoff import load_commit, resolve_head
+    from av_engine.handoff import load_commit, resolve_head
     from av_engine.index import Index
 
     head_hash = resolve_head(repo_root)[1]

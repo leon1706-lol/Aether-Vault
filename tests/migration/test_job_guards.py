@@ -59,7 +59,7 @@ class Service(requests.Session):
 
 @pytest.fixture(autouse=True)
 def public_hosts(monkeypatch):
-    monkeypatch.setattr(access.Http.__init__.__globals__["remotes_io"], "check_endpoint", lambda *a, **k: None)
+    monkeypatch.setattr(access.Http.__init__.__globals__["endpoint"], "check_endpoint", lambda *a, **k: None)
 
 
 @pytest.mark.parametrize("location, adapter, rows, expected, asked", [

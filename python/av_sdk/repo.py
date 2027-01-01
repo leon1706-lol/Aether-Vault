@@ -48,7 +48,7 @@ class Repo:
         return cls(root)
 
     def _recover(self) -> None:
-        from av_cli import journal
+        from av_engine import journal
 
         journal.recover_on_open(self.path)
 
@@ -71,7 +71,7 @@ class Repo:
         return load_config(self.path)
 
     def _client(self, remote: str | None = None):
-        from av_cli.client import shared_client
+        from av_engine.client import shared_client
         from av_cli.core import resolve_remote
 
         return shared_client(*resolve_remote(self.path, self._cfg(), remote=remote))
@@ -82,7 +82,7 @@ class Repo:
         return current_run_id(self.path)
 
     def _head(self):
-        from av_cli.handoff import resolve_head
+        from av_engine.handoff import resolve_head
 
         return resolve_head(self.path)
 
@@ -122,7 +122,7 @@ class Repo:
 
     def rm(self, *paths: str | Path, cached: bool = False, force: bool = False) -> dict:
         """Stops tracking PATHS (and deletes them unless `cached`); the next commit records it."""
-        from av_cli import worktree
+        from av_engine import worktree
 
         self._writable()
         removed = self._wrap_validation(
@@ -130,7 +130,7 @@ class Repo:
         return {"removed": removed, "count": len(removed), "cached": cached}
 
     def unstage(self, *paths: str | Path) -> dict:
-        from av_cli import worktree
+        from av_engine import worktree
 
         self._writable()
         unstaged, reason = self._wrap_validation(
@@ -138,13 +138,13 @@ class Repo:
         return {"unstaged": unstaged, **({"reason": reason} if reason else {})}
 
     def checkout(self, target: str, *, force: bool = False) -> dict:
-        from av_cli import worktree
+        from av_engine import worktree
 
         self._writable()
         return self._restoring(lambda: worktree.checkout(self.path, self._client(), target, force=force))
 
     def restore(self, source: str, *paths: str | Path, force: bool = False) -> dict:
-        from av_cli import worktree
+        from av_engine import worktree
 
         self._writable()
         return self._restoring(
@@ -152,12 +152,12 @@ class Repo:
                                      force=force))
 
     def branches(self) -> list[dict]:
-        from av_cli import worktree
+        from av_engine import worktree
 
         return worktree.list_branches(self.path)
 
     def branch(self, name: str) -> dict:
-        from av_cli import worktree
+        from av_engine import worktree
 
         self._writable()
         return {"created": name, "at": self._wrap_validation(lambda: worktree.create_branch(self.path, name))}
@@ -167,7 +167,7 @@ class Repo:
     def verify(self, *, quick: bool = False) -> dict:
         """`av fsck`: raises `integrity_failed` (with `.report`) when something is damaged or missing."""
         from av_cli.core import configured_remote
-        from av_cli.integrity import check
+        from av_engine.integrity import check
 
         report = check(self.path, quick=quick, has_remote=configured_remote(self._cfg()) is not None)
         if not report["sound"]:
@@ -179,19 +179,19 @@ class Repo:
 
     def gc_local(self, *, dry_run: bool = True, grace_seconds: float = 14 * 86400) -> dict:
         """Deletes local objects nothing refers to; `dry_run` (the default) only reports."""
-        from av_cli import localgc
+        from av_engine import localgc
 
         if not dry_run:
             self._writable()
         return localgc.collect(self.path, grace_seconds=grace_seconds, dry_run=dry_run)
 
     def edition(self) -> dict:
-        from av_cli import editions
+        from av_engine import editions
 
         return editions.describe()
 
     def capabilities(self) -> dict:
-        from av_cli import editions
+        from av_engine import editions
         from av_cli.cmd_capabilities import account_layer, remote_layer, repository_layer, software_layer
 
         return {"edition": editions.current(), "software": software_layer(),
@@ -317,7 +317,7 @@ class Repo:
         """Drains the push queue and queued tags, same payload as `av push --output json`:
         `drained`, `still_queued`, `reachable` (None when nothing was pending), `tags_pushed`,
         `tags_queued`, `tag_conflicts`, `remote`. `tags=True` also queues every local tag."""
-        from av_cli import sync
+        from av_engine import sync
 
         try:
             return sync.push_queued(self.path, remote=remote, all_tags=tags)
@@ -333,12 +333,12 @@ class Repo:
         the working tree. `layers` restricts a single layer-split path to just those named
         layers; `fetch_all=True` prefetches everything HEAD's tree references, ignoring
         `paths`. Mirrors `av fetch`'s CLI data payload exactly (both call the same
-        `av_cli.sync` primitives) -- `{"fetched": [{"path","hash","bytes"}],
+        `av_engine.sync` primitives) -- `{"fetched": [{"path","hash","bytes"}],
         "already_local": n, "bytes": n}`.
         """
         from av_cli.core import resolve_head_tree
         from av_engine.exceptions import NetworkError
-        from av_cli import sync
+        from av_engine import sync
 
         rel_paths = []
         for p in paths:
@@ -368,7 +368,7 @@ class Repo:
 
     def tag(self, name: str, rev: str = "HEAD", *, message: str | None = None, force: bool = False) -> dict:
         """Creates (or with force moves) a tag; same payload as `av tag --output json`."""
-        from av_cli.tags_sync import TagProtected, create_tag
+        from av_engine.tags_sync import TagProtected, create_tag
 
         try:
             return create_tag(self.path, name, rev, message, force, client=self._client())
@@ -378,12 +378,12 @@ class Repo:
             raise SDKError("validation", str(exc)) from None
 
     def tags(self, pattern: str = "*") -> list[dict]:
-        from av_cli.tags_sync import list_tags
+        from av_engine.tags_sync import list_tags
 
         return list_tags(self.path, pattern)
 
     def delete_tag(self, name: str) -> dict:
-        from av_cli.tags_sync import delete_tag
+        from av_engine.tags_sync import delete_tag
 
         try:
             return delete_tag(self.path, name, client=self._client())
@@ -405,7 +405,7 @@ class Repo:
 
     def log(self, limit: int = 30, branch: str | None = None) -> list[dict]:
         """Machine-readable first-parent walk from the tip (newest first)."""
-        from av_cli.handoff import load_commit
+        from av_engine.handoff import load_commit
 
         if branch:
             ref = self.path / ".av" / "refs" / "heads" / branch
@@ -538,7 +538,7 @@ class Repo:
         """Model or data card for `ref`; `out` writes it, `commit=True` also commits the file."""
         from av_cli.cards import build_card
         from av_cli.core import commit_scoped_paths
-        from av_cli.refs import resolve_commit
+        from av_engine.refs import resolve_commit
 
         if kind not in ("model", "data"):
             self._fail("validation", "kind must be 'model' or 'data'")
@@ -615,7 +615,7 @@ class Repo:
         return {"appended": True, "entry": entry}
 
     def handoff_dict(self) -> dict:
-        from av_cli.handoff import build_handoff_dict, validate_handoff
+        from av_engine.handoff import build_handoff_dict, validate_handoff
 
         doc = build_handoff_dict(self.path, None)
         # Validate on this read path too, same guarantee as `av context export`/`av handoff`.
@@ -632,7 +632,7 @@ class Repo:
         active run and a reachable registry; raises SDKError("validation") for either
         failure rather than queuing."""
         from av_cli.core import hash_file_safe
-        from av_cli.handoff import generate_handoff
+        from av_engine.handoff import generate_handoff
 
         run_id = self._run_id()
         if not run_id:
@@ -896,7 +896,7 @@ class Repo:
         from av_cli.cmd_canary import _load_registry
         from av_cli.cmd_improver import current_improver_id
         from av_cli.cmd_policy import _OPS  # type: ignore[attr-defined]
-        from av_cli.handoff import load_commit, resolve_head
+        from av_engine.handoff import load_commit, resolve_head
 
         object_id = _load_registry(self.path).get(name)
         if not object_id:
@@ -1275,7 +1275,7 @@ def _recorded(method, words: list[str]):
 
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        from av_cli import actionlog
+        from av_engine import actionlog
 
         code = 0
         try:
@@ -1295,7 +1295,7 @@ def _recorded(method, words: list[str]):
 def _record_agent_methods(cls) -> None:
     """Every mutating RSI/agent method (`improver_register`, `budget_set`, ...) records its call; the words come from
     the method name, with SDK's singular `tool_` mapped to the CLI group `tools`."""
-    from av_cli.actionlog import is_mutating
+    from av_engine.actionlog import is_mutating
 
     for name, method in list(vars(cls).items()):
         if name.startswith("_") or not callable(method):
@@ -1363,7 +1363,7 @@ MAIN_METHODS = (
 def _needs_main(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        from av_cli import editions
+        from av_engine import editions
 
         if editions.is_lite():
             raise error_from_code("edition_required", editions.requirement_message(f"Repo.{method.__name__}()"))

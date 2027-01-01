@@ -237,7 +237,7 @@ def _apart(job: Job, leased: dict[str, Any], work: Path) -> tuple[str, str]:
 def child() -> None:
     """Carries out and reports the one job given on standard input; the token is in the environment the worker was
     started with."""
-    from av_cli.client import VaultClient
+    from av_engine.client import VaultClient
 
     asked = json.load(sys.stdin)
     job = Job(VaultClient(asked["server"], os.environ["AV_API_TOKEN"]), asked["worker"], asked["leased"])

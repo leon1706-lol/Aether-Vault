@@ -18,7 +18,7 @@ import click
 # was confirmed to have no such dependents (grepped, none found) and stays removed below.
 
 if TYPE_CHECKING:
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
 _aether_core = None
 _aether_core_load_attempted = False
@@ -54,7 +54,7 @@ def __getattr__(name: str):
     # at module load time for commands that never touch the network — see local
     # `from .client import VaultClient` imports inside the command functions that need it.
     if name == "VaultClient":
-        from .client import VaultClient
+        from av_engine.client import VaultClient
 
         return VaultClient
     # Same idea for cmd_devtools' two symbols (`test`/`benchmark`'s home module, otherwise

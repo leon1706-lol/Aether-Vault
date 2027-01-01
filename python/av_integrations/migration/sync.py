@@ -8,9 +8,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-from av_cli import core, refs
-from av_cli import sync as av_sync
-from av_cli.client import VaultClient
+from av_engine import refs
+from av_cli import core
+from av_engine import sync as av_sync
+from av_engine.client import VaultClient
 from av_engine.index import Index
 from av_integrations.rules.refnames import flat_names
 from av_integrations.rules.sync import POLICIES, Outcome, step

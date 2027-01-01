@@ -10,6 +10,7 @@ import pytest
 
 from python.av_cli import machine
 from python.av_cli.machine import TransferError
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def test_run_capture_failure_codes(monkeypatch):
@@ -216,12 +217,11 @@ def test_docker_facts_and_ram(monkeypatch):
 
 
 def test_sha_backend_probes(monkeypatch):
-    import python.av_cli.core as core
 
-    monkeypatch.setattr(core, "_get_aether_core", lambda: None)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: None)
     assert machine.sha_backends() == {"available": False, "active": None}
     assert machine.verify_sha_backends(1)["status"] == "skip"
-    monkeypatch.setattr(core, "_get_aether_core", lambda: (_ for _ in ()).throw(RuntimeError()))
+    patch_engine(monkeypatch, "_get_aether_core", lambda: (_ for _ in ()).throw(RuntimeError()))
     assert machine.sha_backends()["available"] is False
     assert machine.verify_sha_backends(1)["status"] == "skip"
 
@@ -243,11 +243,11 @@ def test_sha_backend_probes(monkeypatch):
         def hash_bytes(self, data):
             return "bad" if self.wrong and self.active == "sha-ni" else hashlib.sha256(data).hexdigest()
 
-    monkeypatch.setattr(core, "_get_aether_core", lambda: Native())
+    patch_engine(monkeypatch, "_get_aether_core", lambda: Native())
     assert machine.sha_backends() == {"available": True, "active": "scalar"}
     good = machine.verify_sha_backends(1)
     assert good["status"] == "ok" and "not usable on this CPU" in good["detail"]
-    monkeypatch.setattr(core, "_get_aether_core", lambda: Native(wrong=True))
+    patch_engine(monkeypatch, "_get_aether_core", lambda: Native(wrong=True))
     assert machine.verify_sha_backends(1)["status"] == "fail"
 
 

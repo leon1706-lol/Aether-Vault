@@ -7,7 +7,7 @@ from .core import configured_remote, current_output_mode, emit_json, fail
 @click.option("--quick", is_flag=True, help="Check that objects exist without rehashing their content.")
 def fsck(quick: bool) -> None:
     """Verify local objects, commits, branches and tags. Exit 26 when something is damaged or missing."""
-    from .integrity import check
+    from av_engine.integrity import check
 
     repo_root = ensure_repo()
     report = check(repo_root, quick=quick, has_remote=configured_remote(load_config(repo_root)) is not None)

@@ -79,7 +79,7 @@ def daemon_frame(data: bytes) -> None:
 
 
 def handoff_avh(data: bytes) -> None:
-    from av_cli import handoff
+    from av_engine import handoff
 
     doc = _json(data)
     if not isinstance(doc, dict):
@@ -276,7 +276,7 @@ def source_listing(data: bytes) -> None:
     driver = str(Path(__file__).resolve().parents[1] / "packaging" / "aether-vault-driver")
     if driver not in sys.path:
         sys.path.append(driver)
-    from av_cli import remotes_io
+    from av_integrations import remotes_io
     from av_driver.errors import DriverError
     from av_driver.lake.listing import ListingTree
 

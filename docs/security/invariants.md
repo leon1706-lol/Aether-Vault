@@ -4,9 +4,9 @@ Each invariant names the code that enforces it and the checks that would fail if
 
 | Invariant | Enforced in | Checked by |
 |---|---|---|
-| A tree path from a remote or a commit never leaves the repository: no `..`, absolute, drive, device-name or link-parent path is written, removed or stored. | `av_core/relpath.py`, `av_engine/pathsafe.py`, `core._materialize_tree`, server `tree_problem` | `tests/test_audit_paths.py`, fuzz target `rel_path`, mutation (`relpath`, `pathsafe`) |
+| A tree path from a remote or a commit never leaves the repository: no `..`, absolute, drive, device-name or link-parent path is written, removed or stored. | `av_core/relpath.py`, `av_engine/pathsafe.py`, `materialize._materialize_tree`, server `tree_problem` | `tests/test_audit_paths.py`, fuzz target `rel_path`, mutation (`relpath`, `pathsafe`) |
 | A CAS object id is the sha256 of the exact stored bytes; a read returns nothing unless the bytes match. | `av_engine/casobj.py` | `tests/test_audit_cas.py`, formal `CasObject` spec, mutation (`casobj`) |
-| A restored file is verified piece by piece and as a whole, and replaces the destination only when everything matched. | `core.materialize_file` | `tests/test_audit_restore.py` |
+| A restored file is verified piece by piece and as a whole, and replaces the destination only when everything matched. | `objects.materialize_file` | `tests/test_audit_restore.py` |
 | The registry stores only commits whose hash it recomputed, within bounded size, depth and piece counts. | `server.push_commit`, `_expected_commit_hash`, `tree_problem` | `tests/test_audit_commit_integrity.py` |
 | A sandbox job id never becomes a path or a name unchecked. | `av_cli/sandbox/ids.py` and each driver | `tests/test_audit_sandbox.py`, mutation (`ids`) |
 | A fetched action log runs only when signed by a trusted key, as structured argv, on a non-local driver, after confirmation. | `av_cli/sandbox/replay_policy.py`, `cmd_sandbox.replay_actions` | `tests/test_audit_sandbox.py`, mutation (`replay_policy`) |

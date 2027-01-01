@@ -41,7 +41,7 @@ Checked on 2026-12-29 by searching the new code for second clients, stores, hash
 
 | Need | Module that was extended or used |
 |---|---|
-| Buckets and HTTP sources | `av_cli/remotes_io.py` (no second S3, Azure or Google client) |
+| Buckets and HTTP sources | `av_integrations/remotes_io.py` (no second S3, Azure or Google client) |
 | Sign-ins | `av_engine/accounts_store.py` |
 | Outbound addresses | `remotes_io.check_endpoint`, called by `core/http.py`, the only HTTP client of the adapters |
 | Paths and names | `av_engine/pathsafe.py` |

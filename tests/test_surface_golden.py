@@ -15,7 +15,8 @@ import click
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import core, editions
+from python.av_engine import editions
+from python.av_cli import core
 from python.av_cli.main import cli
 
 ROOT = Path(__file__).resolve().parents[1]

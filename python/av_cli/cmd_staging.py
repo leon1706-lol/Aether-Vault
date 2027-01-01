@@ -5,11 +5,11 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 `_root.<name>` so test monkeypatching on the main namespace stays effective.
 """
 
-from . import worktree
+from av_engine import worktree
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json  # noqa: E402
 from .core import _compute_stage_result  # noqa: E402
-from .objstore import repo_compresses  # noqa: E402
+from av_engine.objstore import repo_compresses  # noqa: E402
 
 
 
@@ -69,7 +69,7 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
 
     Run with no arguments to print the current configuration.
     """
-    from . import blocklist
+    from av_engine import blocklist
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
@@ -136,7 +136,7 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
 
     save_config(repo_root, cfg)
     if first_remote:
-        from .sync import adopt_remote
+        from av_engine.sync import adopt_remote
 
         adopt_remote(repo_root)
     if json_mode:
@@ -391,7 +391,7 @@ def status() -> None:
 
     merging = None
     if (repo_root / ".av" / "last_conflict.json").exists() or (repo_root / ".av" / "merge_state.json").exists():
-        from . import mergeflow
+        from av_engine import mergeflow
 
         merging = mergeflow.in_progress(repo_root)
     if current_output_mode() == "json":

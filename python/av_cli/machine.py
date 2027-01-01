@@ -548,7 +548,7 @@ def default_probes() -> dict[str, Callable[..., Any]]:
 
 def detect_hardware(probes: Mapping[str, Callable[..., Any]] | None = None) -> dict[str, Any]:
     """Everything `av hardware show` reports, as one JSON-safe dict."""
-    from . import perfprofile
+    from av_engine import perfprofile
 
     probes = {**default_probes(), **(probes or {})}
     cpu, ram = probes["cpu"](), probes["ram_gb"]()

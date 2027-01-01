@@ -46,7 +46,7 @@ class _FakePackRegistry:
 
 
 def _fake_client(monkeypatch, reg: _FakePackRegistry):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):

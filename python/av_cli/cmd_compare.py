@@ -54,7 +54,7 @@ def compare_runs(run_ids: tuple, metrics_csv: str | None, fmt: str, out_path: st
 @_OUT
 def compare_commits(refs: tuple, metrics_csv: str | None, fmt: str, out_path: str | None) -> None:
     """Compare the metrics recorded on commits (HEAD, HEAD~2, a branch or a hash prefix)."""
-    from .refs import resolve_commit
+    from av_engine.refs import resolve_commit
     from .runtable import build_table
 
     repo_root = ensure_repo()

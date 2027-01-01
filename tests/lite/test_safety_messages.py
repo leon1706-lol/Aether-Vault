@@ -8,6 +8,7 @@ import pytest
 from python.av_sdk import Repo
 
 from .conftest import lite_process
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def commit(av, path, content, message):
@@ -310,12 +311,10 @@ def test_a_touched_or_copied_file_is_not_modified(repo, av):
 
 
 def test_a_cache_that_cannot_be_written_is_not_an_error(repo, av, monkeypatch):
-    from python.av_cli import core as av_core
-
     note = repo / "note.txt"
     commit(av, note, "one", "first")
     os.utime(note, (1, 1))
-    monkeypatch.setattr(av_core, "atomic_write_json", lambda *a, **k: (_ for _ in ()).throw(OSError("read-only")))
+    patch_engine(monkeypatch, "atomic_write_json", lambda *a, **k: (_ for _ in ()).throw(OSError("read-only")))
     assert av.json("status")["data"]["modified"] == []
 
 

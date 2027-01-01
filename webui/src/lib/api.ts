@@ -247,7 +247,7 @@ export async function fetchLatestEventId(): Promise<number> {
 // ref_name may itself contain a "/" (project_id/branch namespacing) — the server's
 // {ref_name:path} route expects that slash literal in the URL path, not percent-encoded,
 // so this intentionally does not encodeURIComponent the whole name (matches how
-// python/av_cli/client.py builds the same URL).
+// python/av_engine/client.py builds the same URL).
 export async function createRef(refName: string, commitHash: string): Promise<void> {
   await fetchJSON(`/api/refs/${refName}`, {
     method: "PUT",

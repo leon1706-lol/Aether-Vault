@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from av_cli import speedcheck  # noqa: E402
-from av_cli.client import VaultClient  # noqa: E402
+from av_engine.client import VaultClient  # noqa: E402
 
 from benchmarks.tool_runner import (  # noqa: E402
     av_executable,

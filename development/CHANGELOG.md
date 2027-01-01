@@ -8,6 +8,8 @@ One architecture for every feature, one client and output layer, and a garbage c
 ### Changed
 - **A base package `av_core`.** The object codec, canonical bytes, signing, path and ref rules, public-address rules and the
   audit chain moved out of the command-line and server packages; every 1.16 import path still works.
+- **The vault moved into `av_engine`.** Index, object store, staging, commit, restore, offline queue, sync, the registry
+  client and sign-ins left the command-line package; `core.py` keeps the command frame, and old import paths still work.
 
 ### Fixed
 - **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,

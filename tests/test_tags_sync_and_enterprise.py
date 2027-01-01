@@ -6,8 +6,9 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_engine import session_store
-from python.av_cli import enterprise, tags_sync
-from python.av_cli import refs as _refs
+from python.av_engine import tags_sync
+from python.av_cli import enterprise
+from python.av_engine import refs as _refs
 from python.av_cli.core import load_config
 from python.av_cli.main import cli
 
@@ -114,9 +115,9 @@ def test_create_tag_survives_signing_failure_and_respects_protection(repo, monke
     monkeypatch.setattr(signing, "sign_payload", lambda body, root: "sig")
     tags_sync.create_tag(repo, "v3", commit, message="m", client=Registry())
     assert "signature" in tags_sync.tag_meta(repo, "v3")
-    import python.av_cli.cmd_policy as cmd_policy
+    import python.av_engine.policies as policy_store
 
-    monkeypatch.setattr(cmd_policy, "load_policies", lambda root: {"tag:v*": {"protect_tag": True}, "tag:x": {}, "val": {}})
+    monkeypatch.setattr(policy_store, "load_policies", lambda root: {"tag:v*": {"protect_tag": True}, "tag:x": {}, "val": {}})
     assert tags_sync.protected_pattern(repo, "v1") == "v*" and tags_sync.protected_pattern(repo, "x") is None
     tags_sync.create_tag(repo, "v1", commit, client=Registry())
     with pytest.raises(tags_sync.TagProtected):

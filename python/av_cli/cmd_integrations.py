@@ -70,7 +70,7 @@ def handoff(ctx: click.Context, update: bool, note: str | None, instructions_fil
         return
 
     repo_root = ensure_repo()
-    from .handoff import generate_handoff
+    from av_engine.handoff import generate_handoff
     note_text = Path(instructions_file).read_text() if instructions_file else note
     avh_path, md_path = generate_handoff(
         repo_root, update=update, agent_instructions=note_text, diff_weights=diff_weights,
@@ -93,7 +93,7 @@ def _publish_avh(repo_root: Path, avh_path: Path) -> None:
     """Uploads `avh_path` through the normal object flow and links it to the active run.
     Never silent -- any failure is a clear error, not a queued retry, since publishing has
     no offline-retry queue (unlike commits)."""
-    from .client import VaultClient
+    from av_engine.client import VaultClient
     from .core import hash_file_safe, resolve_run_id
 
     run_id = resolve_run_id(repo_root)
@@ -130,7 +130,7 @@ def _publish_avh(repo_root: Path, avh_path: Path) -> None:
 def handoff_init() -> None:
     """Create the Aether-Handoff/ folder structure without generating a snapshot."""
     repo_root = ensure_repo()
-    from .handoff import init_handoff_dir
+    from av_engine.handoff import init_handoff_dir
     vault_dir = init_handoff_dir(repo_root)
     if current_output_mode() == "json":
         emit_json(None, "handoff init", data={"vault_dir": str(vault_dir.relative_to(repo_root))})

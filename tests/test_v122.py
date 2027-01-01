@@ -17,7 +17,7 @@ from click.testing import CliRunner
 
 from python.av_cli import cmd_audit
 from python.av_engine.attributes import load_attributes  # noqa: F401 (parity with core use)
-from python.av_cli.handoff import build_handoff_dict, validate_handoff
+from python.av_engine.handoff import build_handoff_dict, validate_handoff
 from python.av_engine.semdiff import diff_trees
 from python.av_cli.main import cli
 

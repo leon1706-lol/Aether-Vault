@@ -76,7 +76,8 @@ def test_the_driver_package_imports_on_its_own():
 
 
 def test_doctor_names_the_driver_when_it_is_installed(monkeypatch):
-    from av_cli import cmd_edition, cmd_maintenance, editions
+    from av_engine import editions
+    from av_cli import cmd_edition, cmd_maintenance
 
     lines = []
     monkeypatch.setattr(cmd_edition, "package_versions", lambda: {"aether-vault-lite": "1.15.0", "aether-vault": None, "aether-vault-driver": "1.1.0"})

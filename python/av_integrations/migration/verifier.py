@@ -13,8 +13,8 @@ from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any, BinaryIO
 
-from av_cli.integrity import commit_state, object_is_sound
-from av_cli.objstore import _pieces, iter_object, object_file
+from av_engine.integrity import commit_state, object_is_sound
+from av_engine.objstore import _pieces, iter_object, object_file
 
 from . import privacy
 

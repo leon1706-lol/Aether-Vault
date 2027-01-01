@@ -19,7 +19,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     for text in ("one", "two"):
         (tmp_path / "f.txt").write_text(text)
@@ -29,7 +29,7 @@ def repo(tmp_path, monkeypatch):
 
 
 def _stub_commits(monkeypatch):
-    import python.av_cli.handoff as handoff
+    import python.av_engine.handoff as handoff
 
     real = handoff.load_commit
     monkeypatch.setattr(handoff, "load_commit", lambda root, h: {**(real(root, h) or {}), "tree": {"n.ipynb": {}, "w.npz": {}}})

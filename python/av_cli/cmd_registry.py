@@ -17,7 +17,7 @@ from .core import current_output_mode, emit_json, resolve_remote
 
 
 def _client(repo_root):
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     return VaultClient(*resolve_remote(repo_root))
 
@@ -77,7 +77,7 @@ def _save_state(out_path, kind: str, state: dict) -> None:
 
 def _collect_checksum_lists(commits: list[dict]) -> set[str]:
     """The checksum-list objects the commits name (`blocklist`), so that a restored registry still serves ranges."""
-    from . import blocklist
+    from av_engine import blocklist
 
     return {digest for commit in commits for info in (commit.get("tree") or {}).values() if isinstance(info, dict)
             for digest in blocklist.entry_digests(info)}
@@ -508,7 +508,7 @@ def export_signature(commit_hash: str, out_path: str | None) -> None:
     elsewhere with `av registry verify <hash> --signature FILE` with no repo access needed.
     Tamper evidence, not PKI/identity binding: proves the record matches what was signed,
     not who signed it."""
-    from .handoff import load_commit
+    from av_engine.handoff import load_commit
     from av_core.signing import export_signature_blob
 
     repo_root = ensure_repo()
@@ -544,7 +544,7 @@ def attest(commit_hash: str) -> None:
     key = cfg.get("attest_key")
     if not key:
         fail(None, "validation", "No attestation key — run `av registry keygen` first.")
-    from .handoff import load_commit
+    from av_engine.handoff import load_commit
 
     commit = load_commit(repo_root, commit_hash)
     if not commit:
@@ -586,7 +586,7 @@ def verify(commit_hash: str, signature_file: str | None) -> None:
     attestation tag, else UNSIGNED (exit 0 -- unsigned commits are valid). Tamper evidence,
     not PKI/identity binding — proves the payload wasn't modified, not who signed it. See
     SECURITY.md."""
-    from .handoff import load_commit
+    from av_engine.handoff import load_commit
     from av_core.signing import SigningUnavailable, load_public_key_hex, verify_detached, verify_signature
 
     repo_root = ensure_repo()

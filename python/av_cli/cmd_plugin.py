@@ -16,7 +16,7 @@ def _guard(action):
         return action()
     except PluginRefused as exc:
         if exc.reason == "edition":
-            from . import editions
+            from av_engine import editions
 
             fail(None, "edition_required", editions.requirement_message(exc.message), command="plugin")
         hint = f"\n{exc.next_step}" if exc.next_step else ""
@@ -189,7 +189,7 @@ def _confirm(prepared, yes: bool) -> None:
 def _install(what: str, version: str, allow_unlisted: bool, lock, yes: bool) -> dict:
     from av_integrations.plugins import manager
 
-    from . import editions
+    from av_engine import editions
 
     prepared = _guard(lambda: manager.prepare(what, version=version, allow_unlisted=allow_unlisted, lock=lock,
                                               edition_allows=not editions.is_lite()))

@@ -438,7 +438,7 @@ def resolve_test_workers(value: str | None) -> int:
     """`--workers` > the active profile's `test_workers` > 1. `auto` is min(physical cores,
     RAM GB // 2): every worker imports numpy/torch, so cores alone would over-commit RAM."""
     if value is None:
-        from . import perfprofile
+        from av_engine import perfprofile
 
         value = perfprofile.profile_value("test_workers", 1)
     if str(value).strip().lower() == "auto":

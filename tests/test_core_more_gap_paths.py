@@ -12,13 +12,15 @@ from click.testing import CliRunner
 
 from python.av_cli import core
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
+from python.av_engine import threads  # noqa: E402
 
 
 def test_native_core_loader_caches_a_failed_import(monkeypatch):
-    monkeypatch.setattr(core, "_aether_core", core._aether_core)  # restored on teardown; the loader assigns it directly
-    monkeypatch.setattr(core, "_aether_core_load_attempted", False)
+    patch_engine(monkeypatch, "_aether_core", threads._aether_core)  # restored on teardown; the loader assigns it directly
+    patch_engine(monkeypatch, "_aether_core_load_attempted", False)
     monkeypatch.setitem(sys.modules, "aether_core", None)
-    assert core._get_aether_core() is None and core._aether_core_load_attempted is True
+    assert core._get_aether_core() is None and threads._aether_core_load_attempted is True
 
 
 def test_cpu_count_prefers_process_count_then_affinity_then_cpu_count(monkeypatch):
@@ -34,12 +36,12 @@ def test_cpu_count_prefers_process_count_then_affinity_then_cpu_count(monkeypatc
 def test_thread_resolution_order(tmp_path, monkeypatch):
     (tmp_path / ".av").mkdir()
     monkeypatch.setenv("AV_THREADS", "abc")
-    monkeypatch.setattr(core, "load_config", lambda root: (_ for _ in ()).throw(RuntimeError("bad cfg")))
-    from python.av_cli import perfprofile
+    patch_engine(monkeypatch, "load_config", lambda root: (_ for _ in ()).throw(RuntimeError("bad cfg")))
+    from python.av_engine import perfprofile
 
     monkeypatch.setattr(perfprofile, "profile_value", lambda key, default: 4)
     assert core.resolve_threads(tmp_path) == 4
-    monkeypatch.setattr(core, "load_config", lambda root: {"threads": 6})
+    patch_engine(monkeypatch, "load_config", lambda root: {"threads": 6})
     assert core.resolve_threads(tmp_path) == 6
     monkeypatch.setenv("AV_THREADS", "3")
     assert core.resolve_threads(tmp_path) == 3 and core.resolve_threads(tmp_path, 9) == 9
@@ -47,7 +49,7 @@ def test_thread_resolution_order(tmp_path, monkeypatch):
 
 def test_release_pool_logging_and_stage_buffer_settings(monkeypatch):
     released = []
-    monkeypatch.setattr(core, "_get_aether_core", lambda: types.SimpleNamespace(release_pool=lambda: released.append(1)))
+    patch_engine(monkeypatch, "_get_aether_core", lambda: types.SimpleNamespace(release_pool=lambda: released.append(1)))
     core.release_native_pool()
     assert released == [1]
     core.setup_logging(verbose=False, silent=True)
@@ -170,7 +172,7 @@ class Q:
 
 @pytest.mark.parametrize("answer,expected_text", [("tok", "Token saved"), ("", "No token entered")])
 def test_interactive_auth_prompt_saves_the_token_or_aborts(repo, monkeypatch, answer, expected_text):
-    from python.av_cli import client as client_mod
+    from python.av_engine import client as client_mod
     from python.av_cli import ui
 
     def deny(self):
@@ -186,7 +188,7 @@ def test_interactive_auth_prompt_saves_the_token_or_aborts(repo, monkeypatch, an
 
 
 def test_interactive_auth_prompt_outside_a_repo_explains_where_to_save(tmp_path, monkeypatch):
-    from python.av_cli import client as client_mod
+    from python.av_engine import client as client_mod
     from python.av_cli import ui
 
     monkeypatch.chdir(tmp_path)
@@ -196,7 +198,7 @@ def test_interactive_auth_prompt_outside_a_repo_explains_where_to_save(tmp_path,
     try:
         monkeypatch.setattr(ui, "is_interactive", lambda: True)
         monkeypatch.setitem(sys.modules, "questionary", Q("tok"))
-        monkeypatch.setattr(core, "find_repo_root", lambda: None)
+        patch_engine(monkeypatch, "find_repo_root", lambda: None)
         result = CliRunner().invoke(cli, ["probe"])
         assert "no .av repository found" in result.output and result.exit_code == 12
     finally:

@@ -10,12 +10,16 @@ import pytest
 import requests
 from click.testing import CliRunner
 
-from av_cli import blocklist, cmd_fs, driver_repo, mergeflow, objstore
+from av_engine import objstore
+from av_engine import blocklist
+from av_engine import mergeflow
+from av_cli import cmd_fs, driver_repo
 from av_cli.main import cli
 from av_sdk import storage
 from tests.test_blocklist import MIB, big_repo  # noqa: F401  (fixture)
 from tests.driver.core.test_commit_changes import av, project, tree_of  # noqa: F401  (fixture)
 from tests.driver.core.test_storage_contract import stub, vault  # noqa: F401  (fixtures)
+from _engine_patch import patch_engine  # noqa: E402
 
 MOUNT = {"id": "abc", "name": "work", "path": "/mnt/work", "repo": "/repo", "commit": "a" * 64, "mode": "overlay", "adapter": "fuse3",
          "open_files": 1}
@@ -63,7 +67,7 @@ def test_commit_refuses_during_a_merge_and_bad_sources(project, tmp_path, monkey
         storage.commit_changes(repository, base, "side", {"z": {"__base_entry__": "gone"}}, "m")
     pointer = tmp_path / "p.av-pointer"
     pointer.write_text(json.dumps({"version": 1, "hash": "0" * 64, "size": 3}))
-    monkeypatch.setattr("av_cli.core._compute_stage_result", lambda *a, **k: None)
+    patch_engine(monkeypatch, "_compute_stage_result", lambda *a, **k: None)
     with pytest.raises(storage.StorageError):
         storage.commit_changes(repository, base, "side", {"p": pointer}, "m")
 
@@ -113,14 +117,14 @@ def test_fsck_reports_lists_that_are_missing_or_unreadable(big_repo, monkeypatch
 
 
 def test_a_remote_spec_names_the_project_and_needs_a_remote(tmp_path, monkeypatch):
-    monkeypatch.setattr("av_cli.core.resolve_remote", lambda root, cfg, name=None: (None, None))
+    patch_engine(monkeypatch, "resolve_remote", lambda root, cfg, name=None: (None, None))
     with pytest.raises(storage.StorageError) as caught:
         driver_repo.remote_spec("remote://", tmp_path)
     assert caught.value.reason == "bad_remote"
     with pytest.raises(storage.StorageError) as caught:
         driver_repo.remote_spec("remote://demo", tmp_path)
     assert caught.value.reason == "no_remote"
-    monkeypatch.setattr("av_cli.core.resolve_remote", lambda root, cfg, name=None: (f"http://{name or 'origin'}", "tok"))
+    patch_engine(monkeypatch, "resolve_remote", lambda root, cfg, name=None: (f"http://{name or 'origin'}", "tok"))
     assert driver_repo.remote_spec("remote://team/demo", tmp_path) == {"kind": "remote", "url": "http://team", "project": "demo", "token": "tok"}
     assert driver_repo.remote_spec("some/folder", tmp_path) is None
 

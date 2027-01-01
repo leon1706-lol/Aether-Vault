@@ -24,7 +24,7 @@ def data(result):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
@@ -130,7 +130,7 @@ def test_ref_resolution_and_metric_walk(repo):
 
 
 def test_report_policy_outcome_is_best_effort(repo, monkeypatch):
-    from python.av_cli import client as client_mod
+    from python.av_engine import client as client_mod
 
     monkeypatch.setattr(cmd_policy, "resolve_run_id", lambda root: "run1")
     calls = []

@@ -7,10 +7,12 @@ import os
 import pytest
 
 from python.av_engine import repoformat
-from python.av_cli import editions, localgc
+from python.av_engine import localgc
+from python.av_engine import editions
 from python.av_cli.core import load_config, save_config
 
 from .conftest import lite_process, needs_main
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def commit_file(av, repo, name="a.txt", content="a", message="one"):
@@ -123,7 +125,7 @@ def test_fsck_missing_and_remote_only(repo, av):
 
 def test_fsck_commits_refs_and_fetched_commits(repo, av):
     head = commit_file(av, repo)
-    from python.av_cli import journal
+    from python.av_engine import journal
 
     journal.checkpoint(repo)  # otherwise the journal would repair the damage this test inflicts
     path = repo / ".av" / "commits" / f"{head}.json"
@@ -150,7 +152,7 @@ def test_fsck_parent_detached_head_and_legacy_tree(repo, av):
     data = av.json("fsck", code=26)["error"]["data"]
     assert any(item["id"] == first and item["kind"] == "commit" for item in data["missing"])
     assert data["checked"]["refs"] >= 2
-    from python.av_cli.integrity import tree_entries
+    from python.av_engine.integrity import tree_entries
 
     legacy = {"code": {"a.py": "1" * 64}, "artifacts": {"m.bin": {"hash": "2" * 64, "size": 1}}}
     assert dict(tree_entries(legacy)) == {"a.py": ["1" * 64], "m.bin": ["2" * 64]}
@@ -191,7 +193,7 @@ def test_gc_local_follows_documents_and_keeps_stashes(repo, av):
 
 def test_gc_local_skips_what_vanished_or_cannot_be_decoded(repo, av, monkeypatch):
     commit_file(av, repo)
-    from python.av_cli import objstore
+    from python.av_engine import objstore
 
     monkeypatch.setattr(objstore, "iter_object", lambda path: (_ for _ in ()).throw(ValueError("damaged")))
     assert localgc.reachable(repo)
@@ -258,13 +260,14 @@ def test_doctor_names_the_edition_and_a_local_only_repository(repo, av):
 
 def test_doctor_reports_broken_and_mismatched_installs(repo, av, monkeypatch):
     from python.av_engine import sysres
-    from python.av_cli import cmd_edition, perfprofile
+    from python.av_engine import perfprofile
+    from python.av_cli import cmd_edition
 
     monkeypatch.setattr(cmd_edition, "package_versions", lambda: {"aether-vault": "1.14.0", "aether-vault-lite": None})
     assert "--force-reinstall --no-deps aether-vault-lite" in av("doctor").output
     monkeypatch.setattr(cmd_edition, "package_versions",
                         lambda: {"aether-vault": "1.14.0", "aether-vault-lite": "1.14.1"})
-    from python.av_cli import editions
+    from python.av_engine import editions
 
     monkeypatch.setattr(editions, "main_installed", lambda: True)
     assert "differ" in av("doctor").output
@@ -286,7 +289,7 @@ def test_a_cloud_copy_drains_without_an_origin(repo, av, monkeypatch):
     cfg = core.load_config(repo)
     core.save_config(repo, {**cfg, "remotes": {"cloud": {"url": "http://cloud.invalid", "sync": True}}})
     drained = []
-    monkeypatch.setattr(core, "flush_pending_push", lambda *a, **k: drained.append(k))
+    patch_engine(monkeypatch, "flush_pending_push", lambda *a, **k: drained.append(k))
     (repo / "a").write_text("a")
     av("add", "a")
     av("commit", "-m", "one")

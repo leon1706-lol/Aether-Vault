@@ -13,7 +13,7 @@ from typing import Any, BinaryIO, ClassVar
 from urllib.parse import parse_qs, unquote, urlsplit
 from urllib.request import url2pathname
 
-from av_cli import remotes_io
+from av_integrations import remotes_io
 from av_plugin_sdk.base import Source
 from av_plugin_sdk.errors import Damaged, NotFound, PluginError
 from av_plugin_sdk.mapping import Field

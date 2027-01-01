@@ -9,6 +9,7 @@ from click.testing import CliRunner
 
 from python.av_cli import cards, cmd_eval, cmd_tag
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def av(*args):
@@ -19,7 +20,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     return tmp_path
 
@@ -162,8 +163,8 @@ def test_cards_render_run_parents_unreadable_files_and_environment(repo, monkeyp
     monkeypatch.setattr(cards, "_inspect_file", lambda root, rel, entry, temp: (
         {"error": "bad"} if rel.startswith("m") else {"format": "csv", "arrays": 2, "elements": 20, "rows": 10,
                                                       "dtypes": ["f8"], "shapes": {}}))
-    monkeypatch.setattr("python.av_cli.core.load_env_snapshot", lambda root: ("s" * 20, {"python": "3.12", "platform": "x", "pins": {"numpy": "2"}}))
-    monkeypatch.setattr("python.av_cli.core.capture_code_pointer", lambda root: {"git_sha": "c" * 40, "git_remote": "origin", "dirty": True})
+    patch_engine(monkeypatch, "load_env_snapshot", lambda root: ("s" * 20, {"python": "3.12", "platform": "x", "pins": {"numpy": "2"}}))
+    patch_engine(monkeypatch, "capture_code_pointer", lambda root: {"git_sha": "c" * 40, "git_remote": "origin", "dirty": True})
     model, _ = cards.build_card(repo, "model", commit)
     assert "Run:" in model and "Parent:" in model and "unreadable (bad)" in model and "numpy 2" in model
     assert "uncommitted changes" in model and "| loss | 1 nats |" in model

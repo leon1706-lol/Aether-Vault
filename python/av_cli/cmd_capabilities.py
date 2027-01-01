@@ -2,7 +2,7 @@
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import configured_remote, current_output_mode, emit_json
 from av_engine import repoformat
-from . import editions
+from av_engine import editions
 
 
 def driver_status_text() -> str:

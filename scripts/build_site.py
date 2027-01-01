@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
 sys.path.insert(0, str(ROOT / "packaging" / "aether-vault-plugin-sdk"))
-from av_cli import editions  # noqa: E402
+from av_engine import editions  # noqa: E402
 
 STORE_DESCRIPTION = "Official and public plugins for Aether-Vault: migration sources, training and workflow plugins."
 TESTED = {"real": "With the real tool or real files", "server": "Against a real local server or emulator",

@@ -26,8 +26,8 @@ and close what it lists first: it must show no open pull request from Dependabot
 ## Non-negotiables
 
 1. **Single commit writer.** Every commit (CLI, SDK, watch, plugins) funnels through
-   `python/av_cli/core.py::commit_staged()` → `_finalize_commit()`. No second payload/persist path.
-2. **Single restore path.** Working-tree writes go through `_materialize_tree()`.
+   `python/av_engine/commitpath.py::commit_staged()` → `_finalize_commit()`. No second payload/persist path.
+2. **Single restore path.** Working-tree writes go through `av_engine/materialize.py::_materialize_tree()`.
 3. **Offline resilience is sacred.** A network failure queues work (`.av/pending_push`),
    never loses it. `unreachable_queued` = safe, not an error.
 4. **Contracts are versioned.** JSON envelope shapes, exit codes 10–22 (17-20 are the RSI
@@ -52,10 +52,11 @@ and close what it lists first: it must show no open pull request from Dependabot
 | Area | Path |
 |---|---|
 | CLI commands | `python/av_cli/cmd_*.py` (registered in `main.py`) |
-| Shared logic | `python/av_cli/core.py` (`commit_staged`, envelope helpers, exit codes) |
+| Engine | `python/av_engine/` (the vault on this computer: `commitpath.py` is the one commit writer, `materialize.py` the one restore path) |
+| Command frame | `python/av_cli/core.py` (envelope helpers, `fail`, the root group); `av_core/errors.py` holds the exit codes |
 | Semantic diffs | `python/av_engine/semdiff.py` |
 | Agent SDK | `python/av_sdk/` (`from av_sdk import Repo`) |
-| Editions and packaging | `python/av_cli/editions.py` (what is AV Lite vs AV Main), `repoformat.py`; `packaging/aether-vault/` (the Main package) |
+| Editions and packaging | `python/av_engine/editions.py` (what is AV Lite vs AV Main), `repoformat.py`; `packaging/aether-vault/` (the Main package) |
 | AV Driver | `packaging/aether-vault-driver/` (`av_driver`; imports only `av_sdk.storage`), commands `cmd_driver.py`, `cmd_fs.py`, `quiet.py`; docs `docs/driver/`; kernel module `packaging/aether-vault-kmod/` (GPL-2.0, that folder only) |
 | Server | `python/av_server/server.py`, models in `models.py`, migrations in `migrations/versions/` |
 | Research toolkit | General: `cmd_inspect/units/sweep/compare/card/repro/machine.py`; domain heads `cmd_aero/physics/math/quant.py` with logic in `python/av_cli/domains/`, shared readers in `python/av_cli/sci/`; results recorded via `recording.record_report` -> `commit_scoped_paths` (see `docs/guide/research-toolkit.md`) |
@@ -69,7 +70,7 @@ and close what it lists first: it must show no open pull request from Dependabot
 | Examples | `examples/` (tiny real inputs per research head, rebuilt by `examples/make_examples.py`, golden-tested) |
 | Migration and integrations | `python/av_integrations/` (engine `migration/`, sources `adapters/`, `bridges/`, Plugin Store client `plugins/`, rules `rules/` with Lean specs); commands `cmd_migrate_*.py`, `cmd_bridge.py`, `cmd_connection.py`, `cmd_plugin.py`; server `migration_routes.py`, `holds.py`; docs `docs/integrations/` |
 | Plugin SDK and Store | `packaging/aether-vault-plugin-sdk/` (Apache-2.0, standard library only), `store/`, `scripts/build_store.py`, `integrations/` (CI, Grafana, Prometheus) |
-| Framework plugins | `python/av_plugins/` (training, notebook and pipeline plugins) — seam is `_shared.commit_scoped()`/`push_pending()`, never `core.commit_staged` directly; new plugin follows `python/av_plugins/README.md`'s recipe |
+| Framework plugins | `python/av_plugins/` (training, notebook and pipeline plugins) — seam is `_shared.commit_scoped()`/`push_pending()`, never `commit_staged` directly; new plugin follows `python/av_plugins/README.md`'s recipe |
 
 ## Conventions
 

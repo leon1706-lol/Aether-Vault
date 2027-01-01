@@ -15,10 +15,12 @@ from test_server import client, db, server_module  # noqa: F401
 from test_server_scim import H, scoped_users  # noqa: F401
 from python.av_engine import accounts_store  # noqa: F401
 from python.av_engine import sysres as cli_sysres  # noqa: F401
-from python.av_cli import account_api, cmd_owner, daemon_common  # noqa: F401
+from python.av_engine import daemon_common  # noqa: F401
+from python.av_cli import account_api, cmd_owner  # noqa: F401
 from python.av_cli.main import cli
 from python.av_server import (access, accounts, alerts, backends, collab, edition, netguard, own_storage,
                               plan_state, public_pages, sso_oidc, sysres, trials, usage)
+from _engine_patch import patch_engine  # noqa: E402
 
 
 class Result:
@@ -90,7 +92,7 @@ def test_owner_login_on_a_new_computer_and_a_refused_reset(home, monkeypatch):
 
 def test_a_push_goes_to_the_cloud_too_and_a_lost_plan_is_said(home, monkeypatch):
     from python.av_cli import core
-    from python.av_cli.client import PlanRequiredError, VaultClient
+    from python.av_engine.client import PlanRequiredError, VaultClient
 
     av("init", "--mode", "local", "--yes", "--no-repl")
     config = home / ".av" / "config"
@@ -107,7 +109,7 @@ def test_a_push_goes_to_the_cloud_too_and_a_lost_plan_is_said(home, monkeypatch)
         raise PlanRequiredError("Your plan ended")
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
-    monkeypatch.setattr(core, "upload_commit_objects", plan_ended)
+    patch_engine(monkeypatch, "upload_commit_objects", plan_ended)
     (home / "b.txt").write_text("b", encoding="utf-8")
     av("add", "b.txt")
     assert "queued for" in av("commit", "-m", "two")
@@ -131,7 +133,7 @@ def test_the_environment_snapshot_joins_the_upload(home):
 
 
 def test_a_support_bundle_from_a_reachable_registry(home, tmp_path, monkeypatch):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     av("init", "--mode", "local", "--yes", "--no-repl")
     real = __import__("requests").Session.get

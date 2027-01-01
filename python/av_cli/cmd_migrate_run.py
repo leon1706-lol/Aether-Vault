@@ -452,7 +452,7 @@ def scan_computer(folders: tuple[str, ...], only: bool) -> None:
 @click.option("--yes", "-y", is_flag=True, help="With --apply: do not ask.")
 def suggest_setup(migration_id: str, into: str | None, apply_it: bool, yes: bool) -> None:
     """Write av-setup.patch: what a moved project's scripts, CI and workflow files need. Changes nothing by itself."""
-    from av_cli import editions
+    from av_engine import editions
     from av_integrations.migration import suggest
     from av_integrations.migration.state import State
 

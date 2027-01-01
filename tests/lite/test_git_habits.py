@@ -284,7 +284,7 @@ def test_markers_skip_what_cannot_be_merged_by_lines(base, av):
 def test_a_resolution_whose_object_is_gone_is_reported_not_crashed(base, av, monkeypatch):
     from av_core import codec as objcodec
 
-    from python.av_cli import mergeflow
+    from python.av_engine import mergeflow
 
     monkeypatch.setattr(objcodec, "iter_object", lambda path: (_ for _ in ()).throw(OSError("gone")))
     assert mergeflow._marked(base, "0" * 64) is False

@@ -26,7 +26,7 @@ written for a newer CLI version doesn't break an older one).
 
 Content-defined chunking (CDC) only pays off when a file's edits are genuinely
 *localized* — a training checkpoint that overwrites a few tensors, an append-only log.
-The **default chunkable extensions** (`python/av_cli/core.py::CHUNKABLE_EXTS`) are
+The **default chunkable extensions** (`python/av_engine/staging.py::CHUNKABLE_EXTS`) are
 formats where that's usually true:
 
 ```

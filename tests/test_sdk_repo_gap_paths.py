@@ -37,7 +37,7 @@ def test_add_skips_pointer_files(repo, tmp_path):
 
 
 def test_fetch_maps_network_and_library_errors(repo, monkeypatch):
-    from av_cli import sync
+    from av_engine import sync
 
     repo.add("a.txt")
     repo.commit("c", no_upload=True)

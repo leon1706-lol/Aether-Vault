@@ -209,7 +209,7 @@ def test_cli_sim_indexes_and_commits(repo):
     assert json.loads((case / ".av-sim.json").read_text(encoding="utf-8"))["application"] == "simpleFoam"
     result, env = run_json("aero", "sim", "wing", "--commit", "--tag", "baseline")
     assert result.exit_code == 0 and env["data"]["committed"]
-    from python.av_cli.history import collect_all_commits, load_commit_local
+    from python.av_engine.history import collect_all_commits, load_commit_local
 
     newest = collect_all_commits(repo, 1)[0]
     assert {"sim:openfoam", "baseline"} <= set(newest["tags"])

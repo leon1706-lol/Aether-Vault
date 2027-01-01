@@ -6,7 +6,7 @@ from .core import fail, resolve_remote
 
 def call(repo_root, command: str, method: str, path: str, *, json_body=None, params=None, missing: str = "Not found."):
     """One admin request: returns the JSON body, or exits through `fail` with the documented code."""
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     client = VaultClient(*resolve_remote(repo_root))
     try:

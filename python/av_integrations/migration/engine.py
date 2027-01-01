@@ -19,11 +19,14 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from av_engine import fsutil
-from av_cli import core, journal, refs, tags_sync
+from av_engine import journal
+from av_engine import refs
+from av_engine import tags_sync
+from av_cli import core
 from av_engine.fsutil import RepoLock
 from av_engine.index import Index
-from av_cli.integrity import commit_state, object_is_sound, ref_targets
-from av_cli.objstore import _pieces, object_file
+from av_engine.integrity import commit_state, object_is_sound, ref_targets
+from av_engine.objstore import _pieces, object_file
 from av_plugin_sdk.base import Source
 from av_plugin_sdk.context import Connection
 from av_plugin_sdk.errors import AuthError, NotFound, PluginError

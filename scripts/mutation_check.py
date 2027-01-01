@@ -56,7 +56,7 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_server/trials.py": ("tests/test_boundaries_money.py", "tests/test_trial_and_jobs.py"),
     "python/av_server/billing/service.py": ("tests/test_boundaries_money.py", "tests/test_billing.py", "tests/test_gap_billing.py"),
     "python/av_server/accounts.py": ("tests/test_boundaries_money.py", "tests/test_accounts.py", "tests/test_gap_accounts_server.py"),
-    "python/av_cli/core.py": ("tests/test_ignore_rules.py", "tests/test_formal_differential_ignore_rules.py"),
+    "python/av_engine/ignore.py": ("tests/test_ignore_rules.py", "tests/test_formal_differential_ignore_rules.py"),
     "python/av_server/migration_rules.py": ("tests/test_formal_differential_migration_center.py",),
     "python/av_server/holds_rules.py": ("tests/test_formal_differential_legal_hold.py",),
     "python/av_server/workload_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
@@ -68,9 +68,9 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_integrations/rules/manifest.py": ("tests/test_formal_differential_migration_certificate.py", "tests/migration/test_certificate.py"),
     "python/av_cli/quiet_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
 }
-# core.py is large; only its ignore-rule functions are in scope.
+# only the ignore-rule functions of the walk are in scope.
 ONLY_FUNCTIONS: dict[str, frozenset[str]] = {
-    "python/av_cli/core.py": frozenset({"_strip_ignore_trailing_spaces", "_fn_match", "_glob_segments_match", "_parse_gitignore_lines",
+    "python/av_engine/ignore.py": frozenset({"_strip_ignore_trailing_spaces", "_fn_match", "_glob_segments_match", "_parse_gitignore_lines",
                                         "_gitignore_rule_matches", "_is_gitignored", "_matches_avignore"}),
     "python/av_sdk/storage.py": frozenset({"cover_problem"}),
 }

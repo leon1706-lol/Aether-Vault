@@ -1,5 +1,5 @@
 """The one HTTP client of the adapters: timeouts, bounded retries with `Retry-After`, the private-address guard of
-`remotes_io`, no credential to another origin after a redirect, and bounded answers."""
+`endpoint`, no credential to another origin after a redirect, and bounded answers."""
 from __future__ import annotations
 
 import time
@@ -9,7 +9,7 @@ from urllib.parse import urljoin, urlsplit
 
 import requests
 
-from av_cli import remotes_io
+from av_integrations.core import endpoint
 from av_plugin_sdk.errors import AuthError, Damaged, NotFound, PluginError, RateLimited, Unsupported
 
 from .limits import DEFAULT, Limits, load_json
@@ -105,8 +105,8 @@ class Http:
             elif "Authorization" in signed:
                 del signed["Authorization"]
             try:
-                remotes_io.check_endpoint(url, self.allow_private, origin(url) == own and bool(self.headers))
-            except remotes_io.SourceError as error:
+                endpoint.check_endpoint(url, self.allow_private, origin(url) == own and bool(self.headers))
+            except endpoint.SourceError as error:
                 raise Unsupported(str(error)) from error
             if PACE is not None:
                 PACE.take(1)

@@ -7,8 +7,9 @@ import socket
 import pytest
 
 from python.av_engine import transport
-from python.av_cli import core, remotes
-from python.av_cli.client import VaultClient
+from python.av_engine import remotes
+from python.av_cli import core
+from python.av_engine.client import VaultClient
 from python.av_engine.exceptions import InsecureTransportError
 
 LAN = "http://192.0.2.7:8000"

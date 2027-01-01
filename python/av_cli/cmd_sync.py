@@ -29,7 +29,7 @@ def _remote_target(repo_root, cfg: dict, remote_name: str | None) -> tuple[str, 
 
 
 def _receive_tags(repo_root, client, cfg: dict) -> list[str]:
-    from .sync import receive_tags
+    from av_engine.sync import receive_tags
 
     return receive_tags(repo_root, client, cfg)
 
@@ -50,8 +50,8 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
     project's full commit history and materializes the default branch's tip; the cloned
     repo inherits the source project's identity, so pushes from either copy land in the
     same project."""
-    from .client import VaultClient
-    from . import sync
+    from av_engine.client import VaultClient
+    from av_engine import sync
 
     ctx = click.get_current_context(silent=True)
     target = Path(directory).resolve() if directory else Path.cwd() / project
@@ -64,7 +64,7 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
                                 "times (`cp -a`, or your file manager), so unchanged files do not read as modified.")
     url = remote_url or os.environ.get("AV_REMOTE_URL")
     if not url:
-        from . import editions
+        from av_engine import editions
 
         if editions.is_lite():
             fail(ctx, "validation", "Cloning needs a registry: pass --remote-url URL (or set AV_REMOTE_URL).")
@@ -99,7 +99,7 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
     if api_token:
         cfg["remote_api_token"] = api_token
     if remote_name != "origin":
-        from .remotes import RemoteConfigError, add_remote
+        from av_engine.remotes import RemoteConfigError, add_remote
 
         try:
             cfg = add_remote(cfg, remote_name, url)
@@ -136,7 +136,7 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
         tip_tree = {}
 
     heads_dir = target / ".av" / "refs" / "heads"
-    from . import refs as _refs
+    from av_engine import refs as _refs
 
     _refs.set_head(target, f"ref: refs/heads/{branch}", "clone")
     _refs.write_ref(target, f"refs/heads/{branch}", tip_hash, f"clone: {tip_hash[:7]}")
@@ -187,8 +187,8 @@ def pull(force: bool, remote_name: str | None) -> None:
     it refuses instead of guessing a merge — the fetched commits are stored locally first,
     so `av merge <remote-tip>` resolves it explicitly.
     """
-    from .client import VaultClient
-    from . import sync
+    from av_engine.client import VaultClient
+    from av_engine import sync
 
     ctx = click.get_current_context(silent=True)
     repo_root = ensure_repo()
@@ -334,7 +334,7 @@ def pull(force: bool, remote_name: str | None) -> None:
 
     sync.ensure_objects_local(repo_root, client, tree)
     _materialize_tree(repo_root, client, tree, idx, keep=keep)
-    from . import refs as _refs
+    from av_engine import refs as _refs
 
     _refs.write_ref(repo_root, f"refs/heads/{branch}", remote_tip, "pull: fast-forward")
     tags_received = _receive_tags(repo_root, client, cfg)
@@ -384,8 +384,8 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
     sides changed the same file differently, the merge aborts cleanly and lists the
     conflicts for --ours/--theirs to resolve. --markers writes both versions into the
     text files instead, to be edited, added with `av add` and finished with --continue."""
-    from .client import VaultClient
-    from . import sync
+    from av_engine.client import VaultClient
+    from av_engine import sync
     from av_engine.merge import find_merge_base, three_way_tree_merge, tree_is_flat, summarize_changes
 
     ctx = click.get_current_context(silent=True)
@@ -427,7 +427,7 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
     repo_root / ".av" / "refs" / "heads"
 
     def _resolve_target() -> str | None:
-        from .refs import RevisionError
+        from av_engine.refs import RevisionError
 
         try:
             return resolve_rev(repo_root, target)
@@ -486,7 +486,7 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
     if fast_forward and not no_ff and not dirty:
         sync.ensure_objects_local(repo_root, client, theirs_tree)
         _materialize_tree(repo_root, client, theirs_tree, idx, keep=keep)
-        from . import refs as _refs
+        from av_engine import refs as _refs
 
         _refs.write_ref(repo_root, f"refs/heads/{branch}", theirs, f"merge {target}: fast-forward")
         if output_is_json(ctx):
@@ -564,7 +564,7 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
             report_paths.append(str(conflict_report_path))
         marked = None
         if markers:
-            from . import mergeflow
+            from av_engine import mergeflow
 
             marked = mergeflow.write_markers(repo_root, client)
         if not output_is_json(ctx):
@@ -631,7 +631,7 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
 def _write_merge_commit(ctx, repo_root, cfg, client, idx, merged: dict, *, ours: str, theirs: str, message: str,
                         sink: dict) -> str:
     """The two-parent commit of `merged`, through the single commit writer."""
-    from . import sync
+    from av_engine import sync
 
     head_path = repo_root / ".av" / "HEAD"
     branch = head_path.read_text().strip().split("refs/heads/", 1)[1]
@@ -674,8 +674,8 @@ def _say_marked(result: dict) -> None:
 def _merge_step(ctx, repo_root, cfg, *, target, message, resolve_path, continue_merge, abort_merge, ours, theirs,
                 force, markers):
     """`--resolve`, `--continue`, `--abort` and `--markers` of a conflicting merge."""
-    from . import mergeflow
-    from .client import VaultClient
+    from av_engine import mergeflow
+    from av_engine.client import VaultClient
 
     if sum(map(bool, (resolve_path, continue_merge, abort_merge, markers))) != 1 or target:
         fail(ctx, "validation", "Use exactly one of --resolve PATH, --continue, --abort or --markers, without a branch.")
@@ -740,8 +740,8 @@ def fetch(paths: tuple, layer_names: tuple, remote_name: str | None, fetch_all: 
     `checkout`/`stash pop`/`merge` already do this transparently as needed, so `fetch` is
     for pre-staging bytes ahead of time, not a prerequisite for them.
     """
-    from .client import shared_client
-    from . import sync
+    from av_engine.client import shared_client
+    from av_engine import sync
 
     ctx = click.get_current_context(silent=True)
     repo_root = ensure_repo()

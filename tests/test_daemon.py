@@ -19,7 +19,8 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import daemon as daemon_module
-from python.av_cli import daemon_client, daemon_common
+from python.av_engine import daemon_common
+from python.av_cli import daemon_client
 from python.av_cli.daemon_protocol import (
     PROTOCOL_VERSION,
     ProtocolError,
@@ -314,7 +315,7 @@ def test_auth_failure_via_daemon_returns_clean_exit_not_a_hang(repo, monkeypatch
     AuthenticationError deep inside must return a clean auth_failed exit, not hang the
     request or crash the daemon."""
     import python.av_cli.cmd_staging as cmd_staging_module
-    from python.av_cli.client import AuthenticationError
+    from python.av_engine.client import AuthenticationError
 
     def _raise(*a, **k):
         raise AuthenticationError("nope")

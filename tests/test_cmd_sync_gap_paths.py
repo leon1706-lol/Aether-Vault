@@ -117,7 +117,7 @@ def test_fetch_reports_nothing_to_fetch_and_unreachable(fake_registry, tmp_path,
 def test_remote_target_uses_a_named_remote(repo):
     from python.av_cli import cmd_sync
     from python.av_cli.core import load_config, save_config
-    from python.av_cli.remotes import add_remote
+    from python.av_engine.remotes import add_remote
 
     cfg = add_remote(load_config(repo), "backup", "http://backup.example")
     save_config(repo, cfg)

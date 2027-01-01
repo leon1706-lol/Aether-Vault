@@ -2,12 +2,12 @@
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, save_config
 from av_engine import repoformat
-from . import editions
+from av_engine import editions
 from .cmd_edition import install_main, store_setting
 
 
 def report(repo_root) -> dict:
-    from .integrity import check
+    from av_engine.integrity import check
 
     config = load_config(repo_root)
     problem = repoformat.problem(config)

@@ -463,7 +463,7 @@ def test_frames_round_trip_and_reject_damage():
 
 
 def test_error_mapping_covers_every_client_exception():
-    from av_cli import client as vc
+    from av_engine import client as vc
     from av_engine import exceptions as ex
 
     for exc, code, reason in [

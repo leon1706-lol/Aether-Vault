@@ -8,7 +8,8 @@ import sys
 import pytest
 
 from python.av_engine import fsutil
-from python.av_cli import cmd_edition, editions
+from python.av_engine import editions
+from python.av_cli import cmd_edition
 
 
 from .conftest import needs_main

@@ -18,7 +18,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     (tmp_path / "a.txt").write_text("1")
     av("add", "a.txt")
@@ -33,7 +33,7 @@ def test_ref_ancestor_falls_back_to_literal_names_and_rejects_ambiguity(repo):
     (repo / ".av" / "refs" / "tags").mkdir(parents=True, exist_ok=True)
     (repo / ".av" / "refs" / "heads" / "dup").write_text("a" * 40)
     (repo / ".av" / "refs" / "tags" / "dup").write_text("b" * 40)
-    from python.av_cli.refs import RevisionError
+    from python.av_engine.refs import RevisionError
 
     with pytest.raises(RevisionError):
         cmd_policy._resolve_ref_ancestor(repo, "dup")
@@ -41,7 +41,7 @@ def test_ref_ancestor_falls_back_to_literal_names_and_rejects_ambiguity(repo):
 
 def test_signature_check_reports_missing_signing_support(repo, monkeypatch):
     from python.av_core import signing
-    from python.av_cli import handoff
+    from python.av_engine import handoff
 
     monkeypatch.setattr(handoff, "load_commit", lambda root, ref: {"signature": {"alg": "x"}})
 

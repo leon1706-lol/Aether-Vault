@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from python.av_cli import journal
+from python.av_engine import journal
 
 from .test_native_net import plain, serve  # noqa: F401 - serve is a fixture
 
@@ -56,7 +56,7 @@ def test_installing_main_ignores_modules_in_the_current_folder(repo, av, monkeyp
 
 @pytest.mark.skipif(sys.platform == "win32", reason="creating links needs privileges on Windows")
 def test_a_linked_part_file_is_removed_not_followed(serve, tmp_path):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     data = b"object bytes"
     victim = tmp_path / "victim"

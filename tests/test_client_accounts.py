@@ -228,7 +228,7 @@ def test_locked_and_ended_plan_commits_stay_queued_and_arrive_later(registry, tm
 
 
 def test_a_locked_account_refuses_every_request_with_its_own_code(home, tmp_path):
-    from python.av_cli.client import AccountLockedError, PlanRequiredError, VaultClient
+    from python.av_engine.client import AccountLockedError, PlanRequiredError, VaultClient
 
     client_ = VaultClient(URL, accounts_store.LOCKED)
     assert client_.locked and "Authorization" not in client_.session.headers

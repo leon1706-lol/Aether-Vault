@@ -8,11 +8,13 @@ import uuid
 
 import pytest
 
-from python.av_cli import core, journal
+from python.av_engine import journal
+from python.av_cli import core
 from python.av_core.signing import canonical_commit_bytes
 
 from .registry import make_registry, registry  # noqa: F401 - fixtures
 from .test_native_remote import env, pytestmark, run, snapshot, took_native  # noqa: F401 - env is a fixture
+from _engine_patch import patch_engine  # noqa: E402
 
 FLAGS = [["-m", "plain"],
          ["-m", "ünïcode \"quoted\" \\ message\nsecond line " + "é" * 90, "--tag", "best", "--tag", "v1 ü"],
@@ -138,7 +140,7 @@ def test_the_extension_writer_matches_the_python_writer(tmp_path, monkeypatch):
         monkeypatch.chdir(repo)
         with monkeypatch.context() as patched:
             if not native:
-                patched.setattr(core, "_persist_natively", lambda *a: False)
+                patch_engine(patched, "_persist_natively", lambda *a: False)
             assert runner.invoke(cli, ["commit", "-m", "m", "--no-upload", "--tag", "t"]).exit_code == 0
         results.append((repo, *head(repo)))
     a, b = (comparable(*r) for r in results)

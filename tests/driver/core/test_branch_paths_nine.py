@@ -9,7 +9,8 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from av_cli import blocklist, cmd_collab, cmd_driver, main
+from av_engine import blocklist
+from av_cli import cmd_collab, cmd_driver, main
 from av_driver import addresses, api
 from av_driver.accel import control
 from av_driver.bench import workloads

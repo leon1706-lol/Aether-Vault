@@ -7,6 +7,7 @@ import types
 import pytest
 
 from av_sdk import storage
+from _engine_patch import patch_engine  # noqa: E402
 
 
 class Response:
@@ -44,13 +45,13 @@ def test_a_gguf_header_with_a_crooked_alignment_is_refused(monkeypatch):
 
 
 def test_a_lost_object_is_asked_of_the_registry(tmp_path, monkeypatch):
-    from av_cli import core, sync
+    from av_engine import sync
 
     digest = "a" * 64
     target = tmp_path / "object"
-    monkeypatch.setattr(core, "resolve_remote", lambda root: (None, None))
+    patch_engine(monkeypatch, "resolve_remote", lambda root: (None, None))
     assert storage._fetch_from_registry(tmp_path, digest, target) is False
-    monkeypatch.setattr(core, "resolve_remote", lambda root: ("http://r", "t"))
+    patch_engine(monkeypatch, "resolve_remote", lambda root: ("http://r", "t"))
     monkeypatch.setattr(sync, "_download_and_pack", lambda client, root, wanted: target.write_bytes(b"wrong"))
     assert storage._fetch_from_registry(tmp_path, digest, target) is False and not target.exists()
     monkeypatch.setattr(storage.integrity, "object_is_sound", lambda root, wanted, path: True)

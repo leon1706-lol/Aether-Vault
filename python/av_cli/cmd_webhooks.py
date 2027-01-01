@@ -12,7 +12,7 @@ from .core import current_output_mode, emit_json
 
 
 def _client(repo_root):
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     cfg = load_config(repo_root)
     return VaultClient(*resolve_remote(repo_root, cfg))

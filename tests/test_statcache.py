@@ -1,4 +1,4 @@
-"""python/av_cli/statcache.py: what the native launcher is allowed to reprint."""
+"""python/av_engine/statcache.py: what the native launcher is allowed to reprint."""
 import json
 import os
 import shutil
@@ -7,7 +7,8 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_engine import fswatch
-from python.av_cli import core, statcache
+from python.av_engine import statcache
+from python.av_engine import observe
 from python.av_cli.main import cli
 
 
@@ -44,7 +45,7 @@ def test_a_recording_holds_the_walked_folders_and_the_stated_files(repo):
     CliRunner().invoke(cli, ["commit", "-m", "one", "--no-upload"])
     info = os.stat(repo / "data" / "a.py")
     assert looked_at(repo).files == {"data/a.py": [info.st_size, info.st_mtime_ns]}
-    assert core.observer is None
+    assert observe.observer is None
 
 
 def test_the_change_monitor_and_an_unreadable_control_file_stop_the_recording(repo, monkeypatch):

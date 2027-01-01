@@ -11,6 +11,7 @@ anchoring) -- these tests cover the two NEW pieces: `_DEFAULT_IGNORED_DIR_NAMES`
 import pytest
 
 from python.av_cli.core import iter_working_files
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def _touch(path, content="x"):
@@ -144,7 +145,7 @@ def test_explicit_repo_root_is_used_instead_of_cwd_based_resolution(tmp_path, mo
         calls.append(1)
         return real_find_repo_root()
 
-    monkeypatch.setattr(core_module, "find_repo_root", _spy)
+    patch_engine(monkeypatch, "find_repo_root", _spy)
 
     # Without repo_root=: falls back to find_repo_root() from CWD.
     list(iter_working_files(target_root))

@@ -232,7 +232,7 @@ def hardware_verify(quick, cpu_only, save) -> None:
               help="Make this the profile for every av command on this machine.")
 def hardware_profile(name) -> None:
     """Show the active performance profile and its values, or switch it with --set."""
-    from . import perfprofile
+    from av_engine import perfprofile
 
     path = str(perfprofile._config_path())
     if name:

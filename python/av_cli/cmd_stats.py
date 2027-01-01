@@ -18,7 +18,7 @@ def _size(n: int) -> str:
 @click.option("--hints", type=click.Choice(["on", "off"]), help="Turn upgrade tips on or off (they never show in CI).")
 def stats_command(savings: bool, hints: str | None) -> None:
     """Numbers measured from this repository."""
-    from . import hints as tips
+    from av_engine import hints as tips
     from .savings import measure
 
     if hints:

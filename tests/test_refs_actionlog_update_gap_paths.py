@@ -4,8 +4,10 @@ import types
 
 import pytest
 
-from python.av_cli import actionlog, refs, update_check
-from python.av_cli.refs import RevisionError, TagError
+from python.av_engine import refs
+from python.av_engine import actionlog
+from python.av_cli import update_check
+from python.av_engine.refs import RevisionError, TagError
 
 
 @pytest.fixture

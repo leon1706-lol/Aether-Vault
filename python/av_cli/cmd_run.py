@@ -16,7 +16,7 @@ def _state_path(repo_root):
 
 
 def _client(repo_root):
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     return VaultClient(*resolve_remote(repo_root))
 
@@ -107,7 +107,7 @@ def start(name: str | None, parent_run_id: str | None, kind: str, improver_id: s
 
 def _publish_actions(repo_root, client, run_id: str | None) -> str | None:
     """Publishes the agent action log under this run so `av replay-actions RUN_ID` works; best effort, offline = None."""
-    from .actionlog import publish_action_log
+    from av_engine.actionlog import publish_action_log
 
     try:
         if not client.server_available():
@@ -150,7 +150,7 @@ def finish(metrics_raw: tuple, as_failed: bool) -> None:
     # fails the finish itself.
     handoff_written = False
     try:
-        from .handoff import generate_handoff
+        from av_engine.handoff import generate_handoff
 
         generate_handoff(repo_root, update=True)
         handoff_written = True

@@ -60,7 +60,7 @@ class _FakeRegistry:
 
 
 def _fake_client(monkeypatch, reg: _FakeRegistry):
-    import av_cli.client as client_module
+    import av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):
@@ -305,7 +305,7 @@ def test_budget_consume_raises_typed_error_on_exhaustion(repo, fake_reg):
 
 
 def test_freeze_status_and_set_via_sdk(repo, monkeypatch):
-    import av_cli.client as client_module
+    import av_engine.client as client_module
 
     state = {"frozen": False, "reason": None}
 

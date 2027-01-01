@@ -16,7 +16,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     return tmp_path
 
@@ -59,7 +59,7 @@ def test_revert_of_a_merge_commit_needs_a_mainline(repo):
 
 
 def test_show_resolves_missing_tag_files(repo, monkeypatch):
-    from python.av_cli import refs
+    from python.av_engine import refs
 
     commit(repo, "a.txt", "1", "first")
     monkeypatch.setattr(refs, "read_tag", lambda root, rev: (_ for _ in ()).throw(refs.TagError("bad tag")))
@@ -83,9 +83,9 @@ def test_checkout_downloads_a_commit_the_registry_holds(repo, monkeypatch):
     first = commit(repo, "a.txt", "1", "first")
     data = json.loads((repo / ".av" / "commits" / f"{first}.json").read_text())
     (repo / ".av" / "commits" / f"{first}.json").unlink()
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: True)
-    monkeypatch.setattr("python.av_cli.client.VaultClient.get_commit", lambda self, h: data)
-    monkeypatch.setattr("python.av_cli.client.VaultClient.download_object", lambda self, h, p: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: True)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.get_commit", lambda self, h: data)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.download_object", lambda self, h, p: False)
     av("checkout", first, "--force")
     assert (repo / ".av" / "commits" / f"{first}.json").exists()
 

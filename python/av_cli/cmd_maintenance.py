@@ -25,7 +25,7 @@ from . import main as _root
 def gc(compress: bool, decompress: bool, local: bool, dry_run: bool, grace: str) -> None:
     """Delete unused data. --local cleans this repository (try --local --dry-run first: it deletes nothing);
     without it, the remote registry's storage is collected (AV Main)."""
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     repo_root = ensure_repo()
     json_mode = current_output_mode() == "json"
@@ -36,7 +36,7 @@ def gc(compress: bool, decompress: bool, local: bool, dry_run: bool, grace: str)
     if dry_run and not local:
         fail(None, "validation", "--dry-run belongs to --local.")
     if local:
-        from . import localgc
+        from av_engine import localgc
 
         stats = localgc.collect(repo_root, grace_seconds=_grace_seconds(grace), dry_run=dry_run)
         if json_mode:
@@ -50,7 +50,7 @@ def gc(compress: bool, decompress: bool, local: bool, dry_run: bool, grace: str)
             click.echo(f"  Kept {stats['kept_within_grace']} newer than --grace {grace}.")
         return
     if compress or decompress:
-        from . import objstore
+        from av_engine import objstore
 
         stats = objstore.compress_all(repo_root, decompress=decompress)
         if json_mode:
@@ -135,7 +135,7 @@ def _loose_private_keys(keys_dir: Path) -> list[Path]:
 
 def _edition_checks(repo_root: Path, cfg: dict, ok, warn) -> None:
     from av_engine import repoformat
-    from . import editions
+    from av_engine import editions
     from .cmd_edition import low_memory_hint, package_versions
 
     info = editions.describe()
@@ -172,7 +172,7 @@ def _edition_checks(repo_root: Path, cfg: dict, ok, warn) -> None:
 def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
     """Diagnose common repo and environment problems. Read-only by default; pass --fix to
     repair what's safely recoverable, or --fix --dry-run to preview."""
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)

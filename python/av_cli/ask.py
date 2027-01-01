@@ -10,8 +10,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from av_engine import fsutil
-from . import history
-from .handoff import _context_notes
+from av_engine import history
+from av_engine.handoff import _context_notes
 
 DEFAULT_MODEL = "claude-opus-5-5"
 MAX_CHARS = 200_000

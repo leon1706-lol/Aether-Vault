@@ -22,7 +22,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | exit_codes | ExitCodes | test_formal_differential_exit_codes.py | python/av_core/errors.py | contract matrix |
 | freeze_gate | FreezeGate | test_formal_differential_freeze_gate.py | python/av_cli/freeze_gate.py | mutation |
 | gc_mark | GcMark | test_formal_differential_gc_mark.py | python/av_server/gc_mark.py | boundary + mutation |
-| ignore_rules | IgnoreRules | test_formal_differential_ignore_rules.py | python/av_cli/core.py | fuzz: gitignore, avignore |
+| ignore_rules | IgnoreRules | test_formal_differential_ignore_rules.py | python/av_engine/ignore.py | fuzz: gitignore, avignore |
 | merge | Merge | test_formal_differential_merge.py | python/av_engine/merge.py | boundary + mutation |
 | merge_base | MergeBase | test_formal_differential_merge_base.py | python/av_engine/merge.py | mutation |
 | path_safe | PathSafe | test_formal_differential_path_safe.py | python/av_core/relpath.py | boundary + mutation; fuzz: rel_path, tree_validate |

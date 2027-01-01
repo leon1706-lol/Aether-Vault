@@ -23,7 +23,7 @@ def _checked(command: str, data: bytes, public_key: str | None) -> dict:
 @click.option("-o", "--out", "out_path", type=click.Path(dir_okay=False), default="av-evidence.zip", show_default=True)
 def compliance_export(out_path: str) -> None:
     """Download the signed pack: audit trail, lineage, approvals, access list and a summary."""
-    from .client import VaultClient
+    from av_engine.client import VaultClient
 
     client = VaultClient(*resolve_remote(ensure_repo()))
     try:

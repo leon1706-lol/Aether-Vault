@@ -84,16 +84,18 @@ CI mirrors the runtime split as five jobs in `.github/workflows/tests.yml`: the 
 
 ## Module Map
 
-- `python/av_cli/`: the `av` command surface and every local concern, split so no file is a monolith:
+- `python/av_cli/`: the `av` command surface; what happens to a repository is done by `av_engine`:
   - `main.py` — thin compat shell: `_AuthRetryGroup` (`core.py`) construction, per-module lazy command registration (`_LAZY_LOADERS`, V1.5.0 — a command module imports only on first resolution of one of its names; `--help` order is `cli.list_commands()`'s sort, unaffected), the PEP 562 lazy `VaultClient`/`BENCHMARK_NAMES`/`_update_readme_test_badge`, and the two monkeypatch-target owners (`_find_source_root`, `_update_readme_test_badge`). `--version` reads `fsutil.get_version()` directly (not `ui.py`, which would drag in `rich`/`questionary` for a plain version string — Probleme.md #150).
   - `launcher.py` (V1.5.0) — the real console-script entry point; `os`/`sys` only at module scope, decides daemon-vs-in-process before touching `click` at all, falls back to `main.py:run`.
-  - `core.py` — shared multi-consumer helpers: config/root/logging, staging (`_compute_stage_result`/`apply_stage_result`/`stage_one_file`, avignore/gitignore/default-ignores), CAS restore machinery (`materialize_file`, `_materialize_tree`, `_collect_dirty_paths`), pending-push trio, `upload_commit_objects` (V1.5.0: optional `only_paths` scoping), `_finalize_commit`, meta/hash helpers, thread-count resolution (`resolve_threads`/`configure_native_threads`, V1.5.0). `_AuthRetryGroup.invoke()` wraps every single command dispatch (the 401-retry flow) — its `.client`/`ui` imports are deferred into the except handler and gated on a `sys.modules` peek rather than an eager or naive `isinstance` import, since this method runs on literally every invocation including `--version`/`--help` (Probleme.md #150: this was a ~1.3-1.4s regression hiding behind the P2 lazy-import work, only visible once a command actually *runs*, not just imports).
-  - `daemon_protocol.py`/`daemon_common.py`/`daemon_client.py`/`daemon.py`/`cmd_daemon.py` (V1.5.0) — the background daemon (auto-spawned by default); see the Daemon Contract below.
+  - `core.py` — the command frame: root group, JSON envelope, `fail`; re-exports the engine functions older code reads from it. `_AuthRetryGroup.invoke()` wraps every command dispatch (the 401-retry flow); its client and `ui` imports stay deferred into the except handler, since it runs even for `--version`/`--help`.
+  - `daemon_protocol.py`/`av_engine/daemon_common.py`/`daemon_client.py`/`daemon.py`/`cmd_daemon.py` (V1.5.0) — the background daemon (auto-spawned by default); see the Daemon Contract below.
   - command modules — `cmd_repo.py` (init/update), `cmd_staging.py` (config/add/file/unstage/status), `cmd_history.py` (commit/branch/checkout/log/stash/list-meta/push), `cmd_sync.py` (clone/pull/merge), `cmd_auth.py` (Protected-mode tokens + per-user add-user/list-users/remove-user), `cmd_maintenance.py` (doctor/gc), `cmd_devtools.py` (test/benchmark/badge), `cmd_integrations.py` (graph/handoff/webui/plugin imports).
-  - feature modules — `index.py` (`Index`), `merge.py` (pure algorithms), `sync.py` (clone/pull primitives), `history.py` (log walking/rendering), `attributes.py` (`.avattributes` directives), `client.py` (`VaultClient`), `pointer.py`, `fsutil.py`, `handoff.py`, `repl.py`, `docker_runtime.py`, `update_check.py`, `speedcheck.py`, `signing.py` (ed25519 commit signatures).
+  - feature modules — `repl.py`, `docker_runtime.py`, `update_check.py`, `speedcheck.py`, `graph.py`, `ui.py`.
   - agent-facing command groups — `cmd_diff.py`, `cmd_context.py`, `cmd_run.py` (+ SDK), `cmd_env.py` (snapshot/replay incl. top-level `av replay` alias), `cmd_policy.py`, `cmd_watch.py`, `cmd_registry.py` (export/restore/keygen/attest/verify), `cmd_webhooks.py`, `cmd_audit.py` (audit-trail query).
+- `python/av_engine/`: the vault on this computer — `repo.py`, `ignore.py`, `threads.py`; `staging.py`, `objects.py`, `index.py`, `objstore.py`, `casobj.py`; `commitpath.py` (`commit_staged()` → `_finalize_commit()`, the one commit writer); `materialize.py` (`_materialize_tree()`, the one restore path), `worktree.py`, `mergeflow.py`, `merge.py`; `pending.py`, `sync.py`, `client.py`, `client_objects.py` (`VaultClient`); refs, history, handoff, sign-ins. Imports only `av_core`.
+- `python/av_core/`: the base every package shares — codec, canonical bytes, signing, path and ref rules, errors and exit codes, operations.
 - `python/av_server/`: the FastAPI CAS registry — `server.py` (routes, GC, auth middleware, CORS, rate limiting), `models.py` (SQLAlchemy schema incl. `extra_parents`/`chunks`), `database.py` (Alembic runner), `migrations/` (versioned schema chain), `rate_limit.py` (fixed-window limiter), `redis_cache.py`, `storage.py` (`CASStorage`).
-- `python/av_plugins/`: optional Lightning/Transformers/MLflow/vanilla-PyTorch callbacks that drive `core.commit_scoped_paths()`/`core.flush_pending_push()` directly via `_shared.py` (no chdir, no CLI hop).
+- `python/av_plugins/`: optional Lightning/Transformers/MLflow/vanilla-PyTorch callbacks that drive the engine's `commit_scoped_paths()`/`flush_pending_push()` through `_shared.py` (no chdir, no CLI hop).
 - `src/`: the C++17 performance core — `core.cpp` (safetensors split + CDC chunker + parallel hashing, one shared lazily-sized `ThreadPool` since V1.5.0 — `set_max_threads()`/`AV_THREADS` — instead of one spawned per call), `sha256.cpp` (V1.5.0: bulk `update()`, no longer byte-at-a-time), `thread_pool.h`; bound as the `aether_core` pybind11 extension. Scalar-returning bindings (`hash_file`, `hash_bytes`, `hash_and_copy`, ...) release the GIL (`py::call_guard<gil_scoped_release>`); the two `py::list`-returning ones (`split_and_hash_safetensors`, `chunk_and_hash_file`) instead split into a pure-C++ `*_core()` computed under an explicit `gil_scoped_release`, with the Python container built afterward with the GIL held — releasing the GIL directly around a function that constructs Python objects is undefined behavior, not merely wrong output.
 - `webui/`: Next.js App Router dashboard — sidebar tabs, Weight Diff, TokenGate, Vitest unit tests, Playwright E2E under `webui/e2e/`.
 - `tests/`: roughly 330-test suite across 20 files — CLI, core bindings, server live-stack, sync, merge, plugins.
@@ -104,13 +106,13 @@ CI mirrors the runtime split as five jobs in `.github/workflows/tests.yml`: the 
 
 ## Staging Contract
 
-Staging turns arbitrary working-tree files into content-addressed objects plus index entries. The whole decision chain lives in `python/av_cli/core.py::_compute_stage_result()` — pure per-file work (hashing, split/chunk, CAS write), touching neither the shared `Index` nor stdout, which is what makes it safe to run on a worker thread. `apply_stage_result()` is the other half: the only part that mutates `Index`/prints, always run on the main thread, one result at a time. `stage_one_file()` (used verbatim by `av stash push`, so shelving never reimplements staging logic) is a thin sequential wrapper gluing the two together — the entry point every caller outside `av add` itself still uses unchanged.
+Staging turns arbitrary working-tree files into content-addressed objects plus index entries. The whole decision chain lives in `python/av_engine/staging.py::_compute_stage_result()` — pure per-file work (hashing, split/chunk, CAS write), touching neither the shared `Index` nor stdout, which is what makes it safe to run on a worker thread. `apply_stage_result()` is the other half: the only part that mutates `Index`/prints, always run on the main thread, one result at a time. `stage_one_file()` (used verbatim by `av stash push`, so shelving never reimplements staging logic) is a thin sequential wrapper gluing the two together — the entry point every caller outside `av add` itself still uses unchanged.
 
 `av add .` (V1.5.0) computes results for multiple files concurrently via a `ThreadPoolExecutor` sized by `--threads`/`AV_THREADS`/`.av/config`'s `"threads"` key (default: auto, sized to CPU count), then applies them serially in the exact order the (sorted) working-tree walk produced — so the resulting index is byte-identical regardless of thread count or which worker finished first. `AV_THREADS=1` (or fewer than 2 files) takes the original single-threaded code path outright, not just a pool of one, so a threading-suspected bug can be isolated by comparison. Every CAS write (`_atomic_publish_object()`) goes to a temp file in the same shard directory first, then `os.replace` — necessary now that two workers can genuinely race the same content-addressed destination (two files with identical bytes), and a real (if smaller) hardening even single-threaded, since it also closes a `Ctrl-C`-mid-copy torn-object window that predates threading entirely.
 
 Classification happens first, via `python/av_engine/index.py::Index.classify_file()`: a fixed extension whitelist (`.py`, `.json`, `.yaml`, `.yml`, `.toml`, `.cfg`, `.md`, `.txt`) yields `code`; anything else is an `artifact`. Type only affects pointer-file behavior and lineage reporting — both types live in the same CAS.
 
-The cheap short-circuit comes before any hashing: when the recorded size and mtime match the file's current stat, staging returns immediately. `python/av_cli/core.py::compare_meta_safe()` backs this, and repeated `av add .` runs on an unchanged tree cost no I/O beyond stat calls. An unstage operation deliberately writes `mtime_ns=0`, which never matches a real stat, so unstaged-but-committed files correctly report as modified again.
+The cheap short-circuit comes before any hashing: when the recorded size and mtime match the file's current stat, staging returns immediately. `python/av_engine/staging.py::compare_meta_safe()` backs this, and repeated `av add .` runs on an unchanged tree cost no I/O beyond stat calls. An unstage operation deliberately writes `mtime_ns=0`, which never matches a real stat, so unstaged-but-committed files correctly report as modified again.
 
 Artifacts above the LFS threshold — default 50 MB via the `lfs_threshold_mb` config key, changed with `av config <N>` — get structure-aware storage, in priority order:
 
@@ -151,13 +153,13 @@ The commit hash is deterministic: SHA-256 over sorted JSON of the payload, and t
 
 Parents resolve from the HEAD ref at commit time. Persistence is atomic in a specific order: the commit JSON lands in `.av/commits/` first (temp file plus replace, via `python/av_engine/fsutil.py::atomic_write_json()`), and only then does the branch ref move. A crash between the two steps leaves an orphaned commit object — recoverable, garbage — never a ref pointing at nothing.
 
-Creation has exactly one path: `python/av_cli/core.py::_finalize_commit()` handles hash computation, persist, ref advance, and remote push-or-queue for both plain `av commit` and successful `av merge`. There is no second writer, which is why merges inherit offline resilience for free. Commits optionally carry ML metadata in the same payload — `--tag` labels and `--metric key=value` pairs — so metrics ride the commit rather than a side channel.
+Creation has exactly one path: `python/av_engine/commitpath.py::_finalize_commit()` handles hash computation, persist, ref advance, and remote push-or-queue for both plain `av commit` and successful `av merge`. There is no second writer, which is why merges inherit offline resilience for free. Commits optionally carry ML metadata in the same payload — `--tag` labels and `--metric key=value` pairs — so metrics ride the commit rather than a side channel.
 
-Push ordering is a hard rule enforced inside `_finalize_commit()`: `python/av_cli/core.py::upload_commit_objects()` first batch-checks which objects the server already has (one `POST /sync/batch-objects` round trip via `python/av_cli/client.py::VaultClient.batch_check_objects()`) and uploads only the missing ones through an 8-worker pool, and only then does `VaultClient.push_commit()` send the commit row. Order matters because server tree rows reference object hashes — a commit arriving before its objects would be a dangling snapshot.
+Push ordering is a hard rule enforced inside `_finalize_commit()`: `python/av_engine/pending.py::upload_commit_objects()` first batch-checks which objects the server already has (one `POST /sync/batch-objects` round trip via `python/av_engine/client.py::VaultClient.batch_check_objects()`) and uploads only the missing ones through an 8-worker pool, and only then does `VaultClient.push_commit()` send the commit row. Order matters because server tree rows reference object hashes — a commit arriving before its objects would be a dangling snapshot.
 
 `upload_commit_objects()` takes an optional `only_paths` set (V1.5.0) scoping its scan to just the tree entries that changed in *this* commit, instead of every tracked file — an unchanged file's object was already confirmed present server-side when it was staged. `commit_staged()` (the everyday `av commit` path) captures its own staged-paths set before `idx.clear_staged()` wipes it and passes it through; `av merge`'s call into `_finalize_commit()` deliberately passes nothing (`None` = full-tree scan), since by the time it gets there `_materialize_tree()` has already cleared every entry's staged flag on that `idx` and there is no cheap way to recover "what did this merge actually change" from it — the full scan there is a correctness floor, not an oversight. `VaultClient.server_available()` also caches its result for 1 second per `VaultClient` instance (V1.5.0) — `_finalize_commit()` calls it twice in quick succession (once via `flush_pending_push()`, once for its own push decision), and this collapses that to one real HTTP round trip without changing behavior for any other caller, none of which call it more than once per command in practice.
 
-Unreachability never loses a commit. When the registry is unreachable, the commit stays local and enters the `.av/pending_push` queue (`python/av_cli/core.py::queue_pending_push()`); `av push` and every subsequent commit retry it via `flush_pending_push()`.
+Unreachability never loses a commit. When the registry is unreachable, the commit stays local and enters the `.av/pending_push` queue (`python/av_engine/pending.py::queue_pending_push()`); `av push` and every subsequent commit retry it via `flush_pending_push()`.
 
 Every ref push carries compare-and-swap (`expected_hash`, the pre-commit tip) — this is unconditional, not opt-in or scoped to "protected" branches: any ref race (two agents' commits landing concurrently) is detected server-side (409) rather than silently overwritten, and a losing race queues via the same `.av/pending_push` path as unreachability. That race also attributes the winning commit to its run (when known, via `core.py::tip_run_id()`) and carries the same `remediation` (`av pull` then `av push`) in both `error.data.ref_race` and the human-text output — matching what `av pull`'s divergence message and `av merge`'s conflict message already do.
 
@@ -238,9 +240,9 @@ name checks and TLS 1.2 or newer; no redirects or proxies.
 
 **Data-plane streaming invariants (V1.6.3).** No object is ever held whole in RAM on either side: the client uploads with an open file handle and downloads through `VaultClient.download_object` (8 MiB `iter_content`, hash verified as it lands, temp-file + rename) — `av registry export/restore` now go through the same path instead of `resp.content`/`read_bytes()`; the server streams uploads to a temp file in 4 MiB pieces (`storage.store_object`, optionally capped by `AV_MAX_UPLOAD_BYTES` — enforced against Content-Length *and* while streaming) and serves downloads with `FileResponse`. `av clone` consumes `sync.iter_project_commits()` and writes each commit file as its page arrives, keeping only the tip's tree; `av log --all` loads commit metadata without `tree` and retains only `--limit` entries while scanning (`heapq.nlargest`). Server side, GC marks reachability over streamed column tuples (`av_server/gc_mark.py`, `yield_per`), never ORM instances; audit export is a `StreamingResponse` over a server-side cursor in its own session; every list endpoint has a `limit` maximum and the formerly whole-table ones page at 500 by default (`tests/test_server_units.py` walks every GET route and fails on a new unbounded `limit`); `/api/refs` pages at 1000 (max 5000, ordered by name) — `VaultClient.list_refs` and `registry export` walk `offset` until a short page, so callers still get the complete mapping.
 
-Sync is the team surface: clone brings a project to a fresh machine, pull moves an existing one forward, and both are built on the same primitives in `python/av_cli/sync.py`.
+Sync is the team surface: clone brings a project to a fresh machine, pull moves an existing one forward, and both are built on the same primitives in `python/av_engine/sync.py`.
 
-Clone resolves its target against `/api/projects` in three passes — exact `project_id`, exact `project_name`, then unique name prefix — implemented in `python/av_cli/sync.py::resolve_project()`. Ambiguity is an error listing the candidates; no match lists what IS available, so a typo'd clone tells you what exists.
+Clone resolves its target against `/api/projects` in three passes — exact `project_id`, exact `project_name`, then unique name prefix — implemented in `python/av_engine/sync.py::resolve_project()`. Ambiguity is an error listing the candidates; no match lists what IS available, so a typo'd clone tells you what exists.
 
 | Resolution pass | Match condition | Failure mode |
 |---|---|---|
@@ -252,7 +254,7 @@ History arrives as paginated `/api/commits?include_layers=true` batches (500 per
 
 Cloned repositories inherit the source project's `project_id`. This is what makes collaboration converge: pushes from either copy attribute to one project on the registry, and refs stay namespaced `<project_id>/<branch>`.
 
-Pull is deliberately fast-forward-only. The walk in `av pull` follows the remote chain from its tip, storing every new commit locally as it goes (`write_fetched_commit()`), and fast-forwarding is permitted only when the local tip is a strict ancestor of the remote tip — checked by `python/av_cli/sync.py::is_ancestor()`, which walks parent chains and follows every parent edge, so it is merge-aware. Joining the walked chain somewhere below the local tip is explicitly not enough; a repo with unpushed local commits would otherwise have them silently overwritten.
+Pull is deliberately fast-forward-only. The walk in `av pull` follows the remote chain from its tip, storing every new commit locally as it goes (`write_fetched_commit()`), and fast-forwarding is permitted only when the local tip is a strict ancestor of the remote tip — checked by `python/av_engine/sync.py::is_ancestor()`, which walks parent chains and follows every parent edge, so it is merge-aware. Joining the walked chain somewhere below the local tip is explicitly not enough; a repo with unpushed local commits would otherwise have them silently overwritten.
 
 | Pull situation | Behavior |
 |---|---|
@@ -265,7 +267,7 @@ Pull is deliberately fast-forward-only. The walk in `av pull` follows the remote
 
 Divergence is not an error state — it is a handoff. The fetched commits stay on disk and the command prints the exact resolution: `av merge <remote-tip>`.
 
-Both commands refuse to run over a dirty working tree, guarded by `python/av_cli/core.py::_collect_dirty_paths()`, unless `--force` is passed; `av stash` is the non-destructive alternative.
+Both commands refuse to run over a dirty working tree, guarded by `python/av_engine/materialize.py::_collect_dirty_paths()`, unless `--force` is passed; `av stash` is the non-destructive alternative.
 
 **Stop:** pull walks `parents[0]` for chain-following after normalization reconstructs the full parents array — first-parent traversal. Sufficient for fast-forward detection today but worth revisiting if criss-cross merge topologies become common.
 
@@ -298,7 +300,7 @@ A successful non-fast-forward merge creates a real two-parent commit through the
 
 ## Restore Contract
 
-Every working-tree write funnels through one function: `python/av_cli/core.py::_materialize_tree()`. Checkout, clone, pull, and merge all call it; none of them maintain a second materialization path. It writes the target tree's files (downloading missing objects from the registry when only the remote has them), removes files present in the old tree but absent from the target one, and re-stats after materializing so the index reflects fresh mtimes — meaning `av status` reads clean right after a switch instead of reporting phantom modifications.
+Every working-tree write funnels through one function: `python/av_engine/materialize.py::_materialize_tree()`. Checkout, clone, pull, and merge all call it; none of them maintain a second materialization path. It writes the target tree's files (downloading missing objects from the registry when only the remote has them), removes files present in the old tree but absent from the target one, and re-stats after materializing so the index reflects fresh mtimes — meaning `av status` reads clean right after a switch instead of reporting phantom modifications.
 
 | Caller | Tree it hands to `_materialize_tree()` |
 |---|---|
@@ -375,7 +377,7 @@ Everything else — reads included — requires a valid credential once Protecte
 
 **Author attribution:** `push_commit` stamps `request.state.username` as the commit author whenever the client sent the default `anonymous` author; an explicit client-set author (`AV_AUTHOR`) is never overwritten — scripts own their attribution. Anonymous mode has no identity, so authors pass through verbatim.
 
-Client side: `python/av_cli/client.py::VaultClient` raises `AuthenticationError` on any 401; the CLI catches it centrally (the custom `_AuthRetryGroup`), prompts interactively, saves, and asks for a re-run — or queues the work when it can. Per-user tokens ride the exact same client path (`av auth set-token <personal-token>` in a teammate's repo). The webui wraps everything in `TokenGate`, which accepts a one-time `?av_token=` query parameter appended by `av webui`, saves it to localStorage, and strips it from the URL immediately on mount.
+Client side: `python/av_engine/client.py::VaultClient` raises `AuthenticationError` on any 401; the CLI catches it centrally (the custom `_AuthRetryGroup`), prompts interactively, saves, and asks for a re-run — or queues the work when it can. Per-user tokens ride the exact same client path (`av auth set-token <personal-token>` in a teammate's repo). The webui wraps everything in `TokenGate`, which accepts a one-time `?av_token=` query parameter appended by `av webui`, saves it to localStorage, and strips it from the URL immediately on mount.
 
 ### Token scopes
 
@@ -714,7 +716,7 @@ top-level JSON objects.
 An improver version is the agent's OWN stack (code paths, prompt files, tool schemas, a
 policy-pack pointer) — content-addressed exactly like an env snapshot: canonical
 sorted-keys JSON → sha256 id → CAS object (`python/av_engine/casobj.py`, generalizing
-`core.py::canonical_env_bytes`/`env_snapshot_id`) → uploaded through the normal object
+`av_engine/envsnapshot.py::canonical_env_bytes`/`env_snapshot_id`) → uploaded through the normal object
 flow → a lightweight server index row (`improver_versions`: `id`, `project_id`,
 `manifest_object_id`, `parent_id`, no FK on `parent_id` — same shallow/out-of-order-write
 rationale as `commits.parent_hash`/`runs.parent_run_id`). `GET /api/improvers/{id}/lineage`
@@ -1030,7 +1032,7 @@ nothing, letting an agent check a prospective job against a manifest before ever
 submitting it.
 
 **Deterministic action replay:** `.av/actions.jsonl`
-(`python/av_cli/actionlog.py::log_action()`) is an append-only per-decision log — the same
+(`python/av_engine/actionlog.py::log_action()`) is an append-only per-decision log — the same
 shape `.avh`'s `.av/context/memory.jsonl` already established for free-text agent notes,
 applied here to structured `{"ts","actor","action","details","command"}` entries instead.
 `publish_action_log()` content-addresses the full log (the same CAS pattern every other
@@ -1589,7 +1591,7 @@ its bound role's permissions to its members, end to end.
 
 ## Edition And Repository Format Contract (v1.14.0)
 
-- **Edition.** `av_cli/editions.py` is the only place that says which commands, subcommands and options are AV Lite's.
+- **Edition.** `av_engine/editions.py` is the only place that says which commands, subcommands and options are AV Lite's.
   Effective edition: `AV_CLIENT_EDITION`, then `edition` in `~/.aether-vault/config.json`, then whether `av_main` is
   installed. A Main-only command in Lite answers `edition_required`; every registered command must be classified.
 - **Lite runtime.** No daemon unless opted in, no network access unless a remote command runs, no default remote: a

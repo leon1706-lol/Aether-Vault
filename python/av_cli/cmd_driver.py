@@ -775,7 +775,7 @@ def driver_safe_mode_leave() -> None:
 @driver.command("capabilities")
 def driver_capabilities() -> None:
     """What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote."""
-    from . import editions
+    from av_engine import editions
     from .cmd_capabilities import remote_layer, repository_layer
 
     api = require_driver()

@@ -19,6 +19,7 @@ from python.av_cli.core import (
     hash_file_safe,
 )
 from python.av_engine.index import Index
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def _init_av_dir(repo_root):
@@ -245,7 +246,7 @@ def test_noop_add_never_calls_is_pointer_file_for_unchanged_files(repo, monkeypa
         calls.append(fpath)
         return real_is_pointer_file(fpath)
 
-    monkeypatch.setattr(core_module, "is_pointer_file", _spy)
+    patch_engine(monkeypatch, "is_pointer_file", _spy)
     result = CliRunner().invoke(cli, ["add", "f.py"])
     assert result.exit_code == 0
     assert calls == [], "is_pointer_file() must not be called for a stat-unchanged file"
@@ -287,7 +288,7 @@ def test_add_still_calls_is_pointer_file_for_a_new_file(repo, monkeypatch):
         calls.append(fpath)
         return real_is_pointer_file(fpath)
 
-    monkeypatch.setattr(core_module, "is_pointer_file", _spy)
+    patch_engine(monkeypatch, "is_pointer_file", _spy)
     result = CliRunner().invoke(cli, ["add", "new.py"])
     assert result.exit_code == 0
     assert len(calls) == 1
@@ -412,8 +413,8 @@ def test_hash_and_publish_whole_file_tolerates_concurrent_publish_race(tmp_path,
             raise PermissionError(5, "Zugriff verweigert")
 
     monkeypatch.setattr(core_module.os, "replace", racy_replace)
-    monkeypatch.setattr(core_module, "_get_aether_core", lambda: None)  # force the pure-Python fallback
-    monkeypatch.setattr(core_module, "_INLINE_PUBLISH_MAX_BYTES", 0)  # force the streaming path
+    patch_engine(monkeypatch, "_get_aether_core", lambda: None)  # force the pure-Python fallback
+    patch_engine(monkeypatch, "_INLINE_PUBLISH_MAX_BYTES", 0)  # force the streaming path
 
     h1 = hash_and_publish_whole_file(repo, fpath)
     h2 = hash_and_publish_whole_file(repo, other)  # must not raise despite the simulated race

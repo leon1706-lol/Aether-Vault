@@ -296,7 +296,7 @@ def run_synthetic_probes(
 
     # log() -- walk_history() over a synthetic linear chain, built by writing commit JSON
     # directly (real commit_staged() calls would be far slower to set up at this scale).
-    from . import history
+    from av_engine import history
 
     log_dir = tmp_root / "log_probe"
     log_commits_dir = log_dir / ".av" / "commits"

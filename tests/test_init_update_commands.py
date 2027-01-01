@@ -148,7 +148,7 @@ def test_protection_choice_existing_token_outcomes(home, prompts, monkeypatch):
     assert json.loads(choose(home, "json").output)["reason"] == "no_token_entered"
     assert "No token entered" in choose(home).output
 
-    import python.av_cli.client as client_mod
+    import python.av_engine.client as client_mod
 
     class Cli:
         def __init__(self, *a, **k):

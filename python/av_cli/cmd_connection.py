@@ -25,7 +25,7 @@ def _at_terminal() -> bool:
 def _guard(action):
     """Store and address problems become the usual error envelope."""
     from av_engine import accounts_store
-    from . import remotes_io
+    from av_integrations import remotes_io
 
     try:
         return action()
@@ -53,7 +53,7 @@ def connection() -> None:
 def connection_add(name, kind, url, reference, secret_stdin, no_secret, options, allow_private, replace) -> None:
     """Store a connection under NAME."""
     from av_engine import accounts_store
-    from . import remotes_io
+    from av_integrations import remotes_io
 
     pairs = dict(item.partition("=")[::2] for item in options)
     if any("=" not in item for item in options):
@@ -115,7 +115,7 @@ def connection_show(name: str) -> None:
 def connection_test(name: str) -> None:
     """Can the secret be read, is the address allowed, does it answer? The sign-in itself is checked at first use."""
     from av_engine import accounts_store
-    from . import remotes_io
+    from av_integrations import remotes_io
 
     def probe() -> dict:
         record = accounts_store.connection(name)

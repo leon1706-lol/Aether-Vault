@@ -1,10 +1,11 @@
 # av_cli
 
-Owns the `av` command line interface and every client-side concern: repo init, the
-staging index, the local commit DAG, content-addressed storage, remote sync, merges,
-signing, diagnostics, and the benchmark tooling. Split so no file is a monolith:
-shared logic lives in `core.py`, commands live one-feature-per `cmd_*.py`, and
-`main.py` stays a thin compat shell.
+The `av` command line interface: the command frame, one `cmd_*.py` per feature, the daemon, the diagnostics and the
+benchmark tooling. What happens to a repository is done by [`av_engine`](../av_engine/README.md); this package calls it
+and prints. `main.py` stays a thin compat shell.
+
+The old names of the modules that moved (`av_cli.index`, `av_cli.client` and so on) are aliases of the same module
+objects, so code written for 1.16 keeps working.
 
 - `main.py` - `_AuthRetryGroup` construction, per-module lazy command registration
   (`_LAZY_LOADERS`, V1.5.0 - a command module imports only when one of its names is
@@ -14,19 +15,12 @@ shared logic lives in `core.py`, commands live one-feature-per `cmd_*.py`, and
 - `launcher.py` (V1.5.0) - the real console-script entry point (`av = "av_cli.launcher:main"`
   in `pyproject.toml`); `os`/`sys` only at module scope, decides daemon-vs-in-process
   before importing `click` at all, falls back to `main.py:run`.
-- `core.py` - shared multi-consumer helpers: config/root/logging, staging
-  (`_compute_stage_result`/`apply_stage_result`/`stage_one_file`,
-  avignore/gitignore/default-ignores), restore machinery (`materialize_file`,
-  `_materialize_tree`, `_collect_dirty_paths`), pending-push trio,
-  `upload_commit_objects` (V1.5.0: optional `only_paths` scoping), `_finalize_commit`,
-  THE commit seam `commit_staged()`, thread-count resolution (`resolve_threads`/
-  `configure_native_threads`, V1.5.0), env-snapshot identity helpers, JSON envelope +
-  exit codes.
+- `core.py` - the command frame: the root group, the JSON envelope, `fail` and the exit codes; it re-exports the
+  engine functions that commands and older code read from it.
 - `machine.py`/`cmd_machine.py` (V1.8.0) - `av migrate` (git bundle + untracked files + user home + Claude
-  memory, sha256 manifest, FAT32 guard) and `av hardware`; `perfprofile.py` holds the
-  `workstation|default|lowmem` defaults (flag > env > config > profile).
+  memory, sha256 manifest, FAT32 guard) and `av hardware`.
 - `sci/` (V1.8.0) - shared readers and numeric helpers (formats, arrays, device, units, notebook);
-  `cmd_inspect.py`, `cmd_units.py`, `cmd_diff.py --content` sit on top. `refs.py` resolves `REF:path`.
+  `cmd_inspect.py`, `cmd_units.py`, `cmd_diff.py --content` sit on top.
 - `sweeps.py`/`runtable.py`/`cards.py`/`repro_state.py` + `cmd_sweep/compare/card/repro.py` (V1.8.0) -
   the experiment workflow; `recording.py` commits a report plus metrics through `commit_scoped_paths`.
 - `domains/` + `cmd_aero/physics/math/quant.py` (V1.8.0) - one head command per research domain
@@ -61,41 +55,21 @@ shared logic lives in `core.py`, commands live one-feature-per `cmd_*.py`, and
   login, `av login`/`logout`/`whoami`), `cmd_idp.py` (SSO identity provider admin),
   `cmd_scim.py` (SCIM provisioning-token admin), `cmd_admin.py` (`av admin backup`
   create/verify/restore).
-- feature modules - `index.py` (`Index`), `merge.py` (pure algorithms), `sync.py`
-  (clone/pull primitives), `history.py` (log walking/rendering), `attributes.py`
-  (`.avattributes` directives), `client.py` (`VaultClient`), `pointer.py`,
-  `fsutil.py`, `handoff.py`, `repl.py`, `docker_runtime.py`, `update_check.py`,
-  `speedcheck.py`, `signing.py` (ed25519 commit signatures), `casobj.py` (content-
-  addressed CAS objects for non-file RSI artifacts), `actionlog.py` (append-only
-  agent action log), `audit_chain_verify.py` (client-side audit-chain verification),
-  `session_store.py` (SSO session storage), `enterprise.py` (enterprise/cloud login),
-  `graph.py` (the Obsidian vault note generator behind `av graph`), `ui.py` (shared
-  terminal rendering helpers), `exceptions.py` (one typed exception per exit code).
+- feature modules - `repl.py`, `docker_runtime.py`, `update_check.py`, `speedcheck.py`, `audit_chain_verify.py`
+  (client-side audit-chain verification), `enterprise.py` (enterprise/cloud login), `graph.py` (the Obsidian vault note
+  generator behind `av graph`) and `ui.py` (shared terminal rendering helpers).
 - `schemas/` - every published JSON Schema contract (`envelope-1.0`, `event-1.0`,
   `run-1.0`, `webhook-payload-1.0`, `semdiff-1.0`, `avh-2.0`), shipped in the wheel via
   `package_data` so an external validator can check against the exact schema this project
-  enforces structurally. Loaded via `core.load_contract_schema()`. See
+  enforces structurally. Loaded via `load_contract_schema()`. See
   [`docs/agents/contracts.md`](../../docs/agents/contracts.md) for the stability policy.
-
-## Design invariants
-
-- **Canonical hashing**: `hash_file_safe` always produces plain SHA-256; layer/chunk
-  shards are additional objects, never replacements for content addressing.
-- **One restore path**: checkout, clone, pull, and merge all go through
-  `_materialize_tree()` - do not add another working-tree writer.
-- **One commit writer**: CLI, SDK, watch, and plugins all funnel through
-  `commit_staged()` -> `_finalize_commit()`; scoped machine commits ride
-  `commit_scoped_paths()`. Never build a second persist path.
-- **Offline resilience is sacred**: unreachable/401 pushes queue in
-  `.av/pending_push` and drain later; nothing network-fatal ever loses a commit.
 
 ## Accounts and plans (v1.11.0)
 
-`accounts_store.py` and `account_api.py` (accounts, PIN, sessions), `cmd_account.py`, `cmd_cloud.py`, `cmd_trial.py`, `cmd_billing.py`,
-`cmd_license.py`, `cmd_owner.py`, `cmd_owner_price.py`, `device.py`. `statcache.py` records `status` / `add .` for the native launcher.
+`account_api.py` (accounts, PIN, sessions), `cmd_account.py`, `cmd_cloud.py`, `cmd_trial.py`, `cmd_billing.py`,
+`cmd_license.py`, `cmd_owner.py`, `cmd_owner_price.py`, `device.py`.
 
 ## Editions (v1.14.0)
 
-`editions.py` is the only place that says what is AV Lite and what is AV Main: the CLI, daemon, SDK, desktop manifest
-and generated docs all read it. `repoformat.py` holds the repository format number and who uses each `.av/` entry,
-`journal.py` the one-fsync commit journal and `transport.py` the rule for credentials over plain http.
+`av_engine/editions.py` is the only place that says what is AV Lite and what is AV Main: the CLI, daemon, SDK, desktop
+manifest and generated docs all read it.

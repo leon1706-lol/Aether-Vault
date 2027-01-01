@@ -59,7 +59,7 @@ def test_propose_failures_review_and_apply_text(repo, fake_reg, monkeypatch):
     out = invoke("improver", "review", second, "--reject")
     assert rejected.exit_code == 0 and "rejected" in out.output
 
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     original = client_module.VaultClient.upload_object
     monkeypatch.setattr(client_module.VaultClient, "upload_object", lambda self, *a, **k: False)
@@ -83,7 +83,7 @@ def test_apply_reports_mint_failure_and_builds_empty_manifest(repo, fake_reg, mo
     failed = invoke("improver", "apply", cs_id)
     assert failed.exit_code == 15 and "Failed to mint" in failed.output
 
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class Down(client_module.VaultClient):
         def upload_object(self, *a, **k):

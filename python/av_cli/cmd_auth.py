@@ -107,7 +107,7 @@ def auth_doctor() -> None:
     """Diagnose Protected-mode onboarding: token configured, server reachable, token
     actually authenticates, AV_AUTH_USERS parses. Read-only; each check reports pass/fail
     plus the exact fix command."""
-    from .client import AuthenticationError, VaultClient
+    from av_engine.client import AuthenticationError, VaultClient
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)

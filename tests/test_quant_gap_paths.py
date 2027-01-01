@@ -7,6 +7,7 @@ np = pytest.importorskip("numpy")
 
 from python.av_cli.domains import quant  # noqa: E402
 from python.av_cli.sci.formats import MissingExtra, SciError  # noqa: E402
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def test_missing_numpy_is_reported_as_a_missing_extra(monkeypatch):
@@ -136,10 +137,9 @@ def test_backtest_input_errors_and_failed_commit_closes_the_run(tmp_path, monkey
 
     closed = []
     import python.av_cli.sweeps as sweeps
-    import python.av_cli.core as core
 
     monkeypatch.setattr(sweeps, "_finish_remote", lambda root, rid, ok, metrics: closed.append(ok))
-    monkeypatch.setattr(core, "commit_scoped_paths", lambda *a, **k: (_ for _ in ()).throw(KeyboardInterrupt()))
+    patch_engine(monkeypatch, "commit_scoped_paths", lambda *a, **k: (_ for _ in ()).throw(KeyboardInterrupt()))
     with pytest.raises(KeyboardInterrupt):
         quant.run_backtest(tmp_path, bt, **kw)
     assert closed == [False]

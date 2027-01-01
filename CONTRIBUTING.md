@@ -78,7 +78,7 @@ Every feature/fix follows the checklist in
 
 ## Editions
 
-Every new command is classified in `python/av_cli/editions.py` as AV Lite or AV Main; the build fails otherwise. A
+Every new command is classified in `python/av_engine/editions.py` as AV Lite or AV Main; the build fails otherwise. A
 Lite command must not import a server or research library. `tests/lite/` runs against a Lite install in CI.
 
 ## Code conventions

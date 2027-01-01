@@ -110,7 +110,7 @@ def test_context_note_and_handoff_dict(repo, monkeypatch):
 
 
 def test_handoff_dict_failure_is_reported(repo, monkeypatch):
-    import av_cli.handoff as handoff
+    import av_engine.handoff as handoff
 
     monkeypatch.setattr(handoff, "validate_handoff", lambda doc: ["bad field"])
     with pytest.raises(SDKError, match="bad field"):

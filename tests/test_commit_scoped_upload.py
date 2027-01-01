@@ -9,9 +9,10 @@ full tree; these tests pin both behaviors so neither regresses silently.
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli.client import VaultClient
+from python.av_engine.client import VaultClient
 from python.av_cli.main import cli
 import python.av_cli.core as core_module
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def invoke(*args):
@@ -33,7 +34,7 @@ def _spy_upload_commit_objects(monkeypatch, calls):
         calls.append(set(only_paths) if only_paths is not None else None)
         return original(repo_root, client, tree, only_paths=only_paths)
 
-    monkeypatch.setattr(core_module, "upload_commit_objects", _spy)
+    patch_engine(monkeypatch, "upload_commit_objects", _spy)
 
 
 def test_commit_staged_only_uploads_the_new_commits_own_changed_paths(repo, monkeypatch):

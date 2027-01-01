@@ -70,7 +70,7 @@ def test_run_start_registration_payload_includes_project_id(repo, monkeypatch):
     gets created, but permanently nameless. Every existing `run start` test ran fully
     offline (registered_server_side=False), so this never got exercised until
     webui/e2e/runs.spec.ts failed to find its seeded run by name in live CI."""
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     captured: dict = {}
 
@@ -226,7 +226,7 @@ def test_run_finish_handoff_failure_never_blocks_the_finish(repo, monkeypatch):
     (the run itself completing is what matters — the handoff guarantee is a bonus, not
     a hard dependency, matching the "never lose the run" spirit non-negotiable #3 sets
     for network failures)."""
-    import python.av_cli.handoff as handoff_module
+    import python.av_engine.handoff as handoff_module
 
     inv("run", "start", "resilient-run")
 
@@ -254,7 +254,7 @@ def test_avh_validate_catches_a_schema_violation_via_jsonschema():
     if importlib.util.find_spec("jsonschema") is None:
         pytest.skip("jsonschema not installed (dev extra)")
 
-    from python.av_cli.handoff import validate_handoff
+    from python.av_engine.handoff import validate_handoff
 
     doc = {
         "$schema": "https://aether-vault.dev/schemas/avh-2.0.json",
@@ -302,7 +302,7 @@ class _FakePublishClient:
 
 
 def test_handoff_publish_requires_active_run(repo, monkeypatch):
-    monkeypatch.setattr("python.av_cli.client.VaultClient", _FakePublishClient)
+    monkeypatch.setattr("python.av_engine.client.VaultClient", _FakePublishClient)
     result = inv("handoff", "--publish")
     assert result.exit_code == 15, result.output
     assert "No active run" in result.output
@@ -310,7 +310,7 @@ def test_handoff_publish_requires_active_run(repo, monkeypatch):
 
 def test_handoff_publish_uploads_and_links_to_active_run(repo, monkeypatch):
     fake_client = _FakePublishClient()
-    monkeypatch.setattr("python.av_cli.client.VaultClient", lambda *a, **k: fake_client)
+    monkeypatch.setattr("python.av_engine.client.VaultClient", lambda *a, **k: fake_client)
     monkeypatch.setenv("AV_RUN_ID", "publish-run-42")
 
     result = inv("handoff", "--publish")
@@ -327,7 +327,7 @@ def test_handoff_publish_uploads_and_links_to_active_run(repo, monkeypatch):
 
 def test_handoff_publish_json_envelope(repo, monkeypatch):
     fake_client = _FakePublishClient()
-    monkeypatch.setattr("python.av_cli.client.VaultClient", lambda *a, **k: fake_client)
+    monkeypatch.setattr("python.av_engine.client.VaultClient", lambda *a, **k: fake_client)
     monkeypatch.setenv("AV_RUN_ID", "publish-run-json")
 
     data = jinv("handoff", "--publish")["data"]
@@ -340,7 +340,7 @@ def test_handoff_publish_fails_cleanly_when_unreachable(repo, monkeypatch):
         def server_available(self):
             return False
 
-    monkeypatch.setattr("python.av_cli.client.VaultClient", lambda *a, **k: _UnreachableClient())
+    monkeypatch.setattr("python.av_engine.client.VaultClient", lambda *a, **k: _UnreachableClient())
     monkeypatch.setenv("AV_RUN_ID", "publish-run-unreachable")
 
     result = inv("handoff", "--publish")
@@ -359,7 +359,7 @@ def test_handoff_publish_link_failure_surfaces_http_error(repo, monkeypatch):
             super().__init__(*a, **k)
             self.session = _RejectingSession()
 
-    monkeypatch.setattr("python.av_cli.client.VaultClient", lambda *a, **k: _RejectingClient())
+    monkeypatch.setattr("python.av_engine.client.VaultClient", lambda *a, **k: _RejectingClient())
     monkeypatch.setenv("AV_RUN_ID", "publish-run-reject")
 
     result = inv("handoff", "--publish")
@@ -521,7 +521,7 @@ def test_promote_reports_policy_outcome_for_the_active_run(repo, monkeypatch):
     """v1.3.0 (todo.md item 7): a real (non-dry-run) promote decision is reported against
     whatever run is active via VaultClient.report_run_policy_outcome — best-effort
     telemetry, not a gate."""
-    from python.av_cli import client as client_module
+    from python.av_engine import client as client_module
 
     calls = []
     monkeypatch.setattr(
@@ -541,7 +541,7 @@ def test_promote_reports_policy_outcome_for_the_active_run(repo, monkeypatch):
 def test_promote_dry_run_never_reports_policy_outcome(repo, monkeypatch):
     """The documented dry-run contract is 'touches nothing either way' — that includes
     not writing a policy-outcome pointer for the active run."""
-    from python.av_cli import client as client_module
+    from python.av_engine import client as client_module
 
     calls = []
     monkeypatch.setattr(
@@ -560,7 +560,7 @@ def test_promote_dry_run_never_reports_policy_outcome(repo, monkeypatch):
 def test_promote_reporting_failure_never_blocks_the_promotion(repo, monkeypatch):
     """Offline resilience is sacred: an unreachable/erroring registry must never turn a
     telemetry write into a failed promotion."""
-    from python.av_cli import client as client_module
+    from python.av_engine import client as client_module
 
     def _boom(self, run_id, decision, rule):
         raise ConnectionError("registry unreachable")
@@ -579,7 +579,7 @@ def test_enforce_policy_reports_outcome_directly(repo, monkeypatch):
     """Unit-level check of the shared helper both promote() and merge()'s policy hook
     (enforce_policy) call — covers the require_signature-denial reporting path, which
     promote() takes a different code branch to reach than the metric path above does."""
-    from python.av_cli import client as client_module
+    from python.av_engine import client as client_module
     from python.av_cli.cmd_policy import enforce_policy, save_policies
 
     calls = []

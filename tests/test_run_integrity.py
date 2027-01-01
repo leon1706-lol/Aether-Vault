@@ -5,6 +5,7 @@ import json
 from click.testing import CliRunner
 
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def invoke(*args):
@@ -34,8 +35,7 @@ def test_scoring_run_with_snapshot_but_no_git_still_fails(repo):
 
 def test_scoring_run_with_both_succeeds(repo, monkeypatch):
     invoke("env", "snapshot")
-    monkeypatch.setattr("python.av_cli.core.capture_code_pointer",
-                        lambda repo_root: {"git_remote": None, "git_sha": "abc123", "dirty": False})
+    patch_engine(monkeypatch, "capture_code_pointer", lambda repo_root: {"git_remote": None, "git_sha": "abc123", "dirty": False})
     result = invoke_json("run", "start", "--kind", "scoring")
     assert result.exit_code == 0, result.output
     assert json.loads(result.output)["data"]["kind"] == "scoring"
@@ -51,7 +51,7 @@ def test_train_run_needs_neither(repo):
 # ---------------------------------------------------------------------------
 
 def _fake_client(monkeypatch, run_metrics=None, eval_rows=None, report_status=200):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):
@@ -124,7 +124,7 @@ def test_integrity_check_without_server_fails_cleanly(repo, unreachable_client):
 
 
 def test_integrity_check_unknown_run(repo, monkeypatch):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         status_code = 404

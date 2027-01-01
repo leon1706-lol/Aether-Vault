@@ -18,7 +18,9 @@ from typing import Any
 from urllib.parse import quote
 
 from av_engine import pathsafe
-from av_cli import core, refs, remotes_io
+from av_engine import refs
+from av_integrations import remotes_io
+from av_cli import core
 from av_plugin_sdk.context import Connection, Context
 from av_plugin_sdk.errors import NotFound
 

@@ -186,7 +186,7 @@ def test_upload_commit_objects_returns_false_when_any_upload_fails(repo, monkeyp
 def test_commit_queues_instead_of_pushing_when_an_object_upload_fails(repo, monkeypatch):
     # End-to-end version of the unit test above: the commit lands locally but gets queued
     # for retry, never pushed, when an object upload fails.
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
     monkeypatch.setattr(VaultClient, "batch_check_objects", lambda self, hashes: set())
