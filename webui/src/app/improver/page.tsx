@@ -1,7 +1,7 @@
 "use client";
 
-import { ImproverPanel } from "@/components/ImproverPanel";
-import { Page } from "@/components/ui";
+import { ImproverPanel } from "@/areas/agents/ImproverPanel";
+import { Page } from "@/components/Page";
 
 export default function ImproverPage() {
   return (

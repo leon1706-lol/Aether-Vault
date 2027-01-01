@@ -2,17 +2,17 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import ConnectPage from "../connect/page";
+import ConnectPage from "@/areas/accounts/ConnectScreen";
 import ImproverPage from "../improver/page";
 import RunPage from "../run/page";
 
 const nav = vi.hoisted(() => ({ id: null as string | null }));
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useSearchParams: () => ({ get: () => nav.id }), useRouter: () => ({ push }) }));
-vi.mock("@/components/RunsPanel", () => ({
+vi.mock("@/areas/runs/RunsPanel", () => ({
   RunsPanel: (p: { initialRunId?: string }) => <div data-testid="runs">run:{p.initialRunId}</div>,
 }));
-vi.mock("@/components/ImproverPanel", () => ({ ImproverPanel: () => <div data-testid="improver" /> }));
+vi.mock("@/areas/agents/ImproverPanel", () => ({ ImproverPanel: () => <div data-testid="improver" /> }));
 
 describe("run and improver routes", () => {
   it("opens the run given in ?id and explains when there is none", () => {

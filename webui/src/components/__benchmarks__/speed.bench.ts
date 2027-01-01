@@ -1,9 +1,9 @@
 import { Bench } from "tinybench";
 import { expect, test } from "vitest";
 
-import { buildGraph } from "@/components/CommitGraph";
-import { extractMetricKeys } from "@/components/MetricsChart";
-import { type Commit } from "@/lib/api";
+import { buildGraph } from "@/areas/vault/CommitGraph";
+import { extractMetricKeys } from "@/areas/runs/MetricsChart";
+import { type Commit } from "@/areas/vault/data";
 
 const SYNTHETIC_COMMIT_COUNT = 200;
 

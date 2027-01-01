@@ -3,12 +3,31 @@
 // which pins `eslint: >=9.0.0`) also switched to flat config as the only supported
 // format. This replaces the old `.eslintrc.json` — `package.json`'s `lint` script now
 // runs `eslint` directly instead of `next lint`.
+import { readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+
+// One area reaches another only through its screens (`@/areas/<name>`) or its data (`@/areas/<name>/data`).
+const areas = readdirSync(fileURLToPath(new URL("./src/areas", import.meta.url)));
+const areaBoundaries = areas.map((area) => ({
+  files: [`src/areas/${area}/**/*.{ts,tsx}`],
+  ignores: ["src/areas/**/__tests__/**"],
+  rules: {
+    "no-restricted-imports": ["error", {
+      patterns: [{
+        group: ["@/areas/*/*", `!@/areas/${area}/*`, "!@/areas/*/data", "../../*"],
+        message: "import another area's screens from '@/areas/<name>' and its data from '@/areas/<name>/data'",
+      }],
+    }],
+  },
+}));
 
 const eslintConfig = [
   ...nextCoreWebVitals,
+  ...areaBoundaries,
   {
-    ignores: [".next/**", "node_modules/**", "playwright-report/**", "test-results/**"],
+    ignores: [".next/**", "node_modules/**", "coverage/**", "playwright-report/**", "test-results/**"],
   },
   {
     rules: {

@@ -435,7 +435,7 @@ and the server-side anomaly detectors (see this file's "Improver Artifact" and "
 Alerts" contract sections). `CanaryPanel` is a standalone, independently-testable
 component (matching the plan's naming) embedded inside the Regression tab rather than
 given its own top-level sidebar destination — one small status widget didn't warrant a
-fourth new tab. All three fetch functions live in `webui/src/lib/api.ts` alongside every
+fourth new tab. All three fetch functions live in `webui/src/areas/*/data.ts` alongside every
 other panel's, following the same typed-response convention.
 
 Panel responsibilities, each backed by the same `/api` surface the CLI uses:
@@ -446,11 +446,11 @@ Panel responsibilities, each backed by the same `/api` surface the CLI uses:
 - **Metrics** — per-metric show/hide chart plus a commit-by-metric table and single-branch comparison.
 - **Storage** — store-wide object/size stats, file-type breakdown, largest tracked files, approximate dedup ratio from the latest snapshot.
 
-Weight Diff is the distinctive panel: a client-side per-layer heatmap built from `include_layers` commit data (logic in `webui/src/lib/diffWeights.ts`), with the `__header__` pseudo-layer filtered out since headers are metadata rather than weights. Two checkpoints drag into comparison slots; drift charts ride alongside. Because diffing happens client-side from already-fetched layer manifests, no server-side diff endpoint exists to maintain.
+Weight Diff is the distinctive panel: a client-side per-layer heatmap built from `include_layers` commit data (logic in `webui/src/areas/vault/diffWeights.ts`), with the `__header__` pseudo-layer filtered out since headers are metadata rather than weights. Two checkpoints drag into comparison slots; drift charts ride alongside. Because diffing happens client-side from already-fetched layer manifests, no server-side diff endpoint exists to maintain.
 
-Auth surfaces through `TokenGate` (one-time `?av_token=` handoff, described in Auth Token Contract). Polling cadence defaults to 15 seconds via `webui/src/hooks/useDashboard.ts::useDashboard()` — live enough to feel current during training runs, cheap enough to leave open.
+Auth surfaces through `TokenGate` (one-time `?av_token=` handoff, described in Auth Token Contract). Polling cadence defaults to 15 seconds via `webui/src/areas/vault/useDashboard.ts::useDashboard()` — live enough to feel current during training runs, cheap enough to leave open.
 
-**Note:** the WEBUI commit graph draws one edge per parent (see the Merge Contract's resolved note). The Runs tab has an expandable detail view: parent-lineage chain, linked commits with messages and a metrics table, and a semantic summary composed client-side from the last two linked commits' trees (`webui/src/lib/runDetail.ts` — deliberately no new server endpoint). The `av graph` OBSIDIAN export still walks `parent_hash` only, so merge diamonds render linear in generated vaults — tracked limitation, low priority because Obsidian's own graph view is the primary consumption surface there.
+**Note:** the WEBUI commit graph draws one edge per parent (see the Merge Contract's resolved note). The Runs tab has an expandable detail view: parent-lineage chain, linked commits with messages and a metrics table, and a semantic summary composed client-side from the last two linked commits' trees (`webui/src/areas/runs/runDetail.ts` — deliberately no new server endpoint). The `av graph` OBSIDIAN export still walks `parent_hash` only, so merge diamonds render linear in generated vaults — tracked limitation, low priority because Obsidian's own graph view is the primary consumption surface there.
 
 ## Migration Contract (v1.16.0)
 
@@ -664,7 +664,7 @@ null-check on the float — `None` stays meaningful as "no signal", not "0%"; th
 byte-weighted siblings are `chunks.reused_bytes`/`new_bytes`/`dedup_efficiency_bytes`),
 dataset classification (extension+name heuristics), byte totals, and a one-sentence human
 summary. Consumers: `av diff`, `.avh.semantic_summary`, WebUI expanded commits and the
-run-detail panel (client-side re-composition in `webui/src/lib/runDetail.ts`). The
+run-detail panel (client-side re-composition in `webui/src/areas/runs/runDetail.ts`). The
 dict shape is additive-only by policy. Published schema:
 `av_cli/schemas/semdiff-1.0.schema.json` — see `docs/agents/contracts.md`.
 

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { ApiError, signIn } from "@/lib/session";
-import { Field, message } from "@/components/ui";
+import { Field } from "@/ui/Panel";
+import { message } from "@/ui/format";
 
 /** Email or username and password; asks for the two-step code only when the server wants it. */
 export function SignInForm({ onDone, accountName }: { onDone: () => void; accountName?: string }) {

@@ -6,7 +6,7 @@ import DashboardPage from "../page";
 
 const dashboard = vi.hoisted(() => ({ calls: [] as (string | null)[], refresh: vi.fn() }));
 
-vi.mock("@/hooks/useDashboard", () => ({
+vi.mock("@/areas/vault/useDashboard", () => ({
   useDashboard: (_ms: number, projectId: string | null) => {
     dashboard.calls.push(projectId);
     return { data: { health: null, refs: {}, commits: [], stats: null, error: null }, loading: false, refresh: dashboard.refresh };
@@ -52,8 +52,23 @@ vi.mock("@/components/TopBar", () => ({
     </header>
   ),
 }));
-for (const name of ["OverviewPanel", "VaultsPanel", "ModelsPanel", "LineagePanel", "WeightDiffPanel", "RunsPanel", "CommitsPanel", "BranchesPanel", "MetricsScreen", "StoragePanel", "ImproverPanel", "RegressionPanel"]) {
-  vi.doMock(`@/components/${name}`, () => ({ [name]: stub(name) }));
+// Each screen's area; the page is mocked screen by screen.
+const SCREENS = {
+  OverviewPanel: "vault",
+  VaultsPanel: "vault",
+  ModelsPanel: "models",
+  LineagePanel: "research",
+  WeightDiffPanel: "vault",
+  RunsPanel: "runs",
+  CommitsPanel: "vault",
+  BranchesPanel: "vault",
+  MetricsScreen: "runs",
+  StoragePanel: "vault",
+  ImproverPanel: "agents",
+  RegressionPanel: "evaluation",
+};
+for (const [name, area] of Object.entries(SCREENS)) {
+  vi.doMock(`@/areas/${area}/${name}`, () => ({ [name]: stub(name) }));
 }
 
 beforeEach(() => {

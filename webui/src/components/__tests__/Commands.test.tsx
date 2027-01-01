@@ -3,12 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AccountSwitcher } from "../AccountSwitcher";
-import { BackendPanel } from "../BackendPanel";
-import { CloudSyncPanel } from "../CloudSyncPanel";
+import { BackendPanel } from "@/areas/system/BackendPanel";
+import { CloudSyncPanel } from "@/areas/system/CloudSyncPanel";
 import { CommandForm, ResultView } from "../CommandForm";
 import { CommandPalette } from "../CommandPalette";
 import { WorkPanel } from "../WorkPanel";
-import { DataView, money, useAction, useLoad } from "../ui";
+import { DataView } from "@/ui/DataView";
+import { money } from "@/ui/format";
+import { useAction, useResource } from "@/ui/useResource";
 import type { Command } from "@/lib/cli";
 import { browser, desktop, envelope } from "./helpers";
 
@@ -37,7 +39,7 @@ describe("data views", () => {
   it("loads again on demand, keeps errors, and reports what an action did", async () => {
     const load = vi.fn().mockRejectedValueOnce("down").mockResolvedValue("up");
     function Probe({ on }: { on: boolean }) {
-      const state = useLoad<string>(load, on);
+      const state = useResource<string>(load, { when: on });
       const action = useAction();
       return (
         <div>

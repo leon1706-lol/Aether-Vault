@@ -2,8 +2,8 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import DriverPage from "../driver/page";
-import { situation, type DriverStatus } from "@/lib/driver";
+import DriverPage from "@/areas/system/DriverScreen";
+import { situation, type DriverStatus } from "@/areas/system/data";
 import { browser, desktop, envelope } from "../../components/__tests__/helpers";
 
 let query: Record<string, string> = {};

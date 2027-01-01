@@ -5,25 +5,20 @@ ML metrics, storage stats, the per-layer Weight Diff heatmap, experiment Runs wi
 expandable detail view, multi-project scoping, and the Protected-mode TokenGate.
 Served from the engine container's standalone bundle or plainly via `npm run dev`.
 
-- `src/app/` - router entry (`page.tsx`, `layout.tsx`, `globals.css` with the one set of design tokens).
-- `src/components/AppShell.tsx` - sidebar, top bar and content around every screen. `lib/navigation.ts` is the one list of
-  destinations (who sees what: desktop, AV Lite, admin); the sidebar, breadcrumb and `CommandPalette` read it.
-- `src/components/` - one component per screen (`OverviewPanel`, `VaultsPanel`, `ModelsPanel`, `LineagePanel`,
-  `CommitsPanel`, `RunsPanel`, ...), shared pieces in `ui.tsx`, and `LocalWorkflows.tsx` for the actions that run `av` in the
-  open folder.
-- `src/lib/api.ts` - typed client for every registry endpoint (incl. the
-  `include_layers` aggregate fetch, `fetchRunMetrics()`'s cursor-paginated full history
-  from `GET /api/runs/{id}/metrics`, and the `policy_outcome` field on `Run`); token
-  lives in localStorage, not build time.
-- `src/lib/diffWeights.ts` - pure per-layer diff logic shared by Weight Diff + tests.
-- `src/lib/runDetail.ts` - pure run-detail helpers: parent-lineage walk, client-side
-  tree-diff summary (chunk reuse + dedup efficiency), metrics-table flattening.
-- `src/hooks/useDashboard.ts` - polling orchestration with parallel first paint;
-  surfaces a real `error` state (401/500/offline) distinct from "genuinely empty" -
-  every panel reads it and renders a distinct error state with retry.
-- `src/hooks/useIncrementalReveal.ts` - progressive layer reveal for WeightHeatmap /
-  LayerDriftChart, replacing a hard `MAX_RENDERED_LAYERS` truncation.
-- `__tests__/` - Vitest + React Testing Library suites. Run `npm test` for the current count.
+- `src/app/` - router entry (`page.tsx`, `layout.tsx`, `globals.css` with the one set of design tokens). A page only
+  shows a screen of an area.
+- `src/areas/<area>/` - one folder per feature (`vault`, `runs`, `research`, `evaluation`, `agents`, `models`, `system`,
+  `integrations`, `accounts`): its screens, `data.ts` (registry or `av` access and pure helpers) and tests. One area uses
+  another only through `@/areas/<name>` and `@/areas/<name>/data`; ESLint checks it.
+- `src/ui/` - parts without feature knowledge: `DataTable`, `Panel`, `Drawer`, `StatTile`, chart frame, graph canvas,
+  states, `useResource`.
+- `src/components/` - the shell: `AppShell`, sidebar, top bar, `CommandPalette`, sign-in, and `LocalWorkflows.tsx` for
+  the actions that run `av` in the open folder. `lib/navigation.ts` is the one list of destinations (who sees what:
+  desktop, AV Lite, admin).
+- `src/lib/` - what everything shares: `api.ts` (the registry request with sign-in), `cli.ts`, `session.ts`, `config.ts`,
+  and `i18n/` (`t()` and `en.json`).
+- `src/hooks/` - `usePolling` (stops while the tab is hidden, backs off on errors), `useLocalVault`, `useClientValue`.
+- `__tests__/` folders next to the code - Vitest + React Testing Library suites. Run `npm test` for the current count.
 - `__benchmarks__/speed.bench.ts` - bench suite exercised by `av test --speed --webui`.
 - `e2e/` - Playwright specs (`desktop.spec.ts` and `repo.spec.ts` use a fake `av` bridge; `AV_E2E_API`/`AV_E2E_WEB`
   point a local run at throwaway servers) + `seed_data.py` (pushes real commits via the real CLI).

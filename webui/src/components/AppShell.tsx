@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchHealth, type HealthResponse, type Project } from "@/lib/api";
+import { fetchHealth, type HealthResponse } from "@/lib/api";
+import { type Project } from "@/areas/vault/data";
 import { useClientValue } from "@/hooks/useClientValue";
 import { selectProject, storedProject } from "@/lib/recent";
 import { Sidebar, SIDEBAR_STORAGE_KEY, sidebarState, type SidebarState } from "@/components/Sidebar";

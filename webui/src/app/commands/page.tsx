@@ -9,8 +9,9 @@ import { useClientValue } from "@/hooks/useClientValue";
 import { pickFolder } from "@/lib/tauri";
 import { CommandForm, ResultView } from "@/components/CommandForm";
 import { WorkPanel } from "@/components/WorkPanel";
-import { Page, Section } from "@/components/ui";
-import { EmptyState } from "@/components/States";
+import { Page } from "@/components/Page";
+import { Panel } from "@/ui/Panel";
+import { EmptyState } from "@/ui/States";
 
 /** What each area shows at a press of a button, without filling a form. */
 const OVERVIEWS: Record<string, string[]> = {
@@ -63,7 +64,7 @@ function Commands() {
 
   return (
     <Page title="Commands" nav={section === "Policies" && !search ? "policies" : "commands"}>
-      <Section title="Repository">
+      <Panel title="Repository">
         <div className="button-row">
           <input aria-label="Repository folder" value={repo} placeholder="Folder of the repository"
             onChange={(e) => choose(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
@@ -75,7 +76,7 @@ function Commands() {
             Browse…
           </button>
         </div>
-      </Section>
+      </Panel>
 
       <div className="tab-bar" role="tablist">
         {sections.map((name) => (
@@ -93,12 +94,12 @@ function Commands() {
       </div>
 
       {section === "Work" && !search && !selected && (
-        <Section title="Work">
+        <Panel title="Work">
           <WorkPanel repo={repo} />
-        </Section>
+        </Panel>
       )}
       {!!overviews.length && !search && !selected && (
-        <Section title={`${section}: at a glance`}>
+        <Panel title={`${section}: at a glance`}>
           <div className="button-row">
             {overviews.map((name) => (
               <button key={name} type="button" className="btn btn-ghost" onClick={() => show(name)}>
@@ -111,7 +112,7 @@ function Commands() {
               <ResultView result={overview.result} />
             </div>
           )}
-        </Section>
+        </Panel>
       )}
 
       <div className="command-columns">
@@ -130,9 +131,9 @@ function Commands() {
           </ul>
         </div>
         {command ? <CommandForm key={commandName(command)} command={command} repo={repo} /> : (
-          <Section title="Choose a command">
+          <Panel title="Choose a command">
             <p className="muted">Pick one from the list, or press Ctrl+K anywhere.</p>
-          </Section>
+          </Panel>
         )}
       </div>
     </Page>

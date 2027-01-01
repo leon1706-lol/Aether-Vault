@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { buildArgv, commandName, missingRequired, runArgv, type Command, type Result, type Values } from "@/lib/cli";
-import { DataView, Section } from "@/components/ui";
+import { DataView } from "@/ui/DataView";
+import { Panel } from "@/ui/Panel";
 import { InstallPanel } from "@/components/InstallPanel";
 
 export function ResultView({ result }: { result: Result }) {
@@ -47,7 +48,7 @@ export function CommandForm({ command, repo }: { command: Command; repo: string 
 
   return (
     <>
-    <Section title={`av ${commandName(command)}`}>
+    <Panel title={`av ${commandName(command)}`}>
     <form onSubmit={run} className="command-form" aria-label={commandName(command)}>
       <p className="muted">{command.help}</p>
       {command.params.map((param) => {
@@ -88,10 +89,10 @@ export function CommandForm({ command, repo }: { command: Command; repo: string 
         {busy ? "Running…" : command.destructive ? "Run (asks first)" : "Run"}
       </button>
     </form>
-    </Section>
-    <Section title="Output">
+    </Panel>
+    <Panel title="Output">
       {result ? <ResultView result={result} /> : <p className="muted">{busy ? "Running…" : "What the command answers appears here."}</p>}
-    </Section>
+    </Panel>
     </>
   );
 }

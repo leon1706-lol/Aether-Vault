@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchLatestEventId } from "../api";
+import { fetchLatestEventId } from "@/areas/runs/data";
 import { ApiError, SESSION_FLAG_KEY, api, restoreSession, sessionToken, setSessionToken, signIn, signOut } from "../session";
 import { invoke, listAccounts, pickFolder } from "../tauri";
 import { browser, desktop, registry } from "../../components/__tests__/helpers";

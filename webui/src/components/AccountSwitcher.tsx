@@ -4,12 +4,13 @@ import { useState } from "react";
 import { isDesktop, setApiBase } from "@/lib/config";
 import { useClientValue } from "@/hooks/useClientValue";
 import { invoke, listAccounts, type Account } from "@/lib/tauri";
-import { message, useLoad } from "@/components/ui";
+import { message } from "@/ui/format";
+import { useResource } from "@/ui/useResource";
 
 /** Desktop only: the accounts on this computer, one click to change, lock, sign out or remove. */
 export function AccountSwitcher({ reload = () => window.location.reload() }: { reload?: () => void }) {
   const desktop = useClientValue(isDesktop, false);
-  const accounts = useLoad(listAccounts, desktop);
+  const accounts = useResource(listAccounts, { when: desktop });
   const [open, setOpen] = useState(false);
   const [locked, setLocked] = useState<Account | null>(null);
   const [pin, setPin] = useState("");

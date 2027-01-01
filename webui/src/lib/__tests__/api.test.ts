@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { fetchRefs, formatBytes, shortHash } from "../api";
+import { fetchRefs } from "@/areas/vault/data";
+import { formatBytes, shortHash } from "@/lib/api";
 
 // V1.6.3: the dashboard polls /api/refs; it must ask for a bounded page.
 describe("fetchRefs", () => {

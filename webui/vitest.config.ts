@@ -29,7 +29,7 @@ export default defineConfig({
           environment: "node",
           setupFiles,
           include: ["src/**/*.test.{ts,tsx}"],
-          exclude: ["src/components/**", "src/hooks/**", "src/app/**"],
+          exclude: ["src/components/**", "src/hooks/**", "src/app/**", "src/areas/**", "src/ui/**"],
         },
       },
       {
@@ -38,7 +38,7 @@ export default defineConfig({
           name: "dom",
           environment: "jsdom",
           setupFiles,
-          include: ["src/components/**/*.test.{ts,tsx}", "src/hooks/**/*.test.{ts,tsx}", "src/app/**/*.test.{ts,tsx}"],
+          include: ["components", "hooks", "app", "areas", "ui"].map((part) => `src/${part}/**/*.test.{ts,tsx}`),
         },
       },
     ],
