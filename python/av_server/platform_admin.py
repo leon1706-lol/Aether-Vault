@@ -11,6 +11,7 @@ from datetime import timedelta
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy import delete, func, or_, select, update
 
+from .audit import audit as write_audit
 from . import access, accounts, edition, identity, mailer, passwords, plan_state, pricing
 from .billing import base as billing_base
 from .billing import programs
@@ -49,8 +50,7 @@ def _sees_addresses(request: Request) -> bool:
 
 
 def _audit(db, request: Request, action: str, tenant_id: str | None, details: dict | None = None) -> None:
-    db.add(DBAuditLog(username=f"staff:{_actor(request)}", action=action, details=details, status_code=200,
-                      tenant_id=tenant_id or DEFAULT_TENANT_ID, ts=utcnow_naive()))
+    write_audit(db, f"staff:{_actor(request)}", action, tenant_id or DEFAULT_TENANT_ID, details)
 
 
 async def _workspace_of(db, account_id: str) -> str | None:

@@ -7,8 +7,9 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
+from ..audit import audit
 from .. import mailer, plan_state, pricing, usage
-from ..models import (DBAccount, DBAuditLog, DBBillingEvent, DBDiscount, DBDiscountSlot, DBPriceBook, DBSubscription,
+from ..models import (DBAccount, DBBillingEvent, DBDiscount, DBDiscountSlot, DBPriceBook, DBSubscription,
                       DBTenant, DBUser, utcnow_naive)
 from . import base, paddle, stripe
 
@@ -215,8 +216,8 @@ async def apply_event(db, provider: str, event: base.Event) -> str:
         row.status = "past_due" if row.status == "active" else row.status
     elif event.kind == "refunded":
         row.status, row.ends_at = "refunded", now
-        db.add(DBAuditLog(action="billing.alert", status_code=200, tenant_id=row.tenant_id, ts=utcnow_naive(),
-                          details={"what": "a payment was refunded or disputed", "subscription": row.id}))
+        audit(db, None, "billing.alert", row.tenant_id,
+              {"what": "a payment was refunded or disputed", "subscription": row.id})
         await _tell_admins(db, row.tenant_id)
 
     if was == "pending" and row.status == "active":

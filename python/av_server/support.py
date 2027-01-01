@@ -8,9 +8,11 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy import select, update
 
+from .audit import audit as _audit
+from .callers import tenant_and_name
 from . import access, accounts, authz, mailer, plan_state, pricing
-from .models import (DBAccount, DBAuditLog, DBSupportGrant, DBSupportMessage, DBSupportTicket,
-                     DEFAULT_TENANT_ID, utcnow_naive)
+from .models import (DBAccount, DBSupportGrant, DBSupportMessage, DBSupportTicket,
+                     utcnow_naive)
 
 router = APIRouter()
 GRANT_HOURS = (1, 24, 72)
@@ -31,20 +33,15 @@ def business_due(start: datetime, days: int) -> datetime:
 
 def _caller(request: Request) -> tuple[str, str]:
     """(workspace, who) of a signed-in caller."""
-    principal = getattr(request.state, "principal", None)
-    if principal is None or principal.username in (None, "anonymous"):
+    tenant_id, name = tenant_and_name(request)
+    if name == "anonymous":
         raise accounts._fail(401, "sign_in_required")
-    return principal.tenant_id or DEFAULT_TENANT_ID, principal.username
+    return tenant_id, name
 
 
 def _require_admin_scope(request: Request) -> None:
     if not authz.has_scope(getattr(request.state, "scopes", None), "admin"):
         raise accounts._fail(403, "scope_denied", required_scope="admin")
-
-
-def _audit(db, username: str, action: str, tenant_id: str, details: dict | None = None) -> None:
-    db.add(DBAuditLog(username=username, action=action, details=details, status_code=200, tenant_id=tenant_id,
-                      ts=utcnow_naive()))
 
 
 def _ticket_out(row: DBSupportTicket) -> dict:

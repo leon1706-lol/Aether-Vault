@@ -15,9 +15,10 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import SQLAlchemyError
 
+from .audit import audit as _audit
 from . import authz, backends, edition, holds, netguard, plan_state, usage
 from .database import async_session_factory, get_session
-from .models import (DBAuditLog, DBCommit, DBObject, DBObjectLocation, DBRef, DBStorageBackend, DBTenant, DBTree,
+from .models import (DBCommit, DBObject, DBObjectLocation, DBRef, DBStorageBackend, DBTenant, DBTree,
                      DEFAULT_TENANT_ID, utcnow_naive)
 from .sso_crypto import VALUE_PREFIX, decrypt_value, encrypt_value
 
@@ -202,11 +203,6 @@ async def recount(db, tenant_id: str) -> None:
 
 
 # -- routes ----------------------------------------------------------------------
-
-def _audit(db, who: str, action: str, tenant_id: str, details: dict | None = None) -> None:
-    db.add(DBAuditLog(username=who, action=action, details=details, status_code=200, tenant_id=tenant_id,
-                      ts=utcnow_naive()))
-
 
 async def _admin(db, request: Request) -> tuple[str, str]:
     principal = getattr(request.state, "principal", None)

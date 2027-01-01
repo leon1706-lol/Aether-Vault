@@ -5,7 +5,6 @@ import functools
 import hashlib
 import zlib
 import base64
-import itertools
 import json
 import logging
 import os
@@ -26,6 +25,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from .audit import request_audit as _audit
 from .database import (
     TENANCY_ENFORCE,
     app_role_problem,
@@ -2531,27 +2531,6 @@ async def _deliver_webhooks(db: AsyncSession, hooks: list, event: dict) -> None:
         await _deliver_one(hook, delivery, event, db)
 
 
-# A monotonic counter stamped onto each new DBAuditLog row at CREATION time, read by
-# database.py's `_chain_audit_log` before_flush listener to chain multiple rows added
-# within the SAME flush in the order `_audit()` was actually called -- `session.new`
-# itself has no ordering guarantee.
-_audit_seq_counter = itertools.count()
-
-
-def _audit(db: AsyncSession, username: str | None, action: str,
-           project_id: str | None, details: dict | None = None,
-           status_code: int | None = None):
-    """Records one mutation. `status_code` captures the HTTP outcome the caller is about
-    to return, so the trail answers "did it land?", not just "was it tried". The row's
-    `chain_hash`/`signature` are populated later, by database.py's `before_flush` listener."""
-    if AUDIT_ENABLED:
-        row = DBAuditLog(username=username, action=action,
-                         project_id=project_id, details=details,
-                         status_code=status_code)
-        row._chain_seq = next(_audit_seq_counter)
-        db.add(row)
-
-
 # (method, path) pairs for mutating routes DELIBERATELY not audited, each with a reason
 # -- kept alongside a coverage test (tests/test_audit_coverage.py) that walks every
 # mutating route and asserts it's either audited or listed here.
@@ -2586,9 +2565,6 @@ AUDIT_EXEMPT_ROUTES: frozenset[tuple[str, str]] = frozenset({
     # A short-lived statement of read access the caller already has, asked for before reading from a neighbour.
     ("POST", "/api/fabric/grant"),
 })
-
-
-AUDIT_ENABLED = os.environ.get("AV_AUDIT_LOG", "1") not in ("", "0", "false")
 
 
 def _identity(request: Request) -> str | None:

@@ -9,10 +9,13 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import delete, select, update
 
-from . import authz, holds, holds_rules, plan_state, pricing
+from .audit import audit as _audit
+from .callers import require as _require
+from .callers import tenant_and_name as _caller
+from . import holds, holds_rules, plan_state, pricing
 from .database import get_session
-from .models import (DBAuditLog, DBCommit, DBProject, DBProjectFreeze, DBRef, DBRunCommit, DBTrashItem,
-                     DEFAULT_TENANT_ID, utcnow_naive)
+from .models import (DBCommit, DBProject, DBProjectFreeze, DBRef, DBRunCommit, DBTrashItem,
+                     utcnow_naive)
 
 router = APIRouter()
 DEFAULT_BRANCH = "main"
@@ -35,22 +38,6 @@ async def project_is_trashed(db, project_id: str | None) -> bool:
 def trashed_projects():
     """For `where(column.not_in(...))` in list queries."""
     return select(DBProject.id).where(DBProject.deleted_at.is_not(None))
-
-
-def _caller(request: Request) -> tuple[str, str]:
-    principal = getattr(request.state, "principal", None)
-    return (principal.tenant_id if principal and principal.tenant_id else DEFAULT_TENANT_ID,
-            principal.username if principal and principal.username else "anonymous")
-
-
-def _require(request: Request, scope: str) -> None:
-    if not authz.has_scope(getattr(request.state, "scopes", None), scope):
-        raise HTTPException(status_code=403, detail=f"scope_denied: {scope} is required")
-
-
-def _audit(db, username: str, action: str, tenant_id: str, details: dict) -> None:
-    db.add(DBAuditLog(username=username, action=action, details=details, status_code=200, tenant_id=tenant_id,
-                      ts=utcnow_naive()))
 
 
 async def _purge_at(db, tenant_id: str, now: datetime) -> datetime:

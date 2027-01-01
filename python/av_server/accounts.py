@@ -16,13 +16,13 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import delete, func, or_, select, update
 
+from .audit import audit
 from . import authz, device_flow, edition, entitlements, holds, identity, mailer, oauth_login, passwords, rate_limit, sso_crypto
 from .database import system_session_factory
 from .models import (
     DEFAULT_TENANT_ID,
     DBAccount,
     DBAccountIdentity,
-    DBAuditLog,
     DBDevice,
     DBEmailToken,
     DBRole,
@@ -90,9 +90,8 @@ def _fail(status: int, error: str, **extra) -> HTTPException:
 
 def _audit(db, account_id: str | None, action: str, tenant_id: str | None = None, details: dict | None = None,
            status_code: int = 200) -> None:
-    """One audit row in the caller's transaction. It names the account by id, never by address."""
-    db.add(DBAuditLog(username=f"account:{account_id}" if account_id else None, action=action, details=details,
-                      status_code=status_code, tenant_id=tenant_id or DEFAULT_TENANT_ID, ts=utcnow_naive()))
+    audit(db, f"account:{account_id}" if account_id else None, action, tenant_id or DEFAULT_TENANT_ID, details,
+          status_code)
 
 
 def _throttle(subject: str) -> None:

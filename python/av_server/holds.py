@@ -9,9 +9,12 @@ import os
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import or_, select, tuple_
 
-from . import authz, holds_rules
+from .audit import audit as _audit
+from .callers import require
+from .callers import tenant_and_name as _caller
+from . import holds_rules
 from .database import get_session
-from .models import DBAuditLog, DBCommit, DBEvent, DBLegalHold, DBProject, DEFAULT_TENANT_ID, utcnow_naive
+from .models import DBAuditLog, DBCommit, DBEvent, DBLegalHold, DBProject, utcnow_naive
 
 router = APIRouter()
 SCOPE = "hold:manage"
@@ -47,29 +50,17 @@ def removable_audit(pairs: set[tuple[str, str]]) -> tuple:
     return (DBAuditLog.tenant_id.not_in(sorted({tenant for tenant, _ in pairs})),)
 
 
-def _hold_audit(db, who: str, action: str, tenant_id: str, project_id: str | None, details: dict, status: int) -> None:
-    db.add(DBAuditLog(username=who, action=action, project_id=project_id, details=details, status_code=status,
-                      tenant_id=tenant_id, ts=utcnow_naive()))
-
-
 async def refuse_if_held(db, tenant_id: str, project_id: str | None, action: str, who: str) -> None:
     """Call before anything is changed: the refusal is recorded and committed, then raised."""
     if holds_rules.may_remove(await held_projects(db, tenant_id), project_id):
         return
-    _hold_audit(db, who, "hold.refused", tenant_id, project_id, {"action": action}, 403)
+    _audit(db, who, "hold.refused", tenant_id, {"action": action}, 403, project_id=project_id)
     await db.commit()
     raise HTTPException(status_code=403, detail={"error": "policy_denied", "reason": "legal hold"})
 
 
-def _caller(request: Request) -> tuple[str, str]:
-    principal = getattr(request.state, "principal", None)
-    return (principal.tenant_id if principal and principal.tenant_id else DEFAULT_TENANT_ID,
-            principal.username if principal and principal.username else "anonymous")
-
-
 def _require(request: Request) -> None:
-    if not authz.has_scope(getattr(request.state, "scopes", None), SCOPE):
-        raise HTTPException(status_code=403, detail=f"scope_denied: {SCOPE} is required")
+    require(request, SCOPE)
 
 
 def _out(row: DBLegalHold) -> dict:
@@ -135,7 +126,7 @@ async def set_hold(project_id: str, request: Request, db=Depends(get_session)):
     row = DBLegalHold(tenant_id=tenant_id, project_id=project_id, reason=reason, set_by=who, created_at=utcnow_naive())
     db.add(row)
     await db.flush()
-    _hold_audit(db, who, "hold.set", tenant_id, project_id, {"reason": reason}, 201)
+    _audit(db, who, "hold.set", tenant_id, {"reason": reason}, 201, project_id=project_id)
     await db.commit()
     return _out(row)
 
@@ -150,11 +141,11 @@ async def release_hold(project_id: str, request: Request, db=Depends(get_session
         raise HTTPException(status_code=404, detail="the project is not held")
     two_person = os.environ.get("AV_MIGRATION_FOUR_EYES") == "1"
     if not holds_rules.may_release(True, row.set_by, who, two_person):
-        _hold_audit(db, who, "hold.refused", tenant_id, project_id, {"action": "hold.release"}, 403)
+        _audit(db, who, "hold.refused", tenant_id, {"action": "hold.release"}, 403, project_id=project_id)
         await db.commit()
         raise HTTPException(status_code=403, detail={"error": "policy_denied",
                                                      "reason": "a second person must release the hold"})
     row.released_at, row.released_by, row.release_reason = utcnow_naive(), who, reason
-    _hold_audit(db, who, "hold.released", tenant_id, project_id, {"reason": reason}, 200)
+    _audit(db, who, "hold.released", tenant_id, {"reason": reason}, 200, project_id=project_id)
     await db.commit()
     return _out(row)

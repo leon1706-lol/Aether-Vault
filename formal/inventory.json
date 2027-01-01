@@ -3341,8 +3341,6 @@
   },
   "av_server.alerts": {
    "_allowed": "excluded:tested",
-   "_audit": "excluded:tested",
-   "_caller": "excluded:tested",
    "_check_email": "excluded:tested",
    "_config": "excluded:tested",
    "_deliver": "excluded:tested",
@@ -3360,6 +3358,10 @@
    "report_text": "excluded:tested",
    "test_rule": "excluded:tested",
    "weekly_report": "excluded:tested"
+  },
+  "av_server.audit": {
+   "audit": "excluded:io",
+   "request_audit": "excluded:io"
   },
   "av_server.audit_signing": {
    "_crypto": "excluded:crypto-primitive",
@@ -3495,9 +3497,12 @@
   "av_server.budget_rules": {
    "exceeded_dims": "spec:Budget"
   },
+  "av_server.callers": {
+   "caller": "excluded:io",
+   "require": "excluded:io",
+   "tenant_and_name": "excluded:io"
+  },
   "av_server.collab": {
-   "_audit": "excluded:tested",
-   "_caller": "excluded:tested",
    "_feature": "excluded:tested",
    "_out": "excluded:tested",
    "_target": "excluded:tested",
@@ -3510,7 +3515,6 @@
    "resolve_comment": "excluded:tested"
   },
   "av_server.compliance": {
-   "_audit": "excluded:tested",
    "_json": "excluded:tested",
    "_row": "excluded:tested",
    "audit_rows": "excluded:tested",
@@ -3609,8 +3613,6 @@
   },
   "av_server.holds": {
    "_active": "excluded:io",
-   "_caller": "excluded:io",
-   "_hold_audit": "excluded:io",
    "_known": "excluded:io",
    "_out": "excluded:tested",
    "_reason": "excluded:io",
@@ -3786,8 +3788,6 @@
    "pkce_pair": "excluded:tested"
   },
   "av_server.org_rules": {
-   "_audit": "excluded:tested",
-   "_caller": "excluded:tested",
    "_manage": "excluded:tested",
    "clear_rules": "excluded:tested",
    "of": "excluded:tested",
@@ -3801,7 +3801,6 @@
   },
   "av_server.own_storage": {
    "_admin": "excluded:tested",
-   "_audit": "excluded:tested",
    "_copy": "excluded:tested",
    "_counts": "excluded:tested",
    "_isolated_enough": "excluded:tested",
@@ -3948,7 +3947,6 @@
    "with_vat": "excluded:tested"
   },
   "av_server.public_pages": {
-   "_audit": "excluded:tested",
    "_content": "excluded:tested",
    "_name": "excluded:tested",
    "_of_project": "excluded:tested",
@@ -3983,7 +3981,6 @@
    "verify": "excluded:io"
   },
   "av_server.scim": {
-   "_audit": "excluded:io",
    "_first_email": "excluded:tested",
    "_group_members": "excluded:io",
    "_group_resource": "excluded:presentation",
@@ -4016,7 +4013,6 @@
   "av_server.server": {
    "_action_log_to_dict": "excluded:presentation",
    "_apply_audit_filters": "excluded:tested",
-   "_audit": "excluded:io",
    "_audit_row_dict": "excluded:presentation",
    "_auto_stop_runs": "excluded:io",
    "_blackboard_to_dict": "excluded:presentation",
@@ -4311,7 +4307,6 @@
    "oidc_login": "excluded:io"
   },
   "av_server.sso_saml": {
-   "_audit": "excluded:io",
    "_base_url": "excluded:io",
    "_evict_revoked": "excluded:io",
    "_get_provider": "excluded:io",
@@ -4333,7 +4328,6 @@
   "av_server.support": {
    "_active_grant": "excluded:tested",
    "_attachment": "excluded:tested",
-   "_audit": "excluded:tested",
    "_caller": "excluded:tested",
    "_messages": "excluded:tested",
    "_own_ticket": "excluded:tested",
@@ -4361,8 +4355,6 @@
    "peak_rss_bytes": "excluded:io"
   },
   "av_server.trash": {
-   "_audit": "excluded:tested",
-   "_caller": "excluded:tested",
    "_item": "excluded:tested",
    "_open_items": "excluded:tested",
    "_out": "excluded:tested",
@@ -4371,7 +4363,6 @@
    "_purge_at": "excluded:tested",
    "_reachable": "excluded:tested",
    "_refuse_frozen": "excluded:tested",
-   "_require": "excluded:tested",
    "delete_branch": "excluded:tested",
    "delete_project": "excluded:tested",
    "empty_trash": "excluded:tested",
@@ -4406,8 +4397,6 @@
   },
   "av_server.workload": {
    "_admin": "excluded:io",
-   "_audit": "excluded:io",
-   "_caller": "excluded:io",
    "_claims": "excluded:io",
    "_collect": "excluded:tested",
    "_get_json": "excluded:io",

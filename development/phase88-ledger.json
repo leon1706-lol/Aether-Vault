@@ -249,8 +249,8 @@
    "wp": "WP2",
    "source": "plan",
    "text": "callers.py (caller(request) -> Caller(tenant_id, name, scopes, named), require(scope, named=False)), audit.py (one audit()), events.py (emit(), today _emit_event).",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_server/audit.py and callers.py replace the copies in sixteen modules, tests/test_audit_and_callers.py; difference: audit() plus request_audit() (the trail AV_AUDIT_LOG switches off), and every row is numbered, so rows of one flush chain in order. events.emit() comes with the split of server.py (2.3)",
    "places": []
   },
   {

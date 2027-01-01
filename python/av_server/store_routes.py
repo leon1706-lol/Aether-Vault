@@ -10,7 +10,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from . import authz
 from .database import get_session
-from .workload import _audit, _caller, _NAME
+from .audit import audit as _audit
+from .callers import caller as _caller
+from .workload import _NAME
 
 router = APIRouter()
 logger = logging.getLogger(__name__)

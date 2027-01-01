@@ -13,8 +13,6 @@ documented exemption from the leakage sweep's envelope convention, not an oversi
 """
 from __future__ import annotations
 
-import itertools
-import os
 import re
 from typing import Any
 
@@ -23,10 +21,11 @@ from fastapi.responses import JSONResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .audit import request_audit as _audit
 from . import access
 from .database import get_session
 from .identity import anonymous_principal
-from .models import DBAuditLog, DBGroup, DBGroupMember, DBSession, DBUser, DEFAULT_TENANT_ID, utcnow_naive
+from .models import DBGroup, DBGroupMember, DBSession, DBUser, DEFAULT_TENANT_ID, utcnow_naive
 
 router = APIRouter()
 
@@ -34,22 +33,6 @@ SCHEMA_USER = "urn:ietf:params:scim:schemas:core:2.0:User"
 SCHEMA_GROUP = "urn:ietf:params:scim:schemas:core:2.0:Group"
 SCHEMA_LIST_RESPONSE = "urn:ietf:params:scim:api:messages:2.0:ListResponse"
 SCHEMA_ERROR = "urn:ietf:params:scim:api:messages:2.0:Error"
-
-# Mirrors server.py's own `AUDIT_ENABLED`/`_audit()` shape exactly -- duplicated rather
-# than imported, to avoid a load-time circular import (see this module's docstring).
-AUDIT_ENABLED = os.environ.get("AV_AUDIT_LOG", "1") not in ("", "0", "false")
-_audit_seq_counter = itertools.count()
-
-
-def _audit(db: AsyncSession, username: str | None, action: str,
-           project_id: str | None, details: dict | None = None,
-           status_code: int | None = None) -> None:
-    if AUDIT_ENABLED:
-        row = DBAuditLog(username=username, action=action, project_id=project_id,
-                         details=details, status_code=status_code)
-        row._chain_seq = next(_audit_seq_counter)
-        db.add(row)
-
 
 def _tenant_id(request: Request) -> str:
     principal = getattr(request.state, "principal", None) or anonymous_principal()

@@ -10,10 +10,12 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from sqlalchemy import func, select
 
+from .audit import audit as _audit
+from .callers import caller as _caller
 from . import authz, edition, mailer, netguard, plan_state, usage
 from .database import get_session, system_session_factory
-from .models import (DBAccount, DBAlertRule, DBAuditLog, DBComment, DBCommit, DBRun, DBUser, DBWebhook,
-                     DBWebhookDelivery, DEFAULT_TENANT_ID, utcnow_naive)
+from .models import (DBAccount, DBAlertRule, DBComment, DBCommit, DBRun, DBUser, DBWebhook,
+                     DBWebhookDelivery, utcnow_naive)
 from .sso_crypto import decrypt_value, encrypt_value
 
 router = APIRouter()
@@ -29,11 +31,6 @@ HOOK_KINDS = ["alert"]  # marks the webhook rows that only carry alerts
 # ---------------------------------------------------------------------------
 # Sending
 # ---------------------------------------------------------------------------
-
-def _audit(db, who: str, action: str, tenant_id: str, details: dict | None = None, status_code: int = 200) -> None:
-    db.add(DBAuditLog(username=who, action=action, details=details, status_code=status_code, tenant_id=tenant_id,
-                      ts=utcnow_naive()))
-
 
 async def _rules(db, tenant_id: str, project_id: str | None, kind: str) -> list[DBAlertRule]:
     rows = (await db.execute(select(DBAlertRule).where(
@@ -149,13 +146,6 @@ async def weekly_report(db, now: datetime) -> int:
 # ---------------------------------------------------------------------------
 # Rules
 # ---------------------------------------------------------------------------
-
-def _caller(request: Request):
-    principal = getattr(request.state, "principal", None)
-    tenant_id = principal.tenant_id if principal and principal.tenant_id else DEFAULT_TENANT_ID
-    who = principal.username if principal and principal.username else "anonymous"
-    return principal, tenant_id, who
-
 
 async def _allowed(db, request: Request, kind: str | None = None) -> None:
     principal, tenant_id, _ = _caller(request)

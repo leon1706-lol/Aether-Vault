@@ -20,7 +20,9 @@ from .database import get_session
 from .models import (DBMigrationBatch, DBMigrationCertificate, DBMigrationConnection, DBMigrationEvent, DBMigrationIdentity, DBMigrationJob,
                      DBRole, DBRoleBinding, DBUser, utcnow_naive)
 from .sso_crypto import decrypt_value, encrypt_value
-from .workload import _audit, _caller, _need, _NAME
+from .audit import audit as _audit
+from .callers import caller as _caller
+from .workload import _need, _NAME
 
 router = APIRouter()
 

@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from sqlalchemy import func, select
 
+from .audit import audit as _audit
 from . import audit_signing, authz, org_rules, plan_state
 from av_core.audit_chain import compute_chain_hash
 from .database import get_session, system_session_factory
@@ -120,11 +121,6 @@ async def collect(db, tenant_id: str, who: str) -> dict[str, bytes]:
             "access.json": _json({"users": users, "role_bindings": bindings, "tokens": tokens}),
             "holds.json": _json(holds), "migrations.json": _json(migrations),
             "certificates.json": _json(certificates)}
-
-
-def _audit(db, who: str, action: str, tenant_id: str, details: dict) -> None:
-    db.add(DBAuditLog(username=who, action=action, details=details, status_code=200, tenant_id=tenant_id,
-                      ts=utcnow_naive()))
 
 
 @router.post("/api/compliance/export")
