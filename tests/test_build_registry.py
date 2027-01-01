@@ -1,10 +1,12 @@
 """`scripts/build_registry.py` writes `av_areas.registry` from every `area.py` and refuses a bad declaration."""
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from _isolated_env import subprocess_env
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -53,6 +55,24 @@ def test_a_declaration_becomes_plain_tables():
 ])
 def test_what_two_or_more_areas_may_not_do(declared, says):
     assert any(says in problem for problem in build_registry.problems(declared))
+
+
+def test_two_areas_may_not_declare_the_same_sdk_method(tmp_path):
+    for name in ("a", "b"):
+        (tmp_path / "python" / "av_areas" / name).mkdir(parents=True)
+        (tmp_path / "python" / "av_areas" / name / "sdk.py").write_text(
+            "class Methods:\n    def shared(self):\n        pass\n", encoding="utf-8")
+    declared = [area("a", sdk="sdk:Methods"), area("b", sdk="sdk:Methods")]
+    assert any("the SDK method shared" in problem for problem in build_registry.problems(declared, tmp_path))
+
+
+def test_the_sdk_loads_an_area_only_when_one_of_its_methods_is_used():
+    code = ("import sys; sys.path.insert(0, 'python'); from av_sdk import Repo; "
+            "loaded = lambda: sorted(m for m in sys.modules if m.startswith('av_areas.') and m != 'av_areas.registry'); "
+            "before = loaded(); Repo.run_start; print(before, 'av_areas.runs.sdk' in loaded(), 'av_areas.agents' in loaded())")
+    done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60,
+                          env=subprocess_env(ROOT))
+    assert done.stdout.strip() == "[] True False", done.stderr
 
 
 def test_areas_that_share_a_needed_area_are_no_circle():

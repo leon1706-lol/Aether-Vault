@@ -6,6 +6,7 @@ The result is plain data, so `av` starts as fast as before and imports no area i
 from __future__ import annotations
 
 import argparse
+import ast
 import importlib
 import sys
 from pathlib import Path
@@ -43,7 +44,20 @@ def _circle(areas: dict) -> str:
     return next((found for name in sorted(areas) if (found := walk(name, ()))), "")
 
 
-def problems(declared: list) -> list[str]:
+def sdk_methods(declared: list, root: Path) -> list[tuple[str, str]]:
+    """(method, module) for every method of each area's SDK class, read from its source so that nothing is imported."""
+    found = []
+    for area in declared:
+        if area.sdk:
+            module, _, class_name = area.sdk.partition(":")
+            source = (root / "python" / "av_areas" / area.name / f"{module}.py").read_text(encoding="utf-8")
+            found += [(method.name, f"av_areas.{area.name}.{module}:{class_name}")
+                      for node in ast.parse(source).body if isinstance(node, ast.ClassDef) and node.name == class_name
+                      for method in node.body if isinstance(method, ast.FunctionDef)]
+    return found
+
+
+def problems(declared: list, root: Path = ROOT) -> list[str]:
     from av_core.area import problems as area_problems
     from av_server.authz import KNOWN_SCOPES
 
@@ -54,7 +68,8 @@ def problems(declared: list) -> list[str]:
         found.append(f"areas need each other in a circle: {circle}")
     for label, values in (("command", [c.name for a in declared for c in a.commands]),
                           ("lifecycle kind", [k for a in declared for k in a.kinds]),
-                          ("screen", [s.path for a in declared for s in a.screens])):
+                          ("screen", [s.path for a in declared for s in a.screens]),
+                          ("SDK method", [name for name, _ in sdk_methods(declared, root)])):
         found += [f"two areas declare the {label} {value}" for value in sorted({v for v in values if values.count(v) > 1})]
     return found
 
@@ -69,14 +84,14 @@ def _listing(name: str, values) -> str:
     return f"{name} = (\n{body})\n"
 
 
-def render(declared: list) -> str:
+def render(declared: list, root: Path = ROOT) -> str:
     parts = [
         _table("AREAS", {a.name: a.edition for a in declared}),
         _table("COMMANDS", {c.name: (f"av_areas.{a.name}.{c.module}", c.attr, c.edition or a.edition)
                             for a in declared for c in a.commands}),
         _table("OPERATIONS", {o.id: f"av_areas.{a.name}.area" for a in declared for o in a.operations}),
         _listing("ROUTES", sorted(f"av_areas.{a.name}.{a.routes}" for a in declared if a.routes)),
-        _listing("SDK", sorted(f"av_areas.{a.name}.{a.sdk}" for a in declared if a.sdk)),
+        _table("SDK_METHODS", dict(sdk_methods(declared, root))),
         _listing("KINDS", sorted(k for a in declared for k in a.kinds)),
         _listing("SCOPES", sorted({s for a in declared for s in a.scopes})),
         _listing("ERROR_CODES", sorted({c for a in declared for c in a.error_codes})),
@@ -93,11 +108,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     declared = load(args.root)
-    if found := problems(declared):
+    if found := problems(declared, args.root):
         print("\n".join(found))
         return 1
     target = args.root / "python" / "av_areas" / "registry.py"
-    text = render(declared)
+    text = render(declared, args.root)
     current = target.read_text(encoding="utf-8") if target.is_file() else ""
     if args.check:
         if current != text:

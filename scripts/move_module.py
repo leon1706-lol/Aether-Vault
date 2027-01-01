@@ -26,6 +26,17 @@ from {parent} import {leaf} as _moved
 
 sys.modules[__name__] = _moved
 '''
+#: Without the loop the old submodule names would load second copies through the new package's folder.
+PACKAGE_STUB = '''"""Moved to `{new}`. This name stays so that code written for 1.16 keeps working."""
+import importlib
+import sys
+
+from {parent} import {leaf} as _moved
+
+for _name in ({names}):
+    sys.modules[f"{{__name__}}.{{_name}}"] = importlib.import_module(f"{{_moved.__name__}}.{{_name}}")
+sys.modules[__name__] = _moved
+'''
 _RELATIVE = re.compile(r"^(?P<indent>[ \t]*)from (?P<dots>\.+)(?P<module>[\w.]*) import (?P<names>[^\n(]+?)"
                        r"(?P<comment>[ \t]*#[^\n]*)?$", re.M)
 
@@ -177,14 +188,12 @@ def _relocate(root: Path, source: Path, target: Path, new: str) -> None:
     stub = STUB.format(new=new, parent=parent, leaf=leaf).encode("utf-8")
     if target.is_dir():
         # Every module of the package keeps its old name.
-        for module in sorted(target.rglob("*.py")):
-            relative = module.relative_to(target).with_suffix("")
-            parts = [part for part in relative.parts if part != "__init__"]
-            place = source / module.relative_to(target)
-            place.parent.mkdir(parents=True, exist_ok=True)
-            name = ".".join([new, *parts])
-            above, _, last = name.rpartition(".")
-            place.write_bytes(STUB.format(new=name, parent=above, leaf=last).encode("utf-8"))
+        inside = [".".join(part for part in module.relative_to(target).with_suffix("").parts if part != "__init__")
+                  for module in target.rglob("*.py")]
+        names = "".join(f'"{name}", ' for name in sorted(inside) if name)
+        source.mkdir(parents=True, exist_ok=True)
+        text = PACKAGE_STUB.format(new=new, parent=parent, leaf=leaf, names=names) if names else stub.decode("utf-8")
+        (source / "__init__.py").write_bytes(text.encode("utf-8"))
     else:
         source.write_bytes(stub)
 

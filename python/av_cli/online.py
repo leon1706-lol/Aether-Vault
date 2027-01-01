@@ -9,7 +9,7 @@ from av_engine import remote
 
 from .core import fail
 
-__all__ = ["registry", "require", "send", "call", "look"]
+__all__ = ["registry", "require", "send", "call"]
 
 send = remote.send
 
@@ -28,12 +28,5 @@ def require(repo_root: Path, why: str) -> Any:
 def call(client: Any, method: str, path: str, *, command: str | None = None, **kwargs: Any) -> Any:
     try:
         return remote.call(client, method, path, **kwargs)
-    except AVError as exc:
-        fail(None, exc.code, exc.message, command=command)
-
-
-def look(client: Any, path: str, *, command: str | None = None, **kwargs: Any) -> Any:
-    try:
-        return remote.look(client, path, **kwargs)
     except AVError as exc:
         fail(None, exc.code, exc.message, command=command)

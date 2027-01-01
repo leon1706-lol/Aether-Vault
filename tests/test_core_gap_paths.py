@@ -165,3 +165,22 @@ def test_status_reads_many_files_side_by_side_with_the_same_result(tmp_path, mon
     assert results[0] == results[1]
     (staged, modified, deleted, _), files = results[1]
     assert modified == ["f07.txt"] and deleted == ["f31.txt"] and len(files) >= 39
+
+
+def test_a_refusal_that_reaches_the_root_group_keeps_its_code_and_data(monkeypatch):
+    import json
+
+    import click
+    from click.testing import CliRunner
+
+    from av_cli.main import cli
+    from av_core.errors import AVError
+
+    @click.command("zz-refuses")
+    def refuses():
+        raise AVError("validation", "not like this", data={"field": "name"})
+
+    monkeypatch.setitem(cli.commands, "zz-refuses", refuses)
+    result = CliRunner().invoke(cli, ["--output", "json", "zz-refuses"])
+    body = json.loads(result.output)
+    assert result.exit_code == 15 and body["error"] == {"code": "validation", "message": "not like this", "data": {"field": "name"}}

@@ -17,30 +17,21 @@ import importlib
 import os
 from pathlib import Path
 
-from av_areas.registry import SDK
+from av_areas.registry import SDK_METHODS
 from av_core.errors import AVError
 from av_engine.exceptions import AetherVaultException
 
 from .exceptions import SDKError, error_from_code
 
 
-def _area_methods() -> type:
-    """One base class of everything the areas declare for `Repo`, from the generated registry."""
-    found = []
-    for entry in SDK:
-        module, _, name = entry.partition(":")
-        found.append(getattr(importlib.import_module(module), name))
-    return type("AreaMethods", tuple(found), {})
-
-
-# A type checker cannot follow a base class that is put together at run time.
+# A type checker cannot follow methods that are put on the class at run time.
 if TYPE_CHECKING:
     class _AreaMethods:
         """Whatever the areas declare."""
 
         def __getattr__(self, name: str) -> Any: ...
 else:
-    _AreaMethods = _area_methods()
+    _AreaMethods = object
 
 
 class Repo(_AreaMethods):
@@ -562,19 +553,23 @@ def _recorded(method, words: list[str]):
     return wrapper
 
 
-def _record_agent_methods(cls) -> None:
-    """Every mutating RSI/agent method (`improver_register`, `budget_set`, ...) records its call; the words come from
-    the method name, with SDK's singular `tool_` mapped to the CLI group `tools`."""
+def _recording(name: str, method):
+    """`method`, appending to the action log if its name is that of a mutating command (`improver_register`,
+    `budget_set`, ...). The words come from the method name; SDK's singular `tool_` is the CLI group `tools`."""
     from av_engine.actionlog import is_mutating
 
-    methods = {name: method for klass in reversed(cls.__mro__[:-1]) for name, method in vars(klass).items()}
-    for name, method in methods.items():
+    words = name.split("_")
+    words[0] = {"tool": "tools"}.get(words[0], words[0])
+    return _recorded(method, words) if is_mutating(words) else method
+
+
+def _record_agent_methods(cls) -> None:
+    for name, method in list(vars(cls).items()):
         if name.startswith("_") or not callable(method):
             continue
-        words = name.split("_")
-        words[0] = {"tool": "tools"}.get(words[0], words[0])
-        if is_mutating(words):
-            setattr(cls, name, _recorded(method, words))
+        recorded = _recording(name, method)
+        if recorded is not method:
+            setattr(cls, name, recorded)
 
 
 _record_agent_methods(Repo)
@@ -647,5 +642,30 @@ def _needs_main(method):
 
 
 for _name in MAIN_METHODS:
-    setattr(Repo, _name, _needs_main(getattr(Repo, _name)))
-del _name
+    if _name in vars(Repo):
+        setattr(Repo, _name, _needs_main(vars(Repo)[_name]))
+
+
+@functools.cache
+def _area_function(entry: str, name: str):
+    module, _, class_name = entry.partition(":")
+    method = _recording(name, getattr(getattr(importlib.import_module(module), class_name), name))
+    return _needs_main(method) if name in MAIN_METHODS else method
+
+
+class _AreaMethod:
+    """One method an area declares for `Repo`. Its module is imported when the method is first asked for, so that
+    `import av_sdk` loads no area."""
+
+    def __init__(self, entry: str, name: str):
+        self.entry, self.name = entry, name
+
+    def __get__(self, repo: Any, owner: type) -> Any:
+        method = _area_function(self.entry, self.name)
+        return method if repo is None else method.__get__(repo, owner)
+
+
+for _name, _entry in SDK_METHODS.items():
+    if _name not in vars(Repo):
+        setattr(Repo, _name, _AreaMethod(_entry, _name))
+del _name, _entry

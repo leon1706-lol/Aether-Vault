@@ -95,8 +95,8 @@ def test_a_package_moves_with_git_and_every_module_keeps_its_name(tmp_path):
 
     move_module.move(root, "av_cli.pack", "av_areas.tools.pack")
 
-    seen = _run(root, "import av_cli.pack, av_cli.pack.part, av_areas.tools.pack.part; "
-                      "print(av_cli.pack.part is av_areas.tools.pack.part, av_cli.pack.PART)")
+    seen = _run(root, "import av_cli.pack.part, av_areas.tools.pack.part; "
+                      "print(sys.modules['av_cli.pack.part'] is sys.modules['av_areas.tools.pack.part'], av_cli.pack.PART)")
     assert seen == "True helper"
     assert (root / "python/av_areas/__init__.py").is_file() and (root / "python/av_areas/tools/__init__.py").is_file()
 
@@ -118,6 +118,18 @@ def test_every_module_path_of_1_16_still_imports():
         except ImportError:
             pass
     assert not missing
+    # An old name gives the module under its new name, never a second copy that patches and settings would miss.
+    assert not [name for name in MODULES if name in sys.modules and not _named_after_its_file(sys.modules[name])]
+
+
+def _named_after_its_file(module) -> bool:
+    file = getattr(module, "__file__", None)
+    if not file or not file.endswith(".py"):
+        return True
+    parts = list(Path(file).with_suffix("").parts)
+    parts = parts[:-1] if parts[-1] == "__init__" else parts
+    wanted = module.__name__.removeprefix("python.").split(".")
+    return parts[-len(wanted):] == wanted
 
 
 def test_both_halves_of_a_split_import_line_keep_its_comment():

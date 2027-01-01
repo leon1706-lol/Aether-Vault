@@ -1157,7 +1157,6 @@
   },
   "av_cli.online": {
    "call": "excluded:io",
-   "look": "excluded:io",
    "registry": "excluded:io",
    "require": "excluded:io"
   },
@@ -3955,10 +3954,11 @@
    "signed_by": "excluded:tested"
   },
   "av_sdk.repo": {
-   "_area_methods": "excluded:io",
+   "_area_function": "excluded:io",
    "_needs_main": "excluded:tested",
    "_record_agent_methods": "excluded:tested",
-   "_recorded": "excluded:tested"
+   "_recorded": "excluded:tested",
+   "_recording": "excluded:tested"
   },
   "av_sdk.storage": {
    "_check_digest": "excluded:tested",
