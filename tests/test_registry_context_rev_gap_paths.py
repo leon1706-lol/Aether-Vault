@@ -104,7 +104,7 @@ def test_restore_skips_corrupt_shards(repo, monkeypatch):
 
 
 def test_attest_and_verify_failure_modes(repo, monkeypatch):
-    from python.av_cli import signing
+    from python.av_core import signing
 
     assert "No attestation key" in av("registry", "attest", "abc").output
     cfg = json.loads((repo / ".av" / "config").read_text())

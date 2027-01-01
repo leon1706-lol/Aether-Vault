@@ -285,7 +285,7 @@ def test_structured_argv_is_allowed(command):
 def _log_with(repo, command, signed):
     doc = {"kind": "action_log", "actions": [{"ts": "t", "actor": "agent", "action": "step", "command": command}]}
     if signed:
-        from python.av_cli import signing
+        from python.av_core import signing
 
         signing.generate_keypair(repo)
         doc["signature"] = casobj.sign_object(doc, repo)
@@ -342,7 +342,7 @@ def test_log_signed_by_an_untrusted_key_is_refused(repo, monkeypatch):
 
 
 def test_trusted_keys_come_from_the_repo_file_and_the_environment(repo, monkeypatch):
-    from python.av_cli import signing
+    from python.av_core import signing
 
     signing.generate_keypair(repo)
     own = signing.load_public_key_hex(repo)
@@ -353,7 +353,7 @@ def test_trusted_keys_come_from_the_repo_file_and_the_environment(repo, monkeypa
 
 
 def test_signature_from_an_unknown_key_is_not_trusted(repo, monkeypatch):
-    from python.av_cli import signing
+    from python.av_core import signing
 
     object_id = _log_with(repo, ["echo", "hi"], signed=True)
     doc = casobj.read_object(repo, object_id)

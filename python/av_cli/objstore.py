@@ -1,7 +1,7 @@
 """Local object store helpers: reading file objects as raw bytes whatever their on-disk form, and compressing them.
 
 A file object lives at `.av/objects/<hh>/<rest>` either as its raw bytes or as an `avz1` object (see
-`av_server.objcodec`); its id is always the sha256 of the raw bytes. Existence checks need no change; anything that
+`av_core.codec`); its id is always the sha256 of the raw bytes. Existence checks need no change; anything that
 reads content goes through `iter_object` / `hash_object` here. Compression happens once, when a commit records the
 object, and never touches the C++ staging path.
 """
@@ -13,7 +13,7 @@ import secrets
 from pathlib import Path
 from typing import Iterable, Iterator
 
-from av_server import objcodec
+from av_core import codec as objcodec
 
 
 def object_file(repo_root: Path, digest: str) -> Path:

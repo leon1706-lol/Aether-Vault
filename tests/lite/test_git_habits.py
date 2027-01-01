@@ -282,7 +282,7 @@ def test_markers_skip_what_cannot_be_merged_by_lines(base, av):
 
 
 def test_a_resolution_whose_object_is_gone_is_reported_not_crashed(base, av, monkeypatch):
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     from python.av_cli import mergeflow
 

@@ -102,7 +102,7 @@ def json_envelope(data: bytes) -> None:
 
 
 def commit_json(data: bytes) -> None:
-    from av_cli import signing
+    from av_core import signing
 
     doc = _json(data)
     if isinstance(doc, dict):
@@ -165,7 +165,7 @@ def env_file(data: bytes) -> None:
 
 
 def ref_name(data: bytes) -> None:
-    from av_server.refnames import ref_name_problem
+    from av_core.refnames import ref_name_problem
 
     ref_name_problem(_text(data))
 
@@ -209,7 +209,7 @@ def rel_path(data: bytes) -> None:
 def objcodec_decode(data: bytes) -> None:
     import io
 
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     try:
         total = sum(len(block) for block in objcodec.iter_decoded(io.BytesIO(data), 1 << 16))
@@ -226,7 +226,7 @@ def tree_validate(data: bytes) -> None:
     why = tree_problem(doc)
     assert why is None or isinstance(why, str)
     if why is None:
-        from av_server.relpath import rel_path_problem
+        from av_core.relpath import rel_path_problem
 
         assert all(rel_path_problem(path, windows=False) is None for path in doc)
 

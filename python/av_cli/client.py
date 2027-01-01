@@ -204,7 +204,7 @@ class VaultClient:
                 if head_resp.status_code == 200:
                     return True # Already exists
 
-            from av_server import objcodec
+            from av_core import codec as objcodec
 
             if objcodec.is_encoded(file_path) and objcodec.ENCODING in self.object_encodings():
                 with open(file_path, 'rb') as f:  # already compressed locally: sent as is, the registry decodes and verifies
@@ -222,7 +222,7 @@ class VaultClient:
 
     def _post_raw(self, url: str, file_path: Path):
         """Sends a raw store file, compressed on the way when this command asked for it (`push --compress`)."""
-        from av_server import objcodec
+        from av_core import codec as objcodec
 
         from . import objstore
 

@@ -244,7 +244,7 @@ def test_accepted_paths_never_escape(rel):
 
 # ---- boundaries of the shared rule (killed mutants) --------------------------------------------------------------------
 
-from python.av_server.relpath import MAX_COMPONENT_LEN, MAX_DEPTH, MAX_PATH_LEN, rel_path_problem  # noqa: E402
+from python.av_core.relpath import MAX_COMPONENT_LEN, MAX_DEPTH, MAX_PATH_LEN, rel_path_problem  # noqa: E402
 
 
 def test_length_limits_are_inclusive_at_the_edge():

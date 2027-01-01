@@ -125,7 +125,7 @@ def test_a_gguf_header_that_names_its_alignment():
 
 
 def test_without_the_compiled_core_the_server_ungroups_in_python(monkeypatch):
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     monkeypatch.setitem(sys.modules, "aether_core", None)
     assert objcodec._native_ungroup() is None

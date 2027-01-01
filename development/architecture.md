@@ -269,7 +269,7 @@ Both commands refuse to run over a dirty working tree, guarded by `python/av_cli
 
 **Stop:** pull walks `parents[0]` for chain-following after normalization reconstructs the full parents array — first-parent traversal. Sufficient for fast-forward detection today but worth revisiting if criss-cross merge topologies become common.
 
-**V1.12.0 — what the registry verifies at push.** `POST /api/commits` recomputes the commit hash from the canonical payload (`av_cli.signing.canonical_commit_bytes`, `hash` and `signature` excluded) and answers 422 `commit_hash_mismatch` on a difference; `X-AV-Restore: 1` with the admin scope (registry restore) is the only bypass. Every tree entry is validated (64-hex hashes, non-negative integer sizes, path, depth, component and piece limits from `AV_MAX_*`), the body is capped by `AV_MAX_COMMIT_BODY_BYTES` (411/413), and the Merkle tree is built iteratively. A second push of an identical commit is a plain-text 409 `Commit already exists` (the client treats it as success); a different commit under a known hash is a JSON 409 `commit_conflict` (the client treats it as failure and keeps the work queued). CAS object ids are the sha256 of the exact stored bytes, signature included; the signature itself verifies over the signature-less bytes, and `read_object` returns nothing unless the bytes hash to the id.
+**V1.12.0 — what the registry verifies at push.** `POST /api/commits` recomputes the commit hash from the canonical payload (`av_core.signing.canonical_commit_bytes`, `hash` and `signature` excluded) and answers 422 `commit_hash_mismatch` on a difference; `X-AV-Restore: 1` with the admin scope (registry restore) is the only bypass. Every tree entry is validated (64-hex hashes, non-negative integer sizes, path, depth, component and piece limits from `AV_MAX_*`), the body is capped by `AV_MAX_COMMIT_BODY_BYTES` (411/413), and the Merkle tree is built iteratively. A second push of an identical commit is a plain-text 409 `Commit already exists` (the client treats it as success); a different commit under a known hash is a JSON 409 `commit_conflict` (the client treats it as failure and keeps the work queued). CAS object ids are the sha256 of the exact stored bytes, signature included; the signature itself verifies over the signature-less bytes, and `read_object` returns nothing unless the bytes hash to the id.
 
 **V1.12.0 — browser hand-off.** `POST /api/auth/handoff` (authenticated) mints a 60-second single-use code, stored hashed in Redis and consumed with `GETDEL`; `POST /api/auth/handoff/redeem {code}` returns an in-memory `avh_` access token (1 h) and sets an HttpOnly, Secure, SameSite=Strict `av_handoff` cookie scoped to `/api/auth/handoff/refresh` (7 days, rotating); `POST /api/auth/handoff/refresh` rotates it. `av webui` and the SSO callbacks open `<ui>#handoff=<code>`; a fragment never reaches a server log. A hand-off remembers a hash of the credential it was made from and stops working once that API token or session is revoked or expired; the whole refresh chain ends 7 days after its first redeem. The web UI stores no long-lived token and sends a CSP, `Referrer-Policy: no-referrer` and `nosniff`.
 
@@ -315,7 +315,7 @@ Legacy tolerance exists on the read side only: older commits shaped `{"code": {.
 
 **v1.14.0.** The verified, atomic write of one file is `src/materialize.cpp`, shared by `materialize_file()` (which keeps
 its Python body for missing, compressed or damaged objects) and native `clone`/`pull`. Its path rules are
-`av_server/relpath.py`'s, held together by a differential test.
+`av_core/relpath.py`'s, held together by a differential test.
 
 **V1.6.0 — no double-store for split artifacts (Probleme.md #155).** `materialize_file()` used to reassemble a layer-split or CDC-chunked entry into the working tree, then *also* `shutil.copy2` the reassembled bytes into `.av/objects/<whole-hash>` — duplicating the full artifact on disk on every single restore, the exact inverse of what splitting exists to save. That second write is gone; a split entry reassembles into the working tree and stops there. Trade-off, accepted: a repeat checkout of the same split entry now always re-reassembles from shards rather than short-circuiting off a cached whole blob. Whole-file entries still `shutil.copy2` from `.av/objects` — Python's `shutil` has no reflink API and `os.link` is ruled out (a writable working-tree file must never alias the CAS).
 
@@ -323,11 +323,11 @@ its Python body for missing, compressed or damaged objects) and native `clone`/`
 
 `materialize_file()` calls `client.server_available()` once per missing layer/chunk shard when reassembling a split artifact — for a checkpoint with hundreds of shards this used to be hundreds of real 2s-timeout-capable HTTP round trips against the same server, on the same `VaultClient` instance, in a tight loop. V1.5.0's `server_available()` 1-second per-instance cache (see the Commit Contract) collapses that to effectively one real probe per reassembly without any change to `materialize_file()` itself — this was the direct cause of the "fetch whole checkpoint" BAD benchmark row. V1.6.0's batch prefetch above goes further: in the common case this per-shard path is never reached at all.
 
-**V1.12.0 — validated, verified, atomic restore (Probleme #257–#260).** `_materialize_tree()` first runs `pathsafe.validate_tree_paths()` over the whole target tree; an unsafe path (`..`, absolute, drive-qualified, a Windows device name, a link in a parent) raises `UnsafePathError` (`unsafe_path`, exit 15) before the first byte is written, and the registry applies the same `av_server/relpath.py` rule at push. `materialize_file()` then streams every whole-file, layer and chunk piece through sha256 into `.av-restore-<hex>` beside the destination, refetches a corrupt piece once, and `os.replace`s into place only when every piece and the whole file matched, so a failed or killed restore leaves the previous file intact.
+**V1.12.0 — validated, verified, atomic restore (Probleme #257–#260).** `_materialize_tree()` first runs `pathsafe.validate_tree_paths()` over the whole target tree; an unsafe path (`..`, absolute, drive-qualified, a Windows device name, a link in a parent) raises `UnsafePathError` (`unsafe_path`, exit 15) before the first byte is written, and the registry applies the same `av_core/relpath.py` rule at push. `materialize_file()` then streams every whole-file, layer and chunk piece through sha256 into `.av-restore-<hex>` beside the destination, refetches a corrupt piece once, and `os.replace`s into place only when every piece and the whole file matched, so a failed or killed restore leaves the previous file intact.
 
 ## Object Compression Contract (v1.13.0)
 
-Objects of 1 MiB or more are stored compressed in the local `.av/objects/<hh>/<rest>` file; the object id stays the sha256 of the **raw** bytes, so commit hashes, `.avh`, dedup and signatures do not change. `python/av_server/objcodec.py` defines the `avz1` form: `AVZ\x01`, a codec byte (0 stored, 1 zstd), a stride byte (1, 2 or 4) and the raw length (8 bytes, little endian), then zstd frames of 4 MiB blocks whose bytes are first regrouped by stride (a bf16 or fp32 weight file compresses about 1.4x and 1.17x; random bytes stay raw). A reader sniffs the magic, so one path serves both forms; a raw file that merely begins with the magic is kept behind a stored header, and `av gc --decompress` never unwraps it.
+Objects of 1 MiB or more are stored compressed in the local `.av/objects/<hh>/<rest>` file; the object id stays the sha256 of the **raw** bytes, so commit hashes, `.avh`, dedup and signatures do not change. `python/av_core/codec.py` defines the `avz1` form: `AVZ\x01`, a codec byte (0 stored, 1 zstd), a stride byte (1, 2 or 4) and the raw length (8 bytes, little endian), then zstd frames of 4 MiB blocks whose bytes are first regrouped by stride (a bf16 or fp32 weight file compresses about 1.4x and 1.17x; random bytes stay raw). A reader sniffs the magic, so one path serves both forms; a raw file that merely begins with the magic is kept behind a stored header, and `av gc --decompress` never unwraps it.
 
 `commit_staged()` → `_finalize_commit()` compresses the objects of the tree it writes (`objstore.compress_tree_objects`); every reader goes through `objstore.iter_object` / `casobj.read_object`, which also verify the id. `AV_COMPRESS=0` or `compress: off` in `.av/config` stops new compression, `av gc --compress|--decompress` converts what exists.
 
@@ -1322,7 +1322,7 @@ from that point forward, old rows included. A legacy volume adopted straight to 
 `database.py::_heal_audit_chain_hash`, which reuses the SAME `compute_chain_hash`.
 
 **Signing is optional and additive** (`audit_signing.py`, deliberately SEPARATE from
-`av_cli/signing.py`'s per-repo commit-signing keys — this is one server-wide keypair,
+`av_core/signing.py`'s per-repo commit-signing keys — this is one server-wide keypair,
 not one per repo). `AV_AUDIT_SIGNING_KEY_PATH` unset (default): every row's `signature`
 stays NULL, chain verification is unaffected. Set: the server generates a keypair on
 first boot (never regenerates over an existing one) and signs every new row's
@@ -1330,7 +1330,7 @@ chain_hash. `GET /api/admin/audit/verify` (± `since_id` for incremental re-chec
 the chain and reports the first break plus how many present signatures verify against
 `GET /api/admin/audit/public-key`; `av audit verify` is the CLI surface, and
 `av audit verify --export FILE` verifies OFFLINE from a local export — genuine
-independent verification using ONLY `av_server.audit_chain`'s dependency-free formula,
+independent verification using ONLY `av_core.audit_chain`'s dependency-free formula,
 never asking the server to grade its own homework.
 
 **Verified:** `tests/test_server.py::TestAuditChain`/`TestAuditSigning` (live, real

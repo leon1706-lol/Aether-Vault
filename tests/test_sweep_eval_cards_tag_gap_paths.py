@@ -132,7 +132,7 @@ def test_eval_reveal_and_adapter_runs(repo, monkeypatch):
 
 def test_tag_signature_status_and_show_output(repo, monkeypatch):
     assert cmd_tag._signature_status(None) == "unsigned"
-    import python.av_cli.signing as signing
+    import python.av_core.signing as signing
 
     class Unavailable(Exception):
         pass

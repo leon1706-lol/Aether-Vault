@@ -380,7 +380,7 @@ class DBPolicyPack(Base):
     """A published, signed policy pack — append-only and hash-chained (`prev_id` +
     `chain_hash`) so the sequence of promotion-rule changes is itself tamper-evident,
     the same "tamper evidence, not a trust network" guarantee signed commits carry
-    (`python/av_cli/signing.py`). `object_id` is the CAS id of the actual pack document
+    (`python/av_core/signing.py`). `object_id` is the CAS id of the actual pack document
     (see `.av/policies.json`'s `policy_version: 2` shape, `cmd_policy.py`)."""
     __tablename__ = "policy_packs"
     # Tenant boundary, auto-populated on insert by database.py's before_flush listener;

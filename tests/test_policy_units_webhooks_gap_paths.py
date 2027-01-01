@@ -40,7 +40,8 @@ def test_ref_ancestor_falls_back_to_literal_names_and_rejects_ambiguity(repo):
 
 
 def test_signature_check_reports_missing_signing_support(repo, monkeypatch):
-    from python.av_cli import handoff, signing
+    from python.av_core import signing
+    from python.av_cli import handoff
 
     monkeypatch.setattr(handoff, "load_commit", lambda root, ref: {"signature": {"alg": "x"}})
 

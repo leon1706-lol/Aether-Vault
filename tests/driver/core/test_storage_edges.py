@@ -116,7 +116,7 @@ def test_a_registry_that_does_not_answer_is_reported():
 
 
 def test_what_a_reachable_registry_says(monkeypatch):
-    from av_cli import signing
+    from av_core import signing
 
     client = _client(list_commits=lambda project, limit: [{"hash": "a" * 64}, {"commit_hash": "b" * 64}],
                      list_refs=lambda project_id: {"p/main": "a" * 64, "p/tags/v1": "b" * 64, "other/main": "c" * 64},

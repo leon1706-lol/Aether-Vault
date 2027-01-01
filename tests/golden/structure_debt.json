@@ -1,8 +1,6 @@
 {
  "imports": [
   "python/av_cli/audit_chain_verify.py -> av_server",
-  "python/av_cli/casobj.py -> av_server",
-  "python/av_cli/client.py -> av_server",
   "python/av_cli/cmd_admin.py -> av_server",
   "python/av_cli/cmd_driver.py -> av_sdk",
   "python/av_cli/cmd_fs.py -> av_sdk",
@@ -13,13 +11,7 @@
   "python/av_cli/cmd_owner_price.py -> av_server",
   "python/av_cli/compliance_verify.py -> av_server",
   "python/av_cli/driver_repo.py -> av_sdk",
-  "python/av_cli/journal.py -> av_server",
-  "python/av_cli/mergeflow.py -> av_server",
-  "python/av_cli/objstore.py -> av_server",
   "python/av_cli/owner_key.py -> av_server",
-  "python/av_cli/pathsafe.py -> av_server",
-  "python/av_cli/refs.py -> av_server",
-  "python/av_cli/remotes_io.py -> av_server",
   "python/av_integrations/adapters/datasets.py -> av_cli",
   "python/av_integrations/adapters/dvc.py -> av_cli",
   "python/av_integrations/adapters/folder.py -> av_cli",
@@ -32,7 +24,6 @@
   "python/av_integrations/bridges/store.py -> av_cli",
   "python/av_integrations/core/http.py -> av_cli",
   "python/av_integrations/core/limits.py -> av_integrations",
-  "python/av_integrations/core/limits.py -> av_server",
   "python/av_integrations/core/transfer.py -> av_sdk",
   "python/av_integrations/migration/certificate.py -> av_cli",
   "python/av_integrations/migration/dependencies.py -> av_cli",
@@ -68,7 +59,6 @@
   "python/av_sdk/repo.py -> av_cli",
   "python/av_sdk/repro.py -> av_cli",
   "python/av_sdk/storage.py -> av_cli",
-  "python/av_sdk/storage.py -> av_server",
   "python/av_server/fabric_routes.py -> av_sdk",
   "python/av_server/server.py -> av_cli"
  ],

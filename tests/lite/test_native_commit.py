@@ -9,7 +9,7 @@ import uuid
 import pytest
 
 from python.av_cli import core, journal
-from python.av_cli.signing import canonical_commit_bytes
+from python.av_core.signing import canonical_commit_bytes
 
 from .registry import make_registry, registry  # noqa: F401 - fixtures
 from .test_native_remote import env, pytestmark, run, snapshot, took_native  # noqa: F401 - env is a fixture

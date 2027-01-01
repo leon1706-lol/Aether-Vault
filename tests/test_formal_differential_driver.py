@@ -475,7 +475,7 @@ def test_cpu_plan_matches_the_lean_model():
 def test_object_codec_matches_the_lean_model_in_python_and_cpp():
     import aether_core
 
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     cases = load_cases("object_codec")["cases"]
     assert len(cases) >= 2000

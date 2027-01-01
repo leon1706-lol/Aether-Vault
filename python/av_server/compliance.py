@@ -13,7 +13,7 @@ from fastapi.responses import Response
 from sqlalchemy import func, select
 
 from . import audit_signing, authz, org_rules, plan_state
-from .audit_chain import compute_chain_hash
+from av_core.audit_chain import compute_chain_hash
 from .database import get_session, system_session_factory
 from .models import (DBApiToken, DBAuditLog, DBCommit, DBCritique, DBEvent, DBLegalHold, DBMigrationCertificate, DBMigrationJob, DBReview,
                      DBRole, DBRoleBinding, DBRun, DBUser, DEFAULT_TENANT_ID, utcnow_naive)

@@ -16,7 +16,7 @@ MODULES = [
     "python/av_cli/revparse.py",
     "python/av_cli/merge.py",
     "python/av_cli/semdiff.py",
-    "python/av_server/refnames.py",
+    "python/av_core/refnames.py",
     "python/av_server/budget_rules.py",
     "python/av_server/authz.py",
 ]

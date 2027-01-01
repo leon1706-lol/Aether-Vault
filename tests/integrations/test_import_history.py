@@ -201,7 +201,7 @@ def test_the_registry_payload_keeps_where_a_commit_came_from(repo, tmp_path):
 
 def test_verify_says_the_importer_signed_not_the_author(repo, tmp_path, monkeypatch):
     pytest.importorskip("cryptography")
-    from python.av_cli import signing
+    from python.av_core import signing
 
     signing.generate_keypair(repo)
     commit = core.import_history(repo, history(tmp_path, 1), migration_id=MIG)["c0"]

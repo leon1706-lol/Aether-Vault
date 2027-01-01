@@ -6,8 +6,8 @@ import base64
 
 import pytest
 
-from av_cli import signing
-from av_cli.signing import canonical_commit_bytes, format_fingerprint, verify_signature
+from av_core import signing
+from av_core.signing import canonical_commit_bytes, format_fingerprint, verify_signature
 
 crypto = pytest.importorskip("cryptography")
 

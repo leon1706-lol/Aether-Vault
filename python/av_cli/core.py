@@ -2295,7 +2295,7 @@ def _finalize_commit(
     # `commit_data` has neither `hash` nor `signature` yet, so `exclude=("signature",)` is a
     # no-op here, and this commit's own `timestamp` (just set, always tz-aware UTC isoformat)
     # round-trips unchanged through `canonical_commit_bytes`'s normalization.
-    from .signing import canonical_commit_bytes, sign_payload
+    from av_core.signing import canonical_commit_bytes, sign_payload
 
     commit_hash = hashlib.sha256(canonical_commit_bytes(commit_data)).hexdigest()
     commit_data["hash"] = commit_hash

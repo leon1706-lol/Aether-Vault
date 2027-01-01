@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from av_cli.formal import load_cases
-from av_server.refnames import ref_name_problem
+from av_core.refnames import ref_name_problem
 
 
 def test_python_matches_the_lean_model():

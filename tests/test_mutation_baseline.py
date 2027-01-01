@@ -18,6 +18,20 @@ def _allowed(baseline) -> Counter:
     return Counter({(f, s["kind"]): s["count"] for f, v in baseline["files"].items() for s in v["survivors"]})
 
 
+def _where_now(path: str) -> str:
+    """A moved module left an alias behind (`scripts/move_module.py`): its tolerated survivors moved with it."""
+    file = ROOT / path
+    first = file.read_text(encoding="utf-8").partition("\n")[0] if file.is_file() else ""
+    if not first.startswith('"""Moved to `'):
+        return path
+    return f"python/{first.split('`')[1].replace('.', '/')}.py"
+
+
+def test_a_moved_module_keeps_its_tolerated_survivors():
+    assert _where_now("python/av_cli/signing.py") == "python/av_core/signing.py"
+    assert _where_now("python/av_core/signing.py") == "python/av_core/signing.py"
+
+
 def test_every_tolerated_survivor_has_a_reason():
     for path, entry in BASELINE["files"].items():
         assert (ROOT / path).is_file(), path
@@ -32,7 +46,7 @@ def test_baseline_never_grows_against_head():
         pytest.skip("git unavailable")
     if out.returncode != 0:
         pytest.skip("no committed baseline yet")
-    head = _allowed(json.loads(out.stdout))
+    head = Counter({(_where_now(f), kind): n for (f, kind), n in _allowed(json.loads(out.stdout)).items()})
     now = _allowed(BASELINE)
     grown = {k: (head.get(k, 0), n) for k, n in now.items() if n > head.get(k, 0)}
     assert not grown, f"the tolerated-survivor baseline may only shrink: {grown}"

@@ -48,7 +48,7 @@ _HASH = re.compile(r"[0-9a-f]{64}")
 
 def _sound(record) -> bool:
     """A repository may come from someone else: only a record that names a commit id and a branch ref is replayed."""
-    from av_server.relpath import rel_path_problem
+    from av_core.relpath import rel_path_problem
 
     try:
         commit, ref, old = record["commit"], record["ref"], record["old"]

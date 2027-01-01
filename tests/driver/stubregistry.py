@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from av_cli import objstore
-from av_cli.signing import canonical_commit_bytes
+from av_core.signing import canonical_commit_bytes
 
 
 class StubRegistry:

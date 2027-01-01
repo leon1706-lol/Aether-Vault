@@ -959,7 +959,7 @@ def test_stage_safetensors_hashes_a_large_file_on_two_threads(tmp_path, buffer_c
 @pytest.mark.parametrize("stride", [1, 2, 3, 4, 8])
 def test_every_ungroup_backend_inverts_grouping(backend, stride):
     """Lengths around the 16 and 32 byte vector widths, with every remainder."""
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     for size in [0, 1, 2, 3, 31, 32, 33, 63, 64, 65, 127, 128, 130, 255, 1000, 4099]:
         block = os.urandom(size)
@@ -971,7 +971,7 @@ def test_every_ungroup_backend_inverts_grouping(backend, stride):
 
 
 def test_ungroup_names_an_unknown_backend_and_the_python_fallback_agrees(monkeypatch):
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     with pytest.raises(ValueError):
         aether_core.ungroup(b"ab", 2, "quantum")

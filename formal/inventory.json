@@ -150,12 +150,8 @@
    "build_card": "excluded:io"
   },
   "av_cli.casobj": {
-   "canonical_bytes": "spec:CasObject",
-   "object_id": "excluded:third-party",
    "object_path": "excluded:io",
    "read_object": "excluded:io",
-   "sign_object": "excluded:io",
-   "verify_object": "spec:CasObject",
    "write_object": "excluded:io"
   },
   "av_cli.client": {
@@ -1033,26 +1029,6 @@
    "load_session": "excluded:io",
    "save_session": "excluded:tested"
   },
-  "av_cli.signing": {
-   "_canonical_timestamp": "excluded:io",
-   "_crypto": "excluded:third-party",
-   "archived_keys_dir": "excluded:io",
-   "canonical_commit_bytes": "spec:SigningCanonical",
-   "export_signature_blob": "excluded:io",
-   "fingerprint": "excluded:third-party",
-   "format_fingerprint": "spec:SigningCanonical",
-   "generate_keypair": "excluded:io",
-   "has_signing_key": "excluded:io",
-   "keys_dir": "excluded:io",
-   "list_keys": "excluded:io",
-   "load_public_key_hex": "excluded:io",
-   "private_key_path": "excluded:io",
-   "public_key_path": "excluded:io",
-   "rotate_keypair": "excluded:io",
-   "sign_payload": "excluded:io",
-   "verify_detached": "excluded:third-party",
-   "verify_signature": "spec:SigningCanonical"
-  },
   "av_cli.speedcheck": {
    "_budget_class_for": "excluded:tested",
    "_budget_for": "excluded:tested",
@@ -1223,6 +1199,66 @@
    "restore": "excluded:io",
    "stage_tracked": "excluded:io",
    "unstage": "excluded:io"
+  },
+  "av_core.audit_chain": {
+   "compute_chain_hash": "excluded:third-party"
+  },
+  "av_core.canonical": {
+   "canonical_bytes": "spec:CasObject",
+   "object_id": "excluded:third-party"
+  },
+  "av_core.codec": {
+   "_frame_span": "excluded:tested",
+   "_native_ungroup": "excluded:tested",
+   "_plain": "excluded:tested",
+   "_zstd": "excluded:tested",
+   "compress_file": "excluded:io",
+   "decoded_size": "excluded:io",
+   "encode_stream": "excluded:tested",
+   "group": "excluded:tested",
+   "header": "excluded:tested",
+   "is_encoded": "excluded:io",
+   "is_raw_object": "excluded:io",
+   "iter_decoded": "excluded:tested",
+   "iter_object": "excluded:io",
+   "iter_range": "excluded:io",
+   "parse_header": "excluded:tested",
+   "pick_stride": "excluded:tested",
+   "starts_with_magic": "excluded:io",
+   "ungroup": "excluded:tested",
+   "wrap_stored": "excluded:tested"
+  },
+  "av_core.netaddress": {
+   "is_public": "excluded:tested"
+  },
+  "av_core.refnames": {
+   "ref_name_problem": "spec:RefNames",
+   "validate_ref_name": "spec:RefNames"
+  },
+  "av_core.relpath": {
+   "rel_path_problem": "spec:PathSafe"
+  },
+  "av_core.signing": {
+   "_canonical_timestamp": "excluded:io",
+   "_crypto": "excluded:third-party",
+   "archived_keys_dir": "excluded:io",
+   "canonical_commit_bytes": "spec:SigningCanonical",
+   "export_signature_blob": "excluded:io",
+   "fingerprint": "excluded:third-party",
+   "format_fingerprint": "spec:SigningCanonical",
+   "generate_keypair": "excluded:io",
+   "has_signing_key": "excluded:io",
+   "keys_dir": "excluded:io",
+   "list_keys": "excluded:io",
+   "load_public_key_hex": "excluded:io",
+   "private_key_path": "excluded:io",
+   "public_key_path": "excluded:io",
+   "rotate_keypair": "excluded:io",
+   "sign_object": "excluded:io",
+   "sign_payload": "excluded:io",
+   "verify_detached": "excluded:third-party",
+   "verify_object": "spec:CasObject",
+   "verify_signature": "spec:SigningCanonical"
   },
   "av_driver": {
    "__getattr__": "excluded:tested",
@@ -3252,9 +3288,6 @@
    "test_rule": "excluded:tested",
    "weekly_report": "excluded:tested"
   },
-  "av_server.audit_chain": {
-   "compute_chain_hash": "excluded:third-party"
-  },
   "av_server.audit_signing": {
    "_crypto": "excluded:crypto-primitive",
    "_load_private_key": "excluded:crypto-primitive",
@@ -3666,9 +3699,6 @@
    "_tenant": "excluded:tested",
    "utcnow_naive": "excluded:io"
   },
-  "av_server.netaddress": {
-   "is_public": "excluded:tested"
-  },
   "av_server.netguard": {
    "_client": "excluded:io",
    "check_url": "excluded:io",
@@ -3681,27 +3711,6 @@
    "enabled_providers": "excluded:tested",
    "identify": "excluded:tested",
    "pkce_pair": "excluded:tested"
-  },
-  "av_server.objcodec": {
-   "_frame_span": "excluded:tested",
-   "_native_ungroup": "excluded:tested",
-   "_plain": "excluded:tested",
-   "_zstd": "excluded:tested",
-   "compress_file": "excluded:io",
-   "decoded_size": "excluded:io",
-   "encode_stream": "excluded:tested",
-   "group": "excluded:tested",
-   "header": "excluded:tested",
-   "is_encoded": "excluded:io",
-   "is_raw_object": "excluded:io",
-   "iter_decoded": "excluded:tested",
-   "iter_object": "excluded:io",
-   "iter_range": "excluded:io",
-   "parse_header": "excluded:tested",
-   "pick_stride": "excluded:tested",
-   "starts_with_magic": "excluded:io",
-   "ungroup": "excluded:tested",
-   "wrap_stored": "excluded:tested"
   },
   "av_server.org_rules": {
    "_audit": "excluded:tested",
@@ -3891,13 +3900,6 @@
   },
   "av_server.redis_cache": {
    "_filter_name": "excluded:tested"
-  },
-  "av_server.refnames": {
-   "ref_name_problem": "spec:RefNames",
-   "validate_ref_name": "spec:RefNames"
-  },
-  "av_server.relpath": {
-   "rel_path_problem": "spec:PathSafe"
   },
   "av_server.saml_logout": {
    "_public_key": "excluded:tested",

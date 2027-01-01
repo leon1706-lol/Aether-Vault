@@ -29,7 +29,7 @@ CONCURRENT_PUSHES = 8
 
 def _fake_commit() -> dict:
     # The registry recomputes a commit's hash from its payload, so the hash is the real one (random content, no real tree).
-    from av_cli.signing import canonical_commit_bytes
+    from av_core.signing import canonical_commit_bytes
 
     commit = {
         "parent_hash": None,

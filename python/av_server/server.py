@@ -46,11 +46,11 @@ from . import plan_state
 from . import trials
 from . import usage
 from . import netguard
-from . import objcodec
+from av_core import codec as objcodec
 from . import pricing
 from . import authz as authz_module
-from .refnames import validate_ref_name as _validate_ref_name
-from .relpath import rel_path_problem
+from av_core.refnames import validate_ref_name as _validate_ref_name
+from av_core.relpath import rel_path_problem
 from . import entitlements
 from . import handoff
 from . import identity as identity_module
@@ -1312,7 +1312,7 @@ async def head_object(
 def _expected_commit_hash(commit_data: Dict[str, Any]) -> str:
     """The hash the client computed: sha256 of the canonical payload, which excludes the hash and signature
     fields it adds afterwards. The one canonicalization is the CLI's (`signing.canonical_commit_bytes`)."""
-    from av_cli.signing import canonical_commit_bytes
+    from av_core.signing import canonical_commit_bytes
 
     payload = {k: v for k, v in commit_data.items() if k not in ("hash", "signature")}
     return hashlib.sha256(canonical_commit_bytes(payload)).hexdigest()
@@ -1320,7 +1320,7 @@ def _expected_commit_hash(commit_data: Dict[str, Any]) -> str:
 
 def _commit_payload(commit_data: Dict[str, Any], commit_hash: str) -> Optional[bytes]:
     """The hashed bytes of a commit, compressed; None when they don't reproduce `commit_hash` (nothing to vouch for)."""
-    from av_cli.signing import canonical_commit_bytes
+    from av_core.signing import canonical_commit_bytes
 
     data = canonical_commit_bytes({k: v for k, v in commit_data.items() if k not in ("hash", "signature")})
     return zlib.compress(data, 6) if hashlib.sha256(data).hexdigest() == commit_hash else None
@@ -3298,9 +3298,9 @@ async def _evaluate_improver_promotion(db: AsyncSession, row: DBImproverVersion,
         if latest is None or not latest.passed:
             return False, "require_canaries: no passing canary result found", "require_canaries"
     if policy.get("require_signature"):
-        from av_cli import casobj
+        from av_core import signing
 
-        ok, why = casobj.verify_object(await _read_cas_json(db, row.manifest_object_id, tenant_id) or {})
+        ok, why = signing.verify_object(await _read_cas_json(db, row.manifest_object_id, tenant_id) or {})
         if not ok:
             return False, f"require_signature: {why}", "require_signature"
     if policy.get("require_review"):
@@ -5028,7 +5028,7 @@ async def verify_audit_chain(
     as a break. Also reports how many rows carry a signature and whether it verifies
     against this server's OWN public key -- a self-consistency check, not independent
     third-party verification (that's what `av audit verify` is for)."""
-    from .audit_chain import compute_chain_hash
+    from av_core.audit_chain import compute_chain_hash
 
     prev_hash = None
     if since_id:

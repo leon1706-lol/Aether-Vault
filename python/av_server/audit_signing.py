@@ -1,5 +1,5 @@
 """Server-side ed25519 signing for the audit-log hash chain (v1.3.3). Deliberately
-SEPARATE from `python/av_cli/signing.py` (repo-scoped, per-checkout keys for commits) --
+SEPARATE from `python/av_core/signing.py` (repo-scoped, per-checkout keys for commits) --
 this module manages ONE keypair per registry deployment, at `AV_AUDIT_SIGNING_KEY_PATH`
 (unset by default; chain-hashing works with zero signing). Fails soft: every function
 returns `None`, never raises, when the dependency is missing or no key is configured.

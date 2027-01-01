@@ -219,7 +219,7 @@ def test_alerts_metrics_and_conflicts(db, clock, monkeypatch):
 
 
 def signed(tmp_path, **facts):
-    from av_cli import signing
+    from av_core import signing
     from av_integrations.migration import certificate as made
     from av_integrations.migration.manifest import Manifest
 

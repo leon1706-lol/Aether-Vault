@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from . import casobj, objstore
-from .signing import canonical_commit_bytes
+from av_core.signing import canonical_commit_bytes
 
 
 def stored_objects(repo_root: Path):

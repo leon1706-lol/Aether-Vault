@@ -11,7 +11,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from python.av_cli import core
-from python.av_server.relpath import rel_path_problem
+from python.av_core.relpath import rel_path_problem
 
 native = core._get_aether_core()
 pytestmark = pytest.mark.skipif(native is None or not hasattr(native, "assemble_file"),

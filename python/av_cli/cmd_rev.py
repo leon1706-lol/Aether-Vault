@@ -27,7 +27,7 @@ def _client(repo_root):
 def _signature_status(commit: dict) -> str:
     if not isinstance(commit.get("signature"), dict):
         return "unsigned"
-    from .signing import SigningUnavailable, verify_signature
+    from av_core.signing import SigningUnavailable, verify_signature
 
     try:
         ok, _ = verify_signature(commit)

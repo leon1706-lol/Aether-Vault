@@ -9,7 +9,8 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from . import objcodec, own_storage
+from av_core import codec as objcodec
+from . import own_storage
 from .models import (
     DBActionLog,
     DBCanaryResult,

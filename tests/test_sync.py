@@ -318,7 +318,7 @@ def test_clone_preserves_signature_for_offline_verify(fake_registry, tmp_path, m
 
     import base64
 
-    from python.av_cli.signing import generate_keypair, verify_signature
+    from python.av_core.signing import generate_keypair, verify_signature
 
     source = fake_registry["source"]
     monkeypatch.chdir(source)
@@ -351,7 +351,7 @@ def test_pull_preserves_signature_for_offline_verify(fake_registry, tmp_path, mo
     dedicated regression test for that fact rather than an inference from clone's."""
     pytest.importorskip("cryptography")
 
-    from python.av_cli.signing import generate_keypair, verify_signature
+    from python.av_core.signing import generate_keypair, verify_signature
 
     source, _fake = fake_registry["source"], fake_registry["fake"]
     monkeypatch.chdir(tmp_path)

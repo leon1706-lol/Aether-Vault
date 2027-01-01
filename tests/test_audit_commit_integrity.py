@@ -11,7 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_server import client, db, server_module  # noqa: E402,F401,F811
 
-from python.av_cli.signing import canonical_commit_bytes  # noqa: E402
+from python.av_core.signing import canonical_commit_bytes  # noqa: E402
 
 HEX = "a" * 64
 

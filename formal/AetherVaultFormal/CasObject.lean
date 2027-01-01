@@ -2,7 +2,7 @@ import Mathlib.Data.List.Sort
 import Mathlib.Data.String.Basic
 
 /-!
-# `casobj.canonical_bytes`, `object_id`, `verify_object`
+# `canonical.canonical_bytes`, `canonical.object_id`, `signing.verify_object`
 
 A document is a list of `(key, value)` entries. The canonical form drops the excluded keys and sorts the rest by key;
 `object_id` is a hash of its rendering. The id excludes nothing (`ex = []`), so it covers the signature; the signature check

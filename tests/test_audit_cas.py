@@ -12,7 +12,8 @@ os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://av_user:av_pass@127.
 os.environ.setdefault("AV_APP_DATABASE_URL", os.environ["DATABASE_URL"])
 os.environ.setdefault("REDIS_URL", "redis://127.0.0.1:1/9")
 
-from python.av_cli import casobj, signing  # noqa: E402
+from python.av_core import signing  # noqa: E402
+from python.av_cli import casobj
 from python.av_server.storage import CASStorage  # noqa: E402
 
 
@@ -133,7 +134,7 @@ def test_all_cas_consumers_use_verified_reads():
     """No module may open a CAS object's file itself: every read goes through casobj.read_object."""
     pattern = re.compile(r"object_path\([^)]*\)\s*\.\s*(read_text|read_bytes|open)\b|open\(\s*casobj\.object_path")
     offenders = []
-    for base in ("python/av_cli", "python/av_sdk", "python/av_server"):
+    for base in ("python/av_core", "python/av_cli", "python/av_sdk", "python/av_server"):
         for path in Path(base).rglob("*.py"):
             if path.name != "casobj.py" and pattern.search(path.read_text(encoding="utf-8")):
                 offenders.append(str(path))

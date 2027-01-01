@@ -9,7 +9,7 @@ import os
 import stat
 from pathlib import Path
 
-from av_server.relpath import rel_path_problem
+from av_core.relpath import rel_path_problem
 
 from .exceptions import UnsafePathError
 
@@ -19,7 +19,7 @@ _REPARSE_POINT = 0x400
 def validate_rel_path(rel: object, *, windows: bool | None = None) -> str:
     """The normalised `a/b/c` form of a repository-relative path, or UnsafePathError.
 
-    The rules are `av_server.relpath`'s, shared with the registry; `windows` forces the
+    The rules are `av_core.relpath`'s, shared with the registry; `windows` forces the
     Windows-only ones on or off (default: the platform)."""
     problem = rel_path_problem(rel, windows=windows)
     if problem:

@@ -105,7 +105,7 @@ def test_tag_meta_and_create_delete_list(repo):
 
 
 def test_create_tag_survives_signing_failure_and_respects_protection(repo, monkeypatch):
-    import python.av_cli.signing as signing
+    import python.av_core.signing as signing
 
     monkeypatch.setattr(signing, "sign_payload", lambda body, root: (_ for _ in ()).throw(RuntimeError("no key")))
     commit = head(repo)

@@ -196,7 +196,7 @@ def create_tag(repo_root: Path, name: str, rev: str = "HEAD", message: str | Non
         body = {"name": name, "target": target, "tagger": os.environ.get("AV_AUTHOR", "anonymous"),
                 "time": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"), "message": message}
         try:
-            from .signing import sign_payload
+            from av_core.signing import sign_payload
 
             signature = sign_payload(body, repo_root)
         except Exception:

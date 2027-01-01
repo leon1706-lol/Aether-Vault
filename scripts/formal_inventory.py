@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INVENTORY = ROOT / "formal" / "inventory.json"
 LEAN_DIR = ROOT / "formal" / "AetherVaultFormal"
-PACKAGES = ("av_cli", "av_sdk", "av_server", "av_plugins", "av_integrations")
+PACKAGES = ("av_core", "av_cli", "av_sdk", "av_server", "av_plugins", "av_integrations")
 # (source root, packages below it): AV Driver is a separate distribution under packaging/.
 SOURCES = ((ROOT / "python", PACKAGES), (ROOT / "packaging" / "aether-vault-driver", ("av_driver",)))
 REASONS = {"io", "crypto-primitive", "third-party", "transcendental", "presentation", "platform", "tested"}

@@ -428,7 +428,8 @@ graph TD
 
 | Module | What it owns | Docs |
 |---|---|---|
-| `python/av_cli/` | The `av` CLI: commands, local DAG/CAS, sync, merge, chunking, signing, doctor, editions and capabilities (`editions.py`) | [README](python/av_cli/README.md) |
+| `python/av_cli/` | The `av` CLI: commands, local DAG/CAS, sync, merge, chunking, doctor, editions and capabilities (`editions.py`) | [README](python/av_cli/README.md) |
+| `python/av_core/` | The base layer every package shares: object codec, canonical bytes, signing, path and ref rules, audit chain; imports nothing else of AV | [README](python/av_core/README.md) |
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Training, notebook and pipeline plugins that commit by themselves | [README](python/av_plugins/README.md) |
 | `python/av_integrations/` | Migration engine, source adapters, bridges, Plugin Store client | [docs](docs/integrations/index.md) |

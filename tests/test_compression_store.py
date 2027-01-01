@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from av_server import objcodec
+from av_core import codec as objcodec
 from python.av_cli import objstore
 from python.av_cli.main import cli
 

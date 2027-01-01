@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
-from av_server.netaddress import is_public
+from av_core.netaddress import is_public
 
 PAGE = 1000
 MULTIPART = 64 * 1024 * 1024

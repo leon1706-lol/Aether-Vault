@@ -13,7 +13,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, BinaryIO, ClassVar
 
-from av_cli import backup_security, casobj, core, signing
+from av_core import signing
+from av_cli import backup_security, casobj, core
 from av_plugin_sdk.base import Source
 from av_plugin_sdk.errors import Damaged, NotFound, Unsupported
 from av_plugin_sdk.mapping import Field

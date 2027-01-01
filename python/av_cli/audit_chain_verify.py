@@ -1,6 +1,6 @@
 """Client-side, independent audit-chain verification (v1.3.3) — the logic behind
 `av audit verify --export`. Reuses the server's own hash formula
-(`av_server.audit_chain.compute_chain_hash`, dependency-free stdlib) so a local
+(`av_core.audit_chain.compute_chain_hash`, dependency-free stdlib) so a local
 recomputation is byte-for-byte comparable without asking the server to grade its own
 homework.
 """
@@ -11,7 +11,7 @@ def verify_export(rows: list[dict], public_key_hex: str | None, expect_last_hash
     """`rows` is the parsed jsonl export (`av audit export --format jsonl`), already in
     ascending id order. Returns the same shape the live `/api/admin/audit/verify` route
     does, so both CLI paths render identically."""
-    from av_server.audit_chain import compute_chain_hash
+    from av_core.audit_chain import compute_chain_hash
 
     prev_hash = None
     signature_checks = {"verified": 0, "failed": 0, "absent": 0}

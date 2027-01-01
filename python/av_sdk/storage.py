@@ -24,7 +24,7 @@ from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
 from av_cli import fsutil, gguf_header, integrity, objstore, pathsafe, refs, repoformat
 from av_cli.exceptions import AetherVaultException
-from av_server import objcodec
+from av_core import codec as objcodec
 
 from .exceptions import SDKError, error_from_code
 
@@ -1113,7 +1113,7 @@ class RemoteRepository:
 
     def commit_signed(self, commit_hash: str) -> bool:
         """True when the commit carries a signature that holds."""
-        from av_cli import signing
+        from av_core import signing
 
         try:
             row = self.client.get_commit(commit_hash)

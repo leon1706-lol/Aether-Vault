@@ -6,7 +6,8 @@ import types
 
 import pytest
 
-from python.av_cli import casobj, fsutil, runtable, signing
+from python.av_core import signing
+from python.av_cli import casobj, fsutil, runtable
 from python.av_server import audit_signing, device_flow, identity, sso_crypto
 
 

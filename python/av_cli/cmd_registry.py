@@ -400,7 +400,7 @@ def keygen() -> None:
     """Generate an ed25519 signing keypair under .av/keys/. Commits are then auto-signed
     at commit time and validated by `av verify <hash>` — tamper evidence, not a trust
     network (SECURITY.md). Requires the [sign] extra."""
-    from .signing import SigningUnavailable, generate_keypair
+    from av_core.signing import SigningUnavailable, generate_keypair
 
     repo_root = ensure_repo()
     try:
@@ -433,7 +433,7 @@ def keys_group() -> None:
 def keys_list() -> None:
     """List every signing key this repo knows about (active + archived from past
     rotations). Tamper evidence, not PKI/identity binding — see `av registry keys --help`."""
-    from .signing import list_keys
+    from av_core.signing import list_keys
 
     repo_root = ensure_repo()
     entries = list_keys(repo_root)
@@ -452,7 +452,7 @@ def keys_list() -> None:
 def keys_fingerprint() -> None:
     """Print just this repo's active-key fingerprint (scriptable). Tamper evidence, not
     PKI/identity binding — see `av registry keys --help`."""
-    from .signing import fingerprint, public_key_path
+    from av_core.signing import fingerprint, public_key_path
 
     repo_root = ensure_repo()
     pub_path = public_key_path(repo_root)
@@ -471,7 +471,7 @@ def keys_rotate(yes: bool) -> None:
     """Archive the current signing key and generate a fresh one. Tamper evidence, not
     PKI/identity binding: old commits keep verifying (their signature embeds the old
     public key); the archived private key is never deleted."""
-    from .signing import fingerprint, public_key_path, rotate_keypair
+    from av_core.signing import fingerprint, public_key_path, rotate_keypair
 
     repo_root = ensure_repo()
     pub_path = public_key_path(repo_root)
@@ -509,7 +509,7 @@ def export_signature(commit_hash: str, out_path: str | None) -> None:
     Tamper evidence, not PKI/identity binding: proves the record matches what was signed,
     not who signed it."""
     from .handoff import load_commit
-    from .signing import export_signature_blob
+    from av_core.signing import export_signature_blob
 
     repo_root = ensure_repo()
     commit = load_commit(repo_root, commit_hash)
@@ -587,7 +587,7 @@ def verify(commit_hash: str, signature_file: str | None) -> None:
     not PKI/identity binding — proves the payload wasn't modified, not who signed it. See
     SECURITY.md."""
     from .handoff import load_commit
-    from .signing import SigningUnavailable, load_public_key_hex, verify_detached, verify_signature
+    from av_core.signing import SigningUnavailable, load_public_key_hex, verify_detached, verify_signature
 
     repo_root = ensure_repo()
 

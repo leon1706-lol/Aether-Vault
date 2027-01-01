@@ -110,7 +110,7 @@ def test_enforce_policy_direct(repo, monkeypatch):
 
 def test_candidate_signature_unavailable(repo, monkeypatch):
     first = commit(repo, "1", "base")
-    from python.av_cli import signing
+    from python.av_core import signing
 
     monkeypatch.setattr(signing, "verify_signature", lambda c: (_ for _ in ()).throw(signing.SigningUnavailable("no lib")))
     signed, reason = cmd_policy.candidate_is_signed(repo, first["hash"])

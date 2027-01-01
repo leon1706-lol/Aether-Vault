@@ -38,7 +38,7 @@ class _TagGroup(click.Group):
 def _signature_status(body: dict | None) -> str:
     if not body or not isinstance(body.get("signature"), dict):
         return "unsigned"
-    from .signing import SigningUnavailable, verify_signature
+    from av_core.signing import SigningUnavailable, verify_signature
 
     try:
         ok, reason = verify_signature({**body})

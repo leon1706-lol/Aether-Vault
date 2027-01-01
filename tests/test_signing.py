@@ -9,10 +9,10 @@ import json
 
 import pytest
 
-from python.av_cli import signing
+from python.av_core import signing
 from python.av_cli.core import commit_staged
 from python.av_cli.index import Index
-from python.av_cli.signing import (
+from python.av_core.signing import (
     canonical_commit_bytes,
     generate_keypair,
     has_signing_key,

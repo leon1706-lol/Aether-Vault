@@ -5,6 +5,10 @@ Notable changes per release, newest first. Problems found along the way are logg
 ## v1.17.0 — 2027-01-01 · Phase 88
 One architecture for every feature, one client and output layer, and a garbage collection fix.
 
+### Changed
+- **A base package `av_core`.** The object codec, canonical bytes, signing, path and ref rules, public-address rules and the
+  audit chain moved out of the command-line and server packages; every 1.16 import path still works.
+
 ### Fixed
 - **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,
   improver and tool manifests, change sets, action logs, handoffs and environment snapshots survive `av gc`.

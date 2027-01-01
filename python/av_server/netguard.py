@@ -11,7 +11,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 
-from .netaddress import is_public
+from av_core.netaddress import is_public
 
 
 class BlockedURL(ValueError):

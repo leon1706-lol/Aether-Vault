@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-_PACKAGES = ("av_cli", "av_sdk", "av_server", "av_plugins")
+_PACKAGES = ("av_core", "av_cli", "av_sdk", "av_server", "av_plugins")
 
 # cmd_* modules whose commands are not named after the module.
 _COMMANDS = {"cmd_shell": ("completion", "help"), "cmd_machine": ("migrate", "hardware"), "cmd_maintenance": ("gc", "doctor"),

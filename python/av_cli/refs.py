@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .exceptions import ReportedValidationError
-from av_server.refnames import validate_ref_name
+from av_core.refnames import validate_ref_name
 from .revparse import is_hex_prefix, parse_rev, pick_prefix, walk
 
 HEADS = "refs/heads"

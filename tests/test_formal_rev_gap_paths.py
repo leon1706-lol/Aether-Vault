@@ -55,7 +55,7 @@ def test_show_prints_run_env_metrics_and_signature_states(repo, monkeypatch):
     out = av("show", "HEAD").output
     assert "Run:    run-1" in out and "Env:    env-1" in out and "Metrics: " in out
     assert cmd_rev._signature_status({}) == "unsigned"
-    import python.av_cli.signing as signing
+    import python.av_core.signing as signing
 
     class Unavailable(Exception):
         pass

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from hypothesis import given, settings, strategies as st
 
-from av_server.relpath import rel_path_problem
+from av_core.relpath import rel_path_problem
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_server import server_module  # noqa: E402,F401

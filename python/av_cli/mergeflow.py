@@ -115,7 +115,7 @@ def _put(repo_root: Path, client, rel_path: str, entry: dict | None) -> None:
 
 
 def _stored_text(repo_root: Path, digest: str) -> str | None:
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     from .markers import LIMIT, as_text
 

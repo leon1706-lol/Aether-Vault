@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import AsyncIterator
 
-from . import objcodec
+from av_core import codec as objcodec
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _TENANT_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")

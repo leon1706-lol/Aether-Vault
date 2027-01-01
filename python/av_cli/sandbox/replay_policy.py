@@ -15,7 +15,7 @@ _HEX_KEY = re.compile(r"^[0-9a-f]{64}$")
 def trusted_keys(repo_root: Path) -> set[str]:
     """Public keys (hex) whose signed logs may be replayed: this repo's own key, `.av/trusted_keys` (one per line)
     and `AV_TRUSTED_KEYS` (comma separated)."""
-    from .. import signing
+    from av_core import signing
 
     keys: set[str] = set()
     own = signing.load_public_key_hex(repo_root)

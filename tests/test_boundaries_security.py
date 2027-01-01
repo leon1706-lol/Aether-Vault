@@ -8,15 +8,15 @@ import sys
 
 import pytest
 
-from av_cli import signing
+from av_core import signing
 from av_cli.audit_chain_verify import verify_export
 from av_cli.merge import tree_is_flat
 from av_cli.policy_gate import evaluate
 from av_cli.revparse import is_hex_prefix
-from av_server.audit_chain import compute_chain_hash
+from av_core.audit_chain import compute_chain_hash
 from av_server.authz import union_permissions
 from av_server.gc_mark import TreeRow, mark_alive
-from av_server.refnames import MAX_REF_NAME, ref_name_problem
+from av_core.refnames import MAX_REF_NAME, ref_name_problem
 
 crypto = pytest.importorskip("cryptography")
 

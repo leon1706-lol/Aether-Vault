@@ -184,7 +184,7 @@ def candidate_is_signed(repo_root, candidate_ref) -> tuple[bool, str]:
     """For `require_signature` policies — verifies the candidate's own embedded signature
     (not a detached one). Returns (signed_and_valid, reason) so a denial can say why."""
     from .handoff import load_commit
-    from .signing import SigningUnavailable, verify_signature
+    from av_core.signing import SigningUnavailable, verify_signature
 
     commit = load_commit(repo_root, candidate_ref) if candidate_ref else None
     if not commit:

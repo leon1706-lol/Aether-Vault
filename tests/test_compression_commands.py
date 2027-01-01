@@ -18,7 +18,8 @@ from av_cli import objstore  # noqa: E402
 from av_cli.client import VaultClient  # noqa: E402
 from av_cli.main import cli  # noqa: E402
 from av_cli.sync import _download_and_pack  # noqa: E402
-from av_server import backends, objcodec  # noqa: E402
+from av_core import codec as objcodec  # noqa: E402
+from av_server import backends
 
 PACKED = {"X-AV-Accept-Object-Encoding": "avz1"}
 

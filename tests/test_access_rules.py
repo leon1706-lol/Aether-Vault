@@ -317,7 +317,7 @@ def test_platform_routes(monkeypatch):
 
 
 def test_the_address_rule_is_shared_with_the_data_sources():
-    from av_server import netaddress
+    from av_core import netaddress
 
     assert netguard.is_public.__name__ == netaddress.is_public.__name__
     assert netaddress.is_public("93.184.216.34") and not netaddress.is_public("::ffff:10.0.0.1")

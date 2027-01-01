@@ -8,8 +8,8 @@ on:
     branches: [master]
     paths:
       - "fuzz/**"
+      - "python/av_core/**"
       - "python/av_cli/**"
-      - "python/av_server/refnames.py"
       - "src/**"
       - "packaging/aether-vault-driver/native/src/**"
       - "requirements/fuzz.txt"
