@@ -80,7 +80,7 @@ def test_claim_processing_failures(identity_user, jit, suspended, code, monkeypa
 
 def test_arrays_helpers_cover_scalars_and_non_numeric_inputs():
     np = pytest.importorskip("numpy")
-    from python.av_cli.sci import arrays, formats
+    from python.av_engine.sci import arrays, formats
 
     assert arrays._num(object()) is None and arrays._num(float("nan")) is None and arrays._num("2") == 2.0
     scalar = arrays.describe(arrays._wrap(np.float64(3.0), "s"), stats=True)

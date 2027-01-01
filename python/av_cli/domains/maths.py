@@ -10,7 +10,7 @@ import subprocess
 import threading
 from pathlib import Path
 
-from ..sci.formats import MissingExtra, SciError
+from av_engine.sci.formats import MissingExtra, SciError
 
 SKIP_DIRS = {".lake", "lake-packages", "build", ".git", "node_modules", ".av"}
 _DECL = re.compile(r"^[ \t]*(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|noncomputable|partial|unsafe|nonrec)[ \t]+)*"

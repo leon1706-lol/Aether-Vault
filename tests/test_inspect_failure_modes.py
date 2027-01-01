@@ -7,7 +7,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli
-from python.av_cli.sci.formats import EXTENSIONS
+from python.av_engine.sci.formats import EXTENSIONS
 
 CONTENTS = {
     "empty": b"",

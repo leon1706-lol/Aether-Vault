@@ -78,7 +78,7 @@ def _commit_sdk(root: Path) -> None:
 
 
 def _commit_plugin(root: Path) -> None:
-    from av_cli.cmd_run import current_run_id
+    from av_areas.runs.command.run import current_run_id
     from av_plugins._shared import commit_scoped
 
     assert _cli(root, "run", "start", "parity").exit_code == 0

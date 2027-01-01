@@ -22,7 +22,7 @@ def test_run_finish_needs_an_active_run(repo):
 
 
 def test_run_finish_reports_delivery(repo, monkeypatch):
-    from av_cli.cmd_run import _state_path
+    from av_areas.runs.command.run import _state_path
 
     state = _state_path(repo.path)
     state.parent.mkdir(parents=True, exist_ok=True)

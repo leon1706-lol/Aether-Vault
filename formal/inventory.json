@@ -1,5 +1,43 @@
 {
  "modules": {
+  "av_areas.runs.service.cards": {
+   "_inspect_file": "excluded:io",
+   "build_card": "excluded:io"
+  },
+  "av_areas.runs.service.repro_state": {
+   "_accepts_device": "excluded:third-party",
+   "_b64": "excluded:tested",
+   "_torch": "excluded:third-party",
+   "_unb64": "excluded:tested",
+   "capture": "excluded:io",
+   "precision_facts": "excluded:io",
+   "restore": "excluded:io",
+   "restore_from_env": "excluded:io"
+  },
+  "av_areas.runs.service.runtable": {
+   "_cell": "excluded:presentation",
+   "build_table": "excluded:tested",
+   "commit_metrics_for_run": "excluded:io",
+   "render": "excluded:presentation",
+   "run_metrics": "excluded:io"
+  },
+  "av_areas.runs.service.sweeps": {
+   "_finish_remote": "excluded:io",
+   "_read_trial_metrics": "excluded:io",
+   "_slug": "spec:Sweeps",
+   "best_trial": "spec:Sweeps",
+   "build_argv": "excluded:io",
+   "create_sweep": "excluded:io",
+   "expand_trials": "excluded:io",
+   "list_sweeps": "excluded:io",
+   "load_spec": "excluded:io",
+   "load_sweep": "excluded:io",
+   "now_iso": "excluded:io",
+   "run_sweep": "excluded:io",
+   "save_sweep": "excluded:io",
+   "sweeps_dir": "excluded:io",
+   "validate_spec": "excluded:tested"
+  },
   "av_cli.account_api": {
    "account_token": "excluded:tested",
    "call": "excluded:tested",
@@ -70,10 +108,6 @@
    "passphrase": "excluded:io",
    "sign_manifest": "excluded:io",
    "verify_manifest": "excluded:tested"
-  },
-  "av_cli.cards": {
-   "_inspect_file": "excluded:io",
-   "build_card": "excluded:io"
   },
   "av_cli.compliance_verify": {
    "verify_pack": "excluded:tested"
@@ -335,6 +369,7 @@
   },
   "av_cli.main": {
    "__getattr__": "excluded:tested",
+   "_area_loader": "excluded:io",
    "_deprecated_alias": "excluded:io",
    "_find_source_root": "excluded:io",
    "_get_aether_core": "excluded:tested",
@@ -360,7 +395,6 @@
    "_load_domains": "excluded:io",
    "_load_driver": "excluded:io",
    "_load_edition": "excluded:io",
-   "_load_env": "excluded:io",
    "_load_eval": "excluded:io",
    "_load_freeze": "excluded:io",
    "_load_fs": "excluded:io",
@@ -386,15 +420,12 @@
    "_load_rev": "excluded:io",
    "_load_review": "excluded:io",
    "_load_role": "excluded:io",
-   "_load_run": "excluded:io",
    "_load_sandbox": "excluded:io",
    "_load_scheduler": "excluded:io",
-   "_load_sci": "excluded:io",
    "_load_scim": "excluded:io",
    "_load_secrets": "excluded:io",
    "_load_shell": "excluded:io",
    "_load_staging": "excluded:io",
-   "_load_stats": "excluded:tested",
    "_load_storage": "excluded:tested",
    "_load_strategy": "excluded:io",
    "_load_support": "excluded:io",
@@ -409,7 +440,6 @@
    "_load_user": "excluded:io",
    "_load_watch": "excluded:io",
    "_load_webhooks": "excluded:io",
-   "_load_workflow": "excluded:io",
    "cli": "excluded:io",
    "run": "excluded:tested"
   },
@@ -420,8 +450,7 @@
    "require": "excluded:io"
   },
   "av_cli.output": {
-   "finish": "excluded:io",
-   "size_text": "excluded:tested"
+   "finish": "excluded:io"
   },
   "av_cli.owner_key": {
    "_only_for_me": "excluded:tested",
@@ -461,26 +490,9 @@
    "_prompt_label": "excluded:io",
    "run_repl": "excluded:io"
   },
-  "av_cli.repro_state": {
-   "_accepts_device": "excluded:third-party",
-   "_b64": "excluded:tested",
-   "_torch": "excluded:third-party",
-   "_unb64": "excluded:tested",
-   "capture": "excluded:io",
-   "precision_facts": "excluded:io",
-   "restore": "excluded:io",
-   "restore_from_env": "excluded:io"
-  },
   "av_cli.resources_report": {
    "build_resources_report": "excluded:io",
    "render_resources_report": "excluded:presentation"
-  },
-  "av_cli.runtable": {
-   "_cell": "excluded:presentation",
-   "build_table": "excluded:tested",
-   "commit_metrics_for_run": "excluded:io",
-   "render": "excluded:presentation",
-   "run_metrics": "excluded:io"
   },
   "av_cli.sandbox.base": {
    "get_driver": "excluded:io"
@@ -513,55 +525,6 @@
   "av_cli.savings": {
    "measure": "excluded:tested"
   },
-  "av_cli.sci.arrays": {
-   "_as_float": "excluded:third-party",
-   "_chunk_stats_cuda": "excluded:third-party",
-   "_chunk_stats_numpy": "excluded:third-party",
-   "_num": "excluded:tested",
-   "_rows_per_chunk": "excluded:tested",
-   "_slices": "excluded:tested",
-   "_wrap": "excluded:third-party",
-   "_wrap_step": "excluded:tested",
-   "compare": "excluded:tested",
-   "describe": "excluded:third-party"
-  },
-  "av_cli.sci.device": {
-   "cuda_usable": "excluded:third-party",
-   "resolve": "excluded:tested"
-  },
-  "av_cli.sci.formats": {
-   "_numpy": "excluded:third-party",
-   "_open_arrow": "excluded:io",
-   "_open_csv": "excluded:io",
-   "_open_fits": "excluded:io",
-   "_open_hdf5": "excluded:third-party",
-   "_open_mesh": "excluded:third-party",
-   "_open_netcdf3": "excluded:tested",
-   "_open_notebook": "excluded:tested",
-   "_open_npy": "excluded:io",
-   "_open_npz": "excluded:io",
-   "_open_parquet": "excluded:tested",
-   "_open_safetensors": "excluded:io",
-   "_open_torch": "excluded:third-party",
-   "_plain": "excluded:tested",
-   "_safetensors_reader": "excluded:third-party",
-   "_table_container": "excluded:third-party",
-   "detect": "excluded:io",
-   "open_container": "excluded:io"
-  },
-  "av_cli.sci.notebook": {
-   "_preview": "excluded:presentation",
-   "diff_cells": "excluded:tested",
-   "read_cells": "excluded:io"
-  },
-  "av_cli.sci.units": {
-   "check_metrics": "excluded:tested",
-   "compatible": "excluded:tested",
-   "convert": "excluded:tested",
-   "dimensionality": "excluded:tested",
-   "parse": "excluded:tested",
-   "registry": "excluded:third-party"
-  },
   "av_cli.science": {
    "record_result": "excluded:tested",
    "science": "excluded:tested"
@@ -579,23 +542,6 @@
    "run_synthetic_probes": "excluded:io",
    "run_synthetic_probes_sampled": "excluded:io",
    "storage_stats": "excluded:io"
-  },
-  "av_cli.sweeps": {
-   "_finish_remote": "excluded:io",
-   "_read_trial_metrics": "excluded:io",
-   "_slug": "spec:Sweeps",
-   "best_trial": "spec:Sweeps",
-   "build_argv": "excluded:io",
-   "create_sweep": "excluded:io",
-   "expand_trials": "excluded:io",
-   "list_sweeps": "excluded:io",
-   "load_spec": "excluded:io",
-   "load_sweep": "excluded:io",
-   "now_iso": "excluded:io",
-   "run_sweep": "excluded:io",
-   "save_sweep": "excluded:io",
-   "sweeps_dir": "excluded:io",
-   "validate_spec": "excluded:tested"
   },
   "av_cli.ui": {
    "_ask_protection": "excluded:io",
@@ -711,6 +657,9 @@
    "verify_detached": "excluded:third-party",
    "verify_object": "spec:CasObject",
    "verify_signature": "spec:SigningCanonical"
+  },
+  "av_core.sizes": {
+   "size_text": "excluded:tested"
   },
   "av_driver": {
    "__getattr__": "excluded:tested",
@@ -2414,6 +2363,55 @@
    "parse_rev": "spec:RevParse",
    "pick_prefix": "spec:RevParse",
    "walk": "spec:RevParse"
+  },
+  "av_engine.sci.arrays": {
+   "_as_float": "excluded:third-party",
+   "_chunk_stats_cuda": "excluded:third-party",
+   "_chunk_stats_numpy": "excluded:third-party",
+   "_num": "excluded:tested",
+   "_rows_per_chunk": "excluded:tested",
+   "_slices": "excluded:tested",
+   "_wrap": "excluded:third-party",
+   "_wrap_step": "excluded:tested",
+   "compare": "excluded:tested",
+   "describe": "excluded:third-party"
+  },
+  "av_engine.sci.device": {
+   "cuda_usable": "excluded:third-party",
+   "resolve": "excluded:tested"
+  },
+  "av_engine.sci.formats": {
+   "_numpy": "excluded:third-party",
+   "_open_arrow": "excluded:io",
+   "_open_csv": "excluded:io",
+   "_open_fits": "excluded:io",
+   "_open_hdf5": "excluded:third-party",
+   "_open_mesh": "excluded:third-party",
+   "_open_netcdf3": "excluded:tested",
+   "_open_notebook": "excluded:tested",
+   "_open_npy": "excluded:io",
+   "_open_npz": "excluded:io",
+   "_open_parquet": "excluded:tested",
+   "_open_safetensors": "excluded:io",
+   "_open_torch": "excluded:third-party",
+   "_plain": "excluded:tested",
+   "_safetensors_reader": "excluded:third-party",
+   "_table_container": "excluded:third-party",
+   "detect": "excluded:io",
+   "open_container": "excluded:io"
+  },
+  "av_engine.sci.notebook": {
+   "_preview": "excluded:presentation",
+   "diff_cells": "excluded:tested",
+   "read_cells": "excluded:io"
+  },
+  "av_engine.sci.units": {
+   "check_metrics": "excluded:tested",
+   "compatible": "excluded:tested",
+   "convert": "excluded:tested",
+   "dimensionality": "excluded:tested",
+   "parse": "excluded:tested",
+   "registry": "excluded:third-party"
   },
   "av_engine.semdiff": {
    "_chunk_hashes": "spec:Semdiff",

@@ -7,7 +7,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .sci.formats import SciError
+from av_engine.sci.formats import SciError
 
 
 def record_report(repo_root: Path, report: dict, metrics: dict, report_path: str, message: str, tags: tuple,

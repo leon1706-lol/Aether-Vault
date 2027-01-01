@@ -31,6 +31,12 @@ except ImportError:  # setuptools < 70.1 -- bdist_wheel was still the separate `
 _IS_MSVC = sys.platform == "win32"  # this project only ever builds Windows wheels with MSVC
 
 
+def area_packages() -> list[str]:
+    """Every package below python/av_areas: one per area, so a new area needs no line here."""
+    top = Path(__file__).resolve().parent / "python"
+    return sorted(".".join(init.parent.relative_to(top).parts) for init in (top / "av_areas").rglob("__init__.py"))
+
+
 def _parallel_compile():
     """`scripts/native_parallel.py`; absent from an sdist, where the files are compiled one after the other."""
     path = Path(__file__).resolve().parent / "scripts" / "native_parallel.py"
@@ -465,11 +471,12 @@ setup(
     # Subpackages are listed on purpose (V1.8.0): relying on setuptools_scm's tracked-file finder to
     # sweep them in as package data worked for sandbox/ but silently dropped a new sci/ whenever
     # egg-info's SOURCES.txt was stale.
-    packages=["av_core", "av_engine", "av_areas", "av_cli", "av_cli.sandbox", "av_cli.sandbox.drivers", "av_cli.sci", "av_cli.domains", "av_server", "av_server.billing", "av_server.models", "av_server.routes", "av_server.services",
+    packages=["av_core", "av_engine", "av_areas", "av_cli", "av_cli.sandbox", "av_cli.sandbox.drivers", "av_engine.sci", "av_cli.sci", "av_cli.domains", "av_server", "av_server.billing", "av_server.models", "av_server.routes", "av_server.services",
               "av_server.migrations", "av_server.migrations.versions", "av_plugins", "av_sdk", "av_integrations",
               "av_integrations.core", "av_integrations.rules",
               "av_integrations.adapters", "av_integrations.migration",
-              "av_integrations.bridges", "av_integrations.plugins"],
+              "av_integrations.bridges", "av_integrations.plugins",
+              *area_packages()],
     package_dir={"": "python"},
     package_data={
         "av_server.migrations": ["script.py.mako"],

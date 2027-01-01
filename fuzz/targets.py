@@ -137,7 +137,7 @@ def policy_pack(data: bytes) -> None:
 
 
 def sweep_spec(data: bytes) -> None:
-    from av_cli import sweeps
+    from av_areas.runs.service import sweeps
 
     try:
         sweeps.validate_spec(_json(data))
@@ -181,7 +181,7 @@ def rev_parse(data: bytes) -> None:
 
 
 def safetensors_header(data: bytes) -> None:
-    from av_cli.sci import formats
+    from av_engine.sci import formats
 
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "m.safetensors"

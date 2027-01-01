@@ -657,7 +657,7 @@ def verify_hardware(*, cpu_only: bool = False, quick: bool = False, torch_module
     architecture, a matmul against the CPU, and a bf16 autocast step."""
     checks = [verify_sha_backends(8 if quick else 64)]
     try:
-        from .sci import arrays  # noqa: F401
+        from av_engine.sci import arrays  # noqa: F401
         checks.append(_verify_array_compare(torch_module, cpu_only))
     except ImportError:
         checks.append(_result("array compare", "skip", "the sci extra is not installed (pip install aether-vault[sci])"))
@@ -704,7 +704,7 @@ def verify_hardware(*, cpu_only: bool = False, quick: bool = False, torch_module
 def _verify_array_compare(torch_module: Any, cpu_only: bool) -> dict[str, str]:
     import numpy as np
 
-    from .sci import arrays, device as sci_device
+    from av_engine.sci import arrays, device as sci_device
 
     rng = np.random.default_rng(0)
     a = rng.standard_normal((256, 256)).astype("float32")

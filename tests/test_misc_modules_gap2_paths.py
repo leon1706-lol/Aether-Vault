@@ -63,7 +63,7 @@ def _run_math(monkeypatch, error, *args):
 
 
 def test_math_pair_with_missing_extra_is_a_validation_error(monkeypatch):
-    from python.av_cli.sci.formats import MissingExtra
+    from python.av_engine.sci.formats import MissingExtra
 
     result = _run_math(monkeypatch, MissingExtra("pip install aether-vault[math]"))
     assert result.exit_code == 15

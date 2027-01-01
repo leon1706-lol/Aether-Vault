@@ -8,7 +8,7 @@ from .core import ensure_repo, fail
 
 def science(call: Callable[[], Any]) -> Any:
     """Run `call`; a bad input file, spec or missing extra ends the command as `validation`."""
-    from .sci.formats import SciError
+    from av_engine.sci.formats import SciError
 
     try:
         return call()

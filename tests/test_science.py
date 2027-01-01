@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 from av_cli import recording, science
-from av_cli.sci.formats import SciError
+from av_engine.sci.formats import SciError
 
 
 def test_bad_input_ends_the_command_as_validation():

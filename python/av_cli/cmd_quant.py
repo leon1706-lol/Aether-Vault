@@ -172,7 +172,7 @@ def quant_dsr(sweep_id: str | None, sharpe_key: str, sharpes_file: str | None, s
               returns_matrix: str | None, pbo_splits: int, record: bool, report_path: str | None) -> None:
     """Deflated Sharpe ratio of the best of N trials, and optionally the probability of backtest overfitting."""
     from .domains import quant as domain
-    from .sci.formats import SciError
+    from av_engine.sci.formats import SciError
 
     if not (sweep_id or sharpes_file or (do_pbo and returns_matrix)):
         fail(None, "validation", "give --sweep ID or --sharpes FILE (and/or --pbo --returns-matrix FILE)")
@@ -184,7 +184,7 @@ def quant_dsr(sweep_id: str | None, sharpe_key: str, sharpes_file: str | None, s
         sharpes: list[float] = []
         best_metrics: dict = {}
         if sweep_id:
-            from .sweeps import SweepError, load_sweep
+            from av_areas.runs.service.sweeps import SweepError, load_sweep
 
             try:
                 found = load_sweep(ensure_repo(), sweep_id)

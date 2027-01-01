@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks formal/inventory.json against the code: every top-level function of every non-`cmd_*` module in
+"""Checks formal/inventory.json against the code: every top-level function of every module that is not a command
 av_cli, av_sdk, av_server, av_plugins and av_integrations is either `spec:<Target>` (a Lean file under formal/AetherVaultFormal/)
 or `excluded:<reason>`. Fails on a missing function, a stale entry, an unknown Lean target or reason, or a
 `backlog` value. `--draft` prints a classified starting point (IO/third-party heuristics) for new functions."""
@@ -26,6 +26,11 @@ _THIRD = {"np", "numpy", "torch", "sympy", "pandas", "pyarrow", "scipy", "pint",
           "sqlalchemy", "fastapi", "pydantic", "jwt", "nacl", "fernet", "Fernet", "hashlib", "hmac", "Ed25519PrivateKey"}
 
 
+def is_command_part(path: Path) -> bool:
+    """An area's `command.py` or `command/`: options in, printing out, like the `cmd_*.py` files."""
+    return "av_areas" in path.parts and (path.name == "command.py" or path.parent.name == "command")
+
+
 def modules() -> list[Path]:
     out: list[Path] = []
     for base, packages in SOURCES:
@@ -34,7 +39,7 @@ def modules() -> list[Path]:
                 rel = path.relative_to(base)
                 if "migrations" in rel.parts or "__pycache__" in rel.parts:
                     continue
-                if path.name.startswith("cmd_") or path.name == "__init__.py" and not path.read_text(encoding="utf-8").strip():
+                if path.name.startswith("cmd_") or is_command_part(path) or path.name == "__init__.py" and not path.read_text(encoding="utf-8").strip():
                     continue
                 out.append(path)
     return out

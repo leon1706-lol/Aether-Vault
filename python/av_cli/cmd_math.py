@@ -153,7 +153,7 @@ def math_sympy(expr_a: str | None, expr_b: str | None, symbols: str | None, assu
         try:
             outcome = maths.equivalent(str(pair["a"]), str(pair["b"]), symbols=declared, assume=assume, samples=samples, timeout=timeout)
         except Exception as error:  # a bad expression is one pair's error, never the whole run's
-            from .sci.formats import MissingExtra, SciError
+            from av_engine.sci.formats import MissingExtra, SciError
 
             if isinstance(error, MissingExtra):
                 fail(None, "validation", str(error))

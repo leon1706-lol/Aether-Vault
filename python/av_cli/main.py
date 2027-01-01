@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING
 
 import click
 
+from av_areas.registry import COMMANDS as AREA_COMMANDS
+
 # V1.6.0 note: none of the stdlib imports above are called directly by this file's own
 # ~500 lines anymore (the "Point-13 split" moved every command body into cmd_*.py) -- a
 # same-session attempt to remove them as dead code broke `tests/test_cli.py`'s benchmark
@@ -362,20 +364,6 @@ def _load_context(group: click.Group) -> None:
     group.add_command(context)
 
 
-def _load_run(group: click.Group) -> None:
-    from .cmd_run import run
-
-    group.add_command(run)
-
-
-def _load_env(group: click.Group) -> None:
-    from .cmd_env import env
-    from .cmd_env import replay as replay_cmd
-
-    group.add_command(env)
-    # Top-level alias so agents can `av replay <run|commit|snapshot-id>` directly
-    # (v1.2.2); `av env replay` remains the canonical home.
-    group.add_command(replay_cmd)
 
 
 def _load_policy(group: click.Group) -> None:
@@ -522,22 +510,6 @@ def _load_daemon(group: click.Group) -> None:
     group.add_command(daemon)
 
 
-def _load_sci(group: click.Group) -> None:
-    from .cmd_inspect import inspect_cmd
-    from .cmd_units import units
-
-    group.add_command(inspect_cmd)
-    group.add_command(units)
-
-
-def _load_workflow(group: click.Group) -> None:
-    from .cmd_card import card
-    from .cmd_compare import compare
-    from .cmd_repro import repro
-    from .cmd_sweep import sweep
-
-    for command in (sweep, compare, card, repro):
-        group.add_command(command)
 
 
 def _load_docs(group: click.Group) -> None:
@@ -686,14 +658,8 @@ def _load_storage(group: click.Group) -> None:
     group.add_command(storage)
 
 
-def _load_stats(group: click.Group) -> None:
-    from .cmd_stats import stats_command
-
-    group.add_command(stats_command)
-
 
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
-    (("stats",), _load_stats),
     (("storage",), _load_storage),
     (("ask",), _load_ask),
     (("compliance",), _load_compliance),
@@ -733,8 +699,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
       "import-mlflow", "import-pytorch"), _load_integrations),
     (("diff",), _load_diff),
     (("context",), _load_context),
-    (("run",), _load_run),
-    (("env", "replay"), _load_env),
     (("policy", "promote"), _load_policy),
     (("watch",), _load_watch),
     (("registry", "verify"), _load_registry),
@@ -760,8 +724,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("connection",), _load_connection),
     (("plugin",), _load_plugin),
     (("bridge",), _load_bridge),
-    (("inspect", "units"), _load_sci),
-    (("sweep", "compare", "card", "repro"), _load_workflow),
     (("aero", "physics", "math", "quant"), _load_domains),
     (("docs",), _load_docs),
     (("secrets",), _load_secrets),
@@ -772,6 +734,18 @@ for _names, _loader in _LOADERS_BY_NAMES:
     for _name in _names:
         _AuthRetryGroup._LAZY_LOADERS[_name] = _loader
 del _names, _loader
+
+
+def _area_loader(module: str, attr: str):
+    def load(group: click.Group) -> None:
+        group.add_command(getattr(importlib.import_module(module), attr))
+
+    return load
+
+
+for _name, (_module, _attr, _edition) in AREA_COMMANDS.items():  # the commands the areas declare
+    _AuthRetryGroup._LAZY_LOADERS[_name] = _area_loader(_module, _attr)
+del _name, _module, _attr, _edition
 
 
 # Historical namespace surface (tests/benchmarks import these from here):

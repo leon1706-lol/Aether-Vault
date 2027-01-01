@@ -136,7 +136,7 @@ def test_unreadable_attribute_files_are_ignored(tmp_path):
 
 
 def test_notebook_formats_and_removals(tmp_path):
-    from python.av_cli.sci import notebook
+    from python.av_engine.sci import notebook
 
     old = tmp_path / "o.ipynb"
     old.write_text(json.dumps({"worksheets": [{"cells": [{"cell_type": "code", "input": ["a = 1\n"]}, {"cell_type": "code", "input": "b = 2"}]}]}))
@@ -147,7 +147,7 @@ def test_notebook_formats_and_removals(tmp_path):
 
 
 def test_units_without_pint_and_non_numeric_values(monkeypatch):
-    from python.av_cli.sci import formats, units
+    from python.av_engine.sci import formats, units
 
     monkeypatch.setitem(sys.modules, "pint", None)
     monkeypatch.setattr(units, "_registry", {})

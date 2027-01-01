@@ -32,7 +32,7 @@ def test_restore_refuses_a_name_that_is_both_branch_and_tag(tmp_path, monkeypatc
 
 
 def test_cuda_probe_failure_means_no_cuda(monkeypatch):
-    from python.av_cli.sci import device
+    from python.av_engine.sci import device
 
     torch = types.ModuleType("torch")
     torch.cuda = types.SimpleNamespace(is_available=lambda: (_ for _ in ()).throw(RuntimeError("driver")))

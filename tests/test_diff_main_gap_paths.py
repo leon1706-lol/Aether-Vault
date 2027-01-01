@@ -8,7 +8,7 @@ from click.testing import CliRunner
 
 from python.av_cli import cmd_diff, main
 from python.av_cli.main import cli
-from python.av_cli.sci import formats
+from python.av_engine.sci import formats
 
 
 def av(*args):
@@ -77,7 +77,7 @@ def test_diff_prints_notebook_and_array_rows(repo, monkeypatch):
 
 def test_diff_with_an_unknown_target_and_bad_device(repo, monkeypatch):
     assert av("diff", "HEAD", "nonexistent-ref").exit_code != 0
-    from python.av_cli.sci import device as sci_device
+    from python.av_engine.sci import device as sci_device
 
     monkeypatch.setattr(sci_device, "resolve", lambda d: (_ for _ in ()).throw(formats.SciError("no gpu")))
     (repo / "w.npz").write_bytes(b"x")
@@ -107,7 +107,7 @@ class Container:
 
 
 def test_content_diff_skips_unreadable_arrays_and_reports_reader_errors(tmp_path, monkeypatch):
-    from python.av_cli.sci import arrays
+    from python.av_engine.sci import arrays
 
     monkeypatch.setattr(formats, "detect", lambda path: "npz")
     monkeypatch.setattr(cmd_diff, "read_committed_to_temp", lambda *a: tmp_path / "x")
@@ -121,7 +121,7 @@ def test_content_diff_skips_unreadable_arrays_and_reports_reader_errors(tmp_path
     assert cmd_diff._content_diff(tmp_path, "w.npz", {}, {}, tmp_path, rtol=1, atol=1, device="cpu", max_arrays=5)["error"] == "broken"
     monkeypatch.setattr(formats, "detect", lambda path: None)
     assert cmd_diff._content_diff(tmp_path, "x.txt", {}, {}, tmp_path, rtol=1, atol=1, device="cpu", max_arrays=5) is None
-    from python.av_cli.sci import notebook
+    from python.av_engine.sci import notebook
 
     monkeypatch.setattr(notebook, "read_cells", lambda p: (_ for _ in ()).throw(formats.SciError("nb broken")))
     monkeypatch.setattr(cmd_diff, "read_committed_to_temp", lambda *a: tmp_path / "n.ipynb")

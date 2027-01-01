@@ -5,7 +5,7 @@ import sys
 import pytest
 
 from python.av_cli.domains import maths
-from python.av_cli.sci.formats import MissingExtra, SciError
+from python.av_engine.sci.formats import MissingExtra, SciError
 
 sp = pytest.importorskip("sympy")
 

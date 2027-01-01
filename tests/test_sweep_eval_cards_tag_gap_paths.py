@@ -8,7 +8,8 @@ from av_cli import output
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cards, cmd_eval, cmd_tag
+from python.av_areas.runs.service import cards
+from python.av_cli import cmd_eval, cmd_tag
 from python.av_cli.main import cli
 from _engine_patch import patch_engine  # noqa: E402
 from av_engine import remote
@@ -45,7 +46,7 @@ def test_sweep_cli_text_output(repo, monkeypatch):
     dry = av("sweep", "run", sweep_id, "--dry-run")
     assert "#0  " in dry.output
     assert sweep_id in av("sweep", "list").output
-    import python.av_cli.sweeps as sweeps
+    import python.av_areas.runs.service.sweeps as sweeps
 
     outcome = {"sweep": sweep_id, "completed": 1, "failed": 1, "status": "partial", "best": {"index": 0, "params": {"a": 1}}}
     monkeypatch.setattr(sweeps, "run_sweep", lambda *a, **k: outcome)

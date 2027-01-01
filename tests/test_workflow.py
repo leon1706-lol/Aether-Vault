@@ -7,7 +7,9 @@ import textwrap
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import repro_state, runtable, sweeps
+from python.av_areas.runs.service import sweeps
+from python.av_areas.runs.service import repro_state
+from python.av_areas.runs.service import runtable
 from python.av_cli.main import cli
 
 TRIAL = textwrap.dedent('''

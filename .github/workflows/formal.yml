@@ -39,7 +39,7 @@ on:
       - "python/av_core/signing.py"
       - "python/av_core/canonical.py"
       - "python/av_engine/stage_math.py"
-      - "python/av_cli/sweeps.py"
+      - "python/av_areas/runs/service/sweeps.py"
       - "python/av_engine/sync.py"
       - "python/av_cli/update_check.py"
       - "python/av_sdk/exceptions.py"

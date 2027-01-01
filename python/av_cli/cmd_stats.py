@@ -1,31 +1,6 @@
-"""av stats — measured numbers about this repository."""
-from __future__ import annotations
+"""Moved to `av_areas.runs.command.stats`. This name stays so that code written for 1.16 keeps working."""
+import sys
 
-import click
+from av_areas.runs.command import stats as _moved
 
-from .core import ensure_repo
-from . import output
-
-
-@click.command(name="stats")
-@click.option("--savings", is_flag=True, help="What storing each piece only once has saved here.")
-@click.option("--hints", type=click.Choice(["on", "off"]), help="Turn upgrade tips on or off (they never show in CI).")
-def stats_command(savings: bool, hints: str | None) -> None:
-    """Numbers measured from this repository."""
-    from av_engine import hints as tips
-
-    from .savings import measure
-
-    if hints:
-        tips.set_enabled(hints == "on")
-        if not output.finish("stats", {"hints": hints}):
-            click.echo(f"Upgrade tips are {hints}.")
-        return
-    data = measure(ensure_repo())
-    if output.finish("stats", data):
-        return
-    click.echo(f"{data['commits']} commits, {data['file_versions']} file versions, "
-               f"{output.size_text(data['stored_bytes'])} of distinct data.")
-    if savings:
-        click.echo(f"Full copies would take {output.size_text(data['full_copy_bytes'])}: "
-                   f"saved {output.size_text(data['saved_bytes'])} ({data['saved_percent']}%).")
+sys.modules[__name__] = _moved

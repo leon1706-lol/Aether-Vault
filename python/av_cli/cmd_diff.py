@@ -16,7 +16,7 @@ def _content_diff(repo_root, path: str, old_entry: dict, new_entry: dict, temp: 
                   device: str, max_arrays: int) -> dict | None:
     """Array-by-array numeric comparison of one changed file across two commits (None when the
     format has no reader). New is compared against old, so relative errors are relative to old."""
-    from .sci import arrays, formats
+    from av_engine.sci import arrays, formats
 
     kind = formats.detect(path)
     if kind is None or kind == "notebook":
@@ -47,7 +47,7 @@ def _content_diff(repo_root, path: str, old_entry: dict, new_entry: dict, temp: 
 
 
 def _notebook_diff(repo_root, path: str, old_entry: dict, new_entry: dict, temp: Path) -> dict:
-    from .sci import formats, notebook
+    from av_engine.sci import formats, notebook
 
     old_path = read_committed_to_temp(repo_root, path, old_entry, temp / "old")
     new_path = read_committed_to_temp(repo_root, path, new_entry, temp / "new")
@@ -150,8 +150,8 @@ def diff(refs: tuple, base_ref: str | None, staged: bool, working: bool, content
     notebooks = [] if local else [p for p in changed_paths if p.lower().endswith(".ipynb")]
     wanted = [p for p in changed_paths if not p.lower().endswith(".ipynb")] if content else []
     if notebooks or wanted:
-        from .sci import device as sci_device
-        from .sci import formats
+        from av_engine.sci import device as sci_device
+        from av_engine.sci import formats
 
         try:
             run_device = sci_device.resolve(device) if wanted else "cpu"

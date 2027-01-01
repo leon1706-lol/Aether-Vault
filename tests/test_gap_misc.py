@@ -13,7 +13,8 @@ from click.testing import CliRunner
 from test_server import client, db, server_module  # noqa: F401
 from python.av_engine import fsutil
 from python.av_engine import accounts_store
-from python.av_cli import account_api, cmd_owner, cmd_owner_price, owner_key, sweeps
+from python.av_areas.runs.service import sweeps
+from python.av_cli import account_api, cmd_owner, cmd_owner_price, owner_key
 from python.av_cli.main import cli
 from _engine_patch import patch_engine  # noqa: E402
 from av_engine import remote

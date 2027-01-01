@@ -40,11 +40,12 @@ class Operation:
 
 @dataclass(frozen=True)
 class Command:
-    """A top-level `av` command of the area: `name` is what the user types, `attr` the click object in `command.py`."""
+    """A top-level `av` command of the area: `name` is what the user types, `attr` the click object in `module`."""
 
     name: str
     attr: str
     edition: str = ""                # empty: the area's edition
+    module: str = "command"          # inside the area, such as "command.run"
 
 
 @dataclass(frozen=True)
@@ -80,6 +81,7 @@ class Area:
     screens: tuple[Screen, ...] = ()
     docs: tuple[str, ...] = ()
     routes: str = ""                 # "server.routes:router" when the area has HTTP routes
+    sdk: str = ""                    # "sdk:Methods" when the area adds methods to av_sdk.Repo
 
 
 def problems(area: Area, known_scopes: frozenset[str] = frozenset()) -> list[str]:

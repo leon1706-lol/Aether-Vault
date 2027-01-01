@@ -12,15 +12,11 @@
   "python/av_cli/compliance_verify.py -> av_server",
   "python/av_cli/driver_repo.py -> av_sdk",
   "python/av_cli/owner_key.py -> av_server",
-  "python/av_integrations/adapters/datasets.py -> av_cli",
   "python/av_integrations/adapters/package.py -> av_cli",
   "python/av_integrations/core/limits.py -> av_integrations",
   "python/av_integrations/core/transfer.py -> av_sdk",
-  "python/av_integrations/migration/dependencies.py -> av_cli",
-  "python/av_integrations/migration/export.py -> av_cli",
   "python/av_integrations/migration/package.py -> av_cli",
   "python/av_integrations/migration/proof.py -> av_cli",
-  "python/av_integrations/migration/suggest.py -> av_cli",
   "python/av_integrations/migration/worker.py -> av_sdk",
   "python/av_integrations/migration/worker.py -> av_server",
   "python/av_integrations/plugins/builtin.py -> av_plugins",
@@ -29,7 +25,6 @@
   "python/av_plugins/peft.py -> av_sdk",
   "python/av_plugins/trackers.py -> av_sdk",
   "python/av_sdk/repo.py -> av_cli",
-  "python/av_sdk/repro.py -> av_cli",
   "python/av_sdk/storage.py -> av_cli",
   "python/av_server/fabric_routes.py -> av_sdk"
  ]

@@ -7,7 +7,8 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_repro, repro_state
+from python.av_areas.runs.service import repro_state
+from python.av_areas.runs.command import repro as cmd_repro
 from python.av_cli.main import cli
 
 np = pytest.importorskip("numpy")
@@ -104,7 +105,7 @@ def test_array_files_compare_by_name_and_skip_unreadable_arrays(tmp_path):
 
 
 def test_unreadable_array_container_falls_back_to_a_byte_digest(tmp_path, monkeypatch):
-    from python.av_cli.sci import formats
+    from python.av_engine.sci import formats
 
     a, b = tmp_path / "a.npz", tmp_path / "b.npz"
     a.write_bytes(b"same")
@@ -142,7 +143,8 @@ def test_check_run_failure_modes(repo, monkeypatch):
 
 
 def test_check_run_compares_non_numeric_metrics(repo, monkeypatch):
-    from python.av_cli import runtable, sweeps
+    from python.av_areas.runs.service import sweeps
+    from python.av_areas.runs.service import runtable
 
     monkeypatch.setattr(runtable, "run_metrics", lambda root, run_id: ({"label": "a", "loss__unit": "x", "n": None}, "test"))
     monkeypatch.setattr(sweeps, "_read_trial_metrics", lambda root, trial_dir, run: {"label": "a", "n": None})

@@ -36,7 +36,7 @@ def physics_validate(pred: str, ref: str, fields: str | None, rtol: float, atol:
                      device: str | None, record: bool, report_path: str, strict: bool) -> None:
     """Compare a surrogate's output to reference data, field by field."""
     from .domains import physics as domain
-    from .sci import device as sci_device
+    from av_engine.sci import device as sci_device
 
     norms = list(domain.NORMS) if norm == "all" else [norm]
     report = science(lambda: domain.validate(pred, ref, fields=_fields(fields), rtol=rtol, atol=atol, norms=norms,

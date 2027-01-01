@@ -6,7 +6,8 @@ import sys
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import speedcheck, sweeps
+from python.av_areas.runs.service import sweeps
+from python.av_cli import speedcheck
 from python.av_cli.main import cli
 from av_engine import remote
 

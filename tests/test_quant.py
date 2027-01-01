@@ -9,7 +9,7 @@ np = pytest.importorskip("numpy")
 
 from python.av_cli.domains import quant  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
-from python.av_cli.sci.formats import SciError  # noqa: E402
+from python.av_engine.sci.formats import SciError  # noqa: E402
 
 
 def run(*args):
@@ -298,7 +298,7 @@ def test_pbo_noise_versus_a_real_edge():
 
 
 def make_sweep(repo, sharpes, n=500):
-    from python.av_cli import sweeps
+    from python.av_areas.runs.service import sweeps
 
     spec = sweeps.validate_spec({"params": {"i": list(range(len(sharpes)))}, "command": "python x.py {i}", "metric": "sharpe_period"})
     sweep = sweeps.create_sweep(repo, "q", spec, random_k=None, seed=0)

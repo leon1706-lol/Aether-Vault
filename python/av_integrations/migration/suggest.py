@@ -199,7 +199,7 @@ def mlproject(document: Any) -> tuple[list[str], list[str]]:
 
 def wandb_sweep(path: str, document: Any) -> tuple[dict[str, Any] | None, str]:
     """A W&B sweep file as an `av sweep` spec, or why it cannot be one."""
-    from av_cli.sweeps import SweepError, validate_spec
+    from av_areas.runs.service.sweeps import SweepError, validate_spec
 
     params: dict[str, Any] = {}
     for name, domain in (document.get("parameters") or {}).items():

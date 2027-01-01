@@ -8,7 +8,7 @@ import re
 import zipfile
 from pathlib import Path
 
-from ..sci.formats import SciError
+from av_engine.sci.formats import SciError
 
 R_AIR = 287.05287          # J/(kg K), specific gas constant of dry air
 GAMMA = 1.4
@@ -60,7 +60,7 @@ def parse_quantity(text: str | float, default_unit: str, what: str) -> float:
         return float(text)
     except ValueError:
         pass
-    from ..sci import units
+    from av_engine.sci import units
 
     value, _, unit = text.strip().partition(" ")
     try:
@@ -219,7 +219,7 @@ def _cgns(case: Path) -> dict:
     try:
         import h5py
     except ImportError:
-        from ..sci.formats import MissingExtra
+        from av_engine.sci.formats import MissingExtra
 
         raise MissingExtra("h5py", "aero", "CGNS files") from None
     counts = {"bases": 0, "zones": 0, "solutions": 0, "boundary_conditions": 0}

@@ -9,9 +9,9 @@ import math
 import sys
 from pathlib import Path
 
-from ..sci import arrays as sci_arrays
-from ..sci import formats
-from ..sci.formats import SciError
+from av_engine.sci import arrays as sci_arrays
+from av_engine.sci import formats
+from av_engine.sci.formats import SciError
 
 NORMS = ("l2", "linf", "rel_l2", "rmse")
 

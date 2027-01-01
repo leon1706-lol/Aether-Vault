@@ -9,7 +9,7 @@ import pytest
 from python.av_core import signing
 from python.av_engine import fsutil
 from python.av_engine import casobj
-from python.av_cli import runtable
+from python.av_areas.runs.service import runtable
 from python.av_server import audit_signing, device_flow, identity, sso_crypto
 from av_engine import remote
 
@@ -98,7 +98,7 @@ def test_secret_encryption_refuses_when_it_cannot_protect_the_value(monkeypatch)
 
 
 def test_run_metrics_skip_bad_sweeps_and_a_failing_registry(tmp_path, monkeypatch):
-    from python.av_cli import sweeps
+    from python.av_areas.runs.service import sweeps
 
     sweeps_dir = tmp_path / "sw"
     sweeps_dir.mkdir()

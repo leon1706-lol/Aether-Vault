@@ -69,6 +69,20 @@ def is_alias(tree: ast.Module) -> bool:
     return bool(tree.body) and ast.unparse(tree.body[-1]) == "sys.modules[__name__] = _moved"
 
 
+#: A file of an area that may use one frame, because it is the part of the area that frame shows.
+FRAME_PARTS = {"command": "av_cli", "sdk": "av_sdk", "server": "av_server"}
+
+
+def allowed(module: str, own: str, target: str, other: str) -> bool:
+    """The imports the layers alone would forbid: an area's own frame parts, and another area's service."""
+    parts = module.split(".")
+    if target == "av_areas.registry":  # generated plain data without imports of its own
+        return True
+    if own.startswith("av_areas.") and len(parts) > 2 and FRAME_PARTS.get(parts[2]) == other:
+        return True
+    return other.startswith("av_areas.") and layer_of(own) == 3 and target.split(".")[2:3] == ["service"]
+
+
 def violations(path: Path, source: str) -> dict[str, set[str]]:
     tree = ast.parse(source)
     if is_alias(tree):
@@ -83,7 +97,7 @@ def violations(path: Path, source: str) -> dict[str, set[str]]:
     imported = imports_of(path, tree)
     for target in imported:
         other = package_of(target)
-        if own and other and other != own and layer_of(other) >= layer_of(own):
+        if own and other and other != own and layer_of(other) >= layer_of(own) and not allowed(module, own, target, other):
             add("imports", f"-> {other}")
     if any(isinstance(node, ast.ImportFrom) and any(a.name == "*" for a in node.names) for node in ast.walk(tree)):
         add("star imports")
@@ -140,6 +154,14 @@ PLANTED = {
 def test_each_rule_finds_a_planted_break(rule):
     name, source = PLANTED[rule]
     assert rule in violations(ROOT / name, source)
+
+
+def test_an_area_may_use_a_frame_only_in_its_part_for_that_frame():
+    for part, frame in FRAME_PARTS.items():
+        inside = f"python/av_areas/a/{part}/x.py"
+        assert violations(ROOT / inside, f"from {frame} import x\n") == {}
+        assert "imports" in violations(ROOT / "python/av_areas/a/service/x.py", f"from {frame} import x\n")
+    assert violations(ROOT / "python/av_areas/a/service/x.py", "from av_areas.b.service import x\n") == {}
 
 
 def test_areas_are_separate_packages_and_aliases_do_not_count():

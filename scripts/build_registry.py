@@ -72,10 +72,11 @@ def _listing(name: str, values) -> str:
 def render(declared: list) -> str:
     parts = [
         _table("AREAS", {a.name: a.edition for a in declared}),
-        _table("COMMANDS", {c.name: (f"av_areas.{a.name}.command", c.attr, c.edition or a.edition)
+        _table("COMMANDS", {c.name: (f"av_areas.{a.name}.{c.module}", c.attr, c.edition or a.edition)
                             for a in declared for c in a.commands}),
         _table("OPERATIONS", {o.id: f"av_areas.{a.name}.area" for a in declared for o in a.operations}),
         _listing("ROUTES", sorted(f"av_areas.{a.name}.{a.routes}" for a in declared if a.routes)),
+        _listing("SDK", sorted(f"av_areas.{a.name}.{a.sdk}" for a in declared if a.sdk)),
         _listing("KINDS", sorted(k for a in declared for k in a.kinds)),
         _listing("SCOPES", sorted({s for a in declared for s in a.scopes})),
         _listing("ERROR_CODES", sorted({c for a in declared for c in a.error_codes})),

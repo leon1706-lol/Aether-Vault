@@ -16,7 +16,7 @@ from typing import Any, BinaryIO
 from av_engine import pathsafe
 from av_engine import refs
 from av_engine import sync
-from av_cli import cards
+from av_areas.runs.service import cards
 from av_engine import objects
 from av_integrations.rules.history import order_revisions
 

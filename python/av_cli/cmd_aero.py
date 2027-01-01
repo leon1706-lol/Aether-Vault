@@ -91,13 +91,13 @@ def _bare(text: str) -> bool:
 
 
 def _clash():
-    from .sci.formats import SciError
+    from av_engine.sci.formats import SciError
 
     return SciError("give either --altitude, or --rho with --mu and --temperature, not both")
 
 
 def _need():
-    from .sci.formats import SciError
+    from av_engine.sci.formats import SciError
 
     return SciError("give --altitude, or all of --rho, --mu and --temperature")
 

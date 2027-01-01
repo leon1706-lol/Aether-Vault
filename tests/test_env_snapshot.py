@@ -165,7 +165,7 @@ def test_validate_reports_per_pin_table_and_fails_on_bad_pin(repo, monkeypatch):
             for pin in pins
         ]
 
-    from python.av_cli import cmd_env
+    from python.av_areas.runs.command import env as cmd_env
     monkeypatch.setattr(cmd_env, "_validate_pins",
                         lambda pins: _fake_validate(list(pins) + ["definitely-not-a-real-package-xyz==0.0.0"]))
 
@@ -183,7 +183,7 @@ def test_validate_reports_per_pin_table_and_fails_on_bad_pin(repo, monkeypatch):
 
 def test_validate_passes_when_all_pins_resolve(repo, monkeypatch):
     jinvoke("env", "snapshot")
-    from python.av_cli import cmd_env
+    from python.av_areas.runs.command import env as cmd_env
     monkeypatch.setattr(cmd_env, "_validate_pins",
                         lambda pins: [{"pin": p, "status": "resolvable", "detail": None} for p in pins])
     result = invoke("env", "replay", "--validate")
@@ -209,7 +209,7 @@ def test_validate_pins_real_pypi_resolution_not_monkeypatched():
     if not _pypi_reachable():
         pytest.skip("pypi.org:443 not reachable from this environment")
 
-    from python.av_cli.cmd_env import _validate_pins
+    from python.av_areas.runs.command.env import _validate_pins
 
     results = _validate_pins(["packaging==23.2", "definitely-not-a-real-package-xyz-999==0.0.0"])
     by_pin = {r["pin"]: r for r in results}

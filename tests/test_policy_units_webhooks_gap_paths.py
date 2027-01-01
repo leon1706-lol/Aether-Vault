@@ -102,7 +102,7 @@ def test_units_check_input_errors(repo):
 
 
 def test_units_check_reports_a_unit_the_parser_rejects(repo, monkeypatch):
-    from python.av_cli.sci import formats, units
+    from python.av_engine.sci import formats, units
 
     monkeypatch.setattr(units, "check_metrics", lambda m, e: (_ for _ in ()).throw(formats.SciError("no pint")))
     assert "no pint" in av("units", "check", "--expect", "x=m").output

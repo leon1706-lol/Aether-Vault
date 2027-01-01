@@ -8,8 +8,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from av_cli.sci import notebook
-from av_cli.sci.formats import SciError
+from av_engine.sci import notebook
+from av_engine.sci.formats import SciError
 from av_plugin_sdk.errors import Damaged
 from av_plugin_sdk.types import Warn
 

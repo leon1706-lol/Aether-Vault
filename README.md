@@ -52,7 +52,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->61<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
+| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->0<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
 | Commands / exit codes | <!--fact:cli.commands-->552<!--/fact--> / <!--fact:exit_codes.count-->22<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->29<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->400<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |

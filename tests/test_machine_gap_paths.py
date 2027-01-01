@@ -335,7 +335,7 @@ def test_verify_hardware_branches(monkeypatch):
 
 
 def test_verify_hardware_full_cuda_run(monkeypatch):
-    from python.av_cli.sci import device as sci_device
+    from python.av_engine.sci import device as sci_device
 
     monkeypatch.setattr(machine, "verify_sha_backends", lambda mb: machine._result("sha", "ok", ""))
     monkeypatch.setattr(sci_device, "_cuda", {"v": False})
@@ -351,7 +351,7 @@ def test_verify_hardware_full_cuda_run(monkeypatch):
 
 
 def test_array_compare_cuda_branch(monkeypatch):
-    from python.av_cli.sci import device as sci_device, arrays
+    from python.av_engine.sci import device as sci_device, arrays
 
     monkeypatch.setattr(sci_device, "cuda_usable", lambda: True)
     monkeypatch.setattr(arrays, "compare", lambda a, b, rtol, atol, device: {"allclose": True, "max_abs": 1e-6})
@@ -362,7 +362,7 @@ def test_array_compare_cuda_branch(monkeypatch):
 
 def test_missing_sci_extra_is_a_skip(monkeypatch):
     monkeypatch.setattr(machine, "verify_sha_backends", lambda mb: machine._result("sha", "ok", ""))
-    monkeypatch.setitem(sys.modules, "av_cli.sci.arrays", None)
+    monkeypatch.setitem(sys.modules, "av_engine.sci.arrays", None)
     import builtins
 
     real = builtins.__import__

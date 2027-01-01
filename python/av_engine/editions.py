@@ -6,6 +6,7 @@ import functools
 import json
 import os
 
+from av_areas.registry import COMMANDS as AREA_COMMANDS
 from av_engine import fsutil
 
 EDITIONS = ("lite", "main")
@@ -14,22 +15,26 @@ ENV_VAR = "AV_CLIENT_EDITION"  # tests and CI; not AV_EDITION, which is the serv
 CONFIG_KEY = "edition"
 
 # Top-level commands of AV Lite. Everything not listed needs AV Main.
-LITE_COMMANDS = frozenset("""
+_LITE = frozenset("""
     account add auth billing branch bridge capabilities checkout clone cloud commit completion config connection daemon diff doctor driver
     edition fetch file fsck fs gc hardware help import-lightning import-mlflow import-pytorch import-transformers init list-meta log
     login logout ls-files ls-tree merge migrate plugin pull push quiet reflog
-    remote reset restore revert rm show stash stats status switch tag trial unstage update upgrade verify whoami
+    remote reset restore revert rm show stash status switch tag trial unstage update upgrade verify whoami
 """.split())
 
 # Every other top-level command. Listed so that a new command cannot be added without choosing its edition.
-MAIN_COMMANDS = frozenset("""
-    add-user admin aero alerts ask audit backend benchmark blackboard budget canary card comment compare compliance
-    context critique device docs env eval freeze graph handoff hold idp
-    improver incident inspect lessons license lineage list-users math owner page physics
-    plan policy project promote prove quant registry remove-user replay replay-actions repro review role run sandbox
-    scheduler scim search secrets storage strategy support support-bundle sweep task tenant test token tools trash
-    units user watch webhooks webui
+_MAIN = frozenset("""
+    add-user admin aero alerts ask audit backend benchmark blackboard budget canary comment compliance
+    context critique device docs eval freeze graph handoff hold idp
+    improver incident lessons license lineage list-users math owner page physics
+    plan policy project promote prove quant registry remove-user replay-actions review role sandbox
+    scheduler scim search secrets storage strategy support support-bundle task tenant test token tools trash
+    user watch webhooks webui
 """.split())
+
+#: The hand-kept names are those of commands not yet in an area; the areas declare the rest.
+LITE_COMMANDS = _LITE | {name for name, entry in AREA_COMMANDS.items() if entry[2] == "lite"}
+MAIN_COMMANDS = _MAIN | {name for name, entry in AREA_COMMANDS.items() if entry[2] == "main"}
 
 # Lite groups with Main-only subcommands.
 MAIN_SUBCOMMANDS = {

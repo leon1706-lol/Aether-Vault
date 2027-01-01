@@ -5,8 +5,8 @@ import zipfile
 import numpy as np
 import pytest
 
-from python.av_cli.sci import formats
-from python.av_cli.sci.formats import ArrayRef, Container, MissingExtra, SciError, open_container
+from python.av_engine.sci import formats
+from python.av_engine.sci.formats import ArrayRef, Container, MissingExtra, SciError, open_container
 
 
 def test_numpy_missing_extra(monkeypatch):
@@ -210,7 +210,7 @@ def test_table_formats(tmp_path):
 def test_torch_gpu_compare_kernel_matches_the_numpy_one(monkeypatch):
     """The CUDA kernel is plain torch, so it can be checked on CPU by keeping `.to("cuda")` where the data is."""
     torch = pytest.importorskip("torch")
-    from python.av_cli.sci import arrays
+    from python.av_engine.sci import arrays
 
     move = torch.Tensor.to
     monkeypatch.setattr(torch.Tensor, "to", lambda self, *a, **k: self if a == ("cuda",) else move(self, *a, **k))

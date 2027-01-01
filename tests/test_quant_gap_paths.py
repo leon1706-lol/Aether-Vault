@@ -6,7 +6,7 @@ import pytest
 np = pytest.importorskip("numpy")
 
 from python.av_cli.domains import quant  # noqa: E402
-from python.av_cli.sci.formats import MissingExtra, SciError  # noqa: E402
+from python.av_engine.sci.formats import MissingExtra, SciError  # noqa: E402
 from _engine_patch import patch_engine  # noqa: E402
 
 
@@ -136,7 +136,7 @@ def test_backtest_input_errors_and_failed_commit_closes_the_run(tmp_path, monkey
     (bt / "equity.csv").write_text("equity\n1\n1.1\n1.2\n1.1\n")
 
     closed = []
-    import python.av_cli.sweeps as sweeps
+    import python.av_areas.runs.service.sweeps as sweeps
 
     monkeypatch.setattr(sweeps, "_finish_remote", lambda root, rid, ok, metrics: closed.append(ok))
     patch_engine(monkeypatch, "commit_scoped_paths", lambda *a, **k: (_ for _ in ()).throw(KeyboardInterrupt()))

@@ -5,7 +5,8 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_canary, cmd_inspect, cmd_plan, cmd_sandbox
+from python.av_areas.runs.command import inspect as cmd_inspect
+from python.av_cli import cmd_canary, cmd_plan, cmd_sandbox
 from python.av_cli.main import cli
 from av_engine import remote
 
@@ -183,7 +184,7 @@ def test_plan_show_downloads_a_missing_document(repo, monkeypatch):
 
 
 def test_inspect_text_rows_units_and_truncation(repo, monkeypatch):
-    from python.av_cli.sci import arrays, formats, units
+    from python.av_engine.sci import arrays, formats, units
 
     np.savez(repo / "d.npz", a=np.arange(4.0), b=np.arange(4.0), c=np.arange(4.0))
     rows = iter([

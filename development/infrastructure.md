@@ -1033,7 +1033,7 @@ av update --docker        # pull latest image + restart the local backend
 
 `--cuda TAG` switches the generated Dockerfile's builder base from `python:slim` to
 `nvidia/cuda:<TAG>-runtime-ubuntu22.04`. These are the tags this project has actually
-built and smoke-tested a resulting image from (`av_cli/cmd_env.py::_VALIDATED_CUDA_TAGS`)
+built and smoke-tested a resulting image from (`av_areas/runs/command/env.py::_VALIDATED_CUDA_TAGS`)
 — a tag outside this set still generates a Dockerfile (nvidia/cuda publishes far more
 tags than any one project validates; this is a warning, never a hard failure), just with
 no guarantee the combination builds cleanly:

@@ -7,7 +7,7 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_env
+from python.av_areas.runs.command import env as cmd_env
 from python.av_cli.core import env_snapshot_id
 from python.av_cli.main import cli
 

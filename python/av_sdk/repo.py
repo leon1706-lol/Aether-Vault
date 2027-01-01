@@ -77,7 +77,7 @@ class Repo:
         return shared_client(*resolve_remote(self.path, self._cfg(), remote=remote))
 
     def _run_id(self) -> str | None:
-        from av_cli.cmd_run import current_run_id
+        from av_areas.runs.command.run import current_run_id
 
         return current_run_id(self.path)
 
@@ -469,7 +469,7 @@ class Repo:
 
     def run_start(self, name: str | None = None, parent_run_id: str | None = None, *,
                   kind: str = "train", improver_id: str | None = None) -> dict:
-        from av_cli.cmd_run import _register_remote, _state_path
+        from av_areas.runs.command.run import _register_remote, _state_path
         from av_engine.commitpath import capture_code_pointer
 
         run_id = str(uuid.uuid4())
@@ -488,7 +488,7 @@ class Repo:
                 "registered_server_side": registered}
 
     def run_finish(self, *, failed: bool = False, metrics: dict | None = None) -> dict:
-        from av_cli.cmd_run import _state_path
+        from av_areas.runs.command.run import _state_path
 
         path = _state_path(self.path)
         if not path.exists():
@@ -506,7 +506,7 @@ class Repo:
             delivered = resp.status_code == 200
         except Exception:
             pass
-        from av_cli.cmd_run import _publish_actions
+        from av_areas.runs.command.run import _publish_actions
 
         actions = _publish_actions(self.path, self._client(), run_id) if delivered else None
         path.unlink(missing_ok=True)
@@ -519,7 +519,7 @@ class Repo:
     # -- research workflow (V1.8.0) -------------------------------------------
 
     def sweep_create(self, name: str, spec: dict, *, random_k: int | None = None, seed: int = 0) -> dict:
-        from av_cli.sweeps import SweepError, create_sweep, validate_spec
+        from av_areas.runs.service.sweeps import SweepError, create_sweep, validate_spec
 
         try:
             created = create_sweep(self.path, name, validate_spec(spec), random_k=random_k, seed=seed)
@@ -529,7 +529,7 @@ class Repo:
 
     def sweep_run(self, sweep_id: str, *, parallel: int = 1, sandbox: bool = False, dry_run: bool = False,
                   timeout: int | None = None) -> dict:
-        from av_cli.sweeps import SweepError, load_sweep, run_sweep
+        from av_areas.runs.service.sweeps import SweepError, load_sweep, run_sweep
 
         try:
             return run_sweep(self.path, load_sweep(self.path, sweep_id), parallel=parallel, use_sandbox=sandbox,
@@ -540,7 +540,7 @@ class Repo:
     def card(self, kind: str, ref: str = "HEAD", *, out: str | None = None, commit: bool = False,
              inspect: bool = True) -> dict:
         """Model or data card for `ref`; `out` writes it, `commit=True` also commits the file."""
-        from av_cli.cards import build_card
+        from av_areas.runs.service.cards import build_card
         from av_engine.treecommit import commit_scoped_paths
         from av_engine.refs import resolve_commit
 
@@ -566,7 +566,7 @@ class Repo:
     def repro_check(self, run_id: str, *, cmd: str | None = None, rtol: float = 1e-6, atol: float = 0.0,
                     metrics: list[str] | None = None, outputs: tuple = (), timeout: int = 3600) -> dict:
         """Re-run `run_id`'s command and compare; raises SDKError(validation) with the report on mismatch."""
-        from av_cli.cmd_repro import ReproError, check_run
+        from av_areas.runs.command.repro import ReproError, check_run
 
         try:
             return check_run(self.path, run_id, command=cmd, rtol=rtol, atol=atol,
@@ -579,7 +579,7 @@ class Repo:
         """Performance metrics of a returns file; `record=True` commits them as quant.* metrics."""
         from av_cli.domains import quant
         from av_cli.recording import record_report
-        from av_cli.sci.formats import SciError
+        from av_engine.sci.formats import SciError
 
         try:
             cols = quant.read_columns(str(path))
@@ -597,7 +597,7 @@ class Repo:
                        freq: str = "daily", rf: float = 0.0, equity_col: str = "equity") -> dict:
         """Record a finished backtest as a run + commit (see `av quant backtest`)."""
         from av_cli.domains import quant
-        from av_cli.sci.formats import SciError
+        from av_engine.sci.formats import SciError
 
         try:
             return quant.run_backtest(self.path, (self.path / directory).resolve(), equity_file=equity, trades_file=trades,

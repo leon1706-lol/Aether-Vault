@@ -79,7 +79,7 @@ def test_inspect_text_lists_the_file_attributes(repo):
 
 
 def test_repro_compare_ignores_arrays_it_cannot_read(tmp_path):
-    from python.av_cli import cmd_repro
+    from python.av_areas.runs.command import repro as cmd_repro
 
     pytest.importorskip("numpy")
     for name in ("a.safetensors", "b.safetensors"):

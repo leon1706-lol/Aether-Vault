@@ -121,7 +121,7 @@ def test_recording_never_raises_and_needs_a_repo(tmp_path, monkeypatch):
 
 
 def test_run_finish_publishes_the_log_under_the_run(repo, monkeypatch):
-    from python.av_cli import cmd_run
+    from python.av_areas.runs.command import run as cmd_run
 
     published = []
     monkeypatch.setattr("python.av_engine.actionlog.publish_action_log",

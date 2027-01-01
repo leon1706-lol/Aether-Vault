@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 from statistics import NormalDist
 
-from ..sci.formats import MissingExtra, SciError
+from av_engine.sci.formats import MissingExtra, SciError
 
 PERIODS_PER_YEAR = {"daily": 252, "weekly": 52, "monthly": 12, "hourly": 8760, "minute": 525600}
 EULER_GAMMA = 0.5772156649015329
@@ -409,10 +409,10 @@ def run_backtest(repo_root: Path, directory: Path, *, equity_file: str | None, t
                  equity_col: str) -> dict:
     """Record a finished backtest as a run: metrics from its equity curve, the directory committed
     (equity, trades, config), the data snapshot noted, the run closed. Local-first."""
-    from ..cmd_run import _register_remote
+    from av_areas.runs.command.run import _register_remote
     from ..core import capture_code_pointer, commit_scoped_paths, load_config
     from av_engine.refs import resolve_commit
-    from ..sweeps import _finish_remote
+    from av_areas.runs.service.sweeps import _finish_remote
 
     try:
         rel_dir = str(directory.resolve().relative_to(repo_root.resolve())).replace("\\", "/")

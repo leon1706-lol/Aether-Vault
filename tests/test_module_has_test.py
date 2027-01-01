@@ -1,4 +1,4 @@
-"""Every module under python/ is named by some test (imported, or for a `cmd_*` module invoked by its command name),
+"""Every module under python/ is named by some test (imported, or for a command module invoked by its command name),
 or sits in a frozen list that may only shrink: write the missing test, then delete the line."""
 from __future__ import annotations
 
@@ -55,8 +55,9 @@ def _covered(module: str, text: str) -> bool:
     for name in _public_names(module):
         if len(name) > 6 and re.search(r"from\s+[\w.]*av_\w+[\w.]*\s+import\s+\(?[^)]*?\b" + re.escape(name) + r"\b", text, re.S):
             return True
-    if short.startswith("cmd_"):
-        for name in _COMMANDS.get(short, (short[4:],)):
+    command_part = module.split(".")[-2:-1] == ["command"]  # an area's command, run by its name like a cmd_* one
+    if short.startswith("cmd_") or command_part:
+        for name in _COMMANDS.get(short, (short if command_part else short[4:],)):
             if re.search(r"[\"']" + re.escape(name) + r"[\"']", text) or re.search(r"\bav\s+" + re.escape(name) + r"\b", text):
                 return True
     return False
