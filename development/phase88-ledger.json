@@ -6,8 +6,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "\"Merge\" in the table means: into this branch. Compare each pull request's changes with the branch line by line before closing it. A CI run is repeated only after its log shows a cause outside the chan",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "#86-#92 folded into f5cc826e; #85, #93-#95 replaced there. All eleven closed with a comment naming the commit. The three opened after the merge (#101-#103) folded into V1.16.0.5",
    "places": []
   },
   {
@@ -61,7 +61,7 @@
    "source": "plan",
    "text": "Four Scorecard alerts about installs without hashes. packaging/aether-vault-kmod/tests/vm/adapter.sh lines 14, 15, 20 (#138, #146, #147): install from a hash-locked file with --require-hashes, our own",
    "state": "done",
-   "evidence": "adapter.sh and driver-nightly.yml install with --require-hashes; adapter verified in debian:trixie",
+   "evidence": "adapter.sh: hash-locked install, own packages with --no-deps -e from /opt/src (Scorecard #148 after the merge); driver-nightly.yml with --require-hashes; adapter run in debian:trixie: AVFS PASS",
    "places": []
   },
   {
@@ -69,8 +69,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "What has no repaired version (expected 8: orjson 4 through Trackio, Pillow 3, LightGBM 1). Look again for a fix first. Then an entry in osv-scanner.toml (id, reason, ignoreUntil in 90 days) and close ",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "osv-scanner.toml: 6 advisories until 2027-03-31; alerts 139, 140, 237-241, 245 dismissed as tolerable risk with the same reasons",
    "places": []
   },
   {
@@ -96,8 +96,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "Required checks on GitHub: test (3.10) and test-linux (3.10) become (3.11) in .github/required-checks.txt and in the branch rule of master. Save the current list first, change only these two names, di",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "classic protection 30 checks and ruleset master-checks 29 checks: only the two names changed (compared by script)",
    "places": []
   },
   {
@@ -105,8 +105,8 @@
    "wp": "WP0A",
    "source": "plan",
    "text": "Merge as V1.16.0.4: ci fix - security alerts, Python 3.11 as lowest version, locks. Wait for CodeQL, Scorecard and Dependabot to look again.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "V1.16.0.4 = f5cc826e (#100); afterwards 0 Dependabot alerts, 0 secrets, every workflow on master green",
    "places": []
   },
   {
