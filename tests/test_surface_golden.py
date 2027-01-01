@@ -153,6 +153,27 @@ json.dump({"openapi": api, "schema": schema}, sys.stdout, sort_keys=True)
 """
 
 
+_SAML = "/api/auth/saml"  # routes that exist only with the [saml] extra installed
+
+
+def _check_api(api: dict) -> None:
+    mounted = any(path.startswith(_SAML) for path in api["paths"])
+    assert mounted or not UPDATE, "record with the [saml] extra installed"
+    if not mounted:
+        expected = json.loads((GOLDEN / "openapi.json").read_text(encoding="utf-8"))
+        expected["paths"] = {path: item for path, item in expected["paths"].items() if not path.startswith(_SAML)}
+        assert api == expected, "openapi.json changed"
+        return
+    _check("openapi.json", json.dumps(api, indent=1, sort_keys=True))
+
+
+def test_the_api_without_the_saml_routes():
+    expected = json.loads((GOLDEN / "openapi.json").read_text(encoding="utf-8"))
+    expected["paths"] = {path: item for path, item in expected["paths"].items() if not path.startswith(_SAML)}
+    if not UPDATE:
+        _check_api(expected)
+
+
 def test_http_api_and_database_schema(tmp_path):
     pytest.importorskip("fastapi")
     # Its own process: the server reads its settings once, at import, and other tests set their own.
@@ -162,5 +183,5 @@ def test_http_api_and_database_schema(tmp_path):
                             encoding="utf-8", timeout=120)
     assert result.returncode == 0, result.stderr[-2000:]
     seen = json.loads(result.stdout)
-    _check("openapi.json", json.dumps(seen["openapi"], indent=1, sort_keys=True))
+    _check_api(seen["openapi"])
     _check("schema.json", json.dumps(seen["schema"], indent=1, sort_keys=True))
