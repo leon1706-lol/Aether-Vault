@@ -13,6 +13,14 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 443. A snapshot could smuggle a pip option or shell text into a replay
+
+**Severity:** 7 (a snapshot from another project member ran as arguments of `pip install`) · **Status:** 🟢 `fixed` (2027-01-01)
+
+**Problem:** `av env replay --execute` and `--dockerfile` used the snapshot's pins unchecked.
+**Fix:** A pin must be a package name with optional extras and one exact version, else the replay is refused.
+**Verification:** `tests/areas/runs/test_runs_operations.py`.
+
 ### 442. `av math sympy --file` with an empty file ended in a traceback
 
 **Severity:** 2 · **Status:** 🟢 `fixed` (2027-01-01)

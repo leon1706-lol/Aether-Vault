@@ -6,6 +6,7 @@ import datetime
 import json
 import os
 import platform as _platform
+import re
 import sys
 from pathlib import Path
 
@@ -301,7 +302,7 @@ def render_recipe(snap: dict, dockerfile: bool, cuda_tag: str | None = None) -> 
     """Pure renderer shared by all replay paths (and the golden fixture test). `cuda_tag`
     switches the Dockerfile base to an nvidia/cuda runtime image instead of python:slim,
     using a multi-stage build with a non-root user."""
-    pins = snap.get("freeze") or [f"{k}=={v}" for k, v in (snap.get("pins") or {}).items()]
+    pins = pins_of(snap)
     py_version = snap.get("python", "3.12")
     if dockerfile:
         if cuda_tag:
@@ -420,8 +421,22 @@ def _validate_pins(pins: list[str]) -> list[dict]:
     return results
 
 
-def _pins_of(snap: dict) -> list[str]:
-    return snap.get("freeze") or [f"{k}=={v}" for k, v in (snap.get("pins") or {}).items()]
+#: A package name, optional extras and one exact version. A snapshot can come from somebody else: anything else could be
+#: a pip option, or shell text inside the Dockerfile that the recipe writes.
+_PIN = re.compile(r"[A-Za-z0-9][\w.-]*(\[[\w.,-]+\])?(==[\w.!+*-]+)?")
+
+
+def _plain(pins) -> list[str]:
+    for pin in pins:
+        if not isinstance(pin, str) or not _PIN.fullmatch(pin):
+            raise AVError("validation", f"The snapshot holds a pin that is not a plain package version: {pin!r}. "
+                                        "Nothing was rendered or installed.")
+    return list(pins)
+
+
+def pins_of(snap: dict) -> list[str]:
+    """The packages of a snapshot, as checked `name==version` requirements."""
+    return _plain(snap.get("freeze") or [f"{k}=={v}" for k, v in (snap.get("pins") or {}).items()])
 
 
 def snapshot(request: contracts.SnapshotEnv, context) -> dict:
@@ -443,7 +458,7 @@ def replay(request: contracts.ReplayRecipe, context) -> dict:
     recipe = render_recipe(snap, request.dockerfile, cuda_tag=request.cuda_tag)
     result = {"recipe": recipe, "snapshot": snap, "source": source or "local"}
     if request.validate:
-        checked = _validate_pins(_pins_of(snap))
+        checked = _validate_pins(pins_of(snap))
         if any(row["status"] != "resolvable" for row in checked):
             raise AVError("validation", "One or more pins failed to resolve — see the per-pin table above (or "
                                         "error.data.validation in JSON mode).", {"validation": checked})
@@ -457,13 +472,15 @@ def install(request: contracts.InstallRecipe, context) -> dict:
 
     if not request.pins:
         raise AVError("validation", "Nothing to install — snapshot has no pins.")
+    pins = _plain(request.pins)
     say = context.extra.get("say") or (lambda text: None)
     prefix, description = _resolve_pip_invocation(context.root, request.snapshot_id, request.target_venv,
                                                   request.conda_env, request.into_current, say)
     confirm = context.extra.get("confirm")
     if confirm and not confirm(len(request.pins), description):
         return {"executed": False, "execute_target": description}
-    for pin in request.pins:
-        if subprocess.call(prefix + ["install", pin]) != 0:
+    for pin in pins:
+        # no shell, and `_plain` let through nothing pip could read as an option
+        if subprocess.call(prefix + ["install", pin]) != 0:  # nosemgrep: python.django.security.injection.command.subprocess-injection.subprocess-injection
             raise AVError("validation", f"pip install failed for: {pin} (target: {description})")
     return {"executed": True, "execute_target": description}

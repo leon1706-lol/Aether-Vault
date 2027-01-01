@@ -152,3 +152,19 @@ def test_a_sweep_spec_that_is_no_object_is_refused(tmp_path):
     root = Repo.init(tmp_path / "r").path
     with pytest.raises(AVError, match="must be an object"):
         operations.run(area.CREATE_SWEEP, contracts.CreateSweep("s", []), operations.Context(root=root))
+
+
+@pytest.mark.parametrize("pin", ["--index-url=http://evil", "-r/etc/passwd", "numpy; rm -rf /", "numpy==1.0 --pre",
+                                 "numpy==$(id)", "a\nRUN id", 7])
+def test_a_pin_that_is_not_a_package_version_is_neither_rendered_nor_installed(pin, tmp_path, monkeypatch):
+    monkeypatch.setattr("subprocess.call", lambda command: pytest.fail(f"ran {command}"))
+    with pytest.raises(AVError, match="not a plain package version"):
+        env_service.render_recipe({"freeze": [pin]}, dockerfile=True)
+    with pytest.raises(AVError, match="not a plain package version"):
+        operations.run(area.INSTALL, contracts.InstallRecipe((pin,), "id"), operations.Context(root=tmp_path))
+
+
+def test_ordinary_pins_pass():
+    pins = ["numpy==2.4.0", "torch==2.13.0+cu128", "uvicorn[standard]==0.54.0", "zope.interface==7.0", "requests"]
+    assert env_service.pins_of({"freeze": pins}) == pins
+    assert env_service.pins_of({"pins": {"numpy": "1.26.4"}}) == ["numpy==1.26.4"]

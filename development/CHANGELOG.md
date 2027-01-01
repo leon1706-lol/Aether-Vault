@@ -32,6 +32,8 @@ One architecture for every feature, one client and output layer, and a garbage c
 - **A rejected access token exits 12 (`auth_failed`)** also when nothing else had loaded the client module.
 - **`Repo.push()` raises `AuthFailedError`** instead of an internal error when the registry refuses the sign-in.
 - **`av math sympy --file` with an empty file** is refused instead of ending in a traceback.
+- **`av env replay` refuses a snapshot whose pins are not plain package versions**, so a pin can no longer pass an
+  option to pip or add a line to the Dockerfile.
 - **Comparing a first commit of many files** took quadratic time (32 s for 100,000 files, now under 2 s).
 - **Windows: a command right after another one could skip the daemon** while its state file was being replaced.
 

@@ -12,7 +12,7 @@ from av_cli.core import current_output_mode, emit_json, ensure_repo, fail
 
 from .. import area, contracts
 # Code written for 1.16 imports these from here.
-from ..service.env import fetch_snapshot_by_id, render_recipe, resolve_replay_target  # noqa: F401
+from ..service.env import fetch_snapshot_by_id, pins_of, render_recipe, resolve_replay_target  # noqa: F401
 
 # The CUDA base tags this project's CI/Docker images actually build against (see development/infrastructure.md).
 _VALIDATED_CUDA_TAGS = {"12.1.0", "12.1.1", "12.4.1", "12.6.2", "12.8.0"}
@@ -114,8 +114,7 @@ def replay(target: str | None, dockerfile: bool, cuda_tag: str | None, out_path:
 
     done = {"executed": False, "execute_target": None}
     if execute_mode:
-        pins = snap.get("freeze") or [f"{k}=={v}" for k, v in (snap.get("pins") or {}).items()]
-        install = contracts.InstallRecipe(pins=tuple(pins), snapshot_id=env_snapshot_id(snap), target_venv=target_venv,
+        install = contracts.InstallRecipe(pins=tuple(pins_of(snap)), snapshot_id=env_snapshot_id(snap), target_venv=target_venv,
                                           conda_env=conda_env, into_current=into_current)
         ask = None if yes or json_mode else _confirm
         done = frame.run(area.INSTALL, install, repo_root, confirm=ask, say=lambda text: click.secho(text, fg="cyan"))
