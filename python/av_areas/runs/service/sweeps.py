@@ -205,7 +205,7 @@ def run_sweep(repo_root: Path, sweep: dict, *, parallel: int, use_sandbox: bool,
               timeout: int | None = None, only_pending: bool = True) -> dict:
     """Run the pending trials; the sweep file is rewritten (atomically) after every trial so a
     crash or Ctrl-C loses at most the trial in flight."""
-    from av_areas.runs.command.run import _register_remote
+    from .runs import register_run
     from av_engine.commitpath import capture_code_pointer
     from av_engine.repo import load_config
 
@@ -224,7 +224,7 @@ def run_sweep(repo_root: Path, sweep: dict, *, parallel: int, use_sandbox: bool,
     code_pointer = capture_code_pointer(repo_root)
     if not sweep.get("run_id"):
         sweep["run_id"] = str(uuid.uuid4())
-        _register_remote(repo_root, {"id": sweep["run_id"], "project_id": cfg["project_id"],
+        register_run(repo_root, {"id": sweep["run_id"], "project_id": cfg["project_id"],
                                      "name": f"sweep:{sweep['name']}", "parent_run_id": None,
                                      "code_pointer": code_pointer, "kind": "train", "improver_id": None})
     sweep["status"] = "running"
@@ -238,7 +238,7 @@ def run_sweep(repo_root: Path, sweep: dict, *, parallel: int, use_sandbox: bool,
         with lock:
             trial.update(run_id=run_id, status="running", started_at=now_iso())
             save_sweep(repo_root, sweep)
-        _register_remote(repo_root, {"id": run_id, "project_id": cfg["project_id"],
+        register_run(repo_root, {"id": run_id, "project_id": cfg["project_id"],
                                      "name": f"{sweep['name']}/{trial['index']}", "parent_run_id": sweep["run_id"],
                                      "code_pointer": code_pointer, "kind": "train", "improver_id": None})
         env = {**os.environ, "AV_RUN_ID": run_id, "AV_TRIAL_DIR": str(trial_dir), "AV_SWEEP_ID": sweep["id"]}

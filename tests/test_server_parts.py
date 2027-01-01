@@ -13,15 +13,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _routes import all_routes  # noqa: E402
 from av_server import app, models, server  # noqa: E402
 from av_server.models import accounts as account_tables  # noqa: E402
-from av_server.models import activity, base, identity, migration, research, workspace  # noqa: E402
+from av_server import tablebase as base  # noqa: E402
+from av_server.models import activity, identity, migration, research, workspace  # noqa: E402
 from av_server.models import repository as repository_tables  # noqa: E402
 from av_server.routes import (  # noqa: E402
-    audit_log, commits, evaluation, events, improvers, knowledge, objects, planning, policies, repository, runs,
+    audit_log, commits, evaluation, events, improvers, knowledge, objects, planning, policies, repository,
     sandbox, sso_providers, system, tenants, users, webhooks,
 )
 from av_server.services import auth, background, cursors, idle, limits, quota, settings, store, trees  # noqa: E402
 from av_server.services import events as event_service  # noqa: E402
-from av_server.services import runs as run_service  # noqa: E402
+from av_areas.registry import ROUTES as AREA_ROUTES  # noqa: E402
+from av_areas.runs.server import routes as runs  # noqa: E402
+from av_areas.runs.server import service as run_service  # noqa: E402
+from av_areas.runs.server import tables as run_tables  # noqa: E402
 
 
 def test_every_name_is_still_there_and_read_from_the_part_that_has_it(monkeypatch):
@@ -70,8 +74,10 @@ def test_every_route_file_serves_its_topic():
     served = {(route.path, route.endpoint.__module__) for route in all_routes(app.app.routes) if hasattr(route, "endpoint")}
     missing = [(module.__name__, path) for module, path in ROUTE_FILES.items() if (path, module.__name__) not in served]
     assert not missing
-    files = {p.stem for p in Path(app.__file__).parent.joinpath("routes").glob("[!_]*.py")}
-    assert files == {module.__name__.rsplit(".", 1)[1] for module in ROUTE_FILES}
+    files = {f"av_server.routes.{p.stem}" for p in Path(app.__file__).parent.joinpath("routes").glob("[!_]*.py")
+             if "sys.modules[__name__]" not in p.read_text(encoding="utf-8")}  # a moved file keeps its old name only
+    of_areas = {entry.partition(":")[0] for entry in AREA_ROUTES}
+    assert files | of_areas == {module.__name__ for module in ROUTE_FILES}
 
 
 def test_every_service_holds_what_it_says():
@@ -95,9 +101,11 @@ def test_imports_only_go_down():
 
 
 def test_every_table_file_is_re_exported():
-    files = (account_tables, activity, base, identity, migration, repository_tables, research, workspace)
+    files = (account_tables, activity, base, identity, migration, repository_tables, research, workspace, run_tables)
     folder = Path(models.__file__).parent
-    assert {p.stem for p in folder.glob("[!_]*.py")} == {module.__name__.rsplit(".", 1)[1] for module in files}
+    own = {p.stem for p in folder.glob("[!_]*.py") if "sys.modules[__name__]" not in p.read_text(encoding="utf-8")}
+    assert own == {m.__name__.rsplit(".", 1)[1] for m in files if m not in (run_tables, base)}
+    assert len(list(folder.parents[1].glob("av_areas/*/server/tables.py"))) == 1  # each area's tables are listed above
     tables = {}
     for module in files:
         for name, value in vars(module).items():

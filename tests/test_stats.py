@@ -7,7 +7,7 @@ from click.testing import CliRunner
 
 from av_cli.output import size_text
 from python.av_engine import hints
-from python.av_cli import savings
+from python.av_areas.runs.service import savings
 from python.av_cli.main import cli
 
 

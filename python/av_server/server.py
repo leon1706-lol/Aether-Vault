@@ -21,7 +21,7 @@ from .routes import commits as _routes_commits
 from .routes import repository as _routes_repository
 from .services import events as _services_events
 from .routes import events as _routes_events
-from .routes import runs as _routes_runs
+from av_areas.runs.server import routes as _routes_runs
 from .routes import improvers as _routes_improvers
 from .routes import policies as _routes_policies
 from .routes import evaluation as _routes_evaluation
@@ -34,7 +34,7 @@ from .routes import tenants as _routes_tenants
 from .routes import users as _routes_users
 from .routes import sso_providers as _routes_sso_providers
 from .services import cursors as _services_cursors
-from .services import runs as _services_runs
+from av_areas.runs.server import service as _services_runs
 from .services import idle as _services_idle
 
 _PARTS = (_app, _services_settings, _services_background, _services_quota, _services_auth, _services_store, _services_limits, _services_trees, _routes_system, _routes_objects, _routes_commits, _routes_repository, _services_events, _routes_events, _routes_runs, _routes_improvers, _routes_policies, _routes_evaluation, _routes_planning, _routes_knowledge, _routes_sandbox, _routes_audit_log, _routes_webhooks, _routes_tenants, _routes_users, _routes_sso_providers, _services_cursors, _services_runs, _services_idle)

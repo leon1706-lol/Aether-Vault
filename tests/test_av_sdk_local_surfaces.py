@@ -22,7 +22,7 @@ def test_run_finish_needs_an_active_run(repo):
 
 
 def test_run_finish_reports_delivery(repo, monkeypatch):
-    from av_areas.runs.command.run import _state_path
+    from av_areas.runs.service.runs import _state_path
 
     state = _state_path(repo.path)
     state.parent.mkdir(parents=True, exist_ok=True)
@@ -42,15 +42,18 @@ def test_run_finish_reports_delivery(repo, monkeypatch):
         def __init__(self, status):
             self.session = Session(status)
 
+        def server_available(self):
+            return True
+
     for failed, status, endpoint in ((False, 200, "complete"), (True, 500, "fail")):
         state.write_text(json.dumps({"run_id": "r9"}), encoding="utf-8")
         client = Client(status)
-        monkeypatch.setattr(Repo, "_client", lambda self, remote=None, c=client: c)
+        monkeypatch.setattr("av_engine.remote.registry", lambda root, c=client: c)
         out = repo.run_finish(failed=failed, metrics={"a": 1})
         assert out["delivered_to_registry"] is (status == 200) and out["status"] == ("failed" if failed else "completed")
         assert client.session.urls[0].endswith(f"/api/runs/r9/{endpoint}") and not state.exists()
     state.write_text(json.dumps({"run_id": "r9"}), encoding="utf-8")
-    monkeypatch.setattr(Repo, "_client", lambda self, remote=None: (_ for _ in ()).throw(RuntimeError("down")))
+    monkeypatch.setattr("av_engine.remote.registry", lambda root: (_ for _ in ()).throw(RuntimeError("down")))
     assert repo.run_finish()["delivered_to_registry"] is False
 
 

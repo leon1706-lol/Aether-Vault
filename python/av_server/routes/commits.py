@@ -17,7 +17,7 @@ from ..services.trees import _HEX64, _full_parents, _payload_out, _signature_out
 from ..audit import request_audit as _audit
 from ..services.store import _cas_tenant_id, storage
 from ..services.events import _detect_commit_anomalies, _emit_event
-from ..services.runs import _summarize_tree_diff
+from av_areas.runs.server.service import _summarize_tree_diff
 from .. import alerts, authz as authz_module, trash
 from datetime import datetime, timezone
 from ..database import get_session

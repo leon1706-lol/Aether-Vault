@@ -2,12 +2,7 @@
 from __future__ import annotations
 from typing import Any
 
-OPS = {
-    "<": lambda a, b: a < b,
-    "<=": lambda a, b: a <= b,
-    ">": lambda a, b: a > b,
-    ">=": lambda a, b: a >= b,
-}
+from av_engine.policies import OPERATORS as OPS
 
 
 def _is_number(value: object) -> bool:

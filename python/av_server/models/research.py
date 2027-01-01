@@ -1,7 +1,7 @@
 """The research control plane: improvers, evaluation, planning, knowledge, sandbox and action logs."""
 from sqlalchemy import BigInteger, Boolean, Column, DateTime, Float, ForeignKey, Index, Integer, JSON, String
 
-from .base import Base, _new_uuid, utcnow_naive
+from av_server.tablebase import Base, _new_uuid, utcnow_naive
 
 
 class DBImproverVersion(Base):

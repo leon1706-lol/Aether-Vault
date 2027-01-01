@@ -1,7 +1,7 @@
 """Migration connections, batches, jobs, identities, certificates and legal holds."""
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, JSON, String, Text
 
-from .base import Base
+from av_server.tablebase import Base
 
 
 class DBMigrationConnection(Base):

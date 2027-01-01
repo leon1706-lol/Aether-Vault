@@ -151,8 +151,8 @@ def server_figures(database: str, redis: str, runs: int, work: Path, count: int 
     base = f"http://127.0.0.1:{port}"
     env = command_env(work / "home")
     env.update(DATABASE_URL=database, REDIS_URL=redis, AV_DATA_DIR=str(work / "server"),
-               PYTHONPATH=os.pathsep.join((str(ROOT), PACKAGES)))
-    command = [PYTHON, "-m", "uvicorn", "python.av_server.server:app", "--port", str(port)]
+               PYTHONPATH=os.pathsep.join((str(ROOT / "python"), PACKAGES)))
+    command = [PYTHON, "-m", "uvicorn", "av_server.server:app", "--port", str(port)]
     with serve(command, env, f"{base}/api/health"):
         return {path: statistics.median(requests_per_second(base + path, count) for _ in range(runs))
                 for path in ("/api/health", "/api/refs", "/api/commits")}

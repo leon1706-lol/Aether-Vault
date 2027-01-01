@@ -5,9 +5,10 @@ import sys
 import types
 
 import pytest
+from av_core.errors import AVError
 from click.testing import CliRunner
 
-from python.av_areas.runs.command import env as cmd_env
+from python.av_areas.runs.service import env as cmd_env
 from python.av_cli.core import env_snapshot_id
 from python.av_cli.main import cli
 
@@ -179,7 +180,7 @@ def test_pip_invocation_targets(repo, monkeypatch):
     made = []
     monkeypatch.setattr(venv, "create", lambda path, with_pip=True: made.append(str(path)))
     monkeypatch.setattr(shutil, "which", lambda name: None)
-    with pytest.raises(SystemExit):
+    with pytest.raises(AVError, match="conda"):
         cmd_env._resolve_pip_invocation(repo, "s", None, "myenv", False)
     monkeypatch.setattr(shutil, "which", lambda name: "/bin/conda")
     prefix, desc = cmd_env._resolve_pip_invocation(repo, "s", None, "myenv", False)

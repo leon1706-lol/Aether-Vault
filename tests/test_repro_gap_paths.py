@@ -9,6 +9,7 @@ from click.testing import CliRunner
 
 from python.av_areas.runs.service import repro_state
 from python.av_areas.runs.command import repro as cmd_repro
+from python.av_areas.runs.service import repro as repro_service
 from python.av_cli.main import cli
 
 np = pytest.importorskip("numpy")
@@ -91,7 +92,7 @@ def repo(tmp_path, monkeypatch):
 def test_capture_text_output_and_recipe(repo):
     out = av("repro", "capture", "--run", "r1", "--cmd", "python -c pass", "--outputs", "out/*.npz").output
     assert "Captured numerics state for r1" in out
-    saved = json.loads(cmd_repro._repro_file(repo, "r1").read_text())
+    saved = json.loads(repro_service._repro_file(repo, "r1").read_text())
     assert saved["recipe"] == {"command": "python -c pass", "outputs": ["out/*.npz"]}
 
 
@@ -100,8 +101,8 @@ def test_array_files_compare_by_name_and_skip_unreadable_arrays(tmp_path):
     np.savez(a, x=np.arange(3.0))
     np.savez(b, y=np.arange(3.0))
     np.savez(c, x=np.arange(3.0))
-    assert cmd_repro._compare_file(str(a), str(b), 1e-6, 0.0) == {"ok": False, "reason": "array names differ"}
-    assert cmd_repro._compare_file(str(a), str(c), 1e-6, 0.0)["ok"] is True
+    assert repro_service._compare_file(str(a), str(b), 1e-6, 0.0) == {"ok": False, "reason": "array names differ"}
+    assert repro_service._compare_file(str(a), str(c), 1e-6, 0.0)["ok"] is True
 
 
 def test_unreadable_array_container_falls_back_to_a_byte_digest(tmp_path, monkeypatch):
@@ -112,7 +113,7 @@ def test_unreadable_array_container_falls_back_to_a_byte_digest(tmp_path, monkey
     b.write_bytes(b"same")
     monkeypatch.setattr(formats, "open_container", lambda *args: (_ for _ in ()).throw(formats.SciError("broken")))
     monkeypatch.setattr(formats, "detect", lambda path: "npz")
-    assert cmd_repro._compare_file(str(a), str(b), 1e-6, 0.0)["ok"] is True
+    assert repro_service._compare_file(str(a), str(b), 1e-6, 0.0)["ok"] is True
 
 
 def test_check_run_failure_modes(repo, monkeypatch):

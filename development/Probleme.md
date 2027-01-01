@@ -13,6 +13,14 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 441. The SDK started a scoring run that could not be reproduced
+
+**Severity:** 3 (the command refused it, `Repo.run_start` did not) · **Status:** 🟢 `fixed` (2027-01-01)
+
+**Problem:** The SDK had its own copy of run start and finish, without the scoring check, the environment link and the handoff.
+**Fix:** Command and SDK now run the same operations of the `runs` area.
+**Verification:** `tests/test_run_integrity.py` and `tests/areas/runs/` pass; the SDK signatures are unchanged.
+
 ### 440. `Repo.push()` raised an internal error when the registry refused the sign-in
 
 **Severity:** 4 (nothing lost; code that catches `SDKError` crashed instead) · **Status:** 🟢 `fixed` (2027-01-01)

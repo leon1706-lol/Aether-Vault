@@ -79,13 +79,13 @@ def test_inspect_text_lists_the_file_attributes(repo):
 
 
 def test_repro_compare_ignores_arrays_it_cannot_read(tmp_path):
-    from python.av_areas.runs.command import repro as cmd_repro
+    from python.av_areas.runs.service import repro as repro_service
 
     pytest.importorskip("numpy")
     for name in ("a.safetensors", "b.safetensors"):
         head = json.dumps({"q": {"dtype": "F8_E4M3", "shape": [2], "data_offsets": [0, 2]}}).encode()
         (tmp_path / name).write_bytes(struct.pack("<Q", len(head)) + head + b"\x00\x01")
-    result = cmd_repro._compare_file(str(tmp_path / "a.safetensors"), str(tmp_path / "b.safetensors"), 1e-5, 1e-8)
+    result = repro_service._compare_file(str(tmp_path / "a.safetensors"), str(tmp_path / "b.safetensors"), 1e-5, 1e-8)
     assert result == {"ok": True, "max_abs": 0.0}
 
 

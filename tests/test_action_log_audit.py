@@ -4,6 +4,7 @@ The audit walks the real command tree and the SDK class, so a new mutating verb 
 """
 import json
 import subprocess
+import os
 import sys
 
 import click
@@ -121,7 +122,7 @@ def test_recording_never_raises_and_needs_a_repo(tmp_path, monkeypatch):
 
 
 def test_run_finish_publishes_the_log_under_the_run(repo, monkeypatch):
-    from python.av_areas.runs.command import run as cmd_run
+    from python.av_areas.runs.service import runs as run_service
 
     published = []
     monkeypatch.setattr("python.av_engine.actionlog.publish_action_log",
@@ -131,27 +132,27 @@ def test_run_finish_publishes_the_log_under_the_run(repo, monkeypatch):
         def server_available(self):
             return True
 
-    assert cmd_run._publish_actions(repo, Client(), "run-9") == "obj" and published[0][1] == "run-9"
+    assert run_service._publish_actions(repo, Client(), "run-9") == "obj" and published[0][1] == "run-9"
 
     class Offline(Client):
         def server_available(self):
             return False
 
-    assert cmd_run._publish_actions(repo, Offline(), "run-9") is None
+    assert run_service._publish_actions(repo, Offline(), "run-9") is None
 
     class Broken(Client):
         def server_available(self):
             raise RuntimeError("boom")
 
-    assert cmd_run._publish_actions(repo, Broken(), "run-9") is None
+    assert run_service._publish_actions(repo, Broken(), "run-9") is None
 
 
 def test_the_replay_chain_works_end_to_end_with_a_real_cli_repro(tmp_path):
     env_repo = tmp_path / "scratch"
     env_repo.mkdir()
-    av_exe = [sys.executable, "-m", "python.av_cli.main"]
+    av_exe = [sys.executable, "-m", "av_cli.main"]
     root = str(__import__("pathlib").Path(__file__).resolve().parents[1])
-    env = subprocess_env(tmp_path / "home", PYTHONPATH=root)
+    env = subprocess_env(tmp_path / "home", PYTHONPATH=os.path.join(root, "python"))
     run = lambda *a: subprocess.run([*av_exe, *a], cwd=env_repo, env=env, capture_output=True, text=True)  # noqa: E731
     assert run("init", "--mode", "local", "--yes", "--no-repl").returncode == 0
     point_at_dead_registry(env_repo)

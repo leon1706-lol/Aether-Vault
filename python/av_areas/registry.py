@@ -18,12 +18,41 @@ COMMANDS = {
 }
 
 OPERATIONS = {
+    'runs.auto_stop_check': 'av_areas.runs.area',
+    'runs.best_trial': 'av_areas.runs.area',
+    'runs.capture_repro': 'av_areas.runs.area',
+    'runs.card': 'av_areas.runs.area',
+    'runs.check_branch_policy': 'av_areas.runs.area',
+    'runs.check_repro': 'av_areas.runs.area',
+    'runs.check_units': 'av_areas.runs.area',
+    'runs.compare_commits': 'av_areas.runs.area',
+    'runs.compare_runs': 'av_areas.runs.area',
+    'runs.convert_units': 'av_areas.runs.area',
+    'runs.create_sweep': 'av_areas.runs.area',
+    'runs.finish': 'av_areas.runs.area',
+    'runs.inspect': 'av_areas.runs.area',
+    'runs.install': 'av_areas.runs.area',
+    'runs.integrity_check': 'av_areas.runs.area',
+    'runs.list': 'av_areas.runs.area',
+    'runs.list_sweeps': 'av_areas.runs.area',
+    'runs.replay': 'av_areas.runs.area',
+    'runs.run_sweep': 'av_areas.runs.area',
+    'runs.set_branch_policy': 'av_areas.runs.area',
+    'runs.show': 'av_areas.runs.area',
+    'runs.show_branch_policy': 'av_areas.runs.area',
+    'runs.show_sweep': 'av_areas.runs.area',
+    'runs.snapshot': 'av_areas.runs.area',
+    'runs.start': 'av_areas.runs.area',
+    'runs.stats': 'av_areas.runs.area',
+    'runs.stop': 'av_areas.runs.area',
 }
 
 ROUTES = (
+    'av_areas.runs.server.routes:router',
 )
 
 SDK = (
+    'av_areas.runs.sdk:Methods',
 )
 
 KINDS = (

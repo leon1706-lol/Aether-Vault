@@ -1,5 +1,5 @@
 """The registry's tables. One declarative `Base`; one file per topic."""
-from .base import Base, DEFAULT_TENANT_ID, utcnow_naive, _new_uuid
+from av_server.tablebase import Base, DEFAULT_TENANT_ID, utcnow_naive, _new_uuid
 from .repository import DBCommit, DBObject, DBRef, DBTree
 from .activity import DBAuditLog, DBEvent, DBRun, DBRunCommit, DBWebhook, DBWebhookDelivery
 from .research import DBActionLog, DBBlackboardEntry, DBBudget, DBCanaryResult, DBCausalLink, DBChangeSet, DBCritique, DBEvalAdapter, DBEvalResult, DBEvalSuite, DBImproverVersion, DBLessons, DBPlan, DBPolicyPack, DBProjectFreeze, DBReview, DBSandboxJob, DBStrategyEntry, DBTask, DBToolManifest

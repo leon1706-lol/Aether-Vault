@@ -8,7 +8,7 @@ from ..models import DBActionLog, DBRun, DBSandboxJob, DBToolManifest, _new_uuid
 from ..audit import request_audit as _audit
 from ..services.store import _cas_tenant_id, _object_exists, _require_uploaded_object_id
 from ..services.events import _emit_event
-from ..services.runs import _fetch_run
+from av_areas.runs.server.service import _fetch_run
 from ..services.auth import _identity, require_scope
 from ..database import get_session
 from sqlalchemy import select

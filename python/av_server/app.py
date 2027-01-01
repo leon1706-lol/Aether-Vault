@@ -1,12 +1,15 @@
 """The application: middleware, the order of the routes, and which routes write no audit row."""
 
 
+import importlib
 import os
 import time
 from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
+from av_areas.registry import ROUTES as AREA_ROUTES
+
 from .services.limits import MAX_COMMIT_BODY_BYTES
 from .services.auth import _RATE_LIMITER, _REDIS_RATE_LIMITER, _enforce_project_tenant, _enforce_tenant_active, _handoff_source_alive, require_token
 from . import access, accounts, alerts, collab, compliance, edition, fabric_routes, handoff, holds, launch_check, licenses, metrics, migration_routes, org_rules, own_storage, platform_admin, price_book, public_pages, rate_limit, store_routes, support, trash, trials, workload
@@ -15,7 +18,7 @@ from .redis_cache import cache
 from .services import idle
 from .services.background import lifespan
 from .services.settings import logger
-from .routes import system, objects, commits, repository, events, runs, improvers, policies, evaluation, planning, knowledge, sandbox, audit_log, webhooks, tenants, users, sso_providers
+from .routes import system, objects, commits, repository, events, improvers, policies, evaluation, planning, knowledge, sandbox, audit_log, webhooks, tenants, users, sso_providers
 
 
 app = FastAPI(title="Aether-Vault Server", version="1.4.0", lifespan=lifespan,
@@ -162,7 +165,9 @@ app.include_router(objects.router)
 app.include_router(commits.router)
 app.include_router(repository.router)
 app.include_router(events.router)
-app.include_router(runs.router)
+for _entry in AREA_ROUTES:  # the routes the areas declare
+    _module, _, _name = _entry.partition(":")
+    app.include_router(getattr(importlib.import_module(_module), _name))
 app.include_router(improvers.router)
 app.include_router(policies.router)
 app.include_router(evaluation.router)

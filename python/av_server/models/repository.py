@@ -2,7 +2,7 @@
 from sqlalchemy import BigInteger, Column, DateTime, ForeignKey, Index, JSON, LargeBinary, String, Text
 from sqlalchemy.dialects.postgresql import ARRAY
 
-from .base import Base, utcnow_naive
+from av_server.tablebase import Base, utcnow_naive
 
 
 class DBObject(Base):

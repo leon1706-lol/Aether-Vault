@@ -1,7 +1,7 @@
 """Workspaces, projects, users, groups, roles, tokens, sign-in providers and sessions."""
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Index, JSON, String
 
-from .base import Base, _new_uuid, utcnow_naive
+from av_server.tablebase import Base, _new_uuid, utcnow_naive
 
 
 class DBTenant(Base):

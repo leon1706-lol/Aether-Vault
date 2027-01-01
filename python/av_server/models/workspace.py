@@ -1,7 +1,7 @@
 """What a workspace owns besides its repository, with row-level security by `tenant_id`."""
 from sqlalchemy import BigInteger, Boolean, Column, Date, DateTime, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint
 
-from .base import Base, _created, _key, _tenant, utcnow_naive
+from av_server.tablebase import Base, _created, _key, _tenant, utcnow_naive
 
 
 class DBWorkspaceInvite(Base):

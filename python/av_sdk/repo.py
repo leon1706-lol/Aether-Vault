@@ -11,20 +11,42 @@ between the two surfaces freely.
 """
 from __future__ import annotations
 
-from typing import Any, NoReturn
+from typing import TYPE_CHECKING, Any, NoReturn
 import datetime as dt
 import functools
+import importlib
 import json
 import os
 import uuid
 from pathlib import Path
 
+from av_areas.registry import SDK
+from av_core.errors import AVError
 from av_engine.exceptions import AetherVaultException
 
 from .exceptions import SDKError, error_from_code
 
 
-class Repo:
+def _area_methods() -> type:
+    """One base class of everything the areas declare for `Repo`, from the generated registry."""
+    found = []
+    for entry in SDK:
+        module, _, name = entry.partition(":")
+        found.append(getattr(importlib.import_module(module), name))
+    return type("AreaMethods", tuple(found), {})
+
+
+# A type checker cannot follow a base class that is put together at run time.
+if TYPE_CHECKING:
+    class _AreaMethods:
+        """Whatever the areas declare."""
+
+        def __getattr__(self, name: str) -> Any: ...
+else:
+    _AreaMethods = _area_methods()
+
+
+class Repo(_AreaMethods):
     """Agent-facing handle for one Aether-Vault repository."""
 
     def __init__(self, path: str | Path):
@@ -77,9 +99,20 @@ class Repo:
         return shared_client(*resolve_remote(self.path, self._cfg(), remote=remote))
 
     def _run_id(self) -> str | None:
-        from av_areas.runs.command.run import current_run_id
+        from av_engine.commitpath import resolve_run_id
 
-        return current_run_id(self.path)
+        return resolve_run_id(self.path)
+
+    def _operate(self, operation, request):
+        """Runs an area's operation for this repository; a refusal is its typed SDK error."""
+        from av_core import operations
+        from av_engine import editions
+
+        context = operations.Context(caller="sdk", root=self.path, edition=editions.current())
+        try:
+            return operations.run(operation, request, context)
+        except AVError as refusal:
+            raise error_from_code(refusal.code, refusal.message) from None
 
     def _head(self):
         from av_engine.handoff import resolve_head
@@ -465,114 +498,7 @@ class Repo:
         empty = artifactdiff.compare_trees(self.path, {}, {})
         return {**empty, "base": None, "target": None, "summary": semdiff.human_summary(empty)}
 
-    # -- runs -----------------------------------------------------------------
-
-    def run_start(self, name: str | None = None, parent_run_id: str | None = None, *,
-                  kind: str = "train", improver_id: str | None = None) -> dict:
-        from av_areas.runs.command.run import _register_remote, _state_path
-        from av_engine.commitpath import capture_code_pointer
-
-        run_id = str(uuid.uuid4())
-        code_pointer = capture_code_pointer(self.path)
-        registered, _resp = _register_remote(
-            self.path,
-            {"id": run_id, "project_id": self._cfg()["project_id"], "name": name,
-             "parent_run_id": parent_run_id, "code_pointer": code_pointer,
-             "kind": kind, "improver_id": improver_id},
-        )
-        state = {"run_id": run_id, "name": name, "status": "running",
-                 "parent_run_ids": [parent_run_id] if parent_run_id else [],
-                 "code_pointer": code_pointer, "kind": kind, "improver_id": improver_id}
-        _state_path(self.path).write_text(json.dumps(state), encoding="utf-8")
-        return {"run_id": run_id, "name": name, "kind": kind,
-                "registered_server_side": registered}
-
-    def run_finish(self, *, failed: bool = False, metrics: dict | None = None) -> dict:
-        from av_areas.runs.command.run import _state_path
-
-        path = _state_path(self.path)
-        if not path.exists():
-            self._fail("validation", "No active run — run_start() first.")
-        state = json.loads(path.read_text(encoding="utf-8"))
-        run_id = state.get("run_id")
-
-        endpoint = f"/api/runs/{run_id}/{'fail' if failed else 'complete'}"
-        delivered = False
-        try:
-            client = self._client()
-            resp = client.session.post(f"{client.server_url}{endpoint}",
-                                       json={"metrics_summary": metrics or {}},
-                                       timeout=30)
-            delivered = resp.status_code == 200
-        except Exception:
-            pass
-        from av_areas.runs.command.run import _publish_actions
-
-        actions = _publish_actions(self.path, self._client(), run_id) if delivered else None
-        path.unlink(missing_ok=True)
-        return {"run_id": run_id,
-                "status": "failed" if failed else "completed",
-                "metrics_summary": metrics or {},
-                "delivered_to_registry": delivered,
-                "action_log_object": actions}
-
     # -- research workflow (V1.8.0) -------------------------------------------
-
-    def sweep_create(self, name: str, spec: dict, *, random_k: int | None = None, seed: int = 0) -> dict:
-        from av_areas.runs.service.sweeps import SweepError, create_sweep, validate_spec
-
-        try:
-            created = create_sweep(self.path, name, validate_spec(spec), random_k=random_k, seed=seed)
-        except SweepError as exc:
-            raise SDKError("validation", str(exc)) from None
-        return {"id": created["id"], "name": name, "mode": created["mode"], "trials": len(created["trials"]), "seed": seed}
-
-    def sweep_run(self, sweep_id: str, *, parallel: int = 1, sandbox: bool = False, dry_run: bool = False,
-                  timeout: int | None = None) -> dict:
-        from av_areas.runs.service.sweeps import SweepError, load_sweep, run_sweep
-
-        try:
-            return run_sweep(self.path, load_sweep(self.path, sweep_id), parallel=parallel, use_sandbox=sandbox,
-                             dry_run=dry_run, timeout=timeout)
-        except SweepError as exc:
-            raise SDKError("validation", str(exc)) from None
-
-    def card(self, kind: str, ref: str = "HEAD", *, out: str | None = None, commit: bool = False,
-             inspect: bool = True) -> dict:
-        """Model or data card for `ref`; `out` writes it, `commit=True` also commits the file."""
-        from av_areas.runs.service.cards import build_card
-        from av_engine.treecommit import commit_scoped_paths
-        from av_engine.refs import resolve_commit
-
-        if kind not in ("model", "data"):
-            self._fail("validation", "kind must be 'model' or 'data'")
-        found = resolve_commit(self.path, ref)
-        if found is None:
-            self._fail("validation", f"unknown ref or commit: {ref}")
-        markdown, data = build_card(self.path, kind, found, inspect=inspect)
-        data["markdown"] = markdown
-        out = out or (f"{kind.upper()}_CARD.md" if commit else None)
-        if out:
-            target = (self.path / out).resolve()
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(markdown, encoding="utf-8", newline="\n")
-            data["path"] = str(target)
-            if commit:
-                rel = str(target.relative_to(self.path.resolve())).replace("\\", "/")
-                data["committed"] = commit_scoped_paths(self.path, [rel], f"{kind} card for {str(found['hash'])[:12]}",
-                                                        tags=(f"card:{kind}",), result_sink=lambda _result: None)
-        return data
-
-    def repro_check(self, run_id: str, *, cmd: str | None = None, rtol: float = 1e-6, atol: float = 0.0,
-                    metrics: list[str] | None = None, outputs: tuple = (), timeout: int = 3600) -> dict:
-        """Re-run `run_id`'s command and compare; raises SDKError(validation) with the report on mismatch."""
-        from av_areas.runs.command.repro import ReproError, check_run
-
-        try:
-            return check_run(self.path, run_id, command=cmd, rtol=rtol, atol=atol,
-                             metrics_csv=",".join(metrics) if metrics else None, outputs=outputs, timeout=timeout)
-        except ReproError as exc:
-            raise SDKError("validation", str(exc)) from None
 
     def quant_metrics(self, path: str | Path, *, returns_col: str, freq: str = "daily", rf: float = 0.0,
                       record: bool = False, report: str = "quant/metrics-report.json") -> dict:
@@ -1301,7 +1227,8 @@ def _record_agent_methods(cls) -> None:
     the method name, with SDK's singular `tool_` mapped to the CLI group `tools`."""
     from av_engine.actionlog import is_mutating
 
-    for name, method in list(vars(cls).items()):
+    methods = {name: method for klass in reversed(cls.__mro__[:-1]) for name, method in vars(klass).items()}
+    for name, method in methods.items():
         if name.startswith("_") or not callable(method):
             continue
         words = name.split("_")

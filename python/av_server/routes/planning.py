@@ -9,7 +9,7 @@ from ..audit import request_audit as _audit
 from ..services.store import _cas_tenant_id, _object_exists, _require_uploaded_object_id
 from ..services.events import _emit_event
 from ..services.auth import _identity
-from ..services.runs import _run_to_dict
+from av_areas.runs.server.service import _run_to_dict
 from .. import alerts
 from ..database import get_session
 from sqlalchemy import select

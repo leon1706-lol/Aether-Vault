@@ -2772,7 +2772,7 @@ python/av_server/routes/policies.py::_policy_pack_to_dict(). One entry in the ap
 
 ## `run-1.0`
 
-python/av_server/services/runs.py::_run_to_dict(). See docs/agents/contracts.md.
+python/av_areas/runs/server/service.py::_run_to_dict(). See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -2780,7 +2780,7 @@ python/av_server/services/runs.py::_run_to_dict(). See docs/agents/contracts.md.
     {
       "$id": "https://aether-vault.dev/schemas/run-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_server/services/runs.py::_run_to_dict(). See docs/agents/contracts.md.",
+      "description": "python/av_areas/runs/server/service.py::_run_to_dict(). See docs/agents/contracts.md.",
       "properties": {
         "avh_object_id": {
           "type": [

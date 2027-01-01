@@ -64,7 +64,8 @@ def test_legacy_columns_map_matches_models():
     import re
 
     folder = Path(__file__).resolve().parents[1] / "python" / "av_server" / "models"
-    models_src = "".join(io.open(path, encoding="utf-8").read() + "\n" for path in sorted(folder.glob("*.py")))
+    paths = sorted(folder.glob("*.py")) + sorted(folder.parents[1].glob("av_areas/*/server/tables.py"))
+    models_src = "".join(io.open(path, encoding="utf-8").read() + "\n" for path in paths)
     model_class = {
         "commits": "DBCommit", "trees": "DBTree", "audit_log": "DBAuditLog",
         "webhooks": "DBWebhook", "runs": "DBRun",

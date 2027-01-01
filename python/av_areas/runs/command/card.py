@@ -1,12 +1,10 @@
-"""av card (V1.8.0): write a model or data card for a commit."""
-import os
-from pathlib import Path
-
+"""`av card`: a model or data card for a commit. The work is in `service/reports.py`."""
 import click
 
-from av_engine.treecommit import commit_scoped_paths
+from av_cli import frame
+from av_cli.core import current_output_mode, emit_json, ensure_repo
 
-from av_cli.core import current_output_mode, emit_json, ensure_repo, fail
+from .. import area, contracts
 
 
 @click.group()
@@ -15,41 +13,17 @@ def card() -> None:
 
 
 def _make(kind: str, ref: str, out_path: str | None, commit_it: bool, inspect: bool, max_inspect_mb: int) -> None:
-    from av_engine.refs import resolve_commit
-
-    from av_areas.runs.service.cards import build_card
-
-    repo_root = ensure_repo()
-    commit = resolve_commit(repo_root, ref)
-    if commit is None:
-        fail(None, "validation", f"unknown ref or commit: {ref}")
-    markdown, data = build_card(repo_root, kind, commit, inspect=inspect, max_inspect_mb=max_inspect_mb)
-    if commit_it and not out_path:
-        out_path = f"{kind.upper()}_CARD.md"
-    committed = None
-    if out_path:
-        target = Path(out_path)
-        if not target.is_absolute():
-            target = repo_root / target
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(markdown, encoding="utf-8", newline="\n")
-        data["path"] = str(target)
-        if commit_it:
-            try:
-                rel = str(target.resolve().relative_to(repo_root.resolve())).replace(os.sep, "/")
-            except ValueError:
-                fail(None, "validation", "--commit needs --out inside the repository")
-            committed = commit_scoped_paths(repo_root, [rel], f"{kind} card for {str(commit['hash'])[:12]}",
-                                            tags=(f"card:{kind}",), result_sink=lambda _result: None)
-            data["committed"] = committed
+    request = contracts.MakeCard(kind=kind, ref=ref, out=out_path, commit=commit_it, inspect=inspect,
+                                 max_inspect_mb=max_inspect_mb)
+    data = frame.run(area.CARD, request, ensure_repo())
     if current_output_mode() == "json":
-        data["markdown"] = markdown
         emit_json(None, f"card {kind}", data=data)
         return
-    if out_path:
+    committed = data.get("committed")
+    if "path" in data:
         click.secho(f"Wrote {data['path']}" + (f" and committed it as {committed[:7]}" if committed else ""), fg="green")
     else:
-        click.echo(markdown)
+        click.echo(data["markdown"])
 
 
 def _options(fn):

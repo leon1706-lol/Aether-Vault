@@ -5,7 +5,7 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_areas.runs.command import inspect as cmd_inspect
+from python.av_areas.runs.service import reports as report_service
 from python.av_cli import cmd_canary, cmd_plan, cmd_sandbox
 from python.av_cli.main import cli
 from av_engine import remote
@@ -211,6 +211,6 @@ def test_inspect_cleans_up_when_a_committed_file_cannot_be_restored(repo, monkey
     (repo / "a.npz").write_bytes(b"x")
     av("add", "a.npz")
     av("commit", "-m", "m", "--no-upload")
-    monkeypatch.setattr(cmd_inspect, "read_committed_to_temp", lambda *a: (_ for _ in ()).throw(RuntimeError("restore failed")))
+    monkeypatch.setattr(report_service, "read_committed_to_temp", lambda *a: (_ for _ in ()).throw(RuntimeError("restore failed")))
     result = av("inspect", "HEAD:a.npz")
     assert result.exit_code != 0 and "restore failed" in str(result.exception)

@@ -339,8 +339,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area runs:  run, sweep, repro, env, compare, card, inspect, units, stats",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "python/av_areas/runs (area.py with 27 operations, contracts, service, command, sdk.py, server routes and tables); surface snapshot unchanged; full suite green. Differences: SDK run_start/run_finish now equal the command (Probleme #441). Server routes keep their own sign-in, rights and audit: a client operation reaches them over HTTP, running them through operations.run too would audit twice.",
    "places": []
   },
   {

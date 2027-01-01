@@ -409,7 +409,7 @@ def run_backtest(repo_root: Path, directory: Path, *, equity_file: str | None, t
                  equity_col: str) -> dict:
     """Record a finished backtest as a run: metrics from its equity curve, the directory committed
     (equity, trades, config), the data snapshot noted, the run closed. Local-first."""
-    from av_areas.runs.command.run import _register_remote
+    from av_areas.runs.service.runs import register_run
     from ..core import capture_code_pointer, commit_scoped_paths, load_config
     from av_engine.refs import resolve_commit
     from av_areas.runs.service.sweeps import _finish_remote
@@ -456,7 +456,7 @@ def run_backtest(repo_root: Path, directory: Path, *, equity_file: str | None, t
 
     cfg = load_config(repo_root)
     run_id = str(uuid.uuid4())
-    _register_remote(repo_root, {"id": run_id, "project_id": cfg["project_id"], "name": name or f"backtest:{directory.name}",
+    register_run(repo_root, {"id": run_id, "project_id": cfg["project_id"], "name": name or f"backtest:{directory.name}",
                                  "parent_run_id": None, "code_pointer": capture_code_pointer(repo_root),
                                  "kind": "train", "improver_id": None})
     summary = {"run_id": run_id, "name": name or directory.name, "metrics": metrics, "data_commit": data_commit,

@@ -6,6 +6,15 @@ from pathlib import Path
 from .fsutil import atomic_write_json, read_json
 
 
+#: The comparisons a rule may use, in policies, canaries and run branch rules.
+OPERATORS = {
+    "<": lambda a, b: a < b,
+    "<=": lambda a, b: a <= b,
+    ">": lambda a, b: a > b,
+    ">=": lambda a, b: a >= b,
+}
+
+
 def _policies_path(repo_root: Path) -> Path:
     return repo_root / ".av" / "policies.json"
 

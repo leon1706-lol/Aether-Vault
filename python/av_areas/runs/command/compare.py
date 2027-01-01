@@ -1,14 +1,16 @@
-"""av compare (V1.8.0): metrics of several runs or commits side by side, deltas against the first."""
+"""`av compare`: runs or commits side by side. The work is in `service/reports.py`."""
 from pathlib import Path
 
 import click
 
-from av_cli.core import ensure_repo, fail
-from av_cli import output
+from av_cli import frame, output
+from av_cli.core import ensure_repo
+
+from .. import area, contracts
 
 
 def _emit(table: dict, command: str, fmt: str, out_path: str | None) -> None:
-    from av_areas.runs.service.runtable import render
+    from ..service.runtable import render
 
     if output.finish(command, table):
         return
@@ -37,17 +39,8 @@ def compare() -> None:
 @_OUT
 def compare_runs(run_ids: tuple, metrics_csv: str | None, fmt: str, out_path: str | None) -> None:
     """Compare RUN_IDS (sweep trials, local runs, or registry runs)."""
-    from av_areas.runs.service.runtable import build_table, run_metrics
-
-    repo_root = ensure_repo()
-    columns = []
-    for run_id in run_ids:
-        metrics, source = run_metrics(repo_root, run_id)
-        if not metrics:
-            fail(None, "validation", f"no metrics found for run {run_id} (local commits, sweeps, registry)")
-        columns.append({"label": run_id[:8], "metrics": metrics, "source": source})
-    only = [m.strip() for m in metrics_csv.split(",") if m.strip()] if metrics_csv else None
-    _emit(build_table(columns, only), "compare runs", fmt, out_path)
+    table = frame.run(area.COMPARE_RUNS, contracts.CompareRuns(run_ids, metrics_csv), ensure_repo())
+    _emit(table, "compare runs", fmt, out_path)
 
 
 @compare.command("commits")
@@ -57,17 +50,5 @@ def compare_runs(run_ids: tuple, metrics_csv: str | None, fmt: str, out_path: st
 @_OUT
 def compare_commits(refs: tuple, metrics_csv: str | None, fmt: str, out_path: str | None) -> None:
     """Compare the metrics recorded on commits (HEAD, HEAD~2, a branch or a hash prefix)."""
-    from av_engine.refs import resolve_commit
-
-    from av_areas.runs.service.runtable import build_table
-
-    repo_root = ensure_repo()
-    columns = []
-    for ref in refs:
-        commit = resolve_commit(repo_root, ref)
-        if commit is None:
-            fail(None, "validation", f"unknown ref or commit: {ref}")
-        columns.append({"label": f"{ref} ({str(commit.get('hash') or commit.get('id') or '')[:7]})".replace(" ()", ""),
-                        "metrics": commit.get("metrics") or {}, "source": "commit"})
-    only = [m.strip() for m in metrics_csv.split(",") if m.strip()] if metrics_csv else None
-    _emit(build_table(columns, only), "compare commits", fmt, out_path)
+    table = frame.run(area.COMPARE_COMMITS, contracts.CompareCommits(refs, metrics_csv), ensure_repo())
+    _emit(table, "compare commits", fmt, out_path)

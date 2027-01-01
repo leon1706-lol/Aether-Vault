@@ -5,7 +5,7 @@ import types
 
 import pytest
 
-from python.av_areas.runs.command import env as cmd_env
+from python.av_areas.runs.service import env as cmd_env
 from python.av_cli import core
 from python.av_server import audit_signing, identity, sso_crypto
 

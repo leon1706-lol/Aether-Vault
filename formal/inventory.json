@@ -1,8 +1,75 @@
 {
  "modules": {
+  "av_areas.runs.area": {
+   "_changes": "excluded:tested",
+   "_reads": "excluded:tested"
+  },
+  "av_areas.runs.server.routes": {
+   "_decode_run_commit_cursor": "excluded:io",
+   "_encode_run_commit_cursor": "excluded:io",
+   "_finish_run": "excluded:io",
+   "complete_run": "excluded:io",
+   "create_run": "excluded:io",
+   "fail_run": "excluded:io",
+   "get_run": "excluded:io",
+   "get_run_lineage": "excluded:io",
+   "get_run_metrics": "excluded:io",
+   "get_run_summary": "excluded:io",
+   "link_run_avh": "excluded:io",
+   "link_run_budget": "excluded:io",
+   "link_run_plan": "excluded:io",
+   "list_runs": "excluded:io",
+   "set_run_integrity_signals": "excluded:io",
+   "set_run_policy_outcome": "excluded:io"
+  },
+  "av_areas.runs.server.service": {
+   "_fetch_run": "excluded:io",
+   "_run_to_dict": "excluded:tested",
+   "_summarize_tree_diff": "excluded:tested"
+  },
   "av_areas.runs.service.cards": {
    "_inspect_file": "excluded:io",
    "build_card": "excluded:io"
+  },
+  "av_areas.runs.service.env": {
+   "_capture_var_names": "excluded:io",
+   "_collect": "excluded:io",
+   "_gpu_and_cuda_info": "excluded:io",
+   "_link_run_state": "excluded:io",
+   "_pins_of": "excluded:tested",
+   "_resolve_pip_invocation": "excluded:io",
+   "_safe_hostname": "excluded:io",
+   "_store_snapshot_object": "excluded:io",
+   "_validate_pins": "excluded:io",
+   "fetch_snapshot_by_id": "excluded:io",
+   "install": "excluded:io",
+   "render_recipe": "excluded:tested",
+   "replay": "excluded:io",
+   "resolve_replay_target": "excluded:io",
+   "snapshot": "excluded:io"
+  },
+  "av_areas.runs.service.reports": {
+   "_commit": "excluded:tested",
+   "_only": "excluded:tested",
+   "_repo": "excluded:io",
+   "card": "excluded:io",
+   "check_units": "excluded:io",
+   "compare_commits": "excluded:io",
+   "compare_runs": "excluded:io",
+   "convert_units": "excluded:io",
+   "inspect": "excluded:io",
+   "resolve_target": "excluded:io",
+   "statistics": "excluded:io"
+  },
+  "av_areas.runs.service.repro": {
+   "_command_of": "excluded:tested",
+   "_compare_file": "excluded:io",
+   "_metric_rows": "excluded:tested",
+   "_repro_file": "excluded:tested",
+   "_snapshot_outputs": "excluded:io",
+   "capture": "excluded:io",
+   "check": "excluded:io",
+   "check_run": "excluded:io"
   },
   "av_areas.runs.service.repro_state": {
    "_accepts_device": "excluded:third-party",
@@ -14,12 +81,45 @@
    "restore": "excluded:io",
    "restore_from_env": "excluded:io"
   },
+  "av_areas.runs.service.runs": {
+   "_branch_policy_path": "excluded:tested",
+   "_metrics_of": "excluded:io",
+   "_publish_actions": "excluded:io",
+   "_state_path": "excluded:tested",
+   "auto_stop_check": "excluded:io",
+   "check_branch_policy": "excluded:io",
+   "current_run_id": "excluded:tested",
+   "finish": "excluded:io",
+   "integrity_check": "excluded:io",
+   "listing": "excluded:io",
+   "load_branch_policy": "excluded:tested",
+   "metrics_from_args": "excluded:tested",
+   "parse_rule": "excluded:tested",
+   "register_run": "excluded:io",
+   "set_branch_policy": "excluded:io",
+   "show": "excluded:io",
+   "show_branch_policy": "excluded:tested",
+   "start": "excluded:io",
+   "stop": "excluded:io",
+   "stop_reason": "excluded:tested"
+  },
   "av_areas.runs.service.runtable": {
    "_cell": "excluded:presentation",
    "build_table": "excluded:tested",
    "commit_metrics_for_run": "excluded:io",
    "render": "excluded:presentation",
    "run_metrics": "excluded:io"
+  },
+  "av_areas.runs.service.savings": {
+   "measure": "excluded:tested"
+  },
+  "av_areas.runs.service.sweep_ops": {
+   "_guarded": "excluded:tested",
+   "best": "excluded:io",
+   "create": "excluded:io",
+   "listing": "excluded:tested",
+   "run": "excluded:io",
+   "show": "excluded:io"
   },
   "av_areas.runs.service.sweeps": {
    "_finish_remote": "excluded:io",
@@ -291,6 +391,9 @@
    "targets": "excluded:tested",
    "to_float": "excluded:tested"
   },
+  "av_cli.frame": {
+   "run": "excluded:io"
+  },
   "av_cli.freeze_gate": {
    "frozen_blocks": "spec:FreezeGate"
   },
@@ -521,9 +624,6 @@
    "command_problem": "excluded:tested",
    "log_signer_problem": "excluded:io",
    "trusted_keys": "excluded:io"
-  },
-  "av_cli.savings": {
-   "measure": "excluded:tested"
   },
   "av_cli.science": {
    "record_result": "excluded:tested",
@@ -3197,6 +3297,7 @@
    "signed_by": "excluded:tested"
   },
   "av_sdk.repo": {
+   "_area_methods": "excluded:io",
    "_needs_main": "excluded:tested",
    "_record_agent_methods": "excluded:tested",
    "_recorded": "excluded:tested"
@@ -3776,7 +3877,7 @@
    "window_open": "spec:MigrationWindow",
    "within": "spec:MigrationRules"
   },
-  "av_server.models.base": {
+  "av_server.tablebase": {
    "_created": "excluded:tested",
    "_key": "excluded:tested",
    "_new_uuid": "excluded:io",
@@ -4116,24 +4217,6 @@
    "sync_refs": "excluded:io",
    "update_ref": "excluded:io"
   },
-  "av_server.routes.runs": {
-   "_decode_run_commit_cursor": "excluded:io",
-   "_encode_run_commit_cursor": "excluded:io",
-   "_finish_run": "excluded:io",
-   "complete_run": "excluded:io",
-   "create_run": "excluded:io",
-   "fail_run": "excluded:io",
-   "get_run": "excluded:io",
-   "get_run_lineage": "excluded:io",
-   "get_run_metrics": "excluded:io",
-   "get_run_summary": "excluded:io",
-   "link_run_avh": "excluded:io",
-   "link_run_budget": "excluded:io",
-   "link_run_plan": "excluded:io",
-   "list_runs": "excluded:io",
-   "set_run_integrity_signals": "excluded:io",
-   "set_run_policy_outcome": "excluded:io"
-  },
   "av_server.routes.sandbox": {
    "_action_log_to_dict": "excluded:tested",
    "_sandbox_job_to_dict": "excluded:tested",
@@ -4297,11 +4380,6 @@
   "av_server.services.quota": {
    "_quota_of": "excluded:io",
    "_storage_full": "excluded:tested"
-  },
-  "av_server.services.runs": {
-   "_fetch_run": "excluded:io",
-   "_run_to_dict": "excluded:tested",
-   "_summarize_tree_diff": "excluded:tested"
   },
   "av_server.services.settings": {
    "_installed_version": "excluded:tested"

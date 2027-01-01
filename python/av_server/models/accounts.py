@@ -3,7 +3,7 @@ read them. A column pointing at a workspace is named `workspace_id`, so the tena
 Money is whole cents; times are naive UTC."""
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, JSON, String, Text
 
-from .base import Base, _created, _key, utcnow_naive
+from av_server.tablebase import Base, _created, _key, utcnow_naive
 
 
 class DBAccount(Base):

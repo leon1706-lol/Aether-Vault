@@ -18,7 +18,7 @@ def patch_engine(patcher, name: str, value) -> None:
     done: set[int] = set()
     for module_name, module in list(sys.modules.items()):
         short = module_name.removeprefix("python.")
-        if module is None or not short.startswith(("av_engine.", "av_cli.")) or id(module) in done:
+        if module is None or not short.startswith(("av_engine.", "av_cli.", "av_areas.")) or id(module) in done:
             continue
         done.add(id(module))
         if name not in vars(module):

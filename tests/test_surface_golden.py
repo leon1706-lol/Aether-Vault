@@ -137,8 +137,8 @@ def test_sdk_signatures():
 
 _SERVER = """
 import json, sys
-from python.av_server.server import app
-from python.av_server.models import Base
+from av_server.server import app
+from av_server.models import Base
 api = app.openapi()
 api["info"]["version"] = "<version>"
 schema = {}
@@ -179,7 +179,7 @@ def test_http_api_and_database_schema(tmp_path):
     pytest.importorskip("fastapi")
     # Its own process: the server reads its settings once, at import, and other tests set their own.
     env = {key: value for key, value in os.environ.items() if not key.startswith("AV_")}
-    env.update(AV_DATA_DIR=str(tmp_path), PYTHONPATH=str(ROOT), PYTHONIOENCODING="utf-8")
+    env.update(AV_DATA_DIR=str(tmp_path), PYTHONPATH=str(ROOT / "python"), PYTHONIOENCODING="utf-8")
     result = subprocess.run([sys.executable, "-c", _SERVER], cwd=ROOT, env=env, capture_output=True, text=True,
                             encoding="utf-8", timeout=120)
     assert result.returncode == 0, result.stderr[-2000:]
