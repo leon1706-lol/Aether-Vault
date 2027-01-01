@@ -415,6 +415,7 @@
   },
   "av_cli.online": {
    "call": "excluded:io",
+   "look": "excluded:io",
    "registry": "excluded:io",
    "require": "excluded:io"
   },
@@ -2364,12 +2365,13 @@
    "write_tag": "excluded:io"
   },
   "av_engine.remote": {
+   "_ask": "excluded:io",
    "_rejected": "excluded:tested",
-   "_send": "excluded:io",
    "call": "excluded:io",
    "look": "excluded:io",
    "registry": "excluded:io",
-   "require_online": "excluded:io"
+   "require_online": "excluded:io",
+   "send": "excluded:io"
   },
   "av_engine.remotes": {
    "add_remote": "excluded:tested",

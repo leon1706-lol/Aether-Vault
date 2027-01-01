@@ -143,13 +143,10 @@ def improver_register(code_paths, prompt_paths, tool_schema_paths, parent_id, po
     import uuid as _uuid
 
     new_id = str(_uuid.uuid4())
-    resp = client.session.post(f"{client.server_url}/api/improvers", json={
+    body = online.call(client, "post", "/api/improvers", failed="Registry rejected the improver version", json={
         "id": new_id, "project_id": cfg["project_id"],
         "manifest_object_id": manifest_id, "parent_id": parent_id,
     })
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the improver version: {resp.text[:200]}")
-    body = resp.json()
     improver_id = body.get("id", new_id)
     _set_current(repo_root, improver_id)
 
@@ -205,10 +202,8 @@ def improver_list(project_id: str | None, limit: int):
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/improvers",
-                              params={"project_id": project_id or cfg.get("project_id"),
-                                      "limit": limit})
-    rows = resp.json().get("improvers", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/improvers", params={"project_id": project_id or cfg.get("project_id"),
+                                      "limit": limit}) or {}).get("improvers", [])
     if output.finish("improver list", {"improvers": rows}):
         return
     if not rows:
@@ -229,10 +224,8 @@ def improver_show(improver_id: str):
 
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/improvers/{improver_id}")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Unknown improver version: {improver_id}")
-    row = resp.json()
+    row = online.call(client, "get", f"/api/improvers/{improver_id}",
+        failed=f"Unknown improver version: {improver_id}")
     manifest = casobj.read_object(repo_root, row["manifest_object_id"])
     if manifest is None:
         client.download_object(row["manifest_object_id"],
@@ -257,11 +250,8 @@ def improver_lineage(improver_id: str, depth: int):
     """Walk one improver version's parent chain."""
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/improvers/{improver_id}/lineage",
-                              params={"depth": depth})
-    if resp.status_code != 200:
-        fail(None, "validation", f"Unknown improver version: {improver_id}")
-    body = resp.json()
+    body = online.call(client, "get", f"/api/improvers/{improver_id}/lineage", params={"depth": depth},
+        failed=f"Unknown improver version: {improver_id}")
     if output.finish("improver lineage", body):
         return
     for node in body.get("lineage", []):
@@ -311,13 +301,10 @@ def improver_propose(diff_file: str, rationale: str, risk: str, improver_id: str
     import uuid as _uuid
 
     cs_id = str(_uuid.uuid4())
-    resp = client.session.post(f"{client.server_url}/api/change-sets", json={
+    body = online.call(client, "post", "/api/change-sets", failed="Registry rejected the proposal", json={
         "id": cs_id, "project_id": cfg["project_id"], "improver_id": improver_id,
         "object_id": object_id, "risk": risk,
     })
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the proposal: {resp.text[:200]}")
-    body = resp.json()
     cs_id = body.get("id", cs_id)
 
     if output.finish("improver propose", {"id": cs_id, "improver_id": improver_id,
@@ -329,12 +316,9 @@ def improver_propose(diff_file: str, rationale: str, risk: str, improver_id: str
 
 def _transition(repo_root, cs_id: str, new_status: str) -> dict:
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/change-sets/{cs_id}/status",
-                               json={"status": new_status})
-    if resp.status_code != 200:
-        fail(None, "validation",
-             f"Cannot transition change set {cs_id} to {new_status!r}: {resp.text[:200]}")
-    return resp.json()
+    answer = online.call(client, "post", f"/api/change-sets/{cs_id}/status", json={"status": new_status},
+        failed=f"Cannot transition change set {cs_id} to {new_status!r}")
+    return answer
 
 
 @improver.command("review")
@@ -364,10 +348,8 @@ def improver_apply(change_set_id: str):
     repo_root = ensure_repo()
     freeze_guard(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/change-sets/{change_set_id}")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Unknown change set: {change_set_id}")
-    cs = resp.json()
+    cs = online.call(client, "get", f"/api/change-sets/{change_set_id}",
+        failed=f"Unknown change set: {change_set_id}")
     if cs["status"] != "approved":
         fail(None, "validation",
              f"Change set {change_set_id} is '{cs['status']}', not 'approved' — "
@@ -378,15 +360,14 @@ def improver_apply(change_set_id: str):
     import uuid as _uuid
 
     new_id = str(_uuid.uuid4())
-    create_resp = client.session.post(f"{client.server_url}/api/improvers", json={
+    answer = online.call(client, "post", "/api/improvers", failed="Failed to mint the applied improver version",
+        json={
         "id": new_id, "project_id": cfg["project_id"],
         "manifest_object_id": _parent_manifest_object_id(client, cs.get("improver_id"))
                               or _empty_manifest_object_id(repo_root, client),
         "parent_id": cs.get("improver_id"),
     })
-    if create_resp.status_code not in (200, 201):
-        fail(None, "validation", f"Failed to mint the applied improver version: {create_resp.text[:200]}")
-    new_improver_id = create_resp.json().get("id", new_id)
+    new_improver_id = answer.get("id", new_id)
 
     _transition(repo_root, change_set_id, "applied")
     if previous:
@@ -404,7 +385,7 @@ def improver_apply(change_set_id: str):
 def _parent_manifest_object_id(client, improver_id: str | None) -> str | None:
     if not improver_id:
         return None
-    resp = client.session.get(f"{client.server_url}/api/improvers/{improver_id}")
+    resp = online.send(client, "get", f"/api/improvers/{improver_id}")
     return resp.json().get("manifest_object_id") if resp.status_code == 200 else None
 
 
@@ -506,7 +487,7 @@ def _evaluate_improver_policy(repo_root, client, cfg, pol, candidate) -> tuple[b
             return False, "require_canaries: no passing canary result found", "require_canaries"
 
     if pol.get("require_signature"):
-        resp = client.session.get(f"{client.server_url}/api/improvers/{candidate}")
+        resp = online.send(client, "get", f"/api/improvers/{candidate}")
         manifest = None
         if resp.status_code == 200:
             manifest_id = resp.json().get("manifest_object_id")
@@ -519,13 +500,9 @@ def _evaluate_improver_policy(repo_root, client, cfg, pol, candidate) -> tuple[b
             return False, f"require_signature: {sig_reason}", "require_signature"
 
     if pol.get("require_review"):
-        resp = client.session.get(f"{client.server_url}/api/reviews",
-                                  params={"target_type": "improver", "target_id": candidate})
-        reviews = resp.json().get("reviews", []) if resp.status_code == 200 else []
-        crit_resp = client.session.get(f"{client.server_url}/api/critiques",
-                                       params={"target_type": "improver", "target_id": candidate,
-                                               "status": "open"})
-        open_critiques = crit_resp.json().get("critiques", []) if crit_resp.status_code == 200 else []
+        reviews = (online.look(client, "/api/reviews", params={"target_type": "improver", "target_id": candidate}) or {}).get("reviews", [])
+        open_critiques = (online.look(client, "/api/critiques", params={"target_type": "improver", "target_id": candidate,
+                                               "status": "open"}) or {}).get("critiques", [])
         from .review_gate import review_decision
 
         ok, why = review_decision([r["decision"] for r in reviews], len(open_critiques))
@@ -542,7 +519,7 @@ def _server_promotion(repo_root, candidate: str, into_branch: str, force: bool, 
         client = online.registry(repo_root)
         if not client.server_available():
             return None
-        resp = client.session.post(f"{client.server_url}/api/improvers/{candidate}/promote",
+        resp = online.send(client, "post", f"/api/improvers/{candidate}/promote",
                                    json={"into_branch": into_branch, "force": force, "dry_run": dry_run}, timeout=30)
     except Exception:
         return None

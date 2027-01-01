@@ -127,7 +127,7 @@ def canary_run(name: str, improver_id: str | None) -> None:
     if improver_id and not getattr(client, "locked", False) and client.server_available():
         if client.upload_object(casobj.object_path(repo_root, object_id), object_id):
             cfg = load_config(repo_root)
-            resp = client.session.post(f"{client.server_url}/api/canary-results", json={
+            resp = online.send(client, "post", "/api/canary-results", json={
                 "project_id": cfg["project_id"], "improver_id": improver_id,
                 "suite_object_id": object_id, "passed": all_passed,
                 "details": {"checks": results},
@@ -166,10 +166,8 @@ def canary_status(improver_id: str | None, project_id: str | None) -> None:
     if not improver_id:
         fail(None, "validation", "No improver id given and no current pointer set.")
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/canary-results",
-                              params={"project_id": project_id or cfg.get("project_id"),
-                                      "improver_id": improver_id, "limit": 1})
-    rows = resp.json().get("canary_results", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/canary-results", params={"project_id": project_id or cfg.get("project_id"),
+                                      "improver_id": improver_id, "limit": 1}) or {}).get("canary_results", [])
     if output.finish("canary status", {"latest": rows[0] if rows else None}):
         return
     if not rows:
@@ -187,7 +185,7 @@ def ctx_exit(code):
 def latest_canary_passed(repo_root, client, project_id: str, improver_id: str) -> bool:
     """Used by `av improver promote`'s dual gate -- True only when the most recent canary
     result for this improver version exists and passed."""
-    resp = client.session.get(f"{client.server_url}/api/canary-results",
+    resp = online.send(client, "get", "/api/canary-results",
                               params={"project_id": project_id, "improver_id": improver_id,
                                       "limit": 1})
     if resp.status_code != 200:

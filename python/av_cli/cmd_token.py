@@ -44,21 +44,10 @@ def token_create(name: str, scopes: tuple[str, ...], expires_in_days: int | None
     if no_expiry:
         body["no_expiry"] = True
 
-    try:
-        resp = client.session.post(f"{client.server_url}/api/tokens", json=body)
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — no token was created.")
-    if resp.status_code == 401:
-        fail(None, "auth_failed", "Registry rejected the request (401).", command="token create")
-    if resp.status_code == 403:
-        fail(None, "scope_denied",
-             "Your token lacks the token:write scope required to mint tokens.",
-             command="token create")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Token creation failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="token create")
-
-    result = resp.json()
+    result = online.call(client, "post", "/api/tokens", json=body,
+        offline="Registry unreachable — no token was created.", failed="Token creation failed",
+        errors={401: ("auth_failed", "Registry rejected the request (401)."), 403: ("scope_denied", "Your token lacks the token:write scope required to mint tokens.")},
+        command="token create")
     if output.finish("token create", result):
         return
     click.secho(f"Token created: {result['token']}", fg="green")
@@ -73,15 +62,10 @@ def token_list() -> None:
     repo_root = ensure_repo()
     client = online.registry(repo_root)
 
-    try:
-        resp = client.session.get(f"{client.server_url}/api/tokens")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — token list not readable.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"List failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="token list")
+    answer = online.call(client, "get", "/api/tokens", offline="Registry unreachable — token list not readable.",
+        failed="List failed", command="token list")
 
-    tokens = resp.json().get("tokens", [])
+    tokens = answer.get("tokens", [])
     if output.finish("token list", {"tokens": tokens}):
         return
     if not tokens:
@@ -103,15 +87,9 @@ def token_revoke(token_id: str) -> None:
     repo_root = ensure_repo()
     client = online.registry(repo_root)
 
-    try:
-        resp = client.session.post(f"{client.server_url}/api/tokens/{token_id}/revoke")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — token not revoked.")
-    if resp.status_code == 404:
-        fail(None, "validation", f"No such token '{token_id}' on your tenant.", command="token revoke")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Revoke failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="token revoke")
+    online.call(client, "post", f"/api/tokens/{token_id}/revoke", offline="Registry unreachable — token not revoked.",
+        failed="Revoke failed", errors={404: ("validation", f"No such token '{token_id}' on your tenant.")},
+        command="token revoke")
 
     if output.finish("token revoke", {"id": token_id, "revoked": True}):
         return

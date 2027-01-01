@@ -408,16 +408,13 @@ def pack_publish(file: str, sign: bool) -> None:
         fail(None, "unreachable_queued", "Failed to upload the policy pack object.")
 
     cfg = load_config(repo_root)
-    prev = (client.session.get(f"{client.server_url}/api/policy-packs/latest",
+    prev = (online.send(client, "get", "/api/policy-packs/latest",
                                params={"project_id": cfg["project_id"]}))
     prev_id = prev.json().get("id") if prev.status_code == 200 else None
 
-    resp = client.session.post(f"{client.server_url}/api/policy-packs", json={
+    body = online.call(client, "post", "/api/policy-packs", failed="Registry rejected the policy pack", json={
         "project_id": cfg["project_id"], "object_id": object_id, "prev_id": prev_id,
     })
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the policy pack: {resp.text[:200]}")
-    body = resp.json()
 
     if output.finish("policy pack publish", {**body, "object_id": object_id,
                                                       "prev_id": prev_id, "signed": sign and "signature" in doc}):
@@ -431,17 +428,14 @@ def rollback_policy_pack(repo_root) -> dict:
     new entry, never a deletion). Guard-free: `av incident rollback` calls it right after freezing."""
     client = online.require(repo_root, _PACK_WHY)
     cfg = load_config(repo_root)
-    resp = client.session.get(f"{client.server_url}/api/policy-packs",
-                              params={"project_id": cfg["project_id"], "limit": 2})
-    packs = resp.json().get("policy_packs", []) if resp.status_code == 200 else []
+    packs = (online.look(client, "/api/policy-packs", params={"project_id": cfg["project_id"], "limit": 2}) or {}).get("policy_packs", [])
     if len(packs) < 2:
         return {"rolled_back": False, "reason": "no earlier policy pack to return to"}
     latest, previous = packs[0], packs[1]
-    post = client.session.post(f"{client.server_url}/api/policy-packs", json={
+    answer = online.call(client, "post", "/api/policy-packs", failed="Registry rejected the policy pack rollback",
+        json={
         "project_id": cfg["project_id"], "object_id": previous["object_id"], "prev_id": latest["id"]})
-    if post.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the policy pack rollback: {post.text[:200]}")
-    return {"rolled_back": True, "pack_id": post.json().get("id"), "restored_from": previous["id"],
+    return {"rolled_back": True, "pack_id": answer.get("id"), "restored_from": previous["id"],
             "replaced": latest["id"]}
 
 
@@ -453,10 +447,7 @@ def pack_show(pack_id: str) -> None:
 
     repo_root = ensure_repo()
     client = online.require(repo_root, _PACK_WHY)
-    resp = client.session.get(f"{client.server_url}/api/policy-packs/{pack_id}")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Unknown policy pack: {pack_id}")
-    row = resp.json()
+    row = online.call(client, "get", f"/api/policy-packs/{pack_id}", failed=f"Unknown policy pack: {pack_id}")
     doc = casobj.read_object(repo_root, row["object_id"])
     if doc is None:
         client.download_object(row["object_id"], casobj.object_path(repo_root, row["object_id"]))
@@ -479,10 +470,8 @@ def pack_log(project_id: str | None, limit: int) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _PACK_WHY)
-    resp = client.session.get(f"{client.server_url}/api/policy-packs",
-                              params={"project_id": project_id or cfg.get("project_id"),
-                                      "limit": limit})
-    rows = resp.json().get("policy_packs", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/policy-packs", params={"project_id": project_id or cfg.get("project_id"),
+                                      "limit": limit}) or {}).get("policy_packs", [])
     if output.finish("policy pack log", {"policy_packs": rows}):
         return
     if not rows:
@@ -502,10 +491,7 @@ def pack_verify(pack_id: str) -> None:
 
     repo_root = ensure_repo()
     client = online.require(repo_root, _PACK_WHY)
-    resp = client.session.get(f"{client.server_url}/api/policy-packs/{pack_id}")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Unknown policy pack: {pack_id}")
-    row = resp.json()
+    row = online.call(client, "get", f"/api/policy-packs/{pack_id}", failed=f"Unknown policy pack: {pack_id}")
     doc = casobj.read_object(repo_root, row["object_id"])
     if doc is None:
         client.download_object(row["object_id"], casobj.object_path(repo_root, row["object_id"]))

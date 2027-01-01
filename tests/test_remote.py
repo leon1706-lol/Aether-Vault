@@ -50,6 +50,12 @@ def test_an_unreachable_registry_is_refused_with_the_reason(monkeypatch, tmp_pat
     assert remote.require_online(tmp_path, "x").server_url == URL
 
 
+def test_the_response_itself_with_its_own_time_limit():
+    seen: list = []
+    reply = remote.send(client(Reply(503), seen=seen), "POST", "/api/x", timeout=5, data=b"blob")
+    assert reply.status_code == 503 and seen == [(f"{URL}/api/x", {"data": b"blob", "timeout": 5})]
+
+
 def test_a_request_sends_only_what_it_has():
     seen: list = []
     assert remote.call(client(Reply(201, {"id": 1}), seen=seen), "POST", "/api/x", json={"a": 1}) == {"id": 1}
@@ -70,6 +76,12 @@ def test_another_status_raises_its_code(status, code, message):
         remote.call(client(Reply(status, text="taken")), "get", "/api/x", failed="Update refused",
                     errors={403: ("scope_denied", "Your token lacks the admin scope.")})
     assert (caught.value.code, caught.value.message) == (code, message)
+
+
+def test_a_status_without_a_message_shows_the_servers_words():
+    with pytest.raises(AVError) as caught:
+        remote.call(client(Reply(422, {"detail": "bad issuer"})), "post", "/api/x", errors={422: ("validation", None)})
+    assert (caught.value.code, caught.value.message) == ("validation", "bad issuer")
 
 
 def test_a_rejected_token_is_an_authentication_error():

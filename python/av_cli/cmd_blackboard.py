@@ -33,12 +33,9 @@ def blackboard_post(claim: str, evidence_refs: tuple) -> None:
         if not sep:
             fail(None, "validation", f'Malformed --evidence {raw!r} — expected "type:ref".')
         evidence.append({"type": kind, "ref": ref})
-    resp = client.session.post(f"{client.server_url}/api/blackboard", json={
+    body = online.call(client, "post", "/api/blackboard", failed="Registry rejected the claim", json={
         "project_id": cfg["project_id"], "claim": claim, "evidence": evidence,
     })
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the claim: {resp.text[:200]}")
-    body = resp.json()
     if output.finish("blackboard post", body):
         return
     click.secho(f"Claim {body['id'][:8]} posted.", fg="green")
@@ -54,8 +51,7 @@ def blackboard_list(status: str | None, project_id: str | None) -> None:
     params = {"project_id": project_id or cfg.get("project_id")}
     if status:
         params["status"] = status
-    resp = client.session.get(f"{client.server_url}/api/blackboard", params=params)
-    rows = resp.json().get("entries", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/blackboard", params=params) or {}).get("entries", [])
     if output.finish("blackboard list", {"entries": rows}):
         return
     for r in rows:
@@ -68,9 +64,8 @@ def blackboard_list(status: str | None, project_id: str | None) -> None:
 def blackboard_resolve(entry_id: str) -> None:
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/blackboard/{entry_id}/resolve")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Could not resolve {entry_id}: {resp.text[:200]}")
-    if output.finish("blackboard resolve", resp.json()):
+    answer = online.call(client, "post", f"/api/blackboard/{entry_id}/resolve",
+        failed=f"Could not resolve {entry_id}")
+    if output.finish("blackboard resolve", answer):
         return
     click.secho(f"Claim {entry_id} resolved.", fg="green")

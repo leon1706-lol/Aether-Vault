@@ -30,7 +30,7 @@ def compliance_export(out_path: str) -> None:
     """Download the signed pack: audit trail, lineage, approvals, access list and a summary."""
     client = online.registry(ensure_repo())
     try:
-        resp = client.session.post(f"{client.server_url}/api/compliance/export", timeout=600)
+        resp = online.send(client, "post", "/api/compliance/export", timeout=600)
     except Exception as exc:
         fail(None, getattr(exc, "av_code", None) or "unreachable_queued",
              str(exc) if getattr(exc, "av_code", None) else "Registry unreachable.", command="compliance export")

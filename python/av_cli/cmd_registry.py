@@ -132,7 +132,7 @@ def export(out_dir: str, project_id: str | None, resume: bool, sign_key: str | N
 
     def _get_json(path: str):
 
-        resp = client.session.get(f"{client.server_url}{path}", timeout=60)
+        resp = online.send(client, "get", f"{path}", timeout=60)
         resp.raise_for_status()
         return resp.json()
 
@@ -312,7 +312,7 @@ def restore(archive_dir: str, resume: bool, allow_unsigned: bool, trusted_key: s
                     click.secho(f"  CORRUPT archive shard {h[:12]}… skipped", fg="red")
                 continue
             with open(fpath, "rb") as shard:
-                resp = client.session.post(f"{client.server_url}/api/objects/{h}", data=shard,
+                resp = online.send(client, "post", f"/api/objects/{h}", data=shard,
                                            timeout=120)
             if resp.status_code in (201, 409):
                 ok += 1
@@ -336,7 +336,7 @@ def restore(archive_dir: str, resume: bool, allow_unsigned: bool, trusted_key: s
                 continue
             payload = dict(commit)
             payload.pop("timestamp", None)  # server re-stamps from message payload if absent
-            resp = client.session.post(f"{client.server_url}/api/commits", json=payload,
+            resp = online.send(client, "post", "/api/commits", json=payload,
                                        headers={"X-AV-Restore": "1"}, timeout=60)
             if resp.status_code in (201, 409):
                 c_ok += 1
@@ -355,7 +355,7 @@ def restore(archive_dir: str, resume: bool, allow_unsigned: bool, trusted_key: s
         if name in done_refs:
             r_ok += 1
             continue
-        resp = client.session.put(f"{client.server_url}/api/refs/{name}",
+        resp = online.send(client, "put", f"/api/refs/{name}",
                                   json={"commit_hash": ref_hash}, timeout=60)
         if resp.status_code == 200:
             r_ok += 1
@@ -367,7 +367,7 @@ def restore(archive_dir: str, resume: bool, allow_unsigned: bool, trusted_key: s
 
     t_ok = 0
     for name, info in (manifest.get("tags") or {}).items():
-        resp = client.session.put(f"{client.server_url}/api/refs/{name}", timeout=60,
+        resp = online.send(client, "put", f"/api/refs/{name}", timeout=60,
                                   json={"commit_hash": info["commit_hash"], "kind": "tag",
                                         "meta": info.get("meta"), "force": True})
         if resp.status_code == 200:

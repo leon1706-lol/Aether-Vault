@@ -42,7 +42,7 @@ def _report_job(repo_root, job_id: str, driver: str, improver_id: str | None,
         if not client.server_available():
             return
         cfg = load_config(repo_root)
-        client.session.post(f"{client.server_url}/api/sandbox/jobs", json={
+        online.send(client, "post", "/api/sandbox/jobs", json={
             "id": job_id, "project_id": cfg["project_id"], "improver_id": improver_id,
             "driver": driver, "command": command, "state": state,
         })
@@ -55,7 +55,7 @@ def _report_status(repo_root, job_id: str, state: str, exit_code: int | None) ->
         client = online.registry(repo_root)
         if not client.server_available():
             return
-        client.session.post(f"{client.server_url}/api/sandbox/jobs/{job_id}/status",
+        online.send(client, "post", f"/api/sandbox/jobs/{job_id}/status",
                             json={"state": state, "exit_code": exit_code})
     except Exception:
         pass
@@ -194,9 +194,9 @@ def replay_actions(target: str, execute: bool, driver_name: str | None, assume_y
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot fetch the action log.")
 
-    resp = client.session.get(f"{client.server_url}/api/action-logs/{target}")
+    resp = online.send(client, "get", f"/api/action-logs/{target}")
     if resp.status_code != 200:
-        resp = client.session.get(f"{client.server_url}/api/action-logs", params={"run_id": target})
+        resp = online.send(client, "get", "/api/action-logs", params={"run_id": target})
         rows = resp.json().get("action_logs", []) if resp.status_code == 200 else []
         if not rows:
             fail(None, "validation", f"Unknown action log or run: {target}")
@@ -270,8 +270,7 @@ def sandbox_queue(project_id: str | None, state_filter: str | None) -> None:
     params = {"project_id": project_id or cfg.get("project_id")}
     if state_filter:
         params["state"] = state_filter
-    resp = client.session.get(f"{client.server_url}/api/sandbox/jobs", params=params)
-    rows = resp.json().get("jobs", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/sandbox/jobs", params=params) or {}).get("jobs", [])
     if output.finish("sandbox queue", {"jobs": rows}):
         return
     for r in rows:

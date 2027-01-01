@@ -33,14 +33,11 @@ def budget_set(scope_ref: str, scope: str, compute_seconds_limit: float | None,
     if compute_seconds_limit is None and storage_bytes_limit is None and step_limit is None:
         fail(None, "validation",
              "Provide at least one of --compute-seconds/--storage-bytes/--steps.")
-    resp = client.session.post(f"{client.server_url}/api/budgets", json={
+    body = online.call(client, "post", "/api/budgets", failed="Registry rejected the budget", json={
         "project_id": cfg["project_id"], "scope": scope, "scope_ref": scope_ref,
         "compute_seconds_limit": compute_seconds_limit,
         "storage_bytes_limit": storage_bytes_limit, "step_limit": step_limit,
     })
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the budget: {resp.text[:200]}")
-    body = resp.json()
     if output.finish("budget set", body):
         return
     click.secho(f"Budget {body['id']} armed for {scope} '{scope_ref}'.", fg="green")
@@ -51,10 +48,7 @@ def budget_set(scope_ref: str, scope: str, compute_seconds_limit: float | None,
 def budget_show(budget_id: str) -> None:
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/budgets/{budget_id}")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Unknown budget: {budget_id}")
-    row = resp.json()
+    row = online.call(client, "get", f"/api/budgets/{budget_id}", failed=f"Unknown budget: {budget_id}")
     if output.finish("budget show", row):
         return
     click.secho(f"Budget {row['id']} ({row['scope']}: {row['scope_ref']})", bold=True)
@@ -73,11 +67,9 @@ def budget_show(budget_id: str) -> None:
 def budget_attach(budget_id: str, run_id: str) -> None:
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/runs/{run_id}/budget",
-                               json={"budget_id": budget_id})
-    if resp.status_code != 200:
-        fail(None, "validation", f"Could not attach budget: {resp.text[:200]}")
-    if output.finish("budget attach", resp.json()):
+    answer = online.call(client, "post", f"/api/runs/{run_id}/budget", json={"budget_id": budget_id},
+        failed="Could not attach budget")
+    if output.finish("budget attach", answer):
         return
     click.secho(f"Budget {budget_id} attached to run {run_id}.", fg="green")
 
@@ -96,13 +88,10 @@ def budget_consume(budget_id: str, compute_seconds: float, storage_bytes: int, s
     round trip."""
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/budgets/{budget_id}/consume", json={
+    body = online.call(client, "post", f"/api/budgets/{budget_id}/consume", failed="Could not record spend", json={
         "compute_seconds": compute_seconds, "storage_bytes": storage_bytes, "steps": steps,
         **({"auto_stop": True} if auto_stop else {}),
     })
-    if resp.status_code != 200:
-        fail(None, "validation", f"Could not record spend: {resp.text[:200]}")
-    body = resp.json()
     if body["exhausted"]:
         fail(None, "budget_exhausted",
              f"Budget {budget_id} exhausted on: {', '.join(body['exceeded_dims'])} "

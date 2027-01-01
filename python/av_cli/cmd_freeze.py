@@ -25,7 +25,7 @@ def project_frozen(repo_root) -> tuple[bool, str | None]:
         client = online.registry(repo_root)
         if not client.server_available():
             return False, None
-        resp = client.session.get(f"{client.server_url}/api/freeze/{cfg['project_id']}", timeout=5)
+        resp = online.send(client, "get", f"/api/freeze/{cfg['project_id']}", timeout=5)
         if resp.status_code != 200:
             return False, None
         body = resp.json()
@@ -77,7 +77,7 @@ def _set_freeze(repo_root, frozen: bool, reason: str | None) -> dict:
         fail(None, "unreachable_queued",
              f"Registry unreachable at {client.server_url} — freeze state is server-"
              "authoritative and cannot be set locally-only.")
-    resp = client.session.post(f"{client.server_url}/api/freeze/{cfg['project_id']}",
+    resp = online.send(client, "post", f"/api/freeze/{cfg['project_id']}",
                                json={"frozen": frozen, "reason": reason})
     if resp.status_code == 403:
         detail = {}

@@ -83,11 +83,7 @@ def list_entries(action: str | None, action_prefix: str | None, project_id: str 
     else:
         params["offset"] = offset
 
-    try:
-        resp = client.session.get(f"{client.server_url}/api/admin/audit", params=params)
-        body = resp.json() if resp.status_code == 200 else {}
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — audit trail not readable.")
+    body = online.look(client, "/api/admin/audit", params=params, offline="Registry unreachable — audit trail not readable.") or {}
 
     entries = body.get("entries", [])
     if output.finish("audit list", {
@@ -137,7 +133,7 @@ def export_entries(action: str | None, action_prefix: str | None, project_id: st
     params["format"] = fmt
 
     try:
-        resp = client.session.get(f"{client.server_url}/api/admin/audit/export", params=params)
+        resp = online.send(client, "get", "/api/admin/audit/export", params=params)
     except Exception:
         fail(None, "unreachable_queued", "Registry unreachable — audit trail not readable.")
     if resp.status_code != 200:
@@ -190,15 +186,8 @@ def verify_chain(since_id: int, export_path: str | None, public_key_hex: str | N
     if expect_last_hash:
         raise click.UsageError("--expect-last-hash only applies together with --export.")
 
-    try:
-        resp = client.session.get(f"{client.server_url}/api/admin/audit/verify",
-                                  params={"since_id": since_id})
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — audit chain not verifiable right now.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Verify failed: HTTP {resp.status_code} {resp.text[:200]}")
-
-    body = resp.json()
+    body = online.call(client, "get", "/api/admin/audit/verify", params={"since_id": since_id},
+        offline="Registry unreachable — audit chain not verifiable right now.", failed="Verify failed")
     if anchors_path:
         body["anchors"] = _check_anchors(client, anchors_path)
         body["ok"] = body["ok"] and not body["anchors"]["mismatched"]
@@ -237,10 +226,8 @@ def _check_anchors(client, path: str) -> dict:
     with open(path, encoding="utf-8") as f:
         anchors = [json.loads(line) for line in f if line.strip()]
     for anchor in anchors:
-        resp = client.session.get(f"{client.server_url}/api/admin/audit/anchor", params={"at_id": anchor["id"]})
-        if resp.status_code != 200:
-            fail(None, "validation", f"Anchor check failed: HTTP {resp.status_code} {resp.text[:200]}")
-        row = resp.json()
+        row = online.call(client, "get", "/api/admin/audit/anchor", params={"at_id": anchor["id"]},
+            failed="Anchor check failed")
         if row["id"] == anchor["id"] and row["chain_hash"] == anchor["chain_hash"]:
             verified += 1
         elif row["id"] is None and (row["min_id"] is None or anchor["id"] < row["min_id"]):
@@ -257,13 +244,8 @@ def anchor_chain(anchors_path: str) -> None:
     Run it on a schedule; `av audit verify --anchors` later proves nothing before an anchor was rewritten."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.get(f"{client.server_url}/api/admin/audit/anchor")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — no anchor recorded.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Anchor failed: HTTP {resp.status_code} {resp.text[:200]}")
-    head = resp.json()
+    head = online.call(client, "get", "/api/admin/audit/anchor", offline="Registry unreachable — no anchor recorded.",
+        failed="Anchor failed")
     if head["id"] is None:
         fail(None, "validation", "The audit log is empty, so there is nothing to anchor.")
     if os.path.exists(anchors_path) and os.path.getsize(anchors_path):
@@ -289,7 +271,7 @@ def _verify_export_offline(client, export_path: str, public_key_hex: str | None,
 
     if public_key_hex is None:
         try:
-            resp = client.session.get(f"{client.server_url}/api/admin/audit/public-key")
+            resp = online.send(client, "get", "/api/admin/audit/public-key")
             if resp.status_code == 200:
                 public_key_hex = resp.json().get("public_key")
         except Exception:
@@ -347,14 +329,8 @@ def prune_entries(before_days: int | None, yes: bool, dry_run: bool) -> None:
         params["before_days"] = before_days
     if dry_run:
         params["dry_run"] = "true"
-    try:
-        resp = client.session.delete(f"{client.server_url}/api/admin/audit", params=params)
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — audit trail not prunable right now.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Prune failed: HTTP {resp.status_code} {resp.text[:200]}")
-
-    body = resp.json()
+    body = online.call(client, "delete", "/api/admin/audit", params=params,
+        offline="Registry unreachable — audit trail not prunable right now.", failed="Prune failed")
     deleted = body.get("deleted", 0)
     would_delete = body.get("would_delete")
     if output.finish("audit prune", {"deleted": deleted, "would_delete": would_delete,

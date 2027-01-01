@@ -14,6 +14,7 @@ import click
 from .core import resolve_remote
 from .core import current_output_mode, ensure_repo, fail, iter_working_files, load_config
 from . import output
+from . import online
 
 _SENSITIVE_KEY_RE = re.compile(r"(token|password|secret|key)", re.IGNORECASE)
 
@@ -68,13 +69,13 @@ def support_bundle(output_dir: str | None, migration_id: str | None) -> None:
     }
 
     try:
-        health_resp = client.session.get(f"{client.server_url}/api/health", timeout=5)
+        health_resp = online.send(client, "get", "/api/health", timeout=5)
         bundle["health"] = {"status_code": health_resp.status_code, "body": health_resp.json()}
     except Exception as exc:
         bundle["health"] = {"error": str(exc)}
 
     try:
-        ready_resp = client.session.get(f"{client.server_url}/api/ready", timeout=5)
+        ready_resp = online.send(client, "get", "/api/ready", timeout=5)
         bundle["ready"] = {"status_code": ready_resp.status_code, "body": ready_resp.json()}
     except Exception as exc:
         bundle["ready"] = {"error": str(exc)}

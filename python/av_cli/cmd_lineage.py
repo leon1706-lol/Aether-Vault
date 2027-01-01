@@ -5,7 +5,7 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import ensure_repo, fail
+from .core import ensure_repo
 from . import online
 from . import output
 
@@ -29,13 +29,10 @@ def lineage_link(cause_type: str, cause_ref: str, effect_metric: str, effect_del
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/causal-links", json={
+    body = online.call(client, "post", "/api/causal-links", failed="Registry rejected the causal link", json={
         "project_id": cfg["project_id"], "cause_type": cause_type, "cause_ref": cause_ref,
         "effect_metric": effect_metric, "effect_delta": effect_delta, "verified": verified,
     })
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the causal link: {resp.text[:200]}")
-    body = resp.json()
     if output.finish("lineage link", body):
         return
     click.secho(f"Causal link {body['id']} recorded: {cause_ref[:8]} -> {effect_metric}"
@@ -52,8 +49,7 @@ def lineage_show(cause_ref: str | None, project_id: str | None) -> None:
     params = {"project_id": project_id or cfg.get("project_id")}
     if cause_ref:
         params["cause_ref"] = cause_ref
-    resp = client.session.get(f"{client.server_url}/api/causal-links", params=params)
-    rows = resp.json().get("causal_links", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/causal-links", params=params) or {}).get("causal_links", [])
     if output.finish("lineage show", {"causal_links": rows}):
         return
     for r in rows:
@@ -78,13 +74,11 @@ def search_runs(metric: str, direction: str, min_delta: float, project_id: str |
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/search/runs", params={
+    answer = online.call(client, "get", "/api/search/runs", failed="Search failed", params={
         "project_id": project_id or cfg.get("project_id"), "metric": metric,
         "direction": direction, "min_delta": min_delta,
     })
-    if resp.status_code != 200:
-        fail(None, "validation", f"Search failed: {resp.text[:200]}")
-    matches = resp.json().get("matches", [])
+    matches = answer.get("matches", [])
     if output.finish("search runs", {"matches": matches}):
         return
     if not matches:

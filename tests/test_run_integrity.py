@@ -128,6 +128,7 @@ def test_integrity_check_unknown_run(repo, monkeypatch):
 
     class _FakeResponse:
         status_code = 404
+        text = ""
 
         def json(self):
             return {}

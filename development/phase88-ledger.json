@@ -186,8 +186,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "python/av_engine/remote.py: registry(repo_root) -> VaultClient, require_online(repo_root, what) -> VaultClient, call(client, method, path, *, json=None, params=None, ok=(200, 201), command) -> Any: ad",
-   "state": "open",
-   "evidence": "Order differs from the plan: WP3 (engine) runs first, because the registry client, its configuration and sign-in live in av_cli.",
+   "state": "done",
+   "evidence": "av_engine/remote.py, av_cli/online.py, tests/test_remote.py; differences: the command name is handled by av_cli/online.py (the engine knows no click), and send() and look() exist besides call()",
    "places": []
   },
   {
@@ -195,8 +195,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "python/av_cli/output.py: finish(command, data, text) where text is a string or a function called only in text mode; size_text, table, progress.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_cli/output.py: finish() and size_text(), tests/test_output.py; difference: no table or progress helper, no repeated one exists today; the areas add them when they need them",
    "places": []
   },
   {
@@ -204,8 +204,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "Move all command files over in groups of about ten, snapshot test after each group. Remove the 27 _client, the _require_online, the raw calls, five size formatters and eight _done helpers.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "no _client, _require_online, _done or size formatter left; every registry request goes through av_engine.remote except the two generic helpers admin_http and cmd_webhooks; tests/test_surface_golden.py passes",
    "places": []
   },
   {

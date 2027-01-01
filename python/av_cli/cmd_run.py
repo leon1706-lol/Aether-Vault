@@ -28,7 +28,7 @@ def _register_remote(repo_root, payload: dict) -> tuple[bool, dict | None]:
     if not client.server_available():
         return False, None
     try:
-        resp = client.session.post(f"{client.server_url}/api/runs", json=payload)
+        resp = online.send(client, "post", "/api/runs", json=payload)
         if resp.status_code == 200:
             return True, resp.json()
     except Exception:
@@ -139,7 +139,7 @@ def finish(metrics_raw: tuple, as_failed: bool) -> None:
     delivered = False
     if not getattr(client, "locked", False) and client.server_available():
         try:
-            resp = client.session.post(f"{client.server_url}{endpoint}",
+            resp = online.send(client, "post", f"{endpoint}",
                                        json={"metrics_summary": summary})
             delivered = resp.status_code == 200
         except Exception:
@@ -187,7 +187,7 @@ def list_runs(project_id: str | None, status_filter: str | None, kind_filter: st
     if kind_filter:
         params["kind"] = kind_filter
     try:
-        resp = client.session.get(f"{client.server_url}/api/runs", params=params)
+        resp = online.send(client, "get", "/api/runs", params=params)
         rows = resp.json().get("runs", []) if resp.status_code == 200 else []
     except Exception:
         rows = []
@@ -209,7 +209,7 @@ def show(run_id: str) -> None:
     """Show one run incl. linked commits."""
     client = online.registry(ensure_repo())
     try:
-        resp = client.session.get(f"{client.server_url}/api/runs/{run_id}")
+        resp = online.send(client, "get", f"/api/runs/{run_id}")
         body = resp.json()
     except Exception:
         fail(None, "validation", "Registry unreachable or run unknown.")
@@ -246,14 +246,10 @@ def run_integrity_check(run_id: str, suite_id: str) -> None:
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot compare against eval results.")
 
-    run_resp = client.session.get(f"{client.server_url}/api/runs/{run_id}")
-    if run_resp.status_code != 200:
-        fail(None, "validation", f"Unknown run: {run_id}")
-    train_metrics = run_resp.json().get("metrics_summary") or {}
+    answer = online.call(client, "get", f"/api/runs/{run_id}", failed=f"Unknown run: {run_id}")
+    train_metrics = answer.get("metrics_summary") or {}
 
-    results_resp = client.session.get(f"{client.server_url}/api/eval/results",
-                                      params={"suite_id": suite_id, "run_id": run_id})
-    rows = results_resp.json().get("eval_results", []) if results_resp.status_code == 200 else []
+    rows = (online.look(client, "/api/eval/results", params={"suite_id": suite_id, "run_id": run_id}) or {}).get("eval_results", [])
     revealed = [r for r in rows if r.get("revealed") and isinstance(r.get("score"), dict)]
     eval_metrics = revealed[0]["score"] if revealed else {}
 
@@ -279,7 +275,7 @@ def run_integrity_check(run_id: str, suite_id: str) -> None:
                                 # not yet modeled; reported honestly as unknown, not 0
     }
 
-    resp = client.session.post(f"{client.server_url}/api/runs/{run_id}/integrity-signals",
+    resp = online.send(client, "post", f"/api/runs/{run_id}/integrity-signals",
                                json={"signals": signals})
     reported = resp.status_code == 200
 
@@ -304,11 +300,8 @@ def run_stop(run_id: str, reason: str | None) -> None:
     client = online.registry(ensure_repo())
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot stop a remote run.")
-    resp = client.session.post(f"{client.server_url}/api/runs/{run_id}/stop",
-                               json={"reason": reason})
-    if resp.status_code != 200:
-        fail(None, "validation", f"Could not stop run {run_id}: {resp.text[:200]}")
-    body = resp.json()
+    body = online.call(client, "post", f"/api/runs/{run_id}/stop", json={"reason": reason},
+        failed=f"Could not stop run {run_id}")
     if output.finish("run stop", body):
         return
     click.secho(f"Run {run_id} stopped" + (f" ({reason})" if reason else "") + ".", fg="yellow")
@@ -394,10 +387,8 @@ def branch_policy_check(run_id: str) -> None:
     client = online.registry(repo_root)
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot read the run's metrics.")
-    resp = client.session.get(f"{client.server_url}/api/runs/{run_id}")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Unknown run: {run_id}")
-    metrics = resp.json().get("metrics_summary") or {}
+    answer = online.call(client, "get", f"/api/runs/{run_id}", failed=f"Unknown run: {run_id}")
+    metrics = answer.get("metrics_summary") or {}
 
     matched = []
     for action in ("abandon_if", "merge_if", "branch_if"):  # most consequential first
@@ -447,10 +438,8 @@ def run_auto_stop_check(run_id: str, metric_name: str, minimize: bool, patience:
         params = {"limit": 200}
         if cursor:
             params["cursor"] = cursor
-        resp = client.session.get(f"{client.server_url}/api/runs/{run_id}/metrics", params=params)
-        if resp.status_code != 200:
-            fail(None, "validation", f"Unknown run: {run_id}")
-        body = resp.json()
+        body = online.call(client, "get", f"/api/runs/{run_id}/metrics", params=params,
+            failed=f"Unknown run: {run_id}")
         points.extend(body.get("points", []))
         cursor = body.get("next_cursor")
         if not cursor or not body.get("points"):
@@ -484,7 +473,7 @@ def run_auto_stop_check(run_id: str, metric_name: str, minimize: bool, patience:
 
     stopped = False
     if reason and do_stop:
-        stop_resp = client.session.post(f"{client.server_url}/api/runs/{run_id}/stop",
+        stop_resp = online.send(client, "post", f"/api/runs/{run_id}/stop",
                                         json={"reason": reason})
         stopped = stop_resp.status_code == 200
 

@@ -35,13 +35,10 @@ def strategy_add(technique: str, outcome: str, hyperparameters: str | None, data
         dm = json.loads(data_mix) if data_mix else None
     except json.JSONDecodeError as exc:
         fail(None, "validation", f"--hyperparameters/--data-mix must be valid JSON: {exc}")
-    resp = client.session.post(f"{client.server_url}/api/strategy", json={
+    body = online.call(client, "post", "/api/strategy", failed="Registry rejected the strategy entry", json={
         "project_id": cfg["project_id"], "technique": technique, "outcome": outcome,
         "hyperparameters": hp, "data_mix": dm, "run_ids": list(run_ids),
     })
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the strategy entry: {resp.text[:200]}")
-    body = resp.json()
     if output.finish("strategy add", body):
         return
     click.secho(f"Strategy entry {body['id'][:8]} recorded ({outcome}: {technique}).", fg="green")
@@ -64,8 +61,7 @@ def strategy_search(technique: str | None, outcome: str | None, query: str | Non
         params["outcome"] = outcome
     if query:
         params["q"] = query
-    resp = client.session.get(f"{client.server_url}/api/strategy", params=params)
-    rows = resp.json().get("entries", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/strategy", params=params) or {}).get("entries", [])
     if output.finish("strategy search", {"entries": rows}):
         return
     for r in rows:
@@ -82,9 +78,7 @@ def strategy_show(entry_id: str, project_id: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/strategy",
-                              params={"project_id": project_id or cfg.get("project_id")})
-    rows = resp.json().get("entries", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/strategy", params={"project_id": project_id or cfg.get("project_id")}) or {}).get("entries", [])
     match = next((r for r in rows if r["id"] == entry_id), None)
     if not match:
         fail(None, "validation", f"Unknown strategy entry: {entry_id}")

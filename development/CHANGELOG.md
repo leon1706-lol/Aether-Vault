@@ -11,7 +11,8 @@ One architecture for every feature, one client and output layer, and a garbage c
 - **The vault moved into `av_engine`.** Index, object store, staging, commit, restore, offline queue, sync, the registry
   client and sign-ins left the command-line package; `core.py` keeps the command frame, and old import paths still work.
 - **One way to talk to the registry.** Commands build their client, check that the registry answers and turn a refusal
-  into an exit code through `av_engine.remote`.
+  into an exit code through `av_engine.remote`. Every request now has a time limit, and a listing with a rejected
+  token says so instead of coming back empty.
 - **One way to answer.** Commands print their JSON envelope through `output.finish`, and sizes read the same everywhere
   (1 KB = 1024 bytes), also in `av stats` and `av migrate`.
 

@@ -3,7 +3,7 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import ensure_repo, fail
+from .core import ensure_repo
 from . import online
 from . import output
 
@@ -23,13 +23,10 @@ def task_propose(title: str, description: str | None, difficulty: str | None) ->
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/tasks", json={
+    body = online.call(client, "post", "/api/tasks", failed="Registry rejected the task", json={
         "project_id": cfg["project_id"], "title": title, "description": description,
         "difficulty": difficulty,
     })
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the task: {resp.text[:200]}")
-    body = resp.json()
     if output.finish("task propose", body):
         return
     click.secho(f"Task '{title}' proposed ({body['id'][:8]}).", fg="green")
@@ -46,8 +43,7 @@ def task_list(project_id: str | None, status_filter: str | None) -> None:
     params = {"project_id": project_id or cfg.get("project_id")}
     if status_filter:
         params["status"] = status_filter
-    resp = client.session.get(f"{client.server_url}/api/tasks", params=params)
-    rows = resp.json().get("tasks", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/tasks", params=params) or {}).get("tasks", [])
     if output.finish("task list", {"tasks": rows}):
         return
     for r in rows:
@@ -58,11 +54,9 @@ def task_list(project_id: str | None, status_filter: str | None) -> None:
 def _set_status(task_id: str, status: str) -> dict:
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/tasks/{task_id}/status",
-                               json={"status": status})
-    if resp.status_code != 200:
-        fail(None, "validation", f"Could not set task {task_id} to {status!r}: {resp.text[:200]}")
-    return resp.json()
+    answer = online.call(client, "post", f"/api/tasks/{task_id}/status", json={"status": status},
+        failed=f"Could not set task {task_id} to {status!r}")
+    return answer
 
 
 @task.command("accept")

@@ -74,11 +74,8 @@ def plan_create(file: str) -> None:
         fail(None, "unreachable_queued", "Failed to upload the plan object.")
 
     cfg = load_config(repo_root)
-    resp = client.session.post(f"{client.server_url}/api/plans",
-                               json={"project_id": cfg["project_id"], "object_id": object_id})
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the plan: {resp.text[:200]}")
-    body = resp.json()
+    body = online.call(client, "post", "/api/plans", json={"project_id": cfg["project_id"], "object_id": object_id},
+        failed="Registry rejected the plan")
     if output.finish("plan create", {**body, "object_id": object_id}):
         return
     click.secho(f"Plan {body['id']} created.", fg="green")
@@ -91,10 +88,7 @@ def plan_show(plan_id: str) -> None:
 
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/plans/{plan_id}")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Unknown plan: {plan_id}")
-    row = resp.json()
+    row = online.call(client, "get", f"/api/plans/{plan_id}", failed=f"Unknown plan: {plan_id}")
     doc = casobj.read_object(repo_root, row["object_id"])
     if doc is None and client.download_object(row["object_id"],
                                               casobj.object_path(repo_root, row["object_id"])):
@@ -111,10 +105,8 @@ def plan_show(plan_id: str) -> None:
 def plan_attach(plan_id: str, run_id: str) -> None:
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/runs/{run_id}/plan",
-                               json={"plan_id": plan_id})
-    if resp.status_code != 200:
-        fail(None, "validation", f"Could not attach plan: {resp.text[:200]}")
-    if output.finish("plan attach", resp.json()):
+    answer = online.call(client, "post", f"/api/runs/{run_id}/plan", json={"plan_id": plan_id},
+        failed="Could not attach plan")
+    if output.finish("plan attach", answer):
         return
     click.secho(f"Plan {plan_id} attached to run {run_id}.", fg="green")

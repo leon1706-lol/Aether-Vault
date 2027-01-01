@@ -42,12 +42,9 @@ def eval_register(name: str, file: str, blind: bool) -> None:
         fail(None, "unreachable_queued", "Failed to upload the eval suite object.")
 
     cfg = load_config(repo_root)
-    resp = client.session.post(f"{client.server_url}/api/eval/suites", json={
+    body = online.call(client, "post", "/api/eval/suites", failed="Registry rejected the eval suite", json={
         "project_id": cfg["project_id"], "object_id": object_id, "name": name, "blind": blind,
     })
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the eval suite: {resp.text[:200]}")
-    body = resp.json()
     if output.finish("eval register", {**body, "object_id": object_id, "blind": blind}):
         return
     click.secho(f"Eval suite '{name}' registered ({body['id'][:8]})"
@@ -60,9 +57,7 @@ def eval_list(project_id: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/eval/suites",
-                              params={"project_id": project_id or cfg.get("project_id")})
-    rows = resp.json().get("suites", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/eval/suites", params={"project_id": project_id or cfg.get("project_id")}) or {}).get("suites", [])
     if output.finish("eval list", {"suites": rows}):
         return
     for r in rows:
@@ -75,10 +70,7 @@ def eval_list(project_id: str | None) -> None:
 def eval_show(suite_id: str) -> None:
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/eval/suites/{suite_id}")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Unknown eval suite: {suite_id}")
-    row = resp.json()
+    row = online.call(client, "get", f"/api/eval/suites/{suite_id}", failed=f"Unknown eval suite: {suite_id}")
     if output.finish("eval show", row):
         return
     click.secho(f"Eval suite {row['id']}: {row.get('name') or '-'}", bold=True)
@@ -91,12 +83,9 @@ def eval_freeze(suite_id: str) -> None:
     """Freeze SUITE_ID — no route may mutate it again (todo.md B.7)."""
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/eval/suites/{suite_id}/freeze")
-    if resp.status_code == 403:
-        fail(None, "scope_denied", "Token lacks the 'eval:write' scope required to freeze a suite.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Could not freeze {suite_id}: {resp.text[:200]}")
-    if output.finish("eval freeze", resp.json()):
+    answer = online.call(client, "post", f"/api/eval/suites/{suite_id}/freeze", failed=f"Could not freeze {suite_id}",
+        errors={403: ("scope_denied", "Token lacks the 'eval:write' scope required to freeze a suite.")})
+    if output.finish("eval freeze", answer):
         return
     click.secho(f"Eval suite {suite_id} frozen.", fg="green")
 
@@ -113,14 +102,10 @@ def eval_score(suite_id: str, run_id: str | None, metrics_raw: tuple) -> None:
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
     score = parse_metric_args(metrics_raw)
-    resp = client.session.post(f"{client.server_url}/api/eval/results", json={
+    body = online.call(client, "post", "/api/eval/results", failed="Registry rejected the score",
+        errors={403: ("scope_denied", "Token lacks the 'scorer' scope required to record a score.")}, json={
         "project_id": cfg["project_id"], "suite_id": suite_id, "run_id": run_id, "score": score,
     })
-    if resp.status_code == 403:
-        fail(None, "scope_denied", "Token lacks the 'scorer' scope required to record a score.")
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the score: {resp.text[:200]}")
-    body = resp.json()
     if output.finish("eval score", body):
         return
     click.secho(f"Score recorded ({body['id']})"
@@ -140,8 +125,7 @@ def eval_results(suite_id: str | None, run_id: str | None, project_id: str | Non
         params["suite_id"] = suite_id
     if run_id:
         params["run_id"] = run_id
-    resp = client.session.get(f"{client.server_url}/api/eval/results", params=params)
-    rows = resp.json().get("eval_results", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/eval/results", params=params) or {}).get("eval_results", [])
     if output.finish("eval results", {"eval_results": rows}):
         return
     for r in rows:
@@ -154,14 +138,12 @@ def eval_results(suite_id: str | None, run_id: str | None, project_id: str | Non
 def eval_reveal(result_id: int) -> None:
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/eval/results/{result_id}/reveal")
-    if resp.status_code == 403:
-        fail(None, "scope_denied", "Token lacks the 'scorer' scope required to reveal a result.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Could not reveal result {result_id}: {resp.text[:200]}")
-    if output.finish("eval reveal", resp.json()):
+    answer = online.call(client, "post", f"/api/eval/results/{result_id}/reveal",
+        failed=f"Could not reveal result {result_id}",
+        errors={403: ("scope_denied", "Token lacks the 'scorer' scope required to reveal a result.")})
+    if output.finish("eval reveal", answer):
         return
-    click.secho(f"Result #{result_id} revealed: {resp.json()['score']}", fg="green")
+    click.secho(f"Result #{result_id} revealed: {answer['score']}", fg="green")
 
 
 @eval_group.group("adapter")
@@ -180,12 +162,10 @@ def adapter_add(name: str, command_str: str) -> None:
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
     command = shlex.split(command_str)
-    resp = client.session.post(f"{client.server_url}/api/eval/adapters", json={
+    answer = online.call(client, "post", "/api/eval/adapters", failed="Registry rejected the adapter", json={
         "project_id": cfg["project_id"], "name": name, "command": command,
     })
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the adapter: {resp.text[:200]}")
-    if output.finish("eval adapter add", resp.json()):
+    if output.finish("eval adapter add", answer):
         return
     click.secho(f"Adapter '{name}' registered.", fg="green")
 
@@ -196,9 +176,7 @@ def adapter_list(project_id: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/eval/adapters",
-                              params={"project_id": project_id or cfg.get("project_id")})
-    rows = resp.json().get("adapters", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/eval/adapters", params={"project_id": project_id or cfg.get("project_id")}) or {}).get("adapters", [])
     if output.finish("eval adapter list", {"adapters": rows}):
         return
     for r in rows:
@@ -218,9 +196,7 @@ def adapter_run(name: str, input_file: str | None, project_id: str | None) -> No
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/eval/adapters",
-                              params={"project_id": project_id or cfg.get("project_id")})
-    rows = resp.json().get("adapters", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/eval/adapters", params={"project_id": project_id or cfg.get("project_id")}) or {}).get("adapters", [])
     adapter = next((r for r in rows if r["name"] == name), None)
     if not adapter:
         fail(None, "validation", f"Unknown adapter: {name}")

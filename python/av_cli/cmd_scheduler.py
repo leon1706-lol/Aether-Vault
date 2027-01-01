@@ -28,9 +28,7 @@ def scheduler_queue(project_id: str | None) -> None:
     client = online.registry(repo_root)
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot read the scheduler queue.")
-    resp = client.session.get(f"{client.server_url}/api/scheduler/queue",
-                              params={"project_id": project_id or cfg.get("project_id")})
-    rows = resp.json().get("queue", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/scheduler/queue", params={"project_id": project_id or cfg.get("project_id")}) or {}).get("queue", [])
     if output.finish("scheduler queue", {"queue": rows}):
         return
     if not rows:

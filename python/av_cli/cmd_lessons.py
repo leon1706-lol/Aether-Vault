@@ -38,11 +38,8 @@ def lessons_update(file: str) -> None:
         fail(None, "unreachable_queued", "Failed to upload the lessons object.")
 
     cfg = load_config(repo_root)
-    resp = client.session.post(f"{client.server_url}/api/lessons",
-                               json={"project_id": cfg["project_id"], "object_id": object_id})
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Registry rejected the lessons update: {resp.text[:200]}")
-    body = resp.json()
+    body = online.call(client, "post", "/api/lessons", json={"project_id": cfg["project_id"], "object_id": object_id},
+        failed="Registry rejected the lessons update")
     if output.finish("lessons update", {**body, "object_id": object_id}):
         return
     click.secho(f"Lessons updated ({body['id'][:8]}).", fg="green")
@@ -57,7 +54,7 @@ def lessons_show(project_id: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/lessons/latest",
+    resp = online.send(client, "get", "/api/lessons/latest",
                               params={"project_id": project_id or cfg.get("project_id")})
     if resp.status_code != 200:
         if output.finish("lessons show", None):
@@ -83,9 +80,7 @@ def lessons_search(query: str, project_id: str | None, limit: int) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     client = online.require(repo_root, _WHY)
-    resp = client.session.get(f"{client.server_url}/api/lessons",
-                              params={"project_id": project_id or cfg.get("project_id"), "q": query, "limit": limit})
-    rows = resp.json().get("lessons", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/lessons", params={"project_id": project_id or cfg.get("project_id"), "q": query, "limit": limit}) or {}).get("lessons", [])
     if output.finish("lessons search", {"lessons": rows}):
         return
     if not rows:

@@ -12,6 +12,7 @@ from av_engine import remote
 class Resp:
     def __init__(self, status=200, body=None):
         self.status_code, self._body = status, body if body is not None else {}
+        self.text = ""
 
     def json(self):
         return self._body

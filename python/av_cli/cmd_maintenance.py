@@ -21,6 +21,7 @@ from av_engine.repo import load_config, resolve_remote
 
 from . import main as _root
 from .core import _IGNORED_DIRS, _get_aether_core, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.command()
@@ -129,7 +130,7 @@ _POSIX = os.name == "posix"
 def _project_bindings(client) -> int:
     """How many role bindings are project-scoped; 0 when the server will not say (no permission)."""
     try:
-        response = client.session.get(f"{client.server_url}/api/role-bindings", timeout=10)
+        response = online.send(client, "get", "/api/role-bindings", timeout=10)
         if response.status_code != 200:
             return 0
         return sum(1 for b in response.json()["bindings"] if b.get("scope_type") == "project")

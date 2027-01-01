@@ -235,7 +235,7 @@ def fetch_snapshot_by_id(repo_root: Path, client, sid: str) -> dict | None:
     if client is None or not client.server_available():
         return None
     try:
-        resp = client.session.get(f"{client.server_url}/api/objects/{sid}", timeout=60)
+        resp = online.send(client, "get", f"/api/objects/{sid}", timeout=60)
         if resp.status_code != 200:
             return None
         snap = json.loads(resp.content.decode("utf-8"))
@@ -275,7 +275,7 @@ def resolve_replay_target(repo_root: Path, target: str | None):
         if client is None or not client.server_available():
             return None, None
         try:
-            resp = client.session.get(f"{client.server_url}/api/runs/{target}", timeout=30)
+            resp = online.send(client, "get", f"/api/runs/{target}", timeout=30)
             sid = resp.json().get("env_snapshot_id") if resp.status_code == 200 else None
         except Exception:
             return None, None

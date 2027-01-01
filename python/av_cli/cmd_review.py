@@ -26,7 +26,7 @@ def review() -> None:
 def _submit(target_type: str, target_id: str, decision: str, comment: str | None) -> None:
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/reviews", json={
+    resp = online.send(client, "post", "/api/reviews", json={
         "target_type": target_type, "target_id": target_id, "decision": decision,
         "comment": comment,
     })
@@ -70,8 +70,7 @@ def review_list(target_type: str | None, target_id: str | None) -> None:
         params["target_type"] = target_type
     if target_id:
         params["target_id"] = target_id
-    resp = client.session.get(f"{client.server_url}/api/reviews", params=params)
-    rows = resp.json().get("reviews", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/reviews", params=params) or {}).get("reviews", [])
     if output.finish("review list", {"reviews": rows}):
         return
     for r in rows:
@@ -96,12 +95,9 @@ def critique() -> None:
 def critique_add(target_id: str, objection: str, target_type: str) -> None:
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/critiques",
-                               json={"target_type": target_type, "target_id": target_id,
+    body = online.call(client, "post", "/api/critiques", failed="Could not raise critique",
+        json={"target_type": target_type, "target_id": target_id,
                                      "objection": objection})
-    if resp.status_code not in (200, 201):
-        fail(None, "validation", f"Could not raise critique: {resp.text[:200]}")
-    body = resp.json()
     if output.finish("critique add", body):
         return
     click.secho(f"Critique {body['id'][:8]} raised on {target_type}:{target_id}.", fg="yellow")
@@ -121,8 +117,7 @@ def critique_list(target_type: str | None, target_id: str | None, status: str | 
         params["target_id"] = target_id
     if status:
         params["status"] = status
-    resp = client.session.get(f"{client.server_url}/api/critiques", params=params)
-    rows = resp.json().get("critiques", []) if resp.status_code == 200 else []
+    rows = (online.look(client, "/api/critiques", params=params) or {}).get("critiques", [])
     if output.finish("critique list", {"critiques": rows}):
         return
     for r in rows:
@@ -132,15 +127,10 @@ def critique_list(target_type: str | None, target_id: str | None, status: str | 
 def _finalize_critique(critique_id: str, action: str, resolution: str | None) -> dict:
     repo_root = ensure_repo()
     client = online.require(repo_root, _WHY)
-    resp = client.session.post(f"{client.server_url}/api/critiques/{critique_id}/{action}",
-                               json={"resolution": resolution})
-    if resp.status_code == 403:
-        fail(None, "scope_denied", f"Token lacks the 'review' scope required to {action} a critique.")
-    if resp.status_code == 409:
-        fail(None, "validation", f"Critique {critique_id} is already finalized.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Could not {action} critique: {resp.text[:200]}")
-    return resp.json()
+    answer = online.call(client, "post", f"/api/critiques/{critique_id}/{action}", json={"resolution": resolution},
+        failed=f"Could not {action} critique",
+        errors={403: ("scope_denied", f"Token lacks the 'review' scope required to {action} a critique."), 409: ("validation", f"Critique {critique_id} is already finalized.")})
+    return answer
 
 
 @critique.command("resolve")

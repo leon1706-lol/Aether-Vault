@@ -74,12 +74,10 @@ def manifest_set(improver_id: str, writable_paths: tuple, network: str | None,
         if not client.upload_object(casobj.object_path(repo_root, object_id), object_id):
             fail(None, "unreachable_queued", "Failed to upload the manifest object.")
         cfg = load_config(repo_root)
-        resp = client.session.post(f"{client.server_url}/api/tool-manifests", json={
+        answer = online.call(client, "post", "/api/tool-manifests", failed="Registry rejected the manifest", json={
             "project_id": cfg["project_id"], "improver_id": improver_id, "object_id": object_id,
         })
-        if resp.status_code not in (200, 201):
-            fail(None, "validation", f"Registry rejected the manifest: {resp.text[:200]}")
-        published_id = resp.json().get("id")
+        published_id = answer.get("id")
 
     if output.finish("tools manifest set", {"improver_id": improver_id,
                                                      "manifest": manifest, "published_id": published_id}):

@@ -15,6 +15,7 @@ from av_engine.repo import load_config, resolve_remote
 from . import main as _root
 from .core import emit_json, ensure_repo, fail
 from . import output
+from . import online
 
 
 @click.command()
@@ -120,8 +121,7 @@ def _publish_avh(repo_root: Path, avh_path: Path) -> None:
     if not client.upload_object(avh_path, avh_hash):
         fail(None, "validation", "Failed to upload the .avh object to the registry.")
 
-    resp = client.session.post(
-        f"{client.server_url}/api/runs/{run_id}/avh",
+    resp = online.send(client, "post", f"/api/runs/{run_id}/avh",
         json={"avh_object_id": avh_hash}, timeout=30,
     )
     if resp.status_code != 200:

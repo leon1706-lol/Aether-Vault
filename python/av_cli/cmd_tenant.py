@@ -24,17 +24,9 @@ def tenant_create(slug: str, name: str) -> None:
     """Provision a new tenant (requires an admin-scoped credential)."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.post(f"{client.server_url}/api/tenants",
-                                    json={"slug": slug, "name": name})
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — no tenant was created.")
-    if resp.status_code == 403:
-        fail(None, "scope_denied", "Your token lacks the admin scope.", command="tenant create")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Tenant creation failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="tenant create")
-    result = resp.json()
+    result = online.call(client, "post", "/api/tenants", json={"slug": slug, "name": name},
+        offline="Registry unreachable — no tenant was created.", failed="Tenant creation failed",
+        errors={403: ("scope_denied", "Your token lacks the admin scope.")}, command="tenant create")
     if output.finish("tenant create", result):
         return
     verb = "Created" if result["status"] == "created" else "Already exists"

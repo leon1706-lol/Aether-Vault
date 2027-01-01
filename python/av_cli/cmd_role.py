@@ -8,7 +8,7 @@ DB-backed way to arrive at the same scopes list, not a parallel permission syste
 
 import click
 
-from .core import ensure_repo, fail
+from .core import ensure_repo
 from . import online
 from . import output
 
@@ -23,14 +23,9 @@ def role_list() -> None:
     """List every role visible to your tenant — the six built-ins plus any custom ones."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.get(f"{client.server_url}/api/roles")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — role list not readable.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"List failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="role list")
-    roles = resp.json().get("roles", [])
+    answer = online.call(client, "get", "/api/roles", offline="Registry unreachable — role list not readable.",
+        failed="List failed", command="role list")
+    roles = answer.get("roles", [])
     if output.finish("role list", {"roles": roles}):
         return
     for r in roles:
@@ -52,16 +47,9 @@ def role_grant(subject_type: str, subject_id: str, role_id: str, project_id: str
     if project_id:
         body["scope_type"] = "project"
         body["scope_id"] = project_id
-    try:
-        resp = client.session.post(f"{client.server_url}/api/role-bindings", json=body)
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — nothing granted.")
-    if resp.status_code == 403:
-        fail(None, "scope_denied", "Your token lacks the user:write scope.", command="role grant")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Grant failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="role grant")
-    result = resp.json()
+    result = online.call(client, "post", "/api/role-bindings", json=body,
+        offline="Registry unreachable — nothing granted.", failed="Grant failed",
+        errors={403: ("scope_denied", "Your token lacks the user:write scope.")}, command="role grant")
     if output.finish("role grant", result):
         return
     click.secho(f"Granted '{role_id}' to {subject_type} '{subject_id}'.", fg="green")
@@ -74,14 +62,9 @@ def role_bindings(subject_id: str | None) -> None:
     repo_root = ensure_repo()
     client = online.registry(repo_root)
     params = {"subject_id": subject_id} if subject_id else None
-    try:
-        resp = client.session.get(f"{client.server_url}/api/role-bindings", params=params)
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — bindings not readable.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"List failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="role bindings")
-    bindings = resp.json().get("bindings", [])
+    answer = online.call(client, "get", "/api/role-bindings", params=params,
+        offline="Registry unreachable — bindings not readable.", failed="List failed", command="role bindings")
+    bindings = answer.get("bindings", [])
     if output.finish("role bindings", {"bindings": bindings}):
         return
     for b in bindings:
@@ -95,15 +78,9 @@ def role_revoke(binding_id: str) -> None:
     """Revoke a role binding by id (see `av role bindings`)."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.post(f"{client.server_url}/api/role-bindings/{binding_id}/revoke")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — nothing revoked.")
-    if resp.status_code == 404:
-        fail(None, "validation", f"No such binding '{binding_id}'.", command="role revoke")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Revoke failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="role revoke")
+    online.call(client, "post", f"/api/role-bindings/{binding_id}/revoke",
+        offline="Registry unreachable — nothing revoked.", failed="Revoke failed",
+        errors={404: ("validation", f"No such binding '{binding_id}'.")}, command="role revoke")
     if output.finish("role revoke", {"id": binding_id, "revoked": True}):
         return
     click.secho(f"Binding '{binding_id}' revoked.", fg="green")

@@ -24,7 +24,7 @@ def scim_status() -> None:
     repo_root = ensure_repo()
     client = online.registry(repo_root)
     try:
-        resp = client.session.get(f"{client.server_url}/scim/v2/ServiceProviderConfig")
+        resp = online.send(client, "get", "/scim/v2/ServiceProviderConfig")
     except Exception:
         fail(None, "unreachable_queued", "Registry unreachable — could not check SCIM status.")
 
@@ -58,17 +58,9 @@ def scim_token_create(name: str, expires_in_days: int | None) -> None:
     if expires_in_days is not None:
         body["expires_in_days"] = expires_in_days
 
-    try:
-        resp = client.session.post(f"{client.server_url}/api/tokens", json=body)
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — no SCIM token was created.")
-    if resp.status_code == 403:
-        fail(None, "scope_denied", "Your token lacks the token:write scope.", command="scim token create")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Token creation failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="scim token create")
-
-    result = resp.json()
+    result = online.call(client, "post", "/api/tokens", json=body,
+        offline="Registry unreachable — no SCIM token was created.", failed="Token creation failed",
+        errors={403: ("scope_denied", "Your token lacks the token:write scope.")}, command="scim token create")
     if output.finish("scim token create", result):
         return
     click.secho(f"SCIM token created: {result['token']}", fg="green")
@@ -87,15 +79,9 @@ def scim_token_revoke(token_id: str) -> None:
     scopes). Takes effect immediately for new requests."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.post(f"{client.server_url}/api/tokens/{token_id}/revoke")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — token not revoked.")
-    if resp.status_code == 404:
-        fail(None, "validation", f"No such token '{token_id}' on your tenant.", command="scim token revoke")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Revoke failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="scim token revoke")
+    online.call(client, "post", f"/api/tokens/{token_id}/revoke", offline="Registry unreachable — token not revoked.",
+        failed="Revoke failed", errors={404: ("validation", f"No such token '{token_id}' on your tenant.")},
+        command="scim token revoke")
 
     if output.finish("scim token revoke", {"id": token_id, "revoked": True}):
         return

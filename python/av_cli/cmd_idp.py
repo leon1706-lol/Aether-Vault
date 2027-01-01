@@ -86,19 +86,10 @@ def idp_add(name, kind, issuer, client_id, client_secret, idp_metadata_url, idp_
             fail(None, "validation", f"--config-json is not valid JSON: {exc}", command="idp add")
 
     body = {"kind": kind, "name": name, "config": config, "enabled": not disabled}
-    try:
-        resp = client.session.post(f"{client.server_url}/api/sso-providers", json=body)
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — no provider was created.")
-    if resp.status_code == 403:
-        fail(None, "scope_denied", "Your token lacks the admin scope.", command="idp add")
-    if resp.status_code == 422:
-        fail(None, "validation", resp.json().get("detail", resp.text[:300]), command="idp add")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Provider creation failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="idp add")
-
-    result = resp.json()
+    result = online.call(client, "post", "/api/sso-providers", json=body,
+        offline="Registry unreachable — no provider was created.", failed="Provider creation failed",
+        errors={403: ("scope_denied", "Your token lacks the admin scope."), 422: ("validation", None)},
+        command="idp add")
     if output.finish("idp add", result):
         return
     click.secho(f"Created SSO provider '{name}' ({result['id']}, kind={kind}).", fg="green")
@@ -109,15 +100,10 @@ def idp_list() -> None:
     """List SSO providers configured for your tenant (secrets always masked)."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.get(f"{client.server_url}/api/sso-providers")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — provider list not readable.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"List failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="idp list")
+    answer = online.call(client, "get", "/api/sso-providers",
+        offline="Registry unreachable — provider list not readable.", failed="List failed", command="idp list")
 
-    providers = resp.json().get("providers", [])
+    providers = answer.get("providers", [])
     if output.finish("idp list", {"providers": providers}):
         return
     if not providers:
@@ -134,17 +120,9 @@ def idp_show(provider_id: str) -> None:
     """Show one SSO provider's config (secrets masked)."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.get(f"{client.server_url}/api/sso-providers/{provider_id}")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — provider not readable.")
-    if resp.status_code == 404:
-        fail(None, "validation", f"No such SSO provider '{provider_id}'.", command="idp show")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Show failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="idp show")
-
-    result = resp.json()
+    result = online.call(client, "get", f"/api/sso-providers/{provider_id}",
+        offline="Registry unreachable — provider not readable.", failed="Show failed",
+        errors={404: ("validation", f"No such SSO provider '{provider_id}'.")}, command="idp show")
     if output.finish("idp show", result):
         return
     click.echo(json_module_dumps(result))
@@ -160,17 +138,9 @@ def idp_test(provider_id: str) -> None:
     """Check that a provider's IdP metadata/config is reachable (not a full login)."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.get(f"{client.server_url}/api/sso-providers/{provider_id}/test")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — could not run the test.")
-    if resp.status_code == 404:
-        fail(None, "validation", f"No such SSO provider '{provider_id}'.", command="idp test")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Test failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="idp test")
-
-    result = resp.json()
+    result = online.call(client, "get", f"/api/sso-providers/{provider_id}/test",
+        offline="Registry unreachable — could not run the test.", failed="Test failed",
+        errors={404: ("validation", f"No such SSO provider '{provider_id}'.")}, command="idp test")
     if output.finish("idp test", result):
         return
     if result.get("ok"):
@@ -186,15 +156,9 @@ def idp_remove(provider_id: str) -> None:
     (harmless once the provider itself is gone -- login for it simply 404s)."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.delete(f"{client.server_url}/api/sso-providers/{provider_id}")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — provider not removed.")
-    if resp.status_code == 404:
-        fail(None, "validation", f"No such SSO provider '{provider_id}'.", command="idp remove")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Remove failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="idp remove")
+    online.call(client, "delete", f"/api/sso-providers/{provider_id}",
+        offline="Registry unreachable — provider not removed.", failed="Remove failed",
+        errors={404: ("validation", f"No such SSO provider '{provider_id}'.")}, command="idp remove")
 
     if output.finish("idp remove", {"id": provider_id, "removed": True}):
         return

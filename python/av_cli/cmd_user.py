@@ -7,7 +7,7 @@ hand rather than through an IdP.
 
 import click
 
-from .core import ensure_repo, fail
+from .core import ensure_repo
 from . import online
 from . import output
 
@@ -30,18 +30,10 @@ def user_create(username: str, email: str | None, display_name: str | None) -> N
         body["email"] = email
     if display_name:
         body["display_name"] = display_name
-    try:
-        resp = client.session.post(f"{client.server_url}/api/users", json=body)
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — no user was created.")
-    if resp.status_code == 401:
-        fail(None, "auth_failed", "Registry rejected the request (401).", command="user create")
-    if resp.status_code == 403:
-        fail(None, "scope_denied", "Your token lacks the user:write scope.", command="user create")
-    if resp.status_code != 200:
-        fail(None, "validation", f"User creation failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="user create")
-    result = resp.json()
+    result = online.call(client, "post", "/api/users", json=body,
+        offline="Registry unreachable — no user was created.", failed="User creation failed",
+        errors={401: ("auth_failed", "Registry rejected the request (401)."), 403: ("scope_denied", "Your token lacks the user:write scope.")},
+        command="user create")
     if output.finish("user create", result):
         return
     verb = "Created" if result["status"] == "created" else "Already exists"
@@ -53,14 +45,9 @@ def user_list() -> None:
     """List users on your tenant."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.get(f"{client.server_url}/api/users")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — user list not readable.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"List failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="user list")
-    users = resp.json().get("users", [])
+    answer = online.call(client, "get", "/api/users", offline="Registry unreachable — user list not readable.",
+        failed="List failed", command="user list")
+    users = answer.get("users", [])
     if output.finish("user list", {"users": users}):
         return
     if not users:
@@ -78,15 +65,9 @@ def user_suspend(user_id: str) -> None:
     """Suspend a user and immediately revoke every live session/token they hold."""
     repo_root = ensure_repo()
     client = online.registry(repo_root)
-    try:
-        resp = client.session.post(f"{client.server_url}/api/users/{user_id}/suspend")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — user not suspended.")
-    if resp.status_code == 404:
-        fail(None, "validation", f"No such user '{user_id}' on your tenant.", command="user suspend")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Suspend failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="user suspend")
+    online.call(client, "post", f"/api/users/{user_id}/suspend", offline="Registry unreachable — user not suspended.",
+        failed="Suspend failed", errors={404: ("validation", f"No such user '{user_id}' on your tenant.")},
+        command="user suspend")
     if output.finish("user suspend", {"id": user_id, "suspended": True}):
         return
     click.secho(f"User '{user_id}' suspended — all sessions/tokens revoked.", fg="green")
