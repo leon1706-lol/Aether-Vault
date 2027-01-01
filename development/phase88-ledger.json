@@ -141,8 +141,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Ledger extended from this plan (rows for A0, extra.txt, WP4A, WP18, 19.5; finished rows keep their state), branch, draft pull request, backup of the owner's registry (av admin backup).",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "branch phase-88-cleanup, draft #105, ledger rows; the backup of the owner's registry is taken before the install (24.6)",
    "places": []
   },
   {
@@ -150,8 +150,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Behaviour snapshot tests/golden/surface/: OpenAPI, CLI manifest, every --help, JSON envelopes of a scripted session, exit codes, database schema, SDK signatures. AV_UPDATE_GOLDEN=1 rewrites it.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/test_surface_golden.py, tests/golden/surface/ (help, session JSON, exit codes, SDK, OpenAPI, schema)",
    "places": []
   },
   {

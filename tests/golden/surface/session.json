@@ -1,0 +1,604 @@
+[
+ {
+  "answer": {
+   "data": {
+    "branch": "main",
+    "deleted": [],
+    "modified": [],
+    "queued": 0,
+    "removed": [],
+    "staged": [],
+    "untracked": [
+     "data/more.csv",
+     "data/train.csv"
+    ]
+   },
+   "error": null,
+   "meta": {
+    "command": "status",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av status",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "count": 1,
+    "staged": [
+     {
+      "hash": "<hash>",
+      "path": "data/train.csv",
+      "size": 8,
+      "type": "artifact"
+     }
+    ]
+   },
+   "error": null,
+   "meta": {
+    "command": "add",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av add data/train.csv",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "branch": "main",
+    "deleted": [],
+    "modified": [],
+    "queued": 0,
+    "removed": [],
+    "staged": [
+     "data/train.csv"
+    ],
+    "untracked": [
+     "data/more.csv"
+    ]
+   },
+   "error": null,
+   "meta": {
+    "command": "status",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av status",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "committed": true,
+    "hash": "<hash>",
+    "message": "first",
+    "metrics": {
+     "loss": 0.5
+    },
+    "queued": true,
+    "queued_reason": "upload_deferred",
+    "ref_race": null,
+    "run_id": null,
+    "short": "<short>",
+    "tags": []
+   },
+   "error": null,
+   "meta": {
+    "command": "commit",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av commit -m first --no-upload --metric loss=0.5",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "commits": [
+     {
+      "author": "<varies>",
+      "decorations": [
+       "main"
+      ],
+      "hash": "<hash>",
+      "is_head": true,
+      "message": "first",
+      "metrics": {
+       "loss": 0.5
+      },
+      "parents": [],
+      "project_id": "<varies>",
+      "project_name": "<varies>",
+      "short": "<short>",
+      "tags": [],
+      "timestamp": "<varies>"
+     }
+    ]
+   },
+   "error": null,
+   "meta": {
+    "command": "log",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av log",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "at": "<hash>",
+    "created": "experiment"
+   },
+   "error": null,
+   "meta": {
+    "command": "branch",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av branch experiment",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "branch": "experiment",
+    "commit_hash": "<hash>",
+    "target": "experiment"
+   },
+   "error": null,
+   "meta": {
+    "command": "switch",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av switch experiment",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "count": 1,
+    "staged": [
+     {
+      "hash": "<hash>",
+      "path": "data/more.csv",
+      "size": 8,
+      "type": "artifact"
+     }
+    ]
+   },
+   "error": null,
+   "meta": {
+    "command": "add",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av add data/more.csv",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "committed": true,
+    "hash": "<hash>",
+    "message": "second",
+    "metrics": {},
+    "queued": true,
+    "queued_reason": "upload_deferred",
+    "ref_race": null,
+    "run_id": null,
+    "short": "<short>",
+    "tags": [
+     "keep"
+    ]
+   },
+   "error": null,
+   "meta": {
+    "command": "commit",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av commit -m second --no-upload --tag keep",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "artifacts": [
+     {
+      "path": "data/train.csv",
+      "reused_bytes": 0,
+      "reused_pct": 0.0,
+      "reused_units": 0,
+      "sha256_after": "<hash>",
+      "sha256_before": null,
+      "size_after": 8,
+      "size_before": 0,
+      "size_delta": 8,
+      "status": "added",
+      "stored_new_bytes": 8,
+      "total_units": 1,
+      "units": "file"
+     }
+    ],
+    "base": null,
+    "chunks": {
+     "dedup_efficiency": null,
+     "dedup_efficiency_bytes": null,
+     "new": 0,
+     "new_bytes": 0,
+     "reused": 0,
+     "reused_bytes": 0,
+     "status": "no_chunks"
+    },
+    "datasets": [],
+    "files": {
+     "added": [
+      {
+       "kind": "artifact",
+       "path": "data/train.csv"
+      }
+     ],
+     "changed": [],
+     "removed": [],
+     "renamed": []
+    },
+    "models": [],
+    "storage": {
+     "logical_delta": 8,
+     "stored_new_bytes": 8
+    },
+    "summary": "files: 1 added",
+    "target": "<hash>",
+    "totals": {
+     "bytes_after": 8,
+     "bytes_before": 0
+    }
+   },
+   "error": null,
+   "meta": {
+    "command": "diff",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av diff main",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "author": "<varies>",
+    "env_snapshot_id": null,
+    "files": {
+     "added": [
+      "data/more.csv"
+     ],
+     "changed": [],
+     "removed": []
+    },
+    "hash": "<hash>",
+    "message": "second",
+    "metrics": {},
+    "parents": [
+     "<hash>"
+    ],
+    "run_id": null,
+    "signature": "unsigned",
+    "summary": "files: 1 added",
+    "tag": null,
+    "tags": [
+     "keep"
+    ],
+    "timestamp": "<varies>"
+   },
+   "error": null,
+   "meta": {
+    "command": "show",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av show HEAD",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "annotated": false,
+    "created": "v1",
+    "moved": false,
+    "previous": null,
+    "pushed": false,
+    "queued": true,
+    "target": "<hash>"
+   },
+   "error": null,
+   "meta": {
+    "command": "tag",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av tag v1",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "branches": [
+     {
+      "current": true,
+      "name": "experiment"
+     },
+     {
+      "current": false,
+      "name": "main"
+     }
+    ]
+   },
+   "error": null,
+   "meta": {
+    "command": "branch",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av branch",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "files": [
+     "data/more.csv",
+     "data/train.csv"
+    ]
+   },
+   "error": null,
+   "meta": {
+    "command": "ls-files",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av ls-files",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "branch": "main",
+    "commit_hash": "<hash>",
+    "target": "main"
+   },
+   "error": null,
+   "meta": {
+    "command": "switch",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av switch main",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "branch": "main",
+    "fast_forward": true,
+    "from": "<hash>",
+    "merged": true,
+    "to": "<hash>"
+   },
+   "error": null,
+   "meta": {
+    "command": "merge",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av merge experiment",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "entries": [
+     {
+      "action": "merge experiment: fast-forward",
+      "new": "<hash>",
+      "old": "<hash>",
+      "time": "<time>"
+     },
+     {
+      "action": "checkout: moving to main",
+      "new": "<hash>",
+      "old": "<hash>",
+      "time": "<time>"
+     },
+     {
+      "action": "commit: second",
+      "new": "<hash>",
+      "old": "<hash>",
+      "time": "<time>"
+     },
+     {
+      "action": "commit: first",
+      "new": "<hash>",
+      "old": "",
+      "time": "<time>"
+     }
+    ],
+    "ref": "HEAD"
+   },
+   "error": null,
+   "meta": {
+    "command": "reflog",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av reflog",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "stashes": []
+   },
+   "error": null,
+   "meta": {
+    "command": "stash list",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av stash list",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "kind": "train",
+    "name": "trial",
+    "registered_server_side": false,
+    "run_id": "<uuid>"
+   },
+   "error": null,
+   "meta": {
+    "command": "run start",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av run start trial",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "action_log_object": null,
+    "delivered_to_registry": false,
+    "handoff_written": true,
+    "metrics_summary": {},
+    "run_id": "<uuid>",
+    "status": "completed"
+   },
+   "error": null,
+   "meta": {
+    "command": "run finish",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av run finish",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "runs": []
+   },
+   "error": null,
+   "meta": {
+    "command": "run list",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av run list",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "appended": true,
+    "entry": {
+     "agent": "anonymous",
+     "note": "careful",
+     "run_id": null,
+     "ts": "<time>"
+    }
+   },
+   "error": null,
+   "meta": {
+    "command": "context note",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av context note careful",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {
+    "policies": {}
+   },
+   "error": null,
+   "meta": {
+    "command": "policy list",
+    "version": "<varies>"
+   },
+   "ok": true
+  },
+  "command": "av policy list",
+  "exit": 0
+ },
+ {
+  "answer": {
+   "data": {},
+   "error": {
+    "code": "nothing_to_commit",
+    "data": {
+     "reason": "nothing_to_commit"
+    },
+    "message": "Nothing to commit: stage files with `av add PATH` first"
+   },
+   "meta": {
+    "command": "commit",
+    "version": "<varies>"
+   },
+   "ok": false
+  },
+  "command": "av commit -m empty --no-upload",
+  "exit": 11
+ },
+ {
+  "answer": {
+   "data": {},
+   "error": {
+    "code": "validation",
+    "data": {
+     "reason": "unknown_revision"
+    },
+    "message": "unknown revision 'nothing'"
+   },
+   "meta": {
+    "command": "cli",
+    "version": "<varies>"
+   },
+   "ok": false
+  },
+  "command": "av show nothing",
+  "exit": 15
+ },
+ {
+  "answer": "Usage: cli [OPTIONS] [COMMAND] [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 'nonsense'.\n",
+  "command": "av nonsense",
+  "exit": 2
+ }
+]
