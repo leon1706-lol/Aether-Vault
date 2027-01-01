@@ -22,7 +22,7 @@ from av_engine import fsutil
 from av_engine import journal
 from av_engine import refs
 from av_engine import tags_sync
-from av_cli import core
+from av_engine import commitpath, importhistory, pending as engine_pending, repo, treecommit
 from av_engine.fsutil import RepoLock
 from av_engine.index import Index
 from av_engine.integrity import commit_state, object_is_sound, ref_targets
@@ -58,7 +58,7 @@ def prepare(repo_root: Path, plan: dict[str, Any]) -> State:
     """Stores the approved plan; the same plan again finds its state."""
     plans.validate(plan)
     if not (repo_root / ".av").is_dir():
-        core._init_repo_structure(repo_root)
+        repo._init_repo_structure(repo_root)
     state = State(repo_root, plan["id"], create=True)
     if not (state.folder / "plan.json").is_file():
         state.write_json("plan.json", plan)
@@ -315,7 +315,7 @@ class _Run:
         self.personal: dict[str, dict[str, int]] = {}
         self.paused = False
         self.unwanted: set[Path] = set()
-        self.author = core.commit_author(core.load_config(repo_root))
+        self.author = repo.commit_author(repo.load_config(repo_root))
         self.on_secret = state.get("on_secret", "stop")
 
     def history(self, given: list[Revision] | None = None) -> None:
@@ -340,7 +340,7 @@ class _Run:
         links = getattr(getattr(self.source, "inner", None), "links", None)
         if links:
             self.state.put("links", links())
-        core.import_history(self.repo_root, self._commits(revisions, done), migration_id=self.state.id,
+        importhistory.import_history(self.repo_root, self._commits(revisions, done), migration_id=self.state.id,
                             result_sink=self._done, known=done)
         if self.personal:
             self.state.put("personal", {**self.state.get("personal", {}), **self.personal})
@@ -364,7 +364,7 @@ class _Run:
             self.listings.popitem(last=False)
         return self.listings[revision]
 
-    def _commits(self, revisions: list[Revision], done: dict[str, str]) -> Iterator[core.ImportedCommit]:
+    def _commits(self, revisions: list[Revision], done: dict[str, str]) -> Iterator[importhistory.ImportedCommit]:
         left = set(still_to_do([r.id for r in revisions], done))
         for revision in revisions:
             if (self.state.folder / "pause").exists():
@@ -410,7 +410,7 @@ class _Run:
         changes.update(self._copy(revision, wanted))
         return changes
 
-    def _reference(self, revision: Revision, item: FileItem) -> core.Content:
+    def _reference(self, revision: Revision, item: FileItem) -> importhistory.Content:
         """What is needed to fetch the file later, and to say where it was if the source is gone."""
         record = {"format": "avref/1.0", "migration": self.state.id, "revision": revision.id, "path": item.path,
                   "platform": self.plan["source"]["platform"], "location": self.plan["source"]["location"],
@@ -422,7 +422,7 @@ class _Run:
         target.write_bytes(content)
         self.state.record(revision.id, item.path, "referenced", reason="left at the source", sha256=digest,
                           size=item.size)
-        return core.Content(digest, lambda: target)
+        return importhistory.Content(digest, lambda: target)
 
     def _copy(self, revision: Revision, wanted: list[FileItem]) -> dict[str, Any]:
         jobs: dict[str, transfer.Job] = {}
@@ -476,7 +476,7 @@ class _Run:
         if not found:
             self.state.record(revision.id, item.path, "preserved", transferred=True, verified=checked, sha256=digest,
                               size=item.size)
-            changes[item.path] = core.Content(digest, lambda: target)
+            changes[item.path] = importhistory.Content(digest, lambda: target)
             return
         kinds = ", ".join(sorted({f.kind for f in found}))
         if self.on_secret != "import":  # the downloaded original must not stay behind, paused or not
@@ -494,11 +494,11 @@ class _Run:
             self.state.record(revision.id, item.path, "converted", transferred=True, verified=checked, converted=True,
                               reason=f"blanked: {kinds} (original sha256 {digest})", sha256=stored,
                               size=clean.stat().st_size)
-            changes[item.path] = core.Content(stored, lambda: clean)
+            changes[item.path] = importhistory.Content(stored, lambda: clean)
         else:
             self.state.record(revision.id, item.path, "preserved", transferred=True, verified=checked, sha256=digest,
                               size=item.size, reason=f"imported with a {kinds}, as asked")
-            changes[item.path] = core.Content(digest, lambda: target)
+            changes[item.path] = importhistory.Content(digest, lambda: target)
 
     def _stop_for_secrets(self) -> None:
         if self.findings:
@@ -524,7 +524,7 @@ class _Run:
                 self.state.record(source_id, item["path"], "failed", reason="the stored copy differs from the source",
                                   size=item["size"])
 
-    def _commit(self, revision: Revision, changes: dict[str, Any]) -> core.ImportedCommit:
+    def _commit(self, revision: Revision, changes: dict[str, Any]) -> importhistory.ImportedCommit:
         author = self.author
         if revision.author:
             author = f"{revision.author.name} <{revision.author.email}>" if revision.author.email else revision.author.name
@@ -539,7 +539,7 @@ class _Run:
             kept.parent.mkdir(parents=True, exist_ok=True)
             kept.write_bytes(json.dumps(rest, sort_keys=True, default=str).encode())
             changes = {**changes, f".av-import/{hashlib.sha256(revision.id.encode()).hexdigest()[:16]}.json": kept}
-        return core.ImportedCommit(
+        return importhistory.ImportedCommit(
             revision.id, revision.parents, changes, author, _zoned(revision.time),
             revision.message, source,
             (*(ref[5:] for ref in revision.refs if ref.startswith("tags/")), *revision.extra.get(TAGS, ())),
@@ -558,16 +558,16 @@ def _write_report(state: State) -> dict[str, Any]:
 def queue_for_registry(repo_root: Path, commits: list[str], refs_moved: list[tuple[str, str]]) -> None:
     """Imported history is written without being queued, so it is queued here: a registry gets the commits, the
     branches and the tags with the next push."""
-    cfg = core.load_config(repo_root)
-    if not core.configured_remote(cfg):
+    cfg = repo.load_config(repo_root)
+    if not repo.configured_remote(cfg):
         return
     heads = {new: f"{cfg['project_id']}/{ref[len('refs/heads/'):]}" for ref, new in refs_moved
              if ref.startswith("refs/heads/")}
     ordered = [*commits, *(new for new in heads if new not in set(commits))]
-    core.queue_pending_pushes(repo_root, [(commit, heads.get(commit)) for commit in ordered])
+    engine_pending.queue_pending_pushes(repo_root, [(commit, heads.get(commit)) for commit in ordered])
     for ref, new in refs_moved:
         if ref.startswith("refs/tags/"):
-            tags_sync.queue_tag(repo_root, ref[len("refs/tags/"):], new, remote=core.ORIGIN)
+            tags_sync.queue_tag(repo_root, ref[len("refs/tags/"):], new, remote=repo.ORIGIN)
 
 
 def _moves(repo_root: Path, state: State) -> list[list[str]]:
@@ -623,7 +623,7 @@ def _finalise(repo_root: Path, state: State) -> dict[str, Any]:
     source = source_for(state.plan())
     try:
         _check_meaning(repo_root, state, source)  # first: the certificate states what it found
-        proof.certify(repo_root, state, signer=core.commit_author(core.load_config(repo_root)),
+        proof.certify(repo_root, state, signer=repo.commit_author(repo.load_config(repo_root)),
                       fallback=_reader(source))
     finally:
         source.close()
@@ -755,8 +755,8 @@ def _keep_record(repo_root: Path, state: State) -> None:
     before = tip.read_text(encoding="utf-8").strip() if tip.is_file() else None
     changes = {f"{state.id}/{name}": state.folder / name
                for name in ("plan.json", "report.json", "mapping.jsonl", "certificate.json")}
-    with contextlib.suppress(core.NothingChangedError):
-        state.put("record", {"before": before, "after": core.commit_tree_changes(
+    with contextlib.suppress(commitpath.NothingChangedError):
+        state.put("record", {"before": before, "after": treecommit.commit_tree_changes(
             repo_root, base=before, branch=RECORD_BRANCH, changes=changes, message=f"Migration {state.id}")})
     journal.checkpoint(repo_root)  # av 1.15 would replay this commit of another branch into its index
 
@@ -859,7 +859,7 @@ def _empty_index_of(repo_root: Path, moves: list[dict[str, Any]]) -> None:
 
 def _remove_commits(repo_root: Path, state: State, extra: list[str] | None = None) -> None:
     """Deletes what this migration added and no other branch or tag leads to."""
-    added = set(core.imported_commits(repo_root, state.id)) | set(extra or [])
+    added = set(importhistory.imported_commits(repo_root, state.id)) | set(extra or [])
     pending = [target for name, target in ref_targets(repo_root) if not name.startswith(f"refs/migrations/{state.id}/")]
     seen: set[str] = set()
     while pending:
@@ -881,7 +881,7 @@ RETENTION_DAYS = 30
 
 def tidy(repo_root: Path) -> list[str]:
     """Removes the log and temporary files of migrations that ended long ago; plan, report and manifest stay."""
-    days = core.load_config(repo_root).get("migrate.retention_days", RETENTION_DAYS)
+    days = repo.load_config(repo_root).get("migrate.retention_days", RETENTION_DAYS)
     limit = time.time() - float(days) * 86400
     removed = []
     for migration_id in known(repo_root):

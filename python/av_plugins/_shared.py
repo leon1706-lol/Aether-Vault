@@ -54,7 +54,8 @@ def push_pending(repo_root: Path) -> dict:
     """Drains `.av/pending_push` via `core.flush_pending_push()` -- the training-end
     flush every plugin callback calls."""
     from av_engine.client import VaultClient
-    from av_cli.core import flush_pending_push, load_pending_push, resolve_remote
+    from av_engine.pending import flush_pending_push, load_pending_push
+    from av_engine.repo import resolve_remote
 
     client = VaultClient(*resolve_remote(repo_root))
     pending = load_pending_push(repo_root)
@@ -117,7 +118,7 @@ def commit_scoped(
     """Stages `paths` and commits ONLY them, leaving unrelated staged work alone. Thin
     delegation to `av_cli.core.commit_scoped_paths()` -- see that function's docstring
     for the scoping contract. Returns the commit hash, or None when nothing changed."""
-    from av_cli.core import commit_scoped_paths
+    from av_engine.treecommit import commit_scoped_paths
 
     return commit_scoped_paths(repo_root, paths, message, tags=tuple(tags),
                                metrics=dict(metrics or {}), run_id=run_id)

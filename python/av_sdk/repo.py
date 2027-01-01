@@ -37,7 +37,7 @@ class Repo:
     @classmethod
     def init(cls, path: str | Path, *, compress: bool | None = None) -> "Repo":
         """Creates a repository at `path` (and the directory if needed) and opens it. No network, no services."""
-        from av_cli.core import _init_repo_structure
+        from av_engine.repo import _init_repo_structure
 
         root = Path(path).resolve()
         if (root / ".av").is_dir():
@@ -66,13 +66,13 @@ class Repo:
         return Index(self.path)
 
     def _cfg(self) -> dict:
-        from av_cli.core import load_config
+        from av_engine.repo import load_config
 
         return load_config(self.path)
 
     def _client(self, remote: str | None = None):
         from av_engine.client import shared_client
-        from av_cli.core import resolve_remote
+        from av_engine.repo import resolve_remote
 
         return shared_client(*resolve_remote(self.path, self._cfg(), remote=remote))
 
@@ -109,7 +109,8 @@ class Repo:
     # -- status ---------------------------------------------------------------
 
     def status(self) -> dict:
-        from av_cli.core import compute_status, load_pending_push
+        from av_engine.pending import load_pending_push
+        from av_engine.status import compute_status
 
         idx = self._index()
         branch = self._head()[0]
@@ -166,7 +167,7 @@ class Repo:
 
     def verify(self, *, quick: bool = False) -> dict:
         """`av fsck`: raises `integrity_failed` (with `.report`) when something is damaged or missing."""
-        from av_cli.core import configured_remote
+        from av_engine.repo import configured_remote
         from av_engine.integrity import check
 
         report = check(self.path, quick=quick, has_remote=configured_remote(self._cfg()) is not None)
@@ -227,7 +228,8 @@ class Repo:
 
     def add(self, *paths: str | Path) -> dict:
         from av_engine import attributes as attr_mod
-        from av_cli.core import iter_working_files, stage_one_file
+        from av_engine.ignore import iter_working_files
+        from av_engine.staging import stage_one_file
 
         self._writable()
         cfg = self._cfg()
@@ -246,7 +248,7 @@ class Repo:
             if po.is_file():
                 files.append(po)
             elif po.is_dir():
-                from av_cli.core import iter_working_files
+                from av_engine.ignore import iter_working_files
 
                 files.extend(iter_working_files(po))
 
@@ -276,7 +278,7 @@ class Repo:
         metrics: dict | None = None,
         no_upload: bool = False,
     ) -> dict:
-        from av_cli.core import commit_staged
+        from av_engine.commitpath import commit_staged
 
         self._writable()
         idx = self._index()
@@ -336,7 +338,7 @@ class Repo:
         `av_engine.sync` primitives) -- `{"fetched": [{"path","hash","bytes"}],
         "already_local": n, "bytes": n}`.
         """
-        from av_cli.core import resolve_head_tree
+        from av_engine.materialize import resolve_head_tree
         from av_engine.exceptions import NetworkError
         from av_engine import sync
 
@@ -466,7 +468,7 @@ class Repo:
     def run_start(self, name: str | None = None, parent_run_id: str | None = None, *,
                   kind: str = "train", improver_id: str | None = None) -> dict:
         from av_cli.cmd_run import _register_remote, _state_path
-        from av_cli.core import capture_code_pointer
+        from av_engine.commitpath import capture_code_pointer
 
         run_id = str(uuid.uuid4())
         code_pointer = capture_code_pointer(self.path)
@@ -537,7 +539,7 @@ class Repo:
              inspect: bool = True) -> dict:
         """Model or data card for `ref`; `out` writes it, `commit=True` also commits the file."""
         from av_cli.cards import build_card
-        from av_cli.core import commit_scoped_paths
+        from av_engine.treecommit import commit_scoped_paths
         from av_engine.refs import resolve_commit
 
         if kind not in ("model", "data"):
@@ -631,7 +633,7 @@ class Repo:
         counterpart to `av handoff --publish`. Opt-in and explicit only. Requires an
         active run and a reachable registry; raises SDKError("validation") for either
         failure rather than queuing."""
-        from av_cli.core import hash_file_safe
+        from av_engine.staging import hash_file_safe
         from av_engine.handoff import generate_handoff
 
         run_id = self._run_id()
@@ -832,7 +834,7 @@ class Repo:
         new_improver_id = create_resp.json().get("id", new_id)
         self._transition_change_set(client, change_set_id, "applied")
         if previous:
-            from av_cli.core import atomic_write_text  # type: ignore[attr-defined]
+            from av_engine.fsutil import atomic_write_text
 
             _improver_dir(self.path).mkdir(parents=True, exist_ok=True)
             atomic_write_text(_improver_dir(self.path) / "last_good", previous)
@@ -845,7 +847,7 @@ class Repo:
         from av_cli.cmd_improver import (_evaluate_improver_policy, _promoted_path,
                                          _server_promotion, current_improver_id,
                                          load_improver_policies)
-        from av_cli.core import atomic_write_text  # type: ignore[attr-defined]
+        from av_engine.fsutil import atomic_write_text
 
         candidate = candidate or current_improver_id(self.path)
         if not candidate:

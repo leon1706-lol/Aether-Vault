@@ -15,7 +15,7 @@ from typing import Any
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
-from av_cli import core
+from av_engine import repo
 from av_engine.fsutil import module_command
 from av_plugin_sdk.context import Connection
 from av_server import migration_policy
@@ -103,7 +103,7 @@ def _project(work: Path, server: str, project_id: str) -> Path:
     folder = work / project_id
     if not (folder / ".av").is_dir():
         folder.mkdir(parents=True, exist_ok=True)
-        core._init_repo_structure(folder, {"remote_url": server, "project_id": project_id, "project_name": project_id})
+        repo._init_repo_structure(folder, {"remote_url": server, "project_id": project_id, "project_name": project_id})
     return folder
 
 
@@ -166,7 +166,7 @@ def carry_out(job: Job, connection: dict[str, Any] | None, work: Path,
             if refused:  # the approval was given for what the plan said; this is what the source really holds
                 return "failed", {"state": "refused", "error": "policy_denied: " + "; ".join(refused)}
             if type(wanted.get("retention_days")) is int:
-                core.save_config(folder, {**core.load_config(folder), "migrate.retention_days": wanted["retention_days"]})
+                repo.save_config(folder, {**repo.load_config(folder), "migrate.retention_days": wanted["retention_days"]})
             before = _moved_before(folder, spec["source"])
             if before:  # a repeating job keeps the project current
                 changes = sync.sync(folder, before, progress=job.progress)["changes"]

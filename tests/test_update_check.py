@@ -242,7 +242,7 @@ def test_running_the_module_is_the_background_process(monkeypatch):
 
     monkeypatch.setenv("AV_NO_UPDATE_CHECK", "1")
     with pytest.raises(SystemExit) as done:
-        runpy.run_module("python.av_cli.update_check", run_name="__main__")
+        runpy.run_module("av_cli.update_check", run_name="__main__")
     assert done.value.code == 0
 
 

@@ -41,19 +41,19 @@ def pointer(data: bytes) -> None:
 
 
 def gitignore(data: bytes) -> None:
-    from av_cli import core
+    from av_engine import ignore
 
-    rules = core._parse_gitignore_lines(_text(data).splitlines())
+    rules = ignore._parse_gitignore_lines(_text(data).splitlines())
     for path in ("a", "a/b.txt", "dir/sub/f.pt", ".hidden"):
-        core._is_gitignored(path, path.rsplit("/", 1)[-1], False, rules)
+        ignore._is_gitignored(path, path.rsplit("/", 1)[-1], False, rules)
 
 
 def avignore(data: bytes) -> None:
-    from av_cli import core
+    from av_engine import ignore
 
     patterns = [line.strip() for line in _text(data).splitlines() if line.strip() and not line.startswith("#")]
     for name in ("a.pt", "dir", "x.tmp"):
-        core._matches_avignore(name, patterns)
+        ignore._matches_avignore(name, patterns)
 
 
 def avattributes(data: bytes) -> None:
@@ -92,7 +92,7 @@ def handoff_avh(data: bytes) -> None:
 def json_envelope(data: bytes) -> None:
     import jsonschema
 
-    from av_cli.core import load_contract_schema
+    from av_engine.contracts import load_contract_schema
 
     doc = _json(data)
     try:

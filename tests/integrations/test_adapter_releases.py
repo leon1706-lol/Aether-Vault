@@ -282,7 +282,10 @@ live = pytest.mark.skipif(os.environ.get("AV_TEST_LIVE") != "1", reason="AV_TEST
     ("github", "github://cli/cli"), ("gitlab", "gitlab://gitlab-org/cli"),
     ("zenodo", "zenodo://6615455"), ("openml", "openml://61")])
 def test_against_the_real_service(platform, location):
-    source = adapters.create(platform)
+    # GitHub allows 60 anonymous requests an hour per address, which shared CI runners use up: the job's token goes along
+    token = os.environ.get("AV_TEST_GITHUB_TOKEN", "") if platform == "github" else ""
+    signed = Context(adapter=platform, connection=Connection(platform, platform, secret=token)) if token else None
+    source = adapters.create(platform, signed)
     seen = source.inspect(location, Scope(history=False) if platform != "openml" else Scope())
     assert seen.revisions >= 1 and seen.files >= 1 and seen.bytes > 0
     revision = next(source.revisions(Scope(history=False)))

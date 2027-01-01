@@ -63,10 +63,6 @@ class _OneModuleEach(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     def exec_module(self, module):
         module.__spec__ = module.__spec__.loader_state
 
-    def get_code(self, name):  # `runpy` runs a module by this
-        spec = importlib.util.find_spec(name.removeprefix("python."))
-        return spec.loader.get_code(spec.name)
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 sys.meta_path.insert(0, _OneModuleEach())

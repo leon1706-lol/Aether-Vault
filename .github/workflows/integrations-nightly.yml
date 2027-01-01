@@ -93,6 +93,8 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Test against the real things
+        env:
+          AV_TEST_GITHUB_TOKEN: ${{ github.token }}
         run: pytest tests/integrations -v -rs -p no:cacheprovider
 
   # Aim is not here: it asks for filelock below 4, and requirements/security-constraints.txt asks for 4.3 or newer.

@@ -15,7 +15,8 @@ from typing import Any, BinaryIO, ClassVar
 
 from av_core import signing
 from av_engine import casobj
-from av_cli import backup_security, core
+from av_cli import backup_security
+from av_engine import staging
 from av_plugin_sdk.base import Source
 from av_plugin_sdk.errors import Damaged, NotFound, Unsupported
 from av_plugin_sdk.mapping import Field
@@ -145,7 +146,7 @@ class PackageSource(Source):
                     shutil.copyfileobj(data, out)
             except (KeyError, zipfile.BadZipFile) as error:
                 raise Damaged(f"the package lacks or damages {item.path}") from error
-            if core.hash_file_safe(str(kept.with_name(digest + ".part"))) != digest:
+            if staging.hash_file_safe(str(kept.with_name(digest + ".part"))) != digest:
                 raise Damaged(f"{item.path} in the package differs from what was signed")
             kept.with_name(digest + ".part").replace(kept)
         stream = open(kept, "rb")

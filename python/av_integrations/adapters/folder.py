@@ -36,7 +36,7 @@ class FolderSource(Source):
 
     def _scan(self, scope: Scope) -> tuple[list[tuple[str, int, int, str]], list[Warn]]:
         """`(path, size, mtime_ns, mode)` sorted by path, and what is left out."""
-        from av_cli.core import iter_working_files
+        from av_engine.ignore import iter_working_files
 
         root = self._root()
         files: list[tuple[str, int, int, str]] = []

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from av_integrations import remotes_io
-from av_cli import core
+from av_engine import objects
 from av_engine import sync as av_sync
 
 from . import export
@@ -135,7 +135,7 @@ def _hub(round_: Any, name: str, old_commit: str | None, new_commit: str) -> str
             tree, before = data["tree"], previous["tree"]
             operations: list[Any] = [
                 CommitOperationAdd(path_in_repo=p, path_or_fileobj=str(
-                    core.read_committed_to_temp(round_.repo_root, p, tree[p], Path(scratch))))
+                    objects.read_committed_to_temp(round_.repo_root, p, tree[p], Path(scratch))))
                 for p in sorted(tree) if before.get(p, {}).get("hash") != tree[p]["hash"]]
             operations += [CommitOperationDelete(path_in_repo=p) for p in sorted(set(before) - set(tree))]
             previous = data
@@ -174,7 +174,7 @@ def files(round_: Any, send: dict[str, bool], tree: dict[str, Any], there_commit
                 if versions.get(path) != expected:
                     raise MigrationError(f"{path} changed in the source in the meantime; run the sync again")
                 if present:
-                    local = core.read_committed_to_temp(round_.repo_root, path, tree[path], Path(scratch))
+                    local = objects.read_committed_to_temp(round_.repo_root, path, tree[path], Path(scratch))
                     store.put(path, local, expected)
                 elif expected is not None:
                     store.delete(path, expected)

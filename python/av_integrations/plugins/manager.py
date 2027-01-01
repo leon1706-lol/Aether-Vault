@@ -69,15 +69,15 @@ def audit(event: str, plugin: str, **fields: Any) -> None:
 def _to_registry(record: Mapping[str, Any]) -> None:
     """In a repository of AV Main the registry keeps the same line. Best effort: it never stops a plugin command."""
     from av_engine import editions
-    from av_cli import core
+    from av_engine import repo
 
-    root = core.find_repo_root()
-    if not root or editions.is_lite() or not core.configured_remote(core.load_config(root)):
+    root = repo.find_repo_root()
+    if not root or editions.is_lite() or not repo.configured_remote(repo.load_config(root)):
         return
     with contextlib.suppress(Exception):
         from av_engine.client import VaultClient
 
-        client = VaultClient(*core.resolve_remote(root))
+        client = VaultClient(*repo.resolve_remote(root))
         client.session.post(f"{client.server_url}/api/store/events", timeout=3,
                             json={key: str(record.get(key, "")) for key in ("event", "plugin", "version", "reason")})
 

@@ -154,11 +154,11 @@ def gguf_tensors(header: bytes) -> tuple[int, list[tuple[str, str, tuple[int, ..
 
 def _fetch_from_registry(root: Path, digest: str, target: Path) -> bool:
     from av_engine import sync
-    from av_cli import core
+    from av_engine import repo as engine_repo
     from av_engine.client import VaultClient
 
     try:
-        url, token = core.resolve_remote(root)
+        url, token = engine_repo.resolve_remote(root)
         if not url:
             return False
         sync._download_and_pack(VaultClient(url, token), root, digest)
@@ -728,12 +728,12 @@ class Repository:
         """Asks the registry where `branch` is, fetches the commits this repository lacks, and moves the local branch forward
         when the registry is simply ahead. Nothing local is ever overwritten."""
         from av_engine import sync
-        from av_cli import core
+        from av_engine import repo as engine_repo
         from av_engine.client import VaultClient
 
         local = self.branches().get(branch)
         try:
-            client = VaultClient(*core.resolve_remote(self.root))
+            client = VaultClient(*engine_repo.resolve_remote(self.root))
             if not client.server_available():
                 return Followed(False, local, None)
             remote = client.get_ref(f"{self.project_id}/{branch}")
@@ -767,26 +767,26 @@ class Repository:
 
     def driver_policy(self) -> dict[str, object]:
         """The company rules of the registry this repository pushes to; empty without one. Raises when it can't be asked."""
-        from av_cli import core
+        from av_engine import repo as engine_repo
         from av_engine.client import VaultClient
 
-        if core.configured_remote(core.load_config(self.root)) is None:
+        if engine_repo.configured_remote(engine_repo.load_config(self.root)) is None:
             return {}
-        return _driver_policy(VaultClient(*core.resolve_remote(self.root)))
+        return _driver_policy(VaultClient(*engine_repo.resolve_remote(self.root)))
 
     def queued(self) -> set[str]:
         """Commits the registry doesn't have yet."""
-        from av_cli import core
+        from av_engine import pending
 
-        return {str(e["commit_hash"]) for e in core.load_pending_push(self.root) if not e.get("remote")}
+        return {str(e["commit_hash"]) for e in pending.load_pending_push(self.root) if not e.get("remote")}
 
     def push_queued(self) -> set[str]:
         """Sends what is queued, oldest first, and returns what is still waiting."""
-        from av_cli import core
+        from av_engine import pending, repo as engine_repo
         from av_engine.client import VaultClient
 
         try:
-            core.flush_pending_push(self.root, VaultClient(*core.resolve_remote(self.root)))
+            pending.flush_pending_push(self.root, VaultClient(*engine_repo.resolve_remote(self.root)))
         except Exception as exc:
             raise _remote_error(exc) from exc
         return self.queued()
@@ -824,7 +824,7 @@ class Repository:
         `branch` follows the registry. Both sides are kept either way."""
         from av_engine import merge
         from av_engine import sync
-        from av_cli import core
+        from av_engine import pending
 
         def load(commit: str) -> dict[str, Any] | None:
             return sync.load_local_commit(self.root, commit)
@@ -842,17 +842,17 @@ class Repository:
             if current != common and current not in mine and not sync.is_ancestor(load, current, remote):
                 mine.add(current)
                 waiting.extend((load(current) or {}).get("parents") or [])
-        entries = [e for e in core.load_pending_push(self.root) if e.get("commit_hash") in mine and not e.get("remote")]
+        entries = [e for e in pending.load_pending_push(self.root) if e.get("commit_hash") in mine and not e.get("remote")]
         if ours & theirs:
             self._point(aside, local)
-            core.remove_pending_push(self.root, mine)
+            pending.remove_pending_push(self.root, mine)
             for entry in entries:
-                core.queue_pending_push(self.root, entry["commit_hash"], f"{self.project_id}/{aside}")
+                pending.queue_pending_push(self.root, entry["commit_hash"], f"{self.project_id}/{aside}")
             self._point(branch, remote)
             return Reconciled(aside, local, True)
         tree = self._tree(local)
         changes = {p: ({"__entry__": tree[p]} if p in tree else None) for p in ours}
-        core.remove_pending_push(self.root, mine)
+        pending.remove_pending_push(self.root, mine)
         self._point(branch, remote)
         try:
             tip = commit_changes(self, remote, branch, changes, message, push=True).commit  # type: ignore[arg-type]
@@ -860,7 +860,7 @@ class Repository:
             if error.reason != "nothing_to_commit":
                 self._point(branch, local)
                 for entry in entries:
-                    core.queue_pending_push(self.root, entry["commit_hash"], entry.get("ref_name"))
+                    pending.queue_pending_push(self.root, entry["commit_hash"], entry.get("ref_name"))
                 raise
             tip = remote
         return Reconciled(branch, tip, False)
@@ -902,7 +902,7 @@ def open_repository(path: str | os.PathLike[str]) -> Repository:
     start = Path(path).resolve()
     for candidate in (start, *start.parents):
         if (candidate / ".av").is_dir():
-            from av_cli.core import load_config
+            from av_engine.repo import load_config
 
             return Repository(candidate, dict(load_config(candidate)))
     raise _fail("not_a_repo", f"{start} is not inside an Aether Vault repository", "not_a_repo")
@@ -1258,7 +1258,7 @@ def repository_beside(path: str | Path, remote: RemoteRepository, commit: str) -
     hold that project, or a new one in an empty folder, without files and without a stored credential. The record of
     `commit` is fetched into it; the files of the version stay on the registry."""
     from av_engine import sync
-    from av_cli import core
+    from av_engine import repo as engine_repo
 
     target = Path(path).resolve()
     made = target / ".av"
@@ -1269,7 +1269,7 @@ def repository_beside(path: str | Path, remote: RemoteRepository, commit: str) -
         if target.exists() and (not target.is_dir() or any(child.name != ".av" for child in target.iterdir())):
             raise _fail("validation", f"{target} is neither an AV repository nor an empty folder", "not_a_repo")
         target.mkdir(parents=True, exist_ok=True)
-        core._init_repo_structure(target, {"remote_url": remote.client.server_url, "login_mode": "local",
+        engine_repo._init_repo_structure(target, {"remote_url": remote.client.server_url, "login_mode": "local",
                                            "project_id": remote.project_id, "project_name": remote.name})
     repository = open_repository(target)
     if repository.project_id != remote.project_id:
@@ -1295,13 +1295,13 @@ def commit_changes(repo: Repository, base: str | None, branch: str, changes: Map
     """One commit with `changes` on top of `base` (a path maps to the file with its new content, None deletes it), onto `branch`.
     Goes through the single commit writer; the user's index and working tree are not touched. A branch that moved since `base`
     is refused with reason `branch_moved` (exit 14) and nothing is written."""
-    from av_cli import core
+    from av_engine import commitpath, treecommit
 
     try:
-        commit = core.commit_tree_changes(repo.root, base=base, branch=branch, changes=dict(changes), message=message, push=push)
-    except core.BranchMovedError as exc:
+        commit = treecommit.commit_tree_changes(repo.root, base=base, branch=branch, changes=dict(changes), message=message, push=push)
+    except commitpath.BranchMovedError as exc:
         raise _fail("merge_conflict", str(exc), "branch_moved") from exc
-    except core.NothingChangedError as exc:
+    except commitpath.NothingChangedError as exc:
         raise _fail("nothing_to_commit", str(exc), "nothing_to_commit") from exc
     except AetherVaultException as exc:
         raise _fail("validation", str(exc), "commit_refused") from exc

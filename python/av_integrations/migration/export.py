@@ -16,7 +16,8 @@ from typing import Any, BinaryIO
 from av_engine import pathsafe
 from av_engine import refs
 from av_engine import sync
-from av_cli import cards, core
+from av_cli import cards
+from av_engine import objects
 from av_integrations.rules.history import order_revisions
 
 from ..core import transfer
@@ -103,7 +104,7 @@ def to_filesystem(repo_root: Path, dest: Path, *, ref: str = "HEAD", overwrite: 
     dest.mkdir(parents=True, exist_ok=True)
     files = []
     for path in sorted(tree):
-        core.read_committed_to_temp(repo_root, path, tree[path], dest)
+        objects.read_committed_to_temp(repo_root, path, tree[path], dest)
         files.append({"path": path, "size": tree[path].get("size", 0), "sha256": tree[path]["hash"]})
     record = {"export_version": 1, "commit": commit, "files": files}
     (dest / MANIFEST).write_bytes((json.dumps(record, indent=1) + "\n").encode())
@@ -180,7 +181,7 @@ class _Stream:
         return mark
 
     def read(self, path: str, entry: dict[str, Any]) -> Path:
-        return core.read_committed_to_temp(self.repo_root, path, entry, self.scratch)
+        return objects.read_committed_to_temp(self.repo_root, path, entry, self.scratch)
 
     def blob(self, path: str, entry: dict[str, Any], as_lfs: bool) -> int:
         key = (entry["hash"], as_lfs)

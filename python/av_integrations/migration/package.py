@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from av_engine import casobj
-from av_cli import backup_security, core, machine
+from av_cli import backup_security, machine
+from av_engine import staging
 from av_plugin_sdk.errors import Damaged
 from av_plugin_sdk.types import FileItem, RunRecord
 
@@ -72,7 +73,7 @@ def write(plan: dict[str, Any], target: Path, *, encrypt: bool = False, on_secre
                     if not screen(item.path, spool):
                         return None
                     if on_secret == "redact":
-                        found = core.hash_file_safe(str(spool))
+                        found = staging.hash_file_safe(str(spool))
                     if found not in stored:
                         archive.write(spool, f"files/{found}")
                         stored.add(found)
