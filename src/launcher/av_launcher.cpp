@@ -30,6 +30,7 @@
 #define NOMINMAX
 #include <windows.h>
 #include <io.h>
+#include "../common/win_text.h"
 #else
 #include <cerrno>
 #include <cstdio>
@@ -118,35 +119,20 @@ const std::vector<std::string> kAllowedCommands = {
 // ============================================================================
 
 #ifdef _WIN32
-std::string wide_to_utf8(const std::wstring &w) {
-    if (w.empty()) return {};
-    int size = WideCharToMultiByte(CP_UTF8, 0, w.data(), (int)w.size(), nullptr, 0, nullptr, nullptr);
-    std::string out(size, '\0');
-    WideCharToMultiByte(CP_UTF8, 0, w.data(), (int)w.size(), out.data(), size, nullptr, nullptr);
-    return out;
-}
-
-std::wstring utf8_to_wide(const std::string &s) {
-    if (s.empty()) return {};
-    int size = MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0);
-    std::wstring out(size, L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), out.data(), size);
-    return out;
-}
 #endif
 
 // -- env access: one std::string-based surface for both platforms --------------------------
 
 std::optional<std::string> get_env(const char *name) {
 #ifdef _WIN32
-    std::wstring wname = utf8_to_wide(name);
+    std::wstring wname = avtext::wide(name);
     DWORD needed = GetEnvironmentVariableW(wname.c_str(), nullptr, 0);
     if (needed == 0) return std::nullopt;
     std::wstring buf(needed, L'\0');
     DWORD written = GetEnvironmentVariableW(wname.c_str(), buf.data(), needed);
     if (written == 0) return std::nullopt;
     buf.resize(written);
-    return wide_to_utf8(buf);
+    return avtext::utf8(buf);
 #else
     const char *v = std::getenv(name);
     if (!v) return std::nullopt;
@@ -156,7 +142,7 @@ std::optional<std::string> get_env(const char *name) {
 
 void set_env(const char *name, const std::string &value) {
 #ifdef _WIN32
-    SetEnvironmentVariableW(utf8_to_wide(name).c_str(), utf8_to_wide(value).c_str());
+    SetEnvironmentVariableW(avtext::wide(name).c_str(), avtext::wide(value).c_str());
 #else
     setenv(name, value.c_str(), 1);
 #endif
@@ -434,7 +420,7 @@ struct Conn {
 };
 
 std::optional<Conn> connect_daemon(const std::string &endpoint) {
-    std::wstring wname = utf8_to_wide(endpoint);
+    std::wstring wname = avtext::wide(endpoint);
     for (int attempt = 0; attempt < 2; ++attempt) {
         HANDLE h = CreateFileW(wname.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr,
                                 OPEN_EXISTING, 0, nullptr);
@@ -643,8 +629,8 @@ json collect_allowlisted_env() {
         p += entry.size() + 1;
         size_t eq = entry.find(L'=');
         if (eq == std::wstring::npos || eq == 0) continue;  // skip "=C:=..." drive-cwd vars
-        std::string key = wide_to_utf8(entry.substr(0, eq));
-        std::string val = wide_to_utf8(entry.substr(eq + 1));
+        std::string key = avtext::utf8(entry.substr(0, eq));
+        std::string val = avtext::utf8(entry.substr(eq + 1));
         bool keep = key.rfind("AV_", 0) == 0 || std::find(kExact.begin(), kExact.end(), key) != kExact.end();
         if (keep) env_obj[key] = val;
     }
@@ -693,7 +679,7 @@ void write_std_utf8(DWORD std_handle, const std::string &text_in) {
     HANDLE h = GetStdHandle(std_handle);
     DWORD mode;
     if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode)) {
-        std::wstring w = utf8_to_wide(text);
+        std::wstring w = avtext::wide(text);
         DWORD written = 0;
         WriteConsoleW(h, w.data(), (DWORD)w.size(), &written, nullptr);
     } else {
@@ -781,7 +767,7 @@ std::wstring quote_windows_arg(const std::wstring &arg) {
     std::wstring cmdline = L"\"" + target.wstring() + L"\"";
     if (target_is_dash_m) cmdline += L" -m av_cli.launcher";
     for (const auto &a : argv) {
-        cmdline += L" " + quote_windows_arg(utf8_to_wide(a));
+        cmdline += L" " + quote_windows_arg(avtext::wide(a));
     }
 
     STARTUPINFOW si{};
@@ -920,7 +906,7 @@ bool folder_unchanged(const fs::path &folder, const json &expected) {
 
 fs::path from_utf8(const std::string &text) {
 #ifdef _WIN32
-    return fs::path(utf8_to_wide(text));
+    return fs::path(avtext::wide(text));
 #else
     return fs::path(text);
 #endif
@@ -1082,7 +1068,7 @@ int run(const std::vector<std::string> &argv) {
     }
 
 #ifdef _WIN32
-    std::ifstream key_in(utf8_to_wide(key_path_s), std::ios::binary);
+    std::ifstream key_in(avtext::wide(key_path_s), std::ios::binary);
 #else
     std::ifstream key_in(key_path_s, std::ios::binary);
 #endif
@@ -1174,7 +1160,7 @@ int wmain(int argc, wchar_t **wargv_raw) {
     // Python-text-mode) stdout/stderr capture produced, unmodified.
     std::vector<std::string> argv;
     argv.reserve((size_t)argc > 0 ? (size_t)argc - 1 : 0);
-    for (int i = 1; i < argc; ++i) argv.push_back(wide_to_utf8(wargv_raw[i]));
+    for (int i = 1; i < argc; ++i) argv.push_back(avtext::utf8(wargv_raw[i]));
     return run(argv);
 }
 #else

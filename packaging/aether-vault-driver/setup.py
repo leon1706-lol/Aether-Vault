@@ -2,6 +2,7 @@
 Depends on AV Lite; never on AV Main."""
 import importlib.util
 import os
+import shutil
 from pathlib import Path
 
 from setuptools import setup
@@ -29,6 +30,11 @@ def lite_floor() -> str:
     return lite.public if lite.is_devrelease and lite < Version(RELEASED_FLOOR) else RELEASED_FLOOR
 
 
+def common_headers() -> str:
+    """The C++ headers shared with the engine: `src/common` in the repository, and the copy the sdist carries."""
+    return "../../src/common" if (HERE.parents[1] / "src" / "common").is_dir() else "native/common"
+
+
 def native_modules() -> list:
     """The compiled read path. Optional: without a compiler the Driver works, with every read answered by Python. Release
     builds set AV_REQUIRE_DRIVER_NATIVE=1, so that a wheel never ships without it."""
@@ -45,7 +51,7 @@ def native_modules() -> list:
         extra += ["--coverage", "-fprofile-update=atomic", "-O0"]  # atomic: threaded counters must not go negative
     sources = sorted(path.relative_to(HERE).as_posix() for path in (HERE / "native" / "src" / "core").glob("*.cpp"))
     module = Pybind11Extension("av_driver._core", sources, cxx_std=17, extra_compile_args=flags + extra, extra_link_args=extra,
-                               include_dirs=["native/src/core"], depends=sorted(
+                               include_dirs=["native/src/core", common_headers()], depends=sorted(
                                    path.relative_to(HERE).as_posix() for path in (HERE / "native" / "src" / "core").glob("*.h")))
     module.optional = not required
     return [module]
@@ -64,14 +70,17 @@ class BuildExt(build_ext):
         super().build_extensions()
 
 
-class SdistWithFloor(sdist):
+class StandaloneSdist(sdist):
     def make_release_tree(self, base_dir, files):
         super().make_release_tree(base_dir, files)
         (Path(base_dir) / "LITE_FLOOR").write_text(lite_floor() + "\n", encoding="utf-8")
+        common = HERE.parents[1] / "src" / "common"
+        if common.is_dir():  # an sdist made from an sdist already has them in native/common
+            shutil.copytree(common, Path(base_dir) / "native" / "common", ignore=shutil.ignore_patterns("*.md"))
 
 
 if __name__ == "__main__":
     version = (HERE / "VERSION").read_text(encoding="utf-8").strip()
     # mfusepy: the FUSE binding of the Linux and macOS adapter; it loads the system's libfuse at run time
     setup(version=version, install_requires=[f"aether-vault-lite>={lite_floor()},<2", "mfusepy>=3.1,<4; sys_platform != 'win32'"],
-          cmdclass={"sdist": SdistWithFloor, "build_ext": BuildExt}, ext_modules=native_modules())
+          cmdclass={"sdist": StandaloneSdist, "build_ext": BuildExt}, ext_modules=native_modules())
