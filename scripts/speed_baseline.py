@@ -43,7 +43,8 @@ def peak_megabytes(process: subprocess.Popen) -> float:
                     "peak", "now", "paged_peak", "paged", "nonpaged_peak", "nonpaged", "pagefile", "pagefile_peak")]
 
         counters = Counters(cb=ctypes.sizeof(Counters))
-        ctypes.windll.psapi.GetProcessMemoryInfo(
+        ctypes.WinDLL("psapi").GetProcessMemoryInfo(  # our own handle: others set their types on the shared one
+            
             wintypes.HANDLE(int(process._handle)),  # type: ignore[attr-defined]
             ctypes.byref(counters), counters.cb)
         return counters.peak / 1048576

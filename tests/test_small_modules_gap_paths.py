@@ -18,10 +18,10 @@ def torch_module(saved, load):
 
 def test_pytorch_plugin_requires_torch(monkeypatch):
     monkeypatch.setitem(sys.modules, "torch", None)
-    sys.modules.pop("python.av_plugins.pytorch", None)
+    sys.modules.pop("av_plugins.pytorch", None)
     with pytest.raises(ImportError, match=r"aether-vault\[pytorch\]"):
-        importlib.import_module("python.av_plugins.pytorch")
-    sys.modules.pop("python.av_plugins.pytorch", None)
+        importlib.import_module("av_plugins.pytorch")
+    sys.modules.pop("av_plugins.pytorch", None)
 
 
 def test_pytorch_extra_payload_and_unsafe_checkpoint_fallback(monkeypatch, tmp_path):
@@ -46,7 +46,7 @@ def test_pytorch_extra_payload_and_unsafe_checkpoint_fallback(monkeypatch, tmp_p
     monkeypatch.setattr(module, "load_checkpoint", lambda path: (_ for _ in ()).throw(RuntimeError("corrupt")))
     module.import_checkpoint(str(ckpt), repo_root=tmp_path)
     assert rec.commits[-1][3]["metrics"] == {}
-    sys.modules.pop("python.av_plugins.pytorch", None)
+    sys.modules.pop("av_plugins.pytorch", None)
 
 
 class FakeMlflow:
@@ -73,8 +73,8 @@ def load_mlflow(monkeypatch, client):
         module = types.ModuleType(name)
         module.__dict__.update(attrs)
         monkeypatch.setitem(sys.modules, name, module)
-    sys.modules.pop("python.av_plugins.mlflow", None)
-    plugin = importlib.import_module("python.av_plugins.mlflow")
+    sys.modules.pop("av_plugins.mlflow", None)
+    plugin = importlib.import_module("av_plugins.mlflow")
     commits = []
     monkeypatch.setattr(plugin, "commit_scoped", lambda root, paths, message, **kw: commits.append((root, paths, message, kw)))
     monkeypatch.setattr(plugin, "resolve_repo_root", lambda p: Path(p))
@@ -91,16 +91,16 @@ def test_mlflow_import_run_paths(monkeypatch, tmp_path):
     module, _ = load_mlflow(monkeypatch, FakeMlflow(["a"], []))
     with pytest.raises(Exception, match="has no artifacts"):
         module.import_run("r2", tmp_path)
-    sys.modules.pop("python.av_plugins.mlflow", None)
+    sys.modules.pop("av_plugins.mlflow", None)
 
 
 def test_mlflow_plugin_requires_mlflow(monkeypatch):
     monkeypatch.setitem(sys.modules, "mlflow", None)
     monkeypatch.setitem(sys.modules, "mlflow.tracking", None)
-    sys.modules.pop("python.av_plugins.mlflow", None)
+    sys.modules.pop("av_plugins.mlflow", None)
     with pytest.raises(ImportError, match=r"aether-vault\[mlflow\]"):
-        importlib.import_module("python.av_plugins.mlflow")
-    sys.modules.pop("python.av_plugins.mlflow", None)
+        importlib.import_module("av_plugins.mlflow")
+    sys.modules.pop("av_plugins.mlflow", None)
 
 
 def test_pointer_inputs_are_validated():

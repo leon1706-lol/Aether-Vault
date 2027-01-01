@@ -110,7 +110,7 @@ def test_run_metrics_skip_bad_sweeps_and_a_failing_registry(tmp_path, monkeypatc
 
 
 def test_version_falls_back_to_package_metadata_then_dev(monkeypatch):
-    monkeypatch.setitem(sys.modules, "python.av_cli._version", None)
+    monkeypatch.setitem(sys.modules, "av_cli._version", None)
     monkeypatch.setitem(sys.modules, "av_cli._version", None)
     import importlib.metadata as metadata
 

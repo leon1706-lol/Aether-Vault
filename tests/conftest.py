@@ -41,8 +41,35 @@ os.environ.setdefault("AV_QUIET", "off")
 # No background job loop in tests: they call the jobs themselves with a fixed clock.
 os.environ.setdefault("AV_JOBS", "0")
 
+import importlib.abc
+import importlib.util
+
 import pytest
 from click.testing import CliRunner
+
+
+class _OneModuleEach(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    """Tests name the code `python.av_cli...`, the packages name each other `av_cli...`: both must be the same module
+    object, as in an installed `av`, or a patch reaches only one of two copies."""
+
+    def find_spec(self, name, path=None, target=None):
+        return importlib.util.spec_from_loader(name, self) if name.startswith("python.av_") else None
+
+    def create_module(self, spec):
+        module = importlib.import_module(spec.name.removeprefix("python."))
+        spec.loader_state = module.__spec__  # the import system overwrites it next
+        return module
+
+    def exec_module(self, module):
+        module.__spec__ = module.__spec__.loader_state
+
+    def get_code(self, name):  # `runpy` runs a module by this
+        spec = importlib.util.find_spec(name.removeprefix("python."))
+        return spec.loader.get_code(spec.name)
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+sys.meta_path.insert(0, _OneModuleEach())
 
 from python.av_cli.main import cli
 

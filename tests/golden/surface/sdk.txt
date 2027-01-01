@@ -81,4 +81,4 @@ Repo.verify(self, *, quick: 'bool' = False) -> 'dict'
 SDKError.__init__(self, code: str | None = None, message: str = '')
 SDKError.format_message(self) -> str
 SDKError.show(self, file: 't.IO[t.Any] | None' = None) -> 'None'
-error_from_code(code: str, message: str) -> python.av_sdk.exceptions.SDKError
+error_from_code(code: str, message: str) -> av_sdk.exceptions.SDKError

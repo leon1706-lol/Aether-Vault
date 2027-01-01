@@ -1,0 +1,51 @@
+{
+ "machine": "Windows AMD64 Python 3.14.10",
+ "runs": 5,
+ "start": {
+  "seconds": 0.084,
+  "peak_mb": 24.8
+ },
+ "files": {
+  "1000": {
+   "add": {
+    "seconds": 0.73,
+    "peak_mb": 52.3
+   },
+   "commit": {
+    "seconds": 0.22,
+    "peak_mb": 41.1
+   },
+   "status": {
+    "seconds": 0.119,
+    "peak_mb": 27.0
+   },
+   "log": {
+    "seconds": 0.093,
+    "peak_mb": 26.8
+   }
+  },
+  "100000": {
+   "add": {
+    "seconds": 81.32,
+    "peak_mb": 281.6
+   },
+   "commit": {
+    "seconds": 0.948,
+    "peak_mb": 296.0
+   },
+   "status": {
+    "seconds": 1.034,
+    "peak_mb": 162.7
+   },
+   "log": {
+    "seconds": 0.461,
+    "peak_mb": 162.5
+   }
+  }
+ },
+ "requests_per_second": {
+  "/api/health": 155.3,
+  "/api/refs": 136.2,
+  "/api/commits": 114.7
+ }
+}

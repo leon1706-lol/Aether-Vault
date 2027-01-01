@@ -159,8 +159,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Speed baseline: av start, status/add/commit/log on 1,000 and 100,000 files, requests per second, memory. Five runs each, median. Lite baseline: wheel size, required packages, start time, commands in -",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "scripts/speed_baseline.py, development/phase88-speed.json (1,000 and 100,000 files, server requests). The Lite figures are taken with the wheels in 4A.12",
    "places": []
   },
   {
@@ -168,8 +168,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Move safety: list of all module paths of 1.16, file list of both wheels, all places that name a module as text (trap in A3). scripts/move_module.py OLD NEW moves with git mv, leaves the alias, updates",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/golden/modules-1.16.txt and its import test, scripts/move_module.py (tests/test_move_module.py); tests see one module object per file (conftest). Wheel file lists are compared in 4A.12",
    "places": []
   },
   {

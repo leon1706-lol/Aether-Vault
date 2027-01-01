@@ -131,7 +131,7 @@ def test_sdk_signatures():
                 lines.append(f"{name}.{member}{inspect.signature(value)}")
             elif isinstance(value, property):
                 lines.append(f"{name}.{member}  (property)")
-    _check("sdk.txt", "\n".join(lines))
+    _check("sdk.txt", "\n".join(lines).replace("python.av_", "av_"))  # tests use both names for one module
 
 
 _SERVER = """

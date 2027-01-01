@@ -25,8 +25,8 @@ def load_plugin(monkeypatch, name, fake_modules, base_attr):
         for k, v in attrs.items():
             setattr(mod, k, v)
         monkeypatch.setitem(sys.modules, mod_name, mod)
-    sys.modules.pop(f"python.av_plugins.{name}", None)
-    module = importlib.import_module(f"python.av_plugins.{name}")
+    sys.modules.pop(f"av_plugins.{name}", None)
+    module = importlib.import_module(f"av_plugins.{name}")
     rec = Recorder()
     monkeypatch.setattr(module, "commit_scoped", rec.commit)
     monkeypatch.setattr(module, "push_pending", rec.push)
@@ -42,7 +42,7 @@ def lightning(monkeypatch):
     for gone in ("lightning", "lightning.pytorch", "lightning.pytorch.callbacks", "pytorch_lightning", "pytorch_lightning.callbacks"):
         monkeypatch.delitem(sys.modules, gone, raising=False)
     yield load_plugin(monkeypatch, "lightning", {"lightning": {}, "lightning.pytorch": {}, "lightning.pytorch.callbacks": {"Callback": Callback}}, "Callback")
-    sys.modules.pop("python.av_plugins.lightning", None)
+    sys.modules.pop("av_plugins.lightning", None)
 
 
 class Num:
@@ -119,10 +119,10 @@ def test_lightning_falls_back_to_legacy_package_and_errors(monkeypatch):
     assert legacy.AetherVaultCallback.__mro__[1] is Callback
     monkeypatch.setitem(sys.modules, "pytorch_lightning", None)
     monkeypatch.setitem(sys.modules, "pytorch_lightning.callbacks", None)
-    sys.modules.pop("python.av_plugins.lightning", None)
+    sys.modules.pop("av_plugins.lightning", None)
     with pytest.raises(ImportError, match=r"aether-vault\[lightning\]"):
-        importlib.import_module("python.av_plugins.lightning")
-    sys.modules.pop("python.av_plugins.lightning", None)
+        importlib.import_module("av_plugins.lightning")
+    sys.modules.pop("av_plugins.lightning", None)
 
 
 @pytest.fixture
@@ -131,7 +131,7 @@ def hf(monkeypatch):
         pass
 
     yield load_plugin(monkeypatch, "transformers", {"transformers": {"TrainerCallback": TrainerCallback}}, "TrainerCallback")
-    sys.modules.pop("python.av_plugins.transformers", None)
+    sys.modules.pop("av_plugins.transformers", None)
 
 
 def test_transformers_callback_flow(hf, tmp_path):
@@ -177,6 +177,6 @@ def test_transformers_import_checkpoint(hf, tmp_path):
 
 def test_transformers_missing_dependency(monkeypatch):
     monkeypatch.setitem(sys.modules, "transformers", None)
-    sys.modules.pop("python.av_plugins.transformers", None)
+    sys.modules.pop("av_plugins.transformers", None)
     with pytest.raises(ImportError, match=r"aether-vault\[transformers\]"):
-        importlib.import_module("python.av_plugins.transformers")
+        importlib.import_module("av_plugins.transformers")

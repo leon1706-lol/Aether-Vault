@@ -29,6 +29,7 @@ you run by hand, occasionally, while working on the codebase.
 - `driver_bench_scenarios.py` - benchmark cases that need a remote and a narrow line (some layers, training hint, archive member).
 - `driver_bench_compare.py` - fails when a Driver benchmark is clearly worse than the base commit's on the same machine.
 - `speed_baseline.py` - times `av`'s start and daily commands, their memory and the server's requests per second; run before and after a restructuring (`development/phase88-speed.json`).
+- `move_module.py OLD NEW` - moves a module or package, leaves the old name as an alias of the same module and updates imports, patches and text mentions.
 - `driver_game_check.py` - records the Driver's memory, graphics memory and quiet mode while a game runs.
 - `driver_apps_check.py` - asks Hugging Face, a real Ollama and ComfyUI's source whether `--layout` still reads as they expect.
 - `driver_bench_fabric.py` - the cache fabric with 1 to 5 node processes: registry traffic and time, also after a node died.

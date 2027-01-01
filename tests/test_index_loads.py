@@ -27,24 +27,15 @@ def inv(*args):
 
 @pytest.fixture
 def load_counter(monkeypatch):
-    """Counts `Index.load()` on BOTH module identities: the CLI tests import
-    `python.av_cli.index`, while `av_sdk` (and an installed `av`) import `av_cli.index`."""
-    import importlib
-
+    """Counts `Index.load()`."""
     calls = []
-    classes = [Index]
-    try:
-        classes.append(importlib.import_module("av_cli.index").Index)
-    except ImportError:
-        pass
-    for cls in classes:
-        original = cls.load
+    original = Index.load
 
-        def counting_load(self, _original=original):
-            calls.append(self.index_path)
-            return _original(self)
+    def counting_load(self):
+        calls.append(self.index_path)
+        return original(self)
 
-        monkeypatch.setattr(cls, "load", counting_load)
+    monkeypatch.setattr(Index, "load", counting_load)
     return calls
 
 

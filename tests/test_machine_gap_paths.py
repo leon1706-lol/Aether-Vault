@@ -362,7 +362,7 @@ def test_array_compare_cuda_branch(monkeypatch):
 
 def test_missing_sci_extra_is_a_skip(monkeypatch):
     monkeypatch.setattr(machine, "verify_sha_backends", lambda mb: machine._result("sha", "ok", ""))
-    monkeypatch.setitem(sys.modules, "python.av_cli.sci.arrays", None)
+    monkeypatch.setitem(sys.modules, "av_cli.sci.arrays", None)
     import builtins
 
     real = builtins.__import__

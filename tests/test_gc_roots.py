@@ -11,10 +11,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from test_server import _make_commit, _upload_object, client, db, server_module  # noqa: E402
 
-# The server's own modules: test_server loads it as `python.av_server`.
+from python.av_server import gc_roots, own_storage  # noqa: E402
+
 FIXTURES = (client, db)  # imported for pytest
-gc_roots = server_module.gc_run.gc_roots
-own_storage = gc_roots.own_storage
 
 
 def _document(db, name: str, **more) -> str:
