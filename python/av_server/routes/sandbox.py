@@ -4,11 +4,10 @@
 from typing import Any, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Body, Depends, HTTPException, Query, Request
-from ..models import DBActionLog, DBRun, DBSandboxJob, DBToolManifest, _new_uuid, utcnow_naive
+from ..models import DBActionLog, DBSandboxJob, DBToolManifest, _new_uuid, utcnow_naive
 from ..audit import request_audit as _audit
 from ..services.store import _cas_tenant_id, _object_exists, _require_uploaded_object_id
 from ..services.events import _emit_event
-from av_areas.runs.server.service import _fetch_run
 from ..services.auth import _identity, require_scope
 from ..database import get_session
 from sqlalchemy import select
@@ -16,44 +15,6 @@ from fastapi import APIRouter
 
 
 router = APIRouter()
-
-
-# --- Cross-run search (todo.md E.24) ------------------------------------------------
-
-@router.get("/api/search/runs")
-async def search_runs(project_id: Optional[str] = None, metric: str = "",
-                      direction: str = "up", min_delta: float = 0.0, limit: int = Query(50, ge=1, le=500),
-                      db: AsyncSession = Depends(get_session)):
-    """A structured predicate: runs whose `metric` moved `direction` by at least
-    `min_delta` relative to their PARENT run's latest value for that metric.
-    Deterministic, no LLM, no external index -- a bounded scan plus one parent lookup each."""
-    if not metric:
-        raise HTTPException(status_code=422, detail="metric is required")
-    if direction not in ("up", "down"):
-        raise HTTPException(status_code=422, detail="direction must be 'up' or 'down'")
-    stmt = select(DBRun).order_by(DBRun.created_at.desc())
-    if project_id:
-        stmt = stmt.where(DBRun.project_id == project_id)
-    rows = (await db.execute(stmt.limit(500))).scalars().all()  # bounded scan window
-
-    matches = []
-    for r in rows:
-        val = (r.metrics_summary or {}).get(metric)
-        if not isinstance(val, (int, float)) or not r.parent_run_id:
-            continue
-        parent = await _fetch_run(db, r.parent_run_id)
-        if not parent:
-            continue
-        parent_val = (parent.metrics_summary or {}).get(metric)
-        if not isinstance(parent_val, (int, float)):
-            continue
-        delta = val - parent_val
-        if (direction == "up" and delta >= min_delta) or (direction == "down" and -delta >= min_delta):
-            matches.append({"run_id": r.id, "parent_run_id": r.parent_run_id, "metric": metric,
-                            "value": val, "parent_value": parent_val, "delta": delta})
-        if len(matches) >= limit:
-            break
-    return {"matches": matches}
 
 
 # ---------------------------------------------------------------------------

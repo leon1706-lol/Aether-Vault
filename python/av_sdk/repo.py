@@ -498,39 +498,6 @@ class Repo(_AreaMethods):
         empty = artifactdiff.compare_trees(self.path, {}, {})
         return {**empty, "base": None, "target": None, "summary": semdiff.human_summary(empty)}
 
-    # -- research workflow (V1.8.0) -------------------------------------------
-
-    def quant_metrics(self, path: str | Path, *, returns_col: str, freq: str = "daily", rf: float = 0.0,
-                      record: bool = False, report: str = "quant/metrics-report.json") -> dict:
-        """Performance metrics of a returns file; `record=True` commits them as quant.* metrics."""
-        from av_cli.domains import quant
-        from av_cli.recording import record_report
-        from av_engine.sci.formats import SciError
-
-        try:
-            cols = quant.read_columns(str(path))
-            metrics = quant.perf_metrics(quant.column(cols, returns_col, str(path)), periods=quant.periods_per_year(freq), rf=rf)
-            recorded = {f"quant.{k}": v for k, v in metrics.items() if v is not None and k != "periods_per_year"}
-            data = {"file": str(path), "freq": freq, "rf": rf, "metrics": metrics, "recorded_metrics": recorded}
-            if record:
-                data["committed"] = record_report(self.path, dict(data), recorded, report, "quant metrics", ("quant:metrics",))
-        except SciError as exc:
-            raise SDKError("validation", str(exc)) from None
-        return data
-
-    def quant_backtest(self, directory: str | Path, *, equity: str | None = None, trades: str | None = None,
-                       config: str | None = None, data_ref: str | None = None, name: str | None = None,
-                       freq: str = "daily", rf: float = 0.0, equity_col: str = "equity") -> dict:
-        """Record a finished backtest as a run + commit (see `av quant backtest`)."""
-        from av_cli.domains import quant
-        from av_engine.sci.formats import SciError
-
-        try:
-            return quant.run_backtest(self.path, (self.path / directory).resolve(), equity_file=equity, trades_file=trades,
-                                      config_file=config, data_ref=data_ref, name=name, freq=freq, rf=rf, equity_col=equity_col)
-        except SciError as exc:
-            raise SDKError("validation", str(exc)) from None
-
     # -- context memory -------------------------------------------------------
 
     def context_note(self, note: str, agent: str | None = None) -> dict:
@@ -1089,30 +1056,6 @@ class Repo(_AreaMethods):
         if resp.status_code not in (200, 201):
             self._fail("validation", f"Registry rejected the strategy entry: {resp.text[:200]}")
         return resp.json()
-
-    # -- causal lineage + search ------------------------------------------------
-
-    def lineage_link(self, cause_type: str, cause_ref: str, effect_metric: str, *,
-                     effect_delta: float | None = None, verified: bool = False) -> dict:
-        client = self._online_client()
-        resp = client.session.post(f"{client.server_url}/api/causal-links", json={
-            "project_id": self._cfg()["project_id"], "cause_type": cause_type, "cause_ref": cause_ref,
-            "effect_metric": effect_metric, "effect_delta": effect_delta, "verified": verified,
-        })
-        if resp.status_code not in (200, 201):
-            self._fail("validation", f"Registry rejected the causal link: {resp.text[:200]}")
-        return resp.json()
-
-    def search_runs(self, metric: str, *, direction: str = "up", min_delta: float = 0.0,
-                    project_id: str | None = None) -> list[dict]:
-        client = self._online_client()
-        resp = client.session.get(f"{client.server_url}/api/search/runs", params={
-            "project_id": project_id or self._cfg().get("project_id"), "metric": metric,
-            "direction": direction, "min_delta": min_delta,
-        })
-        if resp.status_code != 200:
-            self._fail("validation", f"Search failed: {resp.text[:200]}")
-        return resp.json().get("matches", [])
 
     # -- sandbox + tool manifests -------------------------------------------------
 

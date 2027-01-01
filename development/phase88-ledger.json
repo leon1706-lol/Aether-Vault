@@ -348,8 +348,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area research:  aero, physics, math, quant, sci/, domains/, lineage and search",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "python/av_areas/research (16 operations, contracts, service, command, sdk.py, /api/causal-links and /api/search/runs routes, causal_links table); old module names kept as aliases; surface snapshot unchanged. Differences: SDK quant_metrics writes the command's report, SDK lineage refusals use the command's texts; empty --file of math sympy refused (Probleme #442). Structure rule: a server part may use the server service of a needed area.",
    "places": []
   },
   {

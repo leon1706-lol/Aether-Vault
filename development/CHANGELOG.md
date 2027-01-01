@@ -19,10 +19,11 @@ One architecture for every feature, one client and output layer, and a garbage c
 - **Large repositories are faster.** With 100,000 files, `av checkout` of another branch takes about 10 s instead of
   6 minutes because it writes only the files that differ, and `av status` takes 0.75 s instead of 1.1 s.
 - **Engine and Driver share one C++ header for Windows text** (`src/common/`); the Driver's source package carries it.
-- **Features live in areas** (`python/av_areas/`). The first is `runs`: command, SDK and server routes run the same
-  operations, and the command table comes from a generated registry.
+- **Features live in areas** (`python/av_areas/`), such as `runs` and `research`: command, SDK and server routes run the
+  same operations, and the command table comes from a generated registry.
 - **`Repo.run_start` and `run_finish` do what `av run` does:** a scoring run needs an environment and a code revision,
   the environment snapshot is linked, and finishing writes the handoff.
+- **`Repo.quant_metrics(record=True)` writes the same report file as `av quant metrics`.**
 
 ### Fixed
 - **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,
@@ -30,6 +31,7 @@ One architecture for every feature, one client and output layer, and a garbage c
 - **The C++ decompressor refuses what zlib refuses:** a window above 32 KB and incomplete Huffman codes.
 - **A rejected access token exits 12 (`auth_failed`)** also when nothing else had loaded the client module.
 - **`Repo.push()` raises `AuthFailedError`** instead of an internal error when the registry refuses the sign-in.
+- **`av math sympy --file` with an empty file** is refused instead of ending in a traceback.
 - **Comparing a first commit of many files** took quadratic time (32 s for 100,000 files, now under 2 s).
 - **Windows: a command right after another one could skip the daemon** while its state file was being replaced.
 

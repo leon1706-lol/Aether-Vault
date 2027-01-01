@@ -4,7 +4,7 @@
 from typing import Any, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Body, Depends, HTTPException, Query, Request
-from ..models import DBBlackboardEntry, DBCausalLink, DBChangeSet, DBCritique, DBLessons, DBReview, DBStrategyEntry, _new_uuid, utcnow_naive
+from ..models import DBBlackboardEntry, DBChangeSet, DBCritique, DBLessons, DBReview, DBStrategyEntry, _new_uuid, utcnow_naive
 from sqlalchemy import String, cast, or_, select
 from ..audit import request_audit as _audit
 from ..services.store import _cas_tenant_id, _fetch_improver, _object_exists, _read_cas_text, _require_uploaded_object_id
@@ -18,50 +18,9 @@ router = APIRouter()
 
 
 # ---------------------------------------------------------------------------
-# RSI R4 (v1.3.1): causal graphs, strategy memory, distilled lessons, cross-run search,
+# RSI R4 (v1.3.1): strategy memory, distilled lessons,
 # reviewer gate, critiques, shared blackboard.
 # ---------------------------------------------------------------------------
-
-@router.post("/api/causal-links")
-async def create_causal_link(request: Request, body: Dict[str, Any] = Body(...),
-                             db: AsyncSession = Depends(get_session)):
-    project_id = body.get("project_id")
-    cause_type = body.get("cause_type")
-    cause_ref = body.get("cause_ref")
-    effect_metric = body.get("effect_metric")
-    if not project_id or cause_type not in ("change_set", "commit") or not cause_ref or not effect_metric:
-        raise HTTPException(status_code=422,
-                            detail="project_id, cause_type ('change_set'|'commit'), "
-                                   "cause_ref, and effect_metric are required")
-    row = DBCausalLink(project_id=project_id, cause_type=cause_type, cause_ref=cause_ref,
-                       effect_metric=effect_metric, effect_delta=body.get("effect_delta"),
-                       verified=bool(body.get("verified")), created_by=_identity(request),
-                       created_at=utcnow_naive())
-    db.add(row)
-    await db.flush()
-    _audit(db, _identity(request), "causal_link.create", project_id, {"causal_link_id": row.id},
-          status_code=201)
-    await db.commit()
-    return {"status": "created", "id": row.id}
-
-
-@router.get("/api/causal-links")
-async def list_causal_links(project_id: Optional[str] = None, cause_ref: Optional[str] = None,
-                            limit: int = Query(500, ge=1, le=2000), offset: int = Query(0, ge=0),
-                            db: AsyncSession = Depends(get_session)):
-    stmt = select(DBCausalLink).order_by(DBCausalLink.created_at.desc())
-    if project_id:
-        stmt = stmt.where(DBCausalLink.project_id == project_id)
-    if cause_ref:
-        stmt = stmt.where(DBCausalLink.cause_ref == cause_ref)
-    rows = (await db.execute(stmt.limit(limit).offset(offset))).scalars().all()
-    return {"causal_links": [
-        {"id": r.id, "project_id": r.project_id, "cause_type": r.cause_type,
-         "cause_ref": r.cause_ref, "effect_metric": r.effect_metric,
-         "effect_delta": r.effect_delta, "verified": r.verified, "created_by": r.created_by,
-         "created_at": r.created_at.isoformat() if r.created_at else None}
-        for r in rows]}
-
 
 # --- Strategy memory -----------------------------------------------------------
 

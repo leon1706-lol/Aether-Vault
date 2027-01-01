@@ -74,13 +74,17 @@ FRAME_PARTS = {"command": "av_cli", "sdk": "av_sdk", "server": "av_server"}
 
 
 def allowed(module: str, own: str, target: str, other: str) -> bool:
-    """The imports the layers alone would forbid: an area's own frame parts, and another area's service."""
+    """The imports the layers alone would forbid: an area's own frame parts, another area's service, and between two
+    server parts also the other area's server service."""
     parts = module.split(".")
     if target == "av_areas.registry":  # generated plain data without imports of its own
         return True
     if own.startswith("av_areas.") and len(parts) > 2 and FRAME_PARTS.get(parts[2]) == other:
         return True
-    return other.startswith("av_areas.") and layer_of(own) == 3 and target.split(".")[2:3] == ["service"]
+    if not (other.startswith("av_areas.") and layer_of(own) == 3):
+        return False
+    wanted = target.split(".")[2:]
+    return wanted[:1] == ["service"] or (parts[2:3] == ["server"] and wanted[:2] == ["server", "service"])
 
 
 def violations(path: Path, source: str) -> dict[str, set[str]]:

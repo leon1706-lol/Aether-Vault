@@ -13,6 +13,14 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 442. `av math sympy --file` with an empty file ended in a traceback
+
+**Severity:** 2 · **Status:** 🟢 `fixed` (2027-01-01)
+
+**Problem:** With no pairs the score was divided by zero.
+**Fix:** The operation refuses an empty list as `validation` (exit 15).
+**Verification:** `tests/areas/research/test_research_operations.py`.
+
 ### 441. The SDK started a scoring run that could not be reproduced
 
 **Severity:** 3 (the command refused it, `Repo.run_start` did not) · **Status:** 🟢 `fixed` (2027-01-01)

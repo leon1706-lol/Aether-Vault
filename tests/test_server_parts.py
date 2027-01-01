@@ -26,6 +26,8 @@ from av_areas.registry import ROUTES as AREA_ROUTES  # noqa: E402
 from av_areas.runs.server import routes as runs  # noqa: E402
 from av_areas.runs.server import service as run_service  # noqa: E402
 from av_areas.runs.server import tables as run_tables  # noqa: E402
+from av_areas.research.server import routes as research_routes  # noqa: E402
+from av_areas.research.server import tables as research_tables  # noqa: E402
 
 
 def test_every_name_is_still_there_and_read_from_the_part_that_has_it(monkeypatch):
@@ -58,7 +60,7 @@ def test_a_name_of_its_own_behaves_as_in_any_module():
 
 ROUTE_FILES = {
     audit_log: "/api/admin/audit", commits: "/api/commits", evaluation: "/api/eval/suites", events: "/api/events",
-    improvers: "/api/improvers", knowledge: "/api/causal-links", objects: "/api/objects/{hash}", planning: "/api/tasks",
+    improvers: "/api/improvers", knowledge: "/api/strategy", research_routes: "/api/causal-links", objects: "/api/objects/{hash}", planning: "/api/tasks",
     policies: "/api/policy-packs", repository: "/api/refs/{ref_name:path}", runs: "/api/runs", sandbox: "/api/sandbox/jobs",
     sso_providers: "/api/sso-providers", system: "/api/health", tenants: "/api/tokens", users: "/api/users",
     webhooks: "/api/webhooks",
@@ -101,11 +103,12 @@ def test_imports_only_go_down():
 
 
 def test_every_table_file_is_re_exported():
-    files = (account_tables, activity, base, identity, migration, repository_tables, research, workspace, run_tables)
+    of_areas = (run_tables, research_tables)
+    files = (account_tables, activity, base, identity, migration, repository_tables, research, workspace, *of_areas)
     folder = Path(models.__file__).parent
     own = {p.stem for p in folder.glob("[!_]*.py") if "sys.modules[__name__]" not in p.read_text(encoding="utf-8")}
-    assert own == {m.__name__.rsplit(".", 1)[1] for m in files if m not in (run_tables, base)}
-    assert len(list(folder.parents[1].glob("av_areas/*/server/tables.py"))) == 1  # each area's tables are listed above
+    assert own == {m.__name__.rsplit(".", 1)[1] for m in files if m not in (*of_areas, base)}
+    assert len(list(folder.parents[1].glob("av_areas/*/server/tables.py"))) == len(of_areas)  # all listed above
     tables = {}
     for module in files:
         for name, value in vars(module).items():

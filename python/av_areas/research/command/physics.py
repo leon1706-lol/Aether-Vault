@@ -1,0 +1,74 @@
+"""av physics (V1.8.0): validate surrogates against reference data, check physical invariants, score
+uncertainty. `--record` commits the numbers as `physics.<name>.<measure>` metrics, so
+`av policy set main physics.p.rel_l2 "<" --threshold 0.05` gates promotion on them."""
+
+
+import click
+
+from av_cli import frame, output
+from av_cli.core import ensure_repo
+
+from .. import area, contracts
+
+
+@click.group()
+def physics() -> None:
+    """Physics-ML tooling: surrogate validation, conservation/PINN checks, uncertainty scoring."""
+
+
+@physics.command("validate")
+@click.option("--pred", required=True, type=click.Path(exists=True, dir_okay=False), help="Prediction file (npz/h5/nc/...).")
+@click.option("--ref", required=True, type=click.Path(exists=True, dir_okay=False), help="Reference file (CFD, simulation, measurement).")
+@click.option("--fields", default=None, help="Comma-separated array names (default: every name in both files).")
+@click.option("--rtol", type=float, default=1e-3, show_default=True)
+@click.option("--atol", type=float, default=0.0, show_default=True)
+@click.option("--norm", "norm", type=click.Choice(["l2", "linf", "rel_l2", "rmse", "all"]), default="rel_l2", show_default=True)
+@click.option("--mask", default=None, help="Name of a boolean array (in --ref, else --pred) selecting the points that count.")
+@click.option("--device", type=click.Choice(["cpu", "cuda", "auto"]), default=None, help="Where the element-wise work runs (default: the active profile's device).")
+@click.option("--record", is_flag=True, help="Commit the numbers as physics.<field>.<norm> metrics (policy-gateable).")
+@click.option("--report", "report_path", default="physics/validation-report.json", show_default=True, help="With --record: where the report is written.")
+@click.option("--strict", is_flag=True, help="Exit 15 when any field is outside rtol/atol.")
+def physics_validate(pred: str, ref: str, fields: str | None, rtol: float, atol: float, norm: str, mask: str | None,
+                     device: str | None, record: bool, report_path: str, strict: bool) -> None:
+    """Compare a surrogate's output to reference data, field by field."""
+    request = contracts.ValidateSurrogate(pred, ref, fields, rtol, atol, norm, mask, device, record, report_path, strict)
+    report = frame.run(area.VALIDATE, request, repo=ensure_repo)
+    if output.finish("physics validate", report):
+        return
+    for row in report["fields"]:
+        values = "  ".join(f"{n} {row[n]:.4g}" for n in report["norms"] if row.get(n) is not None)
+        click.echo(f"  {row['field']:<24} {values}  {'within tol' if row['allclose'] else 'outside tol'}")
+    if record:
+        click.secho("Recorded " + (f"as commit {report['committed'][:7]}" if report["committed"] else "(nothing changed)"), fg="green")
+
+
+@physics.command("check")
+@click.argument("arrays_file", type=click.Path(exists=True, dir_okay=False))
+@click.option("--spec", "spec_path", required=True, type=click.Path(exists=True, dir_okay=False),
+              help="JSON/YAML with `checks:` — finite, positive, bounds, monotone, sum, residual rules.")
+@click.option("--record", is_flag=True, help="Commit the measured values as physics.check.* metrics.")
+@click.option("--report", "report_path", default="physics/check-report.json", show_default=True)
+def physics_check(arrays_file: str, spec_path: str, record: bool, report_path: str) -> None:
+    """Check physical invariants (conservation, bounds, PDE residual) of a result file; exit 15 on a failure."""
+    report = frame.run(area.CHECK, contracts.CheckInvariants(arrays_file, spec_path, record, report_path), repo=ensure_repo)
+    if output.finish("physics check", report):
+        return
+    for row in report["checks"]:
+        click.echo(f"  {'ok  ' if row['ok'] else 'FAIL'} {row['name']}: {row.get('detail') or row.get('error')}")
+
+
+@physics.command("uq")
+@click.option("--samples", required=True, type=click.Path(exists=True, dir_okay=False), help="Ensemble/MC samples: arrays shaped (members, ...).")
+@click.option("--truth", required=True, type=click.Path(exists=True, dir_okay=False), help="Ground truth: the same arrays without the member axis.")
+@click.option("--fields", default=None, help="Comma-separated array names (default: shared names).")
+@click.option("--level", type=float, default=0.9, show_default=True, help="Central interval level to score.")
+@click.option("--record", is_flag=True, help="Commit coverage/width/CRPS as physics.<field>.* metrics.")
+@click.option("--report", "report_path", default="physics/uq-report.json", show_default=True)
+def physics_uq(samples: str, truth: str, fields: str | None, level: float, record: bool, report_path: str) -> None:
+    """Interval coverage, mean width, ensemble CRPS and calibration points for an uncertainty estimate."""
+    request = contracts.ScoreUncertainty(samples, truth, fields, level, record, report_path)
+    report = frame.run(area.UNCERTAINTY, request, repo=ensure_repo)
+    if output.finish("physics uq", report):
+        return
+    for row in report["fields"]:
+        click.echo(f"  {row['field']:<20} coverage {row['coverage']:.3f} (target {level})  width {row['mean_width']:.4g}  crps {row['crps']:.4g}")

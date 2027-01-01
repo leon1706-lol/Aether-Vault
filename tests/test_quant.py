@@ -7,7 +7,7 @@ from click.testing import CliRunner
 
 np = pytest.importorskip("numpy")
 
-from python.av_cli.domains import quant  # noqa: E402
+from python.av_areas.research.service import quant  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
 from python.av_engine.sci.formats import SciError  # noqa: E402
 

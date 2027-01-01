@@ -466,13 +466,6 @@ def _load_review(group: click.Group) -> None:
     group.add_command(critique)
 
 
-def _load_lineage(group: click.Group) -> None:
-    from .cmd_lineage import lineage, search
-
-    group.add_command(lineage)
-    group.add_command(search)
-
-
 def _load_strategy(group: click.Group) -> None:
     from .cmd_strategy import strategy
 
@@ -522,18 +515,6 @@ def _load_secrets(group: click.Group) -> None:
     from .cmd_secrets import secrets
 
     group.add_command(secrets)
-
-
-def _load_domains(group: click.Group) -> None:
-    from .cmd_aero import aero
-    from .cmd_math import math
-    from .cmd_physics import physics
-    from .cmd_quant import quant
-
-    group.add_command(quant)
-    group.add_command(aero)
-    group.add_command(physics)
-    group.add_command(math)
 
 
 def _load_rev(group: click.Group) -> None:
@@ -713,7 +694,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("budget",), _load_budget),
     (("scheduler",), _load_scheduler),
     (("review", "critique"), _load_review),
-    (("lineage", "search"), _load_lineage),
     (("strategy",), _load_strategy),
     (("lessons",), _load_lessons),
     (("blackboard",), _load_blackboard),
@@ -724,7 +704,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("connection",), _load_connection),
     (("plugin",), _load_plugin),
     (("bridge",), _load_bridge),
-    (("aero", "physics", "math", "quant"), _load_domains),
     (("docs",), _load_docs),
     (("secrets",), _load_secrets),
     (("backend",), _load_backend),

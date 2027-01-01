@@ -1,5 +1,118 @@
 {
  "modules": {
+  "av_areas.research.area": {
+   "_computes": "excluded:tested"
+  },
+  "av_areas.research.server.routes": {
+   "create_causal_link": "excluded:io",
+   "list_causal_links": "excluded:io",
+   "search_runs": "excluded:io"
+  },
+  "av_areas.research.service.aero": {
+   "_cgns": "excluded:io",
+   "_fmu": "excluded:io",
+   "_foam_get": "excluded:tested",
+   "_is_su2_cfg": "excluded:io",
+   "_openfoam": "excluded:io",
+   "_su2": "excluded:io",
+   "detect_solver": "excluded:io",
+   "isa": "excluded:tested",
+   "nondim": "spec:Aero",
+   "parse_quantity": "excluded:tested",
+   "sim_metrics": "excluded:tested",
+   "summarise_case": "excluded:io"
+  },
+  "av_areas.research.service.aero_ops": {
+   "index_simulation": "excluded:io",
+   "is_number": "excluded:tested",
+   "isa": "excluded:io",
+   "nondim": "excluded:io"
+  },
+  "av_areas.research.service.inputs": {
+   "fields_of": "excluded:tested",
+   "reading": "excluded:tested",
+   "record": "excluded:tested",
+   "repository": "excluded:io"
+  },
+  "av_areas.research.service.lineage": {
+   "_registry": "excluded:tested",
+   "link": "excluded:io",
+   "search_runs": "excluded:io",
+   "show": "excluded:io"
+  },
+  "av_areas.research.service.math_ops": {
+   "committed_inventory": "excluded:io",
+   "equivalence": "excluded:io",
+   "lean": "excluded:io"
+  },
+  "av_areas.research.service.maths": {
+   "_blank_strings": "excluded:tested",
+   "_flat": "excluded:tested",
+   "_guard_size": "excluded:tested",
+   "_sympy": "excluded:third-party",
+   "_totals": "excluded:tested",
+   "_with_timeout": "excluded:io",
+   "diff_inventories": "spec:LeanInventory",
+   "equivalent": "excluded:io",
+   "inventory": "excluded:io",
+   "inventory_text": "excluded:tested",
+   "lean_build": "excluded:io",
+   "lean_files": "excluded:io",
+   "lean_score": "spec:LeanInventory",
+   "parse_expression": "excluded:tested",
+   "strip_lean_comments": "excluded:tested"
+  },
+  "av_areas.research.service.physics": {
+   "_apply_rule": "excluded:io",
+   "_masked": "excluded:tested",
+   "_np": "excluded:third-party",
+   "_read": "excluded:tested",
+   "_residual": "excluded:io",
+   "_rule_name": "excluded:tested",
+   "load_spec": "excluded:io",
+   "metrics_from_checks": "spec:Physics",
+   "metrics_from_uq": "excluded:tested",
+   "metrics_from_validate": "excluded:tested",
+   "run_checks": "excluded:io",
+   "uq": "excluded:third-party",
+   "validate": "excluded:third-party"
+  },
+  "av_areas.research.service.physics_ops": {
+   "check": "excluded:io",
+   "uncertainty": "excluded:io",
+   "validate": "excluded:io"
+  },
+  "av_areas.research.service.quant": {
+   "_corr": "excluded:third-party",
+   "_find": "excluded:io",
+   "_longest_below_peak": "excluded:third-party",
+   "_np": "excluded:third-party",
+   "_ranges": "excluded:third-party",
+   "_rank": "excluded:third-party",
+   "_read_csv_plain": "excluded:io",
+   "column": "excluded:third-party",
+   "deflated_sharpe": "excluded:third-party",
+   "expected_max_sharpe": "excluded:tested",
+   "ic_stats": "excluded:io",
+   "leakage_audit": "excluded:third-party",
+   "pbo": "excluded:third-party",
+   "perf_metrics": "excluded:third-party",
+   "periods_per_year": "excluded:tested",
+   "read_columns": "excluded:io",
+   "run_backtest": "excluded:io",
+   "split_manifest": "excluded:third-party"
+  },
+  "av_areas.research.service.quant_ops": {
+   "_sharpes": "excluded:io",
+   "backtest": "excluded:io",
+   "deflated_sharpe": "excluded:io",
+   "leakage": "excluded:io",
+   "metrics": "excluded:io",
+   "split": "excluded:io"
+  },
+  "av_areas.research.service.recording": {
+   "record_report": "excluded:io"
+  },
   "av_areas.runs.area": {
    "_changes": "excluded:tested",
    "_reads": "excluded:tested"
@@ -305,72 +418,6 @@
    "price_table": "excluded:tested",
    "sync": "excluded:io"
   },
-  "av_cli.domains.aero": {
-   "_cgns": "excluded:io",
-   "_fmu": "excluded:io",
-   "_foam_get": "excluded:tested",
-   "_is_su2_cfg": "excluded:io",
-   "_openfoam": "excluded:io",
-   "_su2": "excluded:io",
-   "detect_solver": "excluded:io",
-   "isa": "excluded:tested",
-   "nondim": "spec:Aero",
-   "parse_quantity": "excluded:tested",
-   "sim_metrics": "excluded:tested",
-   "summarise_case": "excluded:io"
-  },
-  "av_cli.domains.maths": {
-   "_blank_strings": "excluded:tested",
-   "_flat": "excluded:tested",
-   "_guard_size": "excluded:tested",
-   "_sympy": "excluded:third-party",
-   "_totals": "excluded:tested",
-   "_with_timeout": "excluded:io",
-   "diff_inventories": "spec:LeanInventory",
-   "equivalent": "excluded:io",
-   "inventory": "excluded:io",
-   "inventory_text": "excluded:tested",
-   "lean_build": "excluded:io",
-   "lean_files": "excluded:io",
-   "lean_score": "spec:LeanInventory",
-   "parse_expression": "excluded:tested",
-   "strip_lean_comments": "excluded:tested"
-  },
-  "av_cli.domains.physics": {
-   "_apply_rule": "excluded:io",
-   "_masked": "excluded:tested",
-   "_np": "excluded:third-party",
-   "_read": "excluded:tested",
-   "_residual": "excluded:io",
-   "_rule_name": "excluded:tested",
-   "load_spec": "excluded:io",
-   "metrics_from_checks": "spec:Physics",
-   "metrics_from_uq": "excluded:tested",
-   "metrics_from_validate": "excluded:tested",
-   "run_checks": "excluded:io",
-   "uq": "excluded:third-party",
-   "validate": "excluded:third-party"
-  },
-  "av_cli.domains.quant": {
-   "_corr": "excluded:third-party",
-   "_find": "excluded:io",
-   "_longest_below_peak": "excluded:third-party",
-   "_np": "excluded:third-party",
-   "_ranges": "excluded:third-party",
-   "_rank": "excluded:third-party",
-   "_read_csv_plain": "excluded:io",
-   "column": "excluded:third-party",
-   "deflated_sharpe": "excluded:third-party",
-   "expected_max_sharpe": "excluded:tested",
-   "ic_stats": "excluded:io",
-   "leakage_audit": "excluded:third-party",
-   "pbo": "excluded:third-party",
-   "perf_metrics": "excluded:third-party",
-   "periods_per_year": "excluded:tested",
-   "read_columns": "excluded:io",
-   "run_backtest": "excluded:io",
-   "split_manifest": "excluded:third-party"
-  },
   "av_cli.driver_repo": {
    "open_spec": "excluded:io",
    "remote_spec": "excluded:io",
@@ -495,7 +542,6 @@
    "_load_devtools": "excluded:io",
    "_load_diff": "excluded:io",
    "_load_docs": "excluded:io",
-   "_load_domains": "excluded:io",
    "_load_driver": "excluded:io",
    "_load_edition": "excluded:io",
    "_load_eval": "excluded:io",
@@ -509,7 +555,6 @@
    "_load_integrations": "excluded:io",
    "_load_lessons": "excluded:io",
    "_load_licenses": "excluded:tested",
-   "_load_lineage": "excluded:io",
    "_load_login": "excluded:io",
    "_load_machine": "excluded:io",
    "_load_maintenance": "excluded:io",
@@ -586,9 +631,6 @@
    "quiet": "excluded:tested",
    "seen": "excluded:tested"
   },
-  "av_cli.recording": {
-   "record_report": "excluded:io"
-  },
   "av_cli.repl": {
    "_prompt_label": "excluded:io",
    "run_repl": "excluded:io"
@@ -624,10 +666,6 @@
    "command_problem": "excluded:tested",
    "log_signer_problem": "excluded:io",
    "trusted_keys": "excluded:io"
-  },
-  "av_cli.science": {
-   "record_result": "excluded:tested",
-   "science": "excluded:tested"
   },
   "av_cli.speedcheck": {
    "_budget_class_for": "excluded:tested",
@@ -3877,13 +3915,6 @@
    "window_open": "spec:MigrationWindow",
    "within": "spec:MigrationRules"
   },
-  "av_server.tablebase": {
-   "_created": "excluded:tested",
-   "_key": "excluded:tested",
-   "_new_uuid": "excluded:io",
-   "_tenant": "excluded:tested",
-   "utcnow_naive": "excluded:io"
-  },
   "av_server.netguard": {
    "_client": "excluded:io",
    "check_url": "excluded:io",
@@ -4142,7 +4173,6 @@
    "_reviewable_target": "excluded:io",
    "_set_critique_status": "excluded:io",
    "_strategy_to_dict": "excluded:tested",
-   "create_causal_link": "excluded:io",
    "create_critique": "excluded:io",
    "create_lessons": "excluded:io",
    "create_review": "excluded:io",
@@ -4150,7 +4180,6 @@
    "get_latest_lessons": "excluded:io",
    "get_lessons": "excluded:io",
    "list_blackboard": "excluded:io",
-   "list_causal_links": "excluded:io",
    "list_critiques": "excluded:io",
    "list_reviews": "excluded:io",
    "post_blackboard_entry": "excluded:io",
@@ -4231,7 +4260,6 @@
    "get_tool_manifest": "excluded:io",
    "list_action_logs": "excluded:io",
    "list_sandbox_jobs": "excluded:io",
-   "search_runs": "excluded:io",
    "update_sandbox_job_status": "excluded:io"
   },
   "av_server.routes.sso_providers": {
@@ -4492,6 +4520,13 @@
    "_win_memory": "excluded:io",
    "current_rss_bytes": "excluded:io",
    "peak_rss_bytes": "excluded:io"
+  },
+  "av_server.tablebase": {
+   "_created": "excluded:tested",
+   "_key": "excluded:tested",
+   "_new_uuid": "excluded:io",
+   "_tenant": "excluded:tested",
+   "utcnow_naive": "excluded:io"
   },
   "av_server.trash": {
    "_item": "excluded:tested",

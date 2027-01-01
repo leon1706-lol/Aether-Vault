@@ -58,6 +58,7 @@ def repo(tmp_path, monkeypatch):
 def wire(monkeypatch, status, body=None):
     client = FakeClient(status, body if body is not None else {})
     monkeypatch.setattr(Repo, "_online_client", lambda self: client)
+    monkeypatch.setattr("av_engine.remote.require_online", lambda root, why: client)
     return client
 
 

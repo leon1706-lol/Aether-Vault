@@ -19,12 +19,8 @@ objects, so code written for 1.16 keeps working.
   engine functions that commands and older code read from it.
 - `machine.py`/`cmd_machine.py` (V1.8.0) - `av migrate` (git bundle + untracked files + user home + Claude
   memory, sha256 manifest, FAT32 guard) and `av hardware`.
-- `sci/` (V1.8.0) - shared readers and numeric helpers (formats, arrays, device, units, notebook);
-  `cmd_inspect.py`, `cmd_units.py`, `cmd_diff.py --content` sit on top.
-- `sweeps.py`/`runtable.py`/`cards.py`/`repro_state.py` + `cmd_sweep/compare/card/repro.py` (V1.8.0) -
-  the experiment workflow; `recording.py` commits a report plus metrics through `commit_scoped_paths`.
-- `domains/` + `cmd_aero/physics/math/quant.py` (V1.8.0) - one head command per research domain
-  (AGENTS.md grouping rule); every import of numpy/h5py/sympy/pint stays inside function bodies.
+- Shared readers live in `av_engine/sci/`; the commands of experiment runs and of the research heads live in the
+  areas `av_areas/runs/` and `av_areas/research/` (each has a README).
 - `daemon_protocol.py`/`daemon_common.py`/`daemon_client.py`/`daemon.py`/`cmd_daemon.py`
   (V1.5.0) - the opt-in `av daemon` background command executor (`add`/`status`/`commit`
   only); see `development/architecture.md`'s Daemon Contract for the full design.

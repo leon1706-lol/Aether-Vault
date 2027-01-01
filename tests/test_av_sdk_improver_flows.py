@@ -81,6 +81,7 @@ def env(tmp_path, monkeypatch):
         monkeypatch.setattr(module.VaultClient, "server_available", lambda self: False)
     monkeypatch.setattr(Repo, "_cfg", lambda self: {"project_id": "proj"})
     monkeypatch.setattr(Repo, "_online_client", lambda self: client)
+    monkeypatch.setattr("av_engine.remote.require_online", lambda root, why: client)
     monkeypatch.setattr(Repo, "_client", lambda self: client)
     return r, client, tmp_path
 

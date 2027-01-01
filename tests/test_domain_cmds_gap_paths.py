@@ -6,8 +6,9 @@ from click.testing import CliRunner
 
 np = pytest.importorskip("numpy")
 
-from python.av_cli import cmd_aero, cmd_math, cmd_physics, cmd_quant  # noqa: E402
+from python.av_areas.research.service import aero_ops, inputs, physics_ops, quant_ops  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
+from python.av_core.errors import AVError  # noqa: E402
 
 
 def run(*args):
@@ -29,14 +30,10 @@ def repo(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("science", [cmd_quant.science, cmd_physics.science, cmd_math.science])
-def test_filesystem_errors_become_validation_errors(science):
-    def broken():
+def test_filesystem_errors_become_validation_errors():
+    with pytest.raises(AVError) as stop, inputs.reading():
         raise OSError("disk unreadable")
-
-    with pytest.raises(SystemExit) as stop:
-        science(broken)
-    assert stop.value.code == 15
+    assert stop.value.code == "validation" and "disk unreadable" in stop.value.message
 
 
 def test_quant_metrics_recording_message_and_cv_commit_text(repo, monkeypatch):
@@ -44,7 +41,7 @@ def test_quant_metrics_recording_message_and_cv_commit_text(repo, monkeypatch):
     out = run("quant", "metrics", data, "--returns-col", "ret", "--record").output
     assert "Recorded as commit" in out
     with monkeypatch.context() as scoped:
-        scoped.setattr(cmd_quant, "record_result", lambda *a, **k: None)
+        scoped.setattr(quant_ops, "record", lambda *a, **k: None)
         assert "Recorded (nothing changed)" in run("quant", "metrics", data, "--returns-col", "ret", "--record").output
     times = write_csv(repo / "t.csv", t=[f"2024-01-{i + 1:02d}" for i in range(10)])
     out = run("quant", "cv", "--times", times, "--time-col", "t", "--n-splits", "2", "--commit").output
@@ -72,7 +69,7 @@ def test_physics_validate_text_and_recording(repo, monkeypatch):
     np.savez(ref, u=np.arange(5.0))
     assert "within tol" in run("physics", "validate", "--pred", str(pred), "--ref", str(ref)).output
     assert "Recorded as commit" in run("physics", "validate", "--pred", str(pred), "--ref", str(ref), "--record").output
-    monkeypatch.setattr(cmd_physics, "record_result", lambda *a, **k: None)
+    monkeypatch.setattr(physics_ops, "record", lambda *a, **k: None)
     assert "Recorded (nothing changed)" in run("physics", "validate", "--pred", str(pred), "--ref", str(ref), "--record").output
 
 
@@ -90,4 +87,4 @@ def test_physics_uq_text_rows_and_recording(repo):
 def test_aero_text_output_and_number_detection(repo):
     out = run("aero", "nondim", "--velocity", "100", "--length", "1", "--altitude", "0", "--mean-free-path", "6.6e-8 m").output
     assert "Reynolds" in out and "Knudsen" in out
-    assert cmd_aero._bare("12") is True and cmd_aero._bare("12 m") is False
+    assert aero_ops.is_number("12") is True and aero_ops.is_number("12 m") is False

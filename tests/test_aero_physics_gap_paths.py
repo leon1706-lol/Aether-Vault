@@ -7,7 +7,8 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
-from python.av_cli.domains import aero, physics  # noqa: E402
+from python.av_areas.research.service import aero  # noqa: E402
+from python.av_areas.research.service import physics  # noqa: E402
 from python.av_engine.sci.formats import MissingExtra, SciError  # noqa: E402
 
 

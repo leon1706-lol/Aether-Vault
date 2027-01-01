@@ -1,9 +1,10 @@
-"""`av_cli.science`: what the research heads share."""
+"""`av_areas.research.command.science`: what the research heads share."""
 from __future__ import annotations
 
 import pytest
 
-from av_cli import recording, science
+from av_areas.research.service import recording
+from av_areas.research.command import science
 from av_engine.sci.formats import SciError
 
 

@@ -5,7 +5,7 @@ import zipfile
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli.domains import aero
+from python.av_areas.research.service import aero
 from python.av_cli.main import cli
 from python.av_engine.sci.formats import SciError
 

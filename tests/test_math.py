@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli.domains import maths
+from python.av_areas.research.service import maths
 from python.av_cli.main import cli
 
 LEAN = '''/-- A doc comment mentioning sorry is not a sorry. -/
