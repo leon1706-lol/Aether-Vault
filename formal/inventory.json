@@ -2165,9 +2165,11 @@
    "walk_history": "excluded:io"
   },
   "av_engine.ignore": {
+   "_any_glob": "excluded:io",
    "_compiled_glob": "excluded:io",
    "_default_ignores_enabled": "excluded:io",
    "_fn_match": "spec:IgnoreRules",
+   "_gitignore_check": "excluded:tested",
    "_gitignore_rule_matches": "spec:IgnoreRules",
    "_glob_segments_match": "spec:IgnoreRules",
    "_is_gitignored": "spec:IgnoreRules",
@@ -2444,6 +2446,7 @@
    "get_file_meta_safe": "excluded:io",
    "hash_and_publish_whole_file": "excluded:io",
    "hash_file_safe": "excluded:io",
+   "meta_matches": "excluded:tested",
    "stage_one_file": "excluded:io"
   },
   "av_engine.statcache": {
@@ -2456,6 +2459,7 @@
    "save": "excluded:io"
   },
   "av_engine.status": {
+   "_file_metas": "excluded:io",
    "_status_full": "excluded:io",
    "compute_status": "excluded:io"
   },

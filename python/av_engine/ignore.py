@@ -93,8 +93,17 @@ def load_avignore_patterns(repo_root: Path) -> list[str]:
     return patterns
 
 
+@functools.lru_cache(maxsize=64)
+def _any_glob(patterns: tuple[str, ...]):
+    """One test for "does the name match any of these": one expression is several times faster than a loop."""
+    if not patterns:
+        return lambda name: False
+    match = _re.compile("|".join(fnmatch.translate(os.path.normcase(p)) for p in patterns)).match
+    return lambda name: match(_normcase(name)) is not None
+
+
 def _matches_avignore(name: str, patterns: list[str]) -> bool:
-    return any(_fn_match(name, pattern) for pattern in patterns)
+    return _any_glob(tuple(patterns))(name)
 
 
 class _GitignoreRule:
@@ -182,6 +191,14 @@ def _is_gitignored(rel_posix: str, name: str, is_dir: bool, rules: list[_Gitigno
     return ignored
 
 
+def _gitignore_check(rules: list[_GitignoreRule]):
+    """`_is_gitignored` for these rules, with a short cut: a name that no unanchored pattern matches only has to be
+    held against the anchored ones."""
+    anchored = [rule for rule in rules if rule.anchored]
+    named = _any_glob(tuple(rule.pattern for rule in rules if not rule.anchored))
+    return lambda rel_posix, name, is_dir: _is_gitignored(rel_posix, name, is_dir, rules if named(name) else anchored)
+
+
 def iter_working_files(root: Path, repo_root: Path | None = None):
     """Yield every working-tree file path under `root`, skipping ignored dirs/noise,
     anything matching a `.avignore` pattern or the repo's `.gitignore`, and (V1.5.0) a
@@ -224,6 +241,8 @@ def _walk_working(root: Path, repo_root: Path | None = None):
     except ValueError:
         below, gitignore_rules = "", []
     skip = len(os.path.join(str(root), ""))
+    avignored = _any_glob(tuple(avignore_patterns))
+    gitignored = _gitignore_check(gitignore_rules) if gitignore_rules else None
 
     for dirpath, dirnames, files in os.walk(root):
         dpath = Path(dirpath)
@@ -237,9 +256,9 @@ def _walk_working(root: Path, repo_root: Path | None = None):
                 continue
             if default_ignores and d in _DEFAULT_IGNORED_DIR_NAMES:
                 continue
-            if _matches_avignore(d, avignore_patterns):
+            if avignored(d):
                 continue
-            if gitignore_rules and _is_gitignored(below + folder + d, d, True, gitignore_rules):
+            if gitignored and gitignored(below + folder + d, d, True):
                 continue
             kept_dirnames.append(d)
         # Sorted, not insertion order -- os.walk's own order is filesystem-dependent (NTFS
@@ -252,9 +271,9 @@ def _walk_working(root: Path, repo_root: Path | None = None):
         for f in sorted(files):
             if f.endswith(".pyc") or f.endswith(".av-pointer"):
                 continue
-            if _matches_avignore(f, avignore_patterns):
+            if avignored(f):
                 continue
-            if gitignore_rules and _is_gitignored(below + folder + f, f, False, gitignore_rules):
+            if gitignored and gitignored(below + folder + f, f, False):
                 continue
             yield dpath, folder, f
 

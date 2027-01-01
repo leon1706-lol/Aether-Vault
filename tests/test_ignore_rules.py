@@ -250,3 +250,32 @@ def test_get_file_meta_safe_existing_file(tmp_path):
     meta = get_file_meta_safe(str(f))
     assert meta["exists"] is True
     assert meta["size"] == 5
+
+
+GLOBS = ["*.tmp", "build", "**/cache/**", "logs/*.log", "*.bak", "data_??", "[ab]*.csv", "x.*.y.*", "a|b", "(", "[!a]*"]
+NAMES = ["a.tmp", "build", "builds", "cache", "x.log", "data_01", "data_001", "b1.csv", "x.1.y.2", "a|b", "a", "(",
+         "zz", "A.TMP", "line\nbreak.tmp", ""]
+
+
+def test_all_patterns_at_once_say_what_one_at_a_time_says():
+    from av_engine import ignore
+
+    for count in range(len(GLOBS) + 1):
+        patterns = GLOBS[:count]
+        for name in NAMES:
+            assert ignore._matches_avignore(name, patterns) == any(ignore._fn_match(name, p) for p in patterns), (name, patterns)
+
+
+def test_the_short_cut_for_gitignore_says_what_the_rules_say():
+    from av_engine import ignore
+
+    lines = ["*.log", "!keep.log", "tmp/", "/top.bin", "sub/*.pkl", "!sub/good.pkl", "deep/**/x", "# c", "node?"]
+    paths = ["a.log", "keep.log", "sub/keep.log", "tmp", "sub/tmp", "top.bin", "sub/top.bin", "sub/m.pkl",
+             "sub/good.pkl", "sub/in/m.pkl", "deep/a/b/x", "x", "node1", "plain.txt"]
+    for start in range(len(lines)):
+        rules = ignore._parse_gitignore_lines(lines[start:])
+        check = ignore._gitignore_check(rules)
+        for path in paths:
+            for is_dir in (False, True):
+                name = path.rsplit("/", 1)[-1]
+                assert check(path, name, is_dir) == ignore._is_gitignored(path, name, is_dir, rules), (path, is_dir, start)

@@ -170,7 +170,11 @@ def get_file_meta_safe(path: str) -> dict:
 def compare_meta_safe(path: str, exp_size: int, exp_mtime: int) -> bool:
     # Mirrors get_file_meta_safe exactly (same Unix-epoch source) so a freshly captured
     # entry always compares equal to itself.
-    meta = get_file_meta_safe(path)
+    return meta_matches(path, get_file_meta_safe(path), exp_size, exp_mtime)
+
+
+def meta_matches(path: str, meta: dict, exp_size: int, exp_mtime: int) -> bool:
+    """`compare_meta_safe` for a caller that has already read the file's size and time."""
     if observe.observer is not None:
         observe.observer.file(path, meta)
     return meta["exists"] and meta["size"] == exp_size and meta["mtime_ns"] == exp_mtime

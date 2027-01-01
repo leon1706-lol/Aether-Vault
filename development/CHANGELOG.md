@@ -16,12 +16,18 @@ One architecture for every feature, one client and output layer, and a garbage c
 - **`av aero` reports an unreadable input file as `validation`**, like the other research heads.
 - **One way to answer.** Commands print their JSON envelope through `output.finish`, and sizes read the same everywhere
   (1 KB = 1024 bytes), also in `av stats` and `av migrate`.
+- **Large repositories are faster.** With 100,000 files, `av checkout` of another branch takes about 10 s instead of
+  6 minutes because it writes only the files that differ, and `av status` takes 0.75 s instead of 1.1 s.
+- **Engine and Driver share one C++ header for Windows text** (`src/common/`); the Driver's source package carries it.
 
 ### Fixed
 - **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,
   improver and tool manifests, change sets, action logs, handoffs and environment snapshots survive `av gc`.
 - **The C++ decompressor refuses what zlib refuses:** a window above 32 KB and incomplete Huffman codes.
 - **A rejected access token exits 12 (`auth_failed`)** also when nothing else had loaded the client module.
+- **`Repo.push()` raises `AuthFailedError`** instead of an internal error when the registry refuses the sign-in.
+- **Comparing a first commit of many files** took quadratic time (32 s for 100,000 files, now under 2 s).
+- **Windows: a command right after another one could skip the daemon** while its state file was being replaced.
 
 ## v1.16.0 — 2026-12-30 · Phase 87
 AV Driver 1.1.0, migration from other tools with history and a signed certificate, a Plugin Store and new integrations.

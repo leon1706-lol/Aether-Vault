@@ -128,3 +128,40 @@ def test_version_falls_back_to_dev_in_the_envelope(monkeypatch):
 
     monkeypatch.delattr(v, "__version__", raising=False)
     assert core.json_envelope("status", data={})["meta"]["version"] == "dev"
+
+
+def test_status_reads_many_files_side_by_side_with_the_same_result(tmp_path, monkeypatch):
+    from av_engine import observe, status
+    from av_engine.index import Index
+    from python.av_cli.main import cli
+    from click.testing import CliRunner
+
+    monkeypatch.chdir(tmp_path)
+    run = CliRunner().invoke
+    assert run(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0
+    names = [f"f{number:02}.txt" for number in range(40)]
+    for name in names:
+        (tmp_path / name).write_text(name)
+    assert run(cli, ["add", *names]).exit_code == 0
+    (tmp_path / "f07.txt").write_text("changed, and longer")
+    (tmp_path / "f31.txt").unlink()
+
+    class Seen:
+        def __init__(self):
+            self.files = []
+
+        def folder(self, *args):
+            pass
+
+        def file(self, path, meta):
+            self.files.append(path)
+
+    results = []
+    for parallel_from in (1_000_000, 1):  # one at a time, then in parts
+        monkeypatch.setattr(status, "_PARALLEL_STATS_FROM", parallel_from)
+        seen = Seen()
+        monkeypatch.setattr(observe, "observer", seen)
+        results.append((status.compute_status(tmp_path, Index(tmp_path)), seen.files))
+    assert results[0] == results[1]
+    (staged, modified, deleted, _), files = results[1]
+    assert modified == ["f07.txt"] and deleted == ["f31.txt"] and len(files) >= 39
