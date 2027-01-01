@@ -4416,7 +4416,7 @@
    "evaluate": "excluded:io",
    "launch_check": "excluded:io"
   },
-  "av_server.license_check": {
+  "av_core.license_check": {
    "_b64": "excluded:tested",
    "_unb64": "excluded:tested",
    "build_payload": "excluded:tested",
@@ -4506,7 +4506,7 @@
    "main": "excluded:tested",
    "set_owner": "excluded:tested"
   },
-  "av_server.passwords": {
+  "av_core.passwords": {
    "_derive": "excluded:tested",
    "check_policy": "excluded:tested",
    "hash_async": "excluded:tested",
@@ -4596,7 +4596,7 @@
    "undo_route": "excluded:tested",
    "worse_for": "excluded:tested"
   },
-  "av_server.price_rules": {
+  "av_core.price_rules": {
    "_entry": "excluded:tested",
    "adjust": "excluded:tested",
    "apply_to": "excluded:tested",
@@ -4607,7 +4607,7 @@
    "set_values": "excluded:tested",
    "split_target": "excluded:tested"
   },
-  "av_server.pricing": {
+  "av_core.pricing": {
    "_count": "excluded:tested",
    "features_of": "excluded:tested",
    "included_storage_gb": "excluded:tested",

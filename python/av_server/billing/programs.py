@@ -9,7 +9,8 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy import func, or_, select
 
-from .. import accounts, mailer, plan_state, pricing
+from av_core import pricing
+from .. import accounts, mailer, plan_state
 from ..models import (DBAccount, DBDevice, DBDiscount, DBDiscountSlot, DBReferral, DBSubscription, DBSupportMessage,
                       DBSupportTicket, utcnow_naive)
 from ..support import business_due

@@ -16,7 +16,7 @@ from python.av_cli import owner_key
 from python.av_cli.main import cli  # noqa: E402
 from python.av_server import platform_admin, support  # noqa: E402
 
-from av_server import passwords  # noqa: E402
+from av_core import passwords  # noqa: E402
 
 KEY = "Owner-Key-123456"
 MACHINE = {"machine_hash": "a" * 64}

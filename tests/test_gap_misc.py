@@ -243,7 +243,9 @@ def test_who_may_call_what(monkeypatch):
 
 
 def test_alerts_and_passwords_and_licences_say_no(monkeypatch):
-    from python.av_server import alerts, identity, license_check, passwords, trash
+    from python.av_core import license_check
+    from python.av_core import passwords
+    from python.av_server import alerts, identity, trash
 
     class Session:
         def __init__(self):
@@ -273,7 +275,7 @@ def test_a_license_with_a_wrong_field_type_is_malformed():
     import base64
     import json
 
-    from python.av_server import license_check
+    from python.av_core import license_check
 
     def part(value):
         return base64.urlsafe_b64encode(value).decode().rstrip("=")

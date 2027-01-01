@@ -50,7 +50,7 @@ def license_() -> None:
 @click.option("--server", "use_server", is_flag=True, help="Redeem it on this repository's registry.")
 def install(key: str, local_only: bool, use_server: bool) -> None:
     """Check KEY (or a file holding it) and redeem it."""
-    from av_server import license_check
+    from av_core import license_check
 
     if os.path.isfile(key):
         key = Path(key).read_text(encoding="utf-8").strip()
@@ -79,7 +79,7 @@ def install(key: str, local_only: bool, use_server: bool) -> None:
 @license_.command(name="show")
 def show() -> None:
     """The license stored on this computer."""
-    from av_server import license_check
+    from av_core import license_check
 
     path = _stored()
     if not path.exists():
@@ -101,7 +101,7 @@ def show() -> None:
 @click.option("--server", "use_server", is_flag=True, help="Also remove it from this repository's registry.")
 def remove(use_server: bool) -> None:
     """Forget the stored license."""
-    from av_server import license_check
+    from av_core import license_check
 
     path = _stored()
     if not path.exists():

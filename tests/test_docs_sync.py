@@ -132,12 +132,12 @@ def test_a_hand_typed_timing_must_still_be_in_the_capture(tmp_path):
 
 
 def test_the_price_table_follows_the_catalog(tmp_path):
-    catalog = (Path(__file__).resolve().parents[1] / "python" / "av_server" / "plans.json").read_text(encoding="utf-8")
+    catalog = (Path(__file__).resolve().parents[1] / "python" / "av_core" / "plans.json").read_text(encoding="utf-8")
     table = docs_sync.price_table(json.loads(catalog))
     assert "| Pro | €8 |" in table and "€15 per user" in table and "from €2,990" in table and "€0.03 per GB" in table
     assert docs_sync._price_problems(tmp_path, True) == []
-    (tmp_path / "python" / "av_server").mkdir(parents=True)
-    (tmp_path / "python" / "av_server" / "plans.json").write_text(catalog, encoding="utf-8")
+    (tmp_path / "python" / "av_core").mkdir(parents=True)
+    (tmp_path / "python" / "av_core" / "plans.json").write_text(catalog, encoding="utf-8")
     page = tmp_path / "README.md"
     page.write_text("a\n<!-- AV:PRICING_START -->\nold\n<!-- AV:PRICING_END -->\nb\n", encoding="utf-8")
     assert docs_sync._price_problems(tmp_path, False) and "old" in page.read_text(encoding="utf-8")

@@ -42,7 +42,7 @@ def _signing_key(command: str):
     """(key id, private key): the newest key file whose public half the package knows."""
     from cryptography.hazmat.primitives import serialization
 
-    from av_server import license_check
+    from av_core import license_check
 
     known = license_check.public_keys()
     for path in sorted(owner_dir().glob("license-*.key"), key=lambda p: p.stat().st_mtime, reverse=True):
@@ -63,7 +63,7 @@ def license_keygen() -> None:
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-    from av_server import license_check
+    from av_core import license_check
 
     key_id = f"k{utcnow():%Y%m}-{secrets.token_hex(3)}"
     private = Ed25519PrivateKey.generate()
@@ -94,7 +94,8 @@ def license_() -> None:
 @click.option("--trial", is_flag=True, help="A 14-day key for one computer.")
 def issue(firm: str, plan: str, users: int, days: int, device: str | None, trial: bool) -> None:
     """Sign a new license key."""
-    from av_server import license_check, pricing
+    from av_core import license_check
+    from av_core import pricing
 
     if trial:
         if not device:

@@ -13,7 +13,8 @@ from datetime import datetime
 from fastapi import HTTPException
 from sqlalchemy import func, select
 
-from . import edition, entitlements, plan_rules, pricing
+from av_core import pricing
+from . import edition, entitlements, plan_rules
 from .database import system_session_factory
 from .models import DBLicense, DBSubscription, DBTenant, DBTrial, DBUser, utcnow_naive
 

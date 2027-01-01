@@ -226,7 +226,7 @@ def test_the_last_branches_of_license_login_and_key_files(home, monkeypatch, tmp
     stored.write_text("key", encoding="utf-8")
     called = []
     monkeypatch.setattr(cmd_license, "_server", lambda *a, **k: called.append(a))
-    monkeypatch.setattr("av_server.license_check.read", lambda key: {"id": "lic-1"})
+    monkeypatch.setattr("av_core.license_check.read", lambda key: {"id": "lic-1"})
     av("license", "remove", "--server")
     assert called[0][1:3] == ("DELETE", "/api/licenses/lic-1")
 

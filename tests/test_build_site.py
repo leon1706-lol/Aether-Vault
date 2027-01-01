@@ -198,8 +198,8 @@ def test_build_on_a_synthetic_repo_without_numbers(tmp_path):
 
 def _copy_site(root, **config):
     shutil.copytree(ROOT / "website", root / "website", dirs_exist_ok=True)
-    (root / "python" / "av_server").mkdir(parents=True)
-    shutil.copy(ROOT / "python" / "av_server" / "plans.json", root / "python" / "av_server" / "plans.json")
+    (root / "python" / "av_core").mkdir(parents=True)
+    shutil.copy(ROOT / "python" / "av_core" / "plans.json", root / "python" / "av_core" / "plans.json")
     (root / "development").mkdir(exist_ok=True)
     (root / "development" / "CHANGELOG.md").write_bytes(CHANGELOG.encode())
     (root / "development" / "Probleme.md").write_bytes(PROBLEMS.encode())
@@ -270,7 +270,7 @@ def test_every_relative_link_points_at_a_built_file(tmp_path):
 def test_the_browser_calculator_matches_the_server_formula():
     program = ("const p=require(process.argv[1]), plans=require(process.argv[2]), cases=require(process.argv[3]);"
                "console.log(JSON.stringify(cases.map(c=>p.invoiceLines(plans,c.plan,c.users,c.stored_gb,c.discounts,c.cap).total)))")
-    paths = [ROOT / "website" / "assets" / "pricing.js", ROOT / "python" / "av_server" / "plans.json",
+    paths = [ROOT / "website" / "assets" / "pricing.js", ROOT / "python" / "av_core" / "plans.json",
              ROOT / "tests" / "pricing_cases.json"]
     result = subprocess.run(["node", "-e", program, *map(str, paths)], capture_output=True, text=True, check=True)
     assert json.loads(result.stdout) == [c["total"] for c in json.loads(paths[2].read_text(encoding="utf-8"))]

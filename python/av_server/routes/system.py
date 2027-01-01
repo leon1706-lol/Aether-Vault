@@ -9,7 +9,8 @@ from ..models import DBWebhookDelivery
 from fastapi import Depends, Response
 from ..services.settings import _installed_version
 from av_areas.integrations.server.routes import migration as migration_routes
-from .. import access, metrics, pricing
+from av_core import pricing
+from .. import access, metrics
 from ..redis_cache import cache
 from sqlalchemy import func, select
 from ..database import get_session

@@ -10,7 +10,8 @@ from sqlalchemy import select, update
 
 from .audit import audit as _audit
 from .callers import tenant_and_name
-from . import access, accounts, authz, mailer, plan_state, pricing
+from av_core import pricing
+from . import access, accounts, authz, mailer, plan_state
 from .models import (DBAccount, DBSupportGrant, DBSupportMessage, DBSupportTicket,
                      utcnow_naive)
 

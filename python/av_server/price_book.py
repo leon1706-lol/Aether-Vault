@@ -14,11 +14,12 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy import delete, select
 
-from . import access, accounts, mailer, platform_admin, pricing
+from av_core import pricing
+from . import access, accounts, mailer, platform_admin
 from .billing import base, service
 from .database import system_session_factory
 from .models import DBPriceBook, DBPriceChange, DBPriceConsent, DBSubscription, utcnow_naive
-from .price_rules import SECTIONS, PriceError, adjust, apply_to, below_cost, set_values, split_target
+from av_core.price_rules import SECTIONS, PriceError, adjust, apply_to, below_cost, set_values, split_target
 
 router = APIRouter()
 logger = logging.getLogger(__name__)

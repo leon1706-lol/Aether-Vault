@@ -17,7 +17,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import delete, func, or_, select, update
 
 from .audit import audit
-from . import authz, device_flow, edition, entitlements, holds, identity, mailer, oauth_login, passwords, rate_limit, sso_crypto
+from av_core import passwords
+from . import authz, device_flow, edition, entitlements, holds, identity, mailer, oauth_login, rate_limit, sso_crypto
 from .database import system_session_factory
 from .models import (
     DEFAULT_TENANT_ID,

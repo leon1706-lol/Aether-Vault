@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Request
 
-from .. import accounts, authz, entitlements, plan_state, pricing, usage
+from av_core import pricing
+from .. import accounts, authz, entitlements, plan_state, usage
 from ..models import DBSubscription, DBTenant, utcnow_naive
 from . import base, programs, service
 

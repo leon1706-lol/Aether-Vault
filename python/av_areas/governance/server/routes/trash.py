@@ -6,7 +6,8 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select, update
 
-from av_server import holds, plan_state, pricing
+from av_core import pricing
+from av_server import holds, plan_state
 from av_server.audit import audit as _audit
 from av_server.callers import require as _require
 from av_server.callers import tenant_and_name as _caller

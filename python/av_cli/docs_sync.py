@@ -104,7 +104,7 @@ def price_table(catalog: dict) -> str:
 
 
 def _price_problems(root: Path, write: bool) -> list[str]:
-    source = root / "python" / "av_server" / "plans.json"
+    source = root / "python" / "av_core" / "plans.json"
     if not source.is_file():
         return []
     table = price_table(json.loads(source.read_text(encoding="utf-8")))
@@ -116,7 +116,7 @@ def _price_problems(root: Path, write: bool) -> list[str]:
         text = _read(path)
         updated, n = _PRICE_BLOCK.subn(lambda m: m.group(1) + table + "\n<!-- AV:PRICING_END -->", text)
         if n and updated != text:
-            problems.append(f"{rel}: the price table differs from python/av_server/plans.json")
+            problems.append(f"{rel}: the price table differs from python/av_core/plans.json")
             if write:
                 path.write_bytes(updated.encode("utf-8"))
     return problems

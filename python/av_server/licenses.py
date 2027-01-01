@@ -10,7 +10,9 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy import delete, select, update
 
-from . import access, accounts, authz, license_check, plan_state, pricing
+from av_core import license_check
+from av_core import pricing
+from . import access, accounts, authz, plan_state
 from .models import DBAccount, DBLicense, DBPriceBook, DBSession, DEFAULT_TENANT_ID, utcnow_naive
 
 router = APIRouter()

@@ -12,7 +12,7 @@ from python.av_engine import fsutil  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
 from python.av_server import licenses, plan_state  # noqa: E402
 
-from av_server import license_check  # noqa: E402  -- the module the CLI imports
+from av_core import license_check  # noqa: E402  -- the module the CLI imports
 
 
 def now():
@@ -25,7 +25,7 @@ def signer(tmp_path, monkeypatch):
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-    from python.av_server import license_check as server_check
+    from python.av_core import license_check as server_check
 
     monkeypatch.setattr(fsutil, "USER_CONFIG_DIR", tmp_path / "home")
     keys = tmp_path / "license_keys.json"

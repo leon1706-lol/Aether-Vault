@@ -8,7 +8,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from ..audit import audit
-from .. import mailer, plan_state, pricing, usage
+from av_core import pricing
+from .. import mailer, plan_state, usage
 from ..models import (DBAccount, DBBillingEvent, DBDiscount, DBDiscountSlot, DBPriceBook, DBSubscription,
                       DBTenant, DBUser, utcnow_naive)
 from . import base, paddle, stripe

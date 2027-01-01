@@ -12,7 +12,9 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy import delete, func, or_, select, update
 
 from .audit import audit as write_audit
-from . import access, accounts, edition, identity, mailer, passwords, plan_state, pricing
+from av_core import pricing
+from av_core import passwords
+from . import access, accounts, edition, identity, mailer, plan_state
 from .billing import base as billing_base
 from .billing import programs
 from .billing import service as billing_service

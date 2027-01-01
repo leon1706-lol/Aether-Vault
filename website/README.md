@@ -16,7 +16,7 @@ documentation, and `pages.yml` publishes it after a green `master` run and on ev
 
 Motion is CSS transitions plus ~100 lines of JavaScript (scroll reveal, navbar pill, typewriter, count-up); everything
 is visible without scripting and switched off under `prefers-reduced-motion`. Colours follow the system theme, dark first.
-Prices, plan features, programs and services come from `python/av_server/plans.json`; `pricing.js` mirrors the
+Prices, plan features, programs and services come from `python/av_core/plans.json`; `pricing.js` mirrors the
 server's formula and both are tested against `tests/pricing_cases.json`.
 
 - `cloud_live: false` shows waitlist buttons; `true` shows the upgrade commands and **fails the build** while a legal
@@ -30,7 +30,7 @@ server's formula and both are tested against `tests/pricing_cases.json`.
 
 ## Pricing and legal pages (v1.11.0)
 
-`templates/pricing.html` is filled from `python/av_server/plans.json`; `site.config.json` holds `cloud_live`, the contact address and the
+`templates/pricing.html` is filled from `python/av_core/plans.json`; `site.config.json` holds `cloud_live`, the contact address and the
 legal details. The build fails when `cloud_live` is true while a legal gap remains.
 
 `assets/app/` holds screenshots of the web UI with a demo project (1600 px wide WebP). Retake them when those screens change.

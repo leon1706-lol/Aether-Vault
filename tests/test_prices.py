@@ -17,7 +17,9 @@ from test_trial_and_jobs import cloud, member, on_clock  # noqa: F401
 from python.av_engine import fsutil  # noqa: E402
 from python.av_cli import cmd_owner_price, docs_sync
 from python.av_cli.main import cli  # noqa: E402
-from python.av_server import price_book, price_rules, pricing  # noqa: E402
+from python.av_core import pricing  # noqa: E402
+from python.av_core import price_rules  # noqa: E402
+from python.av_server import price_book  # noqa: E402
 from python.av_server.billing import base  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -200,9 +202,9 @@ def test_developers_see_prices_and_cannot_change_them(cloud, inbox):  # noqa: F8
 @pytest.fixture
 def checkout_copy(tmp_path, monkeypatch):
     """A tiny source checkout holding only plans.json."""
-    target = tmp_path / "repo" / "python" / "av_server"
+    target = tmp_path / "repo" / "python" / "av_core"
     target.mkdir(parents=True)
-    shutil.copy(ROOT / "python" / "av_server" / "plans.json", target / "plans.json")
+    shutil.copy(ROOT / "python" / "av_core" / "plans.json", target / "plans.json")
     root = tmp_path / "repo"
     monkeypatch.setattr(docs_sync, "find_root", lambda *a, **k: root)
     monkeypatch.setattr(docs_sync, "sync", lambda root, write=True: {"changed": ["README.md"], "stale": []})
@@ -217,11 +219,11 @@ def av(*args, code=0):
 
 
 def plans(root):
-    return pricing.shipped_catalog(root / "python" / "av_server" / "plans.json")
+    return pricing.shipped_catalog(root / "python" / "av_core" / "plans.json")
 
 
 def test_before_the_launch_the_command_edits_the_checkout(checkout_copy):
-    text = (checkout_copy / "python" / "av_server" / "plans.json").read_text(encoding="utf-8")
+    text = (checkout_copy / "python" / "av_core" / "plans.json").read_text(encoding="utf-8")
     assert av("list")["data"]["plans"]["pro"]["base"] == 800
     assert av("history")["data"]["changes"] == []
     av("set", "enterprise", "--base=549", "--per-user=32", "--dry-run")
@@ -233,7 +235,7 @@ def test_before_the_launch_the_command_edits_the_checkout(checkout_copy):
     assert done["applied"] and done["docs_refreshed"] == 1
     new = plans(checkout_copy)
     assert new["plans"]["enterprise"]["base"] == 54900 and new["plans"]["enterprise"]["per_user"] == 3200
-    changed = (checkout_copy / "python" / "av_server" / "plans.json").read_text(encoding="utf-8")
+    changed = (checkout_copy / "python" / "av_core" / "plans.json").read_text(encoding="utf-8")
     assert changed.count("\n") == text.count("\n")  # only the numbers moved
     assert av("set", "enterprise", "--base=549", "--yes")["data"]["applied"] is False
     av("set", "discount:founding", "--percent=25", "--limit=100", "--yes")
@@ -247,7 +249,7 @@ def test_before_the_launch_the_command_edits_the_checkout(checkout_copy):
     for _ in range(5):
         av("undo")
     av("undo", code=15)
-    assert (checkout_copy / "python" / "av_server" / "plans.json").read_text(encoding="utf-8") == text
+    assert (checkout_copy / "python" / "av_core" / "plans.json").read_text(encoding="utf-8") == text
 
 
 def test_the_command_asks_and_prints_for_people(checkout_copy, monkeypatch):

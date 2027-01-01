@@ -226,7 +226,8 @@ include-package-data = true
 
 [tool.setuptools.package-data]
 av_cli = ["docker/*.yml"]
-av_server = ["plans.json", "license_keys.json", "mail_templates/*.txt"]
+av_server = ["mail_templates/*.txt"]
+av_core = ["plans.json", "license_keys.json"]
 av_integrations = ["plugins/store_key.pub"]
 
 [tool.setuptools_scm]

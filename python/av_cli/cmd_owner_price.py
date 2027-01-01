@@ -12,14 +12,15 @@ from pathlib import Path
 import click
 
 from av_engine import fsutil
-from av_server import price_rules, pricing
+from av_core import pricing
+from av_core import price_rules
 
 from . import account_api, docs_sync
 from .cmd_owner import owner
 from .core import current_output_mode, fail
 from . import output
 
-CATALOG = Path("python") / "av_server" / "plans.json"
+CATALOG = Path("python") / "av_core" / "plans.json"
 _FIELD_OPTIONS = ("base", "per_user", "included_users", "max_users", "storage_gb", "storage_per_user_gb", "overage",
                   "percent", "limit")
 

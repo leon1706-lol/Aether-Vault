@@ -7,7 +7,8 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import delete, func, select, tuple_, update
 
-from . import gc_roots, holds, own_storage, pricing
+from av_core import pricing
+from . import gc_roots, holds, own_storage
 from .models import (
     DBAuditLog,
     DBCommit,

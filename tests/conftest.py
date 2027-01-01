@@ -258,11 +258,11 @@ def pytest_runtest_teardown(item, nextitem):
 def _isolate_license_keys(tmp_path_factory, monkeypatch):
     """`av owner license-keygen` writes the public half into the package; a test must never reach the shipped file.
     A test's own patch still wins."""
-    import av_server.license_check
+    import av_core.license_check
 
     copy = tmp_path_factory.mktemp("license-keys") / "license_keys.json"
-    copy.write_bytes(av_server.license_check.KEYS_PATH.read_bytes())
-    for name in ("av_server.license_check", "python.av_server.license_check"):
+    copy.write_bytes(av_core.license_check.KEYS_PATH.read_bytes())
+    for name in ("av_core.license_check", "python.av_core.license_check"):
         if name in sys.modules:
             monkeypatch.setattr(sys.modules[name], "KEYS_PATH", copy)
     yield

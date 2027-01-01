@@ -12,7 +12,8 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy import select
 
-from . import access, accounts, edition, license_check, mailer
+from av_core import license_check
+from . import access, accounts, edition, mailer
 from .database import APP_DATABASE_URL, DATABASE_URL
 from .models import DBAccount, DBPriceBook, utcnow_naive
 from .platform_admin import _audit

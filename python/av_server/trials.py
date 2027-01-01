@@ -10,7 +10,8 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy import delete, or_, select, text, update
 
-from . import accounts, edition, holds, mailer, models, plan_rules, plan_state, pricing
+from av_core import pricing
+from . import accounts, edition, holds, mailer, models, plan_rules, plan_state
 from .models import (
     DEFAULT_TENANT_ID,
     DBDevice,

@@ -3,7 +3,7 @@
 
 Everything comes from the repository: the version from `pyproject`/git, the numbers from `development/BENCHMARKS.md`
 and the README benchmark table, the entries from `development/CHANGELOG.md` and `development/Probleme.md`.
-Prices come from `av_server/plans.json`, addresses and switches from `website/site.config.json`.
+Prices come from `av_core/plans.json`, addresses and switches from `website/site.config.json`.
 The MkDocs site is built separately into `<out>/docs`."""
 from __future__ import annotations
 
@@ -578,7 +578,7 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
     figures = headline_numbers(rows)
     layout = read(templates / "layout.html")
     config = json.loads(read(root / "website" / "site.config.json"))
-    catalog = json.loads(read(root / "python" / "av_server" / "plans.json"))
+    catalog = json.loads(read(root / "python" / "av_core" / "plans.json"))
     site_url = config["site_url"].rstrip("/") + "/"
     rate = catalog["vat_basis_points"][config["vat_example"]["country"]]
     live = config["cloud_live"]

@@ -107,11 +107,11 @@
       "tried": 10,
       "survivors": []
     },
-    "python/av_server/pricing.py": {
+    "python/av_core/pricing.py": {
       "tried": 32,
       "survivors": []
     },
-    "python/av_server/license_check.py": {
+    "python/av_core/license_check.py": {
       "tried": 19,
       "survivors": []
     },

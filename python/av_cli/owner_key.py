@@ -76,7 +76,7 @@ def read(path: Path) -> str | None:
 
 def install_on_server(email: str, key: str, container: str | None, device: dict) -> None:
     """Runs the server's owner tool with the request on standard input; `container` None runs it with this Python."""
-    from av_server.passwords import hash_password
+    from av_core.passwords import hash_password
 
     command = ([*module_command("av_server.owner_tool"), "set"] if container is None
                else ["docker", "exec", "-i", container, "python", "-m", "av_server.owner_tool", "set"])
