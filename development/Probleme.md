@@ -13,6 +13,22 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 432. The registry's garbage collection deleted objects that records still name
+
+**Severity:** 10 (data loss) · **Status:** fixed
+
+**Problem:** The collection kept only what commits reach, so after the grace hour it deleted eval and canary suites, plans,
+lessons, policy packs, improver manifests, change sets, tool manifests, action logs, published handoffs and environment
+snapshots. Already deleted objects cannot be restored by the server; a client that still holds one can upload it again.
+
+**Fix:** `gc_roots.py` lists every column that names an object and follows the ids those JSON documents name. A document
+that cannot be read keeps every object of its workspace, and a test fails for a new id column that is not listed.
+
+**Verification:** `tests/test_gc_roots.py` registers one of each, collects with no grace and reads all back; it failed
+before the fix.
+
+---
+
 ### 431. Server lines went uncounted when the test jobs moved to Python 3.11
 
 **Severity:** low (measurement only) · **Status:** fixed

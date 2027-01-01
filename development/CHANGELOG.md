@@ -2,6 +2,13 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
+## v1.17.0 — 2027-01-01 · Phase 88
+One architecture for every feature, one client and output layer, and a garbage collection fix.
+
+### Fixed
+- **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,
+  improver and tool manifests, change sets, action logs, handoffs and environment snapshots survive `av gc`.
+
 ## v1.16.0 — 2026-12-30 · Phase 87
 AV Driver 1.1.0, migration from other tools with history and a signed certificate, a Plugin Store and new integrations.
 

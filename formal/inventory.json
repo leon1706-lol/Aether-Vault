@@ -3475,6 +3475,11 @@
    "_mark_from_root": "spec:GcMark",
    "mark_alive": "spec:GcMark"
   },
+  "av_server.gc_roots": {
+   "_document": "excluded:io",
+   "_read_small": "excluded:io",
+   "root_hashes": "excluded:io"
+  },
   "av_server.gc_run": {
    "apply_retention": "excluded:tested",
    "correct_usage": "excluded:tested",

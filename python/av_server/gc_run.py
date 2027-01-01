@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import delete, func, select, tuple_, update
 
-from . import holds, own_storage, pricing
+from . import gc_roots, holds, own_storage, pricing
 from .models import (
     DBAuditLog,
     DBCommit,
@@ -98,6 +98,8 @@ async def run_gc(db, storage, cache, *, grace_seconds: int, isolation: str, even
     roots = [(tenant_id, root) async for tenant_id, root in commit_stream]
     alive_by_tenant, visited_by_tenant, all_tree_hashes = mark_alive(tree_rows, roots)
     del tree_rows, roots
+    for tenant_id, named in (await gc_roots.root_hashes(db, storage, isolation)).items():
+        alive_by_tenant.setdefault(tenant_id, set()).update(named)
 
     alive_hashes: set = set().union(*alive_by_tenant.values()) if alive_by_tenant else set()
     visited_trees: set = set().union(*visited_by_tenant.values()) if visited_by_tenant else set()

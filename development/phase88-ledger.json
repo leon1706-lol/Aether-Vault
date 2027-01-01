@@ -114,8 +114,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Garbage collection, test first: register a suite, plan, lessons, policy pack, improver, change set, tool manifest, action log and a published handoff; set grace to 0; run collection; read them back. E",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/test_gc_roots.py failed before the fix: every registered document was collected",
    "places": []
   },
   {
@@ -123,8 +123,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Fix: python/av_server/gc_roots.py with ROOTS: tuple[(Model, column), ...] and async def root_hashes(db) -> dict[tenant_id, set[str]]. Follow JSON objects up to 4 MB to the ids they name, as localgc.re",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "python/av_server/gc_roots.py; tests/test_gc_roots.py (7 tests), Probleme #432",
    "places": []
   },
   {
@@ -132,8 +132,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Read-only check of the owner's registry: list ids that rows name but storage no longer has. Tell the owner. Probleme.md entry.",
-   "state": "open",
-   "evidence": "",
+   "state": "blocked",
+   "evidence": "needs the owner's permission to read their registry",
    "places": []
   },
   {

@@ -344,7 +344,7 @@ Registry-side GC is mark-and-sweep over Merkle trees, triggered by `POST /api/ad
 | Sweep files | Purge orphaned shard files off the event loop, comparing `st_mtime` against the grace cutoff |
 | Rebuild | Recreate the RedisBloom filter from surviving hashes |
 
-Marking loads all `DBTree` rows once and traverses in memory (`_collect_alive_in_memory()`), avoiding the N+1-per-tree-node pattern the first implementation had. The alive set includes each entry's `object_hash` AND every layer hash AND every chunk hash — chunk shards are objects exactly like layer shards, and missing them would reap pieces a chunked checkpoint needs to reassemble.
+Marking loads all `DBTree` rows once and traverses in memory (`_collect_alive_in_memory()`), avoiding the N+1-per-tree-node pattern the first implementation had. Objects that database rows name (suites, plans, handoffs, environment snapshots and the like) are alive too, as are the ids their JSON documents name (`gc_roots.py`). The alive set includes each entry's `object_hash` AND every layer hash AND every chunk hash — chunk shards are objects exactly like layer shards, and missing them would reap pieces a chunked checkpoint needs to reassemble.
 
 Sweeping respects a grace period: `GC_GRACE_SECONDS = 3600` protects objects younger than one hour even when unreferenced, closing the race where a client uploads shards first and the commit row lands second — without the grace window, a GC running inside that gap deletes live in-flight objects. Deletes batch at `_GC_DELETE_BATCH = 500` rows to stay well under asyncpg's bind-parameter ceiling. Physical shard files sweep off the event loop, and the bloom filter rebuilds from surviving hashes at the end.
 

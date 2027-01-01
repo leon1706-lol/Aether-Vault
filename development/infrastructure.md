@@ -971,7 +971,7 @@ GC is manual by design — trigger it when orphaned storage matters:
 av gc        # POST /api/admin/gc under the hood
 ```
 
-Mark-and-sweep deletes objects no commit's Merkle tree references, respecting the one-hour grace period (`GC_GRACE_SECONDS`) that protects uploads still racing toward their commit row. Run it after large force-branch deletions, aborted pushes, or whenever the Storage tab's object count drifts from what live history justifies. GC also rebuilds the RedisBloom filter from surviving hashes, so stale positive readings clear in the same pass.
+Mark-and-sweep deletes objects that no commit's Merkle tree and no record references, respecting the one-hour grace period (`GC_GRACE_SECONDS`) that protects uploads still racing toward their commit row. Run it after large force-branch deletions, aborted pushes, or whenever the Storage tab's object count drifts from what live history justifies. GC also rebuilds the RedisBloom filter from surviving hashes, so stale positive readings clear in the same pass.
 
 ## Workstation profile (v1.8.0)
 
