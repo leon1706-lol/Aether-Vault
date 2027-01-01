@@ -2,9 +2,11 @@
 you expect. A metric's unit is its sibling `<key>__unit` metric (`av commit --metric alt=11000
 --metric alt__unit=m`), so no commit-format change is involved."""
 import json
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 @click.group()
@@ -18,7 +20,8 @@ def units() -> None:
 @click.argument("dst")
 def units_convert(value: float, src: str, dst: str) -> None:
     """Convert VALUE from unit SRC to unit DST (e.g. 36000 ft m)."""
-    from .sci import formats, units as sci_units
+    from .sci import formats
+    from .sci import units as sci_units
 
     try:
         result = sci_units.convert(value, src, dst)
@@ -40,7 +43,8 @@ def units_convert(value: float, src: str, dst: str) -> None:
 @click.option("--commit", "ref", default=None, help="Commit to read metrics from (default: HEAD).")
 def units_check(expected: tuple, metrics_file: str | None, ref: str | None) -> None:
     """Check that each expected metric exists, has a unit, and that unit has the expected dimension."""
-    from .sci import formats, units as sci_units
+    from .sci import formats
+    from .sci import units as sci_units
 
     expect: dict[str, str] = {}
     for item in expected:

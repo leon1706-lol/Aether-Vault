@@ -5,9 +5,15 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 `_root.<name>` so test monkeypatching on the main namespace stays effective.
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from . import main as _root
+from pathlib import Path
 
+import click
+
+from av_core.outputmode import current_output_mode
+from av_engine.repo import load_config, resolve_remote
+
+from . import main as _root
+from .core import emit_json, ensure_repo, fail
 
 
 @click.command()
@@ -37,8 +43,8 @@ def graph(update: bool) -> None:
 
     if not update:
         click.secho(f"To visualize, open the following folder as a vault in Obsidian:\n  {vault_dir.resolve()}", fg="cyan")
-        import webbrowser
         import urllib.parse
+        import webbrowser
         encoded_path = urllib.parse.quote(str(vault_dir.resolve()))
         obsidian_uri = f"obsidian://open?path={encoded_path}"
         try:
@@ -94,6 +100,7 @@ def _publish_avh(repo_root: Path, avh_path: Path) -> None:
     Never silent -- any failure is a clear error, not a queued retry, since publishing has
     no offline-retry queue (unlike commits)."""
     from av_engine.client import VaultClient
+
     from .core import hash_file_safe, resolve_run_id
 
     run_id = resolve_run_id(repo_root)

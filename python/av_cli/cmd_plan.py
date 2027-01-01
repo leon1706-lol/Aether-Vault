@@ -6,9 +6,13 @@ both ways. `av plan validate` is a purely local structural check (no network) so
 can sanity-check a plan document before ever registering it.
 """
 import json
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
+
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 _EXPECTED_KEYS = ("hypotheses", "ablations", "budget", "stop_rules")
 

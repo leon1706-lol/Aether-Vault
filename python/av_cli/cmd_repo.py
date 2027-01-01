@@ -5,14 +5,19 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 `_root.<name>` so test monkeypatching on the main namespace stays effective.
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import _init_repo_structure, require_main
+import sys
+from pathlib import Path
+
+import click
+
+from av_core.outputmode import current_output_mode
 from av_engine import editions
+from av_engine.repo import load_config, resolve_remote, save_config
+
+from . import __version__
 from . import main as _root
 from .cmd_auth import _generate_and_apply_token
-from . import __version__
-import sys
-
+from .core import _init_repo_structure, emit_json, fail, require_main
 
 
 def _reconnect_existing_repo(repo_root: Path, cfg: dict) -> None:

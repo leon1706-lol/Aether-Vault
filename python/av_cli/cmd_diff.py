@@ -2,9 +2,13 @@
 `--content` (numbers inside changed array files) and a cell-level view of changed notebooks."""
 import shutil
 import tempfile
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from av_engine.objects import read_committed_to_temp
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _content_diff(repo_root, path: str, old_entry: dict, new_entry: dict, temp: Path, *, rtol: float, atol: float,
@@ -145,7 +149,8 @@ def diff(refs: tuple, base_ref: str | None, staged: bool, working: bool, content
     notebooks = [] if local else [p for p in changed_paths if p.lower().endswith(".ipynb")]
     wanted = [p for p in changed_paths if not p.lower().endswith(".ipynb")] if content else []
     if notebooks or wanted:
-        from .sci import device as sci_device, formats
+        from .sci import device as sci_device
+        from .sci import formats
 
         try:
             run_device = sci_device.resolve(device) if wanted else "cpu"

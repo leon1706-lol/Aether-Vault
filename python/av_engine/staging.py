@@ -9,6 +9,7 @@ from pathlib import Path
 
 import click
 
+from av_core.hashing import sha256_python
 from av_core.outputmode import current_output_mode
 from av_engine.index import Index
 from av_engine.pointer import create_pointer, get_pointer_path, is_pointer_file
@@ -55,11 +56,7 @@ def hash_file_safe(path: str) -> str:
                 f"Warning: aether_core.hash_file failed, using Python fallback: {exc}",
                 file=sys.stderr,
             )
-    sha256 = hashlib.sha256()
-    with open(path, "rb") as f:
-        while chunk := f.read(8 * 1024 * 1024):
-            sha256.update(chunk)
-    return sha256.hexdigest()
+    return sha256_python(path)
 
 
 #: Files up to this size are read once into memory, hashed, and written only when the object

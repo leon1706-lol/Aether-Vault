@@ -5,8 +5,9 @@ SSO login or SCIM `POST /scim/v2/Users` — for operators who want to create acc
 hand rather than through an IdP.
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail, resolve_remote
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

@@ -654,6 +654,10 @@
   "av_core.errors": {
    "exit_code": "spec:ExitCodes"
   },
+  "av_core.hashing": {
+   "sha256_file": "excluded:io",
+   "sha256_python": "excluded:io"
+  },
   "av_core.netaddress": {
    "is_public": "excluded:tested"
   },

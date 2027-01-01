@@ -2,8 +2,11 @@
 uncertainty. `--record` commits the numbers as `physics.<name>.<measure>` metrics, so
 `av policy set main physics.p.rel_l2 "<" --threshold 0.05` gates promotion on them."""
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+from pathlib import Path
+
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _science(call):

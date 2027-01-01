@@ -5,11 +5,22 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 `_root.<name>` so test monkeypatching on the main namespace stays effective.
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import _get_aether_core, _IGNORED_DIRS
-from av_engine import transport
-from . import main as _root
+import os
+import sys
+from pathlib import Path
 
+import click
+
+from av_core.outputmode import current_output_mode
+from av_engine import journal, transport
+from av_engine.ignore import iter_working_files
+from av_engine.index import Index
+from av_engine.pending import flush_pending_push, load_pending_push, save_pending_push
+from av_engine.pointer import parse_pointer
+from av_engine.repo import load_config, resolve_remote
+
+from . import main as _root
+from .core import _IGNORED_DIRS, _get_aether_core, emit_json, ensure_repo, fail
 
 
 @click.command()
@@ -134,8 +145,8 @@ def _loose_private_keys(keys_dir: Path) -> list[Path]:
 
 
 def _edition_checks(repo_root: Path, cfg: dict, ok, warn) -> None:
-    from av_engine import repoformat
-    from av_engine import editions
+    from av_engine import editions, repoformat
+
     from .cmd_edition import low_memory_hint, package_versions
 
     info = editions.describe()

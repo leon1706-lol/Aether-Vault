@@ -1,8 +1,9 @@
 """av stats — measured numbers about this repository."""
 from __future__ import annotations
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo
 
 
 def _size(n: int) -> str:
@@ -19,6 +20,7 @@ def _size(n: int) -> str:
 def stats_command(savings: bool, hints: str | None) -> None:
     """Numbers measured from this repository."""
     from av_engine import hints as tips
+
     from .savings import measure
 
     if hints:

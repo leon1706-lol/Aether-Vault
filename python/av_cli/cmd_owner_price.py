@@ -9,12 +9,14 @@ import re
 import sys
 from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail
+import click
+
 from av_engine import fsutil
+from av_server import price_rules, pricing
+
 from . import account_api, docs_sync
 from .cmd_owner import _done, owner
-from av_server import price_rules, pricing
+from .core import current_output_mode, emit_json, fail
 
 CATALOG = Path("python") / "av_server" / "plans.json"
 _FIELD_OPTIONS = ("base", "per_user", "included_users", "max_users", "storage_gb", "storage_per_user_gb", "overage",

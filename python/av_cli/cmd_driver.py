@@ -3,12 +3,16 @@
 All click definitions live here so that help, docs and the CLI manifest are the same with or without the Driver
 installed; the logic is imported lazily from `av_driver`."""
 import importlib.util
+import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
+from av_engine.repo import find_repo_root
+
 from . import admin_http
 from .core import EditionGroup, current_output_mode, emit_json, ensure_repo, fail
 
@@ -776,6 +780,7 @@ def driver_safe_mode_leave() -> None:
 def driver_capabilities() -> None:
     """What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote."""
     from av_engine import editions
+
     from .cmd_capabilities import remote_layer, repository_layer
 
     api = require_driver()
@@ -807,8 +812,9 @@ def _remote_driver_block(url: str) -> dict:
 def driver_doctor(fix: bool) -> None:
     """Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter, versions, storage
     format) and say what to do about each problem."""
-    from .cmd_capabilities import remote_layer, repository_layer
     from av_engine.fsutil import get_version
+
+    from .cmd_capabilities import remote_layer, repository_layer
 
     api = require_driver()
     repo_root = find_repo_root()

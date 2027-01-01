@@ -4,9 +4,10 @@ All click definitions live here; the work is done by `av_driver`, imported lazil
 import re
 import time
 
+import click
+
 from .cmd_driver import _driver_error, _guard, _show, require_driver
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import fail
+from .core import fail, require_main
 
 SOURCE_OPTIONS = ("ref", "all_versions", "diff", "checkpoints", "source")
 #: (option, options it cannot be combined with); checked pair by pair by tests/driver/core/test_cmd_fs.py.
@@ -114,9 +115,9 @@ def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff
         require_main("--profile-name", "fs mount")
         if not repo or not repo.startswith("remote://"):
             fail(None, "validation", "--profile-name needs --repo remote://NAME: profiles are kept on the registry")
-        from .driver_repo import with_profile
-
         from av_sdk.storage import StorageError
+
+        from .driver_repo import with_profile
 
         wanted = {"ref": ref, "mode": mode, "cache_limit": cache_limit, "bandwidth": bandwidth}
         try:  # not through `_guard`: what passes here carries the registry token, which must stay out of every other result

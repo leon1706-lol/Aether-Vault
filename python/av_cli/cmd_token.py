@@ -5,8 +5,9 @@ over HTTP, gated by the `token:write` scope. `av auth *` stays the OSS path alon
 not a replacement.
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail, resolve_remote
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

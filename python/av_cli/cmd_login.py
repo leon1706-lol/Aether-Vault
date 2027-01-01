@@ -5,12 +5,13 @@ via `session_store.py` and picked up automatically by every other command throug
 `resolve_remote()` — a third credential path alongside `av auth *` and `av token *`.
 """
 
-from av_engine import transport
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail, find_repo_root, load_config, resolve_remote
-from av_engine import session_store
-
 import time
+
+import click
+
+from av_engine import session_store, transport
+
+from .core import current_output_mode, emit_json, fail, find_repo_root, load_config, resolve_remote
 
 
 def _resolve_url(url_opt: str | None) -> str:

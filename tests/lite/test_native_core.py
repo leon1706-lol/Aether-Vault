@@ -168,6 +168,45 @@ def test_the_native_decompressor_never_accepts_what_zlib_refuses(data):
     assert zlib.decompress(bytes(packed)) == ours
 
 
+def _stream(bits):
+    """A zlib stream around the given deflate bits, with the checksum of empty output."""
+    packed = bytes(sum(bit << i for i, bit in enumerate(bits[at:at + 8])) for at in range(0, len(bits), 8))
+    return b"\x78\x01" + packed + (1).to_bytes(4, "big")
+
+
+def _number(value, width):
+    return [(value >> i) & 1 for i in range(width)]
+
+
+def _refused_by_both(packed, ours):
+    with pytest.raises(zlib.error):
+        zlib.decompress(packed)
+    with pytest.raises(RuntimeError, match=ours):
+        native.zlib_inflate(packed, 1 << 20)
+
+
+def test_a_window_above_32_kb_is_refused():
+    body = zlib.compress(b"vault")[2:]
+    flags = next(f for f in range(32) if (0x8800 + f) % 31 == 0)
+    _refused_by_both(bytes([0x88, flags]) + body, "not a zlib stream")
+
+
+def test_incomplete_codes_are_refused():
+    # a last, dynamic block: 257 literal codes, 1 distance code
+    start = [1] + _number(2, 2) + _number(0, 5) + _number(0, 5)
+    order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+
+    def lengths_of_the_length_code(wanted):
+        return _number(16 - 4, 4) + [bit for symbol in order[:16] for bit in _number(wanted.get(symbol, 0), 3)]
+
+    # the code for the code lengths is itself incomplete
+    _refused_by_both(_stream(start + lengths_of_the_length_code({2: 2})), "incomplete code")
+    # it is complete (18: "0", 0: "10", 2: "11"), but the literals get only two codes of two bits
+    zeros = lambda count: [0] + _number(count - 11, 7)  # noqa: E731
+    literals = [1, 1] + zeros(138) + zeros(117) + [1, 1] + [1, 0]
+    _refused_by_both(_stream(start + lengths_of_the_length_code({18: 1, 0: 2, 2: 2}) + literals), "incomplete code")
+
+
 def test_every_power_of_two_and_its_neighbours_print_alike():
     values = []
     for exponent in range(-1074, 1024):

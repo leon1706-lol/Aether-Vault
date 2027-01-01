@@ -1,6 +1,9 @@
 """av migrate to — take a repository's work out again: into Git, DVC, files, a bucket, a model hub, MLflow or a registry."""
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+from pathlib import Path
+
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 @click.command("to")

@@ -17,6 +17,7 @@ from typing import Any
 from urllib.parse import urljoin
 
 import av_plugin_sdk
+from av_core.hashing import sha256_file
 from av_engine import fsutil
 from av_engine import pathsafe
 from av_engine.exceptions import UnsafePathError
@@ -220,7 +221,7 @@ def _pip(wheels: list[Path], target: Path | None, scratch: Path) -> None:
 
 
 def _file_hashes(where: Path) -> dict[str, str]:
-    return {path.relative_to(where).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+    return {path.relative_to(where).as_posix(): sha256_file(path)
             for path in sorted(where.rglob("*")) if path.is_file() and "__pycache__" not in path.parts}
 
 

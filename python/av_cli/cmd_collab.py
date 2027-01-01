@@ -2,11 +2,16 @@
 from __future__ import annotations
 
 import json as _json
+import os
+from pathlib import Path
 from urllib.parse import urlencode
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail, resolve_remote
+import click
+
+from av_engine.repo import load_config
+
 from . import admin_http
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 _KINDS = ("failed_run", "metric_change", "budget", "storage", "weekly_report", "migration_approval",
           "migration_finished", "migration_failed", "sync_conflict")

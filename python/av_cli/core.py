@@ -1,43 +1,10 @@
-"""Shared multi-consumer helpers for the av_cli command modules.
+"""The command frame of `av_cli`: the root group, the JSON envelope, `fail` and what every command shares.
 
-Extracted from main.py verbatim (Point-13 split): every helper here is used by more than
-one command module. Command implementations live in `cmd_*.py`; `main.py` is the thin
-compat shell (cli group construction, registration order, patch-target owners, re-exports).
+What happens to a repository lives in `av_engine`; the names commands and older code read from here are re-exported.
 
-Import-hub note: this module intentionally re-exports the stdlib/third-party names the
-command bodies rely on (json/os/click/Path/Index/...), because cmd modules start with
-`from .core import *` — keeps per-module headers tiny without eager heavy imports.
-
-V1.6.0 (WS2.1): `datetime`, `shutil`, `subprocess`, `tempfile`, `uuid`, and
-`urllib.parse`/`concurrent.futures.ThreadPoolExecutor` are deliberately NOT imported here
-at module scope anymore, even though several functions below still use them -- every one
-of those uses sits behind a code path `status`/a no-op `add` never reaches (a real commit,
-a real upload, a restore, a one-time config backfill, `av init`, ...), so each has its own
-local `import` right at first use instead. This module is loaded by EVERY command via
-`from .core import *`, so a module-level import here is a cost every single invocation
-pays regardless of which command actually runs -- unlike a local import, which only costs
-the invocations that reach that line. `tempfile` and `urllib.parse` in particular had ZERO
-internal use in this file even before this change; they existed purely to re-export to
-`cmd_devtools.py`/`cmd_integrations.py`, which now import them directly instead.
-
-Stated plainly rather than overclaimed: for a real end-to-end `av status`/`av add`
-invocation through the actual CLI, `main.py` itself still imports `datetime`, `shutil`,
-`subprocess`, `tempfile`, and `uuid` at ITS OWN module scope regardless of anything this
-file does (see its own top-of-file comment -- a same-session attempt to remove those broke
-`test_cli.py`'s patch-anchor dependencies on `main_module.subprocess`/`main_module.shutil`
-specifically, a real, already-diagnosed constraint, not an oversight). So the practical,
-verified win for the full CLI path today is `urllib.parse` and
-`concurrent.futures.ThreadPoolExecutor` only (`tests/test_import_graph.py`'s
-`test_status_in_a_real_repo_does_not_load_heavy_stdlib_modules` /
-`test_noop_add_does_not_load_heavy_stdlib_modules` assert exactly that, honestly, not the
-full list). The rest of this trim is still worth doing regardless: it's correct either way,
-it's what makes the two names above actually reach zero, and it fully benefits any caller
-of these functions that doesn't route through `main.py`'s CLI group at all (e.g. a daemon
-process past its own one-time `main.py` import, or a script importing `av_cli.core`
-directly) — the cost just isn't paid twice by every request once it's the daemon that's
-warm rather than a fresh process. See `src/launcher/README.md`/`architecture.md`'s Daemon
-Contract section for that path.
-"""
+Every command loads this module, so a module-level import here is a cost each invocation pays: `datetime`, `shutil`,
+`subprocess`, `tempfile`, `uuid`, `urllib.parse` and `concurrent.futures` are imported inside the functions that need
+them (`tests/test_import_graph.py` checks it)."""
 
 from __future__ import annotations
 

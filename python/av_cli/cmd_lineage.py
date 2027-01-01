@@ -1,8 +1,11 @@
 """av lineage / av search — causal run graphs + cross-run structured search (v1.3.1,
 RSI R4: todo.md E.21/E.24).
 """
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
+
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

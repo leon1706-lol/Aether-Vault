@@ -4,8 +4,12 @@ paging results. Read-only — pruning lives server-side.
 """
 
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import json
+import os
+
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

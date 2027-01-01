@@ -3,11 +3,12 @@ import contextlib
 import os
 from pathlib import Path
 
-from .core import *  # noqa: F401,F403
-from .core import current_output_mode, emit_json, fail, find_repo_root
-from av_engine import fsutil
-from av_engine import accounts_store
+import click
+
+from av_engine import accounts_store, fsutil
+
 from . import account_api
+from .core import current_output_mode, emit_json, fail, find_repo_root
 from .device import device_hashes
 
 

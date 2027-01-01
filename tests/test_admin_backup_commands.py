@@ -241,7 +241,7 @@ def test_restore_without_data_filter_rejects_traversal(tmp_path, monkeypatch, fa
         payload.write_bytes(b"x")
         tf.add(payload, arcname="../escape")
     manifest = json.loads((out / "manifest.json").read_text())
-    manifest["objects"]["sha256"] = cmd_admin._sha256_file(evil)
+    manifest["objects"]["sha256"] = cmd_admin.sha256_file(evil)
     (out / "manifest.json").write_text(json.dumps(manifest))
     bad = run("admin", "backup", "restore", str(out), "--database-url", URL, "--data-dir", str(tmp_path / "t2"), "--force",
               "--allow-unsigned")

@@ -1,6 +1,7 @@
 """av docs: keep the generated and derived numbers in the docs (counts, CLI reference, benchmark tables, version) current."""
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from .core import current_output_mode, emit_json, fail
 
 
 @click.group()

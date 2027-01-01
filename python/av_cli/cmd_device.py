@@ -1,5 +1,6 @@
 """av device — this computer's identity as the server would see it."""
-from .core import *  # noqa: F401,F403
+import click
+
 from .core import current_output_mode, emit_json
 from .device import device_hashes
 

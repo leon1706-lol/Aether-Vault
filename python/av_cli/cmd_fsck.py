@@ -1,6 +1,9 @@
 """av fsck — verify the local repository."""
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import configured_remote, current_output_mode, emit_json, fail
+import click
+
+from av_engine.repo import load_config
+
+from .core import configured_remote, current_output_mode, emit_json, ensure_repo, fail
 
 
 @click.command()

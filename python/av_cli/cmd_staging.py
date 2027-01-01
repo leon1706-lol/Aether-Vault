@@ -5,12 +5,29 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 `_root.<name>` so test monkeypatching on the main namespace stays effective.
 """
 
-from av_engine import worktree
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json  # noqa: E402
-from .core import _compute_stage_result  # noqa: E402
-from av_engine.objstore import repo_compresses  # noqa: E402
+import os
+from pathlib import Path
 
+import click
+
+from av_engine import worktree
+from av_engine.fsutil import RepoLock
+from av_engine.ignore import iter_working_files
+from av_engine.index import Index
+from av_engine.objstore import repo_compresses  # noqa: E402
+from av_engine.pending import load_pending_push
+from av_engine.repo import load_config, save_config
+from av_engine.staging import apply_stage_result, compare_meta_safe
+from av_engine.status import compute_status
+from av_engine.threads import configure_native_threads, effective_stage_workers, release_native_pool
+
+from .core import (  # noqa: E402
+    _compute_stage_result,  # noqa: E402
+    current_output_mode,
+    emit_json,
+    ensure_repo,
+    fail,
+)
 
 
 def _ordered_map(fn, items: list, workers: int):

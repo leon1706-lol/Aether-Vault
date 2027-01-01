@@ -1,5 +1,6 @@
 """av hold — legal hold on the registry: nothing may delete a held project's data until the hold is released."""
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
 from .cmd_trash import _call, _done, _project_id
 
 

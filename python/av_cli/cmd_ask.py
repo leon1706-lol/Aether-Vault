@@ -1,8 +1,9 @@
 """av ask — questions about this repository's history, with the user's own model."""
 from __future__ import annotations
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 @click.command(name="ask")

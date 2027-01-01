@@ -5,15 +5,19 @@ downloaded and hash-re-verified, so an archive is self-validating. Attestation
 anyone without the key, not asymmetric crypto or a trust network.
 """
 
-import datetime  # V1.6.0 (WS2.1): core.py no longer re-exports this via `import *`.
+import datetime
 import hashlib
 import hmac as hmac_mod
 import json
-import pathlib  # NOT re-exported by `from .core import *` (core.py imports only the
-                # `Path` class, never the module) -- needed explicitly for pathlib.Path(...) below.
+import pathlib
+import click
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+from av_core.hashing import sha256_file
+from av_core.errors import EXIT_VALIDATION
+from av_engine.fsutil import atomic_write_json
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):
@@ -62,13 +66,6 @@ def _load_state(out_path, kind: str) -> dict:
     except (OSError, json.JSONDecodeError):
         return {"completed_objects": [], "completed_commits": [], "completed_refs": []}
 
-
-def _sha256_streamed(path) -> str:
-    digest = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(8 * 1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _save_state(out_path, kind: str, state: dict) -> None:
@@ -314,7 +311,7 @@ def restore(archive_dir: str, resume: bool, allow_unsigned: bool, trusted_key: s
                 continue
             # Verified and uploaded as a stream (V1.6.3): the shard is hashed in 8 MiB
             # reads and handed to `requests` as an open file, never loaded whole.
-            if _sha256_streamed(fpath) != h:
+            if sha256_file(fpath) != h:
                 failed += 1
                 if not json_mode:
                     click.secho(f"  CORRUPT archive shard {h[:12]}… skipped", fg="red")
@@ -508,8 +505,8 @@ def export_signature(commit_hash: str, out_path: str | None) -> None:
     elsewhere with `av registry verify <hash> --signature FILE` with no repo access needed.
     Tamper evidence, not PKI/identity binding: proves the record matches what was signed,
     not who signed it."""
-    from av_engine.handoff import load_commit
     from av_core.signing import export_signature_blob
+    from av_engine.handoff import load_commit
 
     repo_root = ensure_repo()
     commit = load_commit(repo_root, commit_hash)
@@ -563,6 +560,7 @@ def attest(commit_hash: str) -> None:
 def invoke_mergeless_attest_tag(repo_root, tags):
     """Records the attestation as a zero-content metadata commit (audit-friendly)."""
     from av_engine.index import Index
+
     from .core import commit_staged
 
     idx = Index(repo_root)
@@ -586,8 +584,8 @@ def verify(commit_hash: str, signature_file: str | None) -> None:
     attestation tag, else UNSIGNED (exit 0 -- unsigned commits are valid). Tamper evidence,
     not PKI/identity binding — proves the payload wasn't modified, not who signed it. See
     SECURITY.md."""
-    from av_engine.handoff import load_commit
     from av_core.signing import SigningUnavailable, load_public_key_hex, verify_detached, verify_signature
+    from av_engine.handoff import load_commit
 
     repo_root = ensure_repo()
 

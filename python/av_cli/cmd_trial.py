@@ -1,7 +1,8 @@
 """av trial — the 14-day Team trial: one per verified account and computer, no payment data."""
-from .core import *  # noqa: F401,F403
-from .core import current_output_mode, emit_json
+import click
+
 from . import account_api
+from .core import current_output_mode, emit_json
 from .device import device_hashes
 
 

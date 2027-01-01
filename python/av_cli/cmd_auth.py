@@ -3,10 +3,16 @@ accessed late-bound via `_root.<name>` so test monkeypatching on the main namesp
 effective.
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import EditionGroup
-from . import main as _root
+import json
+from pathlib import Path
 
+import click
+
+from av_core.outputmode import current_output_mode
+from av_engine.repo import load_config, save_config
+
+from . import main as _root
+from .core import EditionGroup, emit_json, ensure_repo, fail
 
 
 @click.group(cls=EditionGroup)

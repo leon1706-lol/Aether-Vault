@@ -5,9 +5,13 @@ resolves the latest by default.
 """
 import datetime
 import json
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
+
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

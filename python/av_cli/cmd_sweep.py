@@ -2,8 +2,9 @@
 State is local (`.av/sweeps/<id>.json`), so sweeps work fully offline."""
 import json
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _load(repo_root, sweep_id):

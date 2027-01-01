@@ -5,8 +5,11 @@ the two primitives an external bandit/scheduler needs: see what's running, stop 
 decides to stop. No new event kinds beyond the existing `run` kind (a `stop` action rides
 the same `run` event `av watch`/an agent already polls via `GET /api/events?kinds=run`).
 """
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
+
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

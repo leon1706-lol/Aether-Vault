@@ -6,13 +6,26 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 """
 
 import datetime  # V1.6.0 (WS2.1): core.py no longer re-exports these via `import *` --
-import uuid       # this module's own stash-id generation needs them explicitly.
+import json
+import os
+import uuid  # this module's own stash-id generation needs them explicitly.
+from pathlib import Path
 
+import click
+
+from av_core.outputmode import current_output_mode
 from av_engine import worktree
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import RepoLock
+from av_engine.fsutil import atomic_write_json
+from av_engine.index import Index
+from av_engine.materialize import resolve_head_tree
+from av_engine.objects import materialize_file, remove_file_and_pointer
 from av_engine.pathsafe import validate_tree_paths
+from av_engine.pending import flush_pending_push
+from av_engine.repo import load_config, load_registry, resolve_remote, update_registry
+from av_engine.staging import get_file_meta_safe, hash_file_safe, stage_one_file
+from av_engine.status import compute_status
 
+from .core import RepoLock, compression_option, emit_json, ensure_repo, fail
 
 
 @click.command()

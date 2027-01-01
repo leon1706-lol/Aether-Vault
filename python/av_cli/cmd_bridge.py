@@ -8,11 +8,14 @@ import shutil
 import socket
 import subprocess
 import sys
+from pathlib import Path
 from urllib.parse import quote
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import _init_repo_structure, current_output_mode, emit_json, fail
+import click
+
 from av_engine.fsutil import module_command
+
+from .core import _init_repo_structure, current_output_mode, emit_json, fail
 
 _AGENT = "lfs.customtransfer.aether-vault"
 _PREVIOUS = "av.bridge.previousagent"

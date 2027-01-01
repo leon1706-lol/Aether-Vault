@@ -1,6 +1,9 @@
 """av compare (V1.8.0): metrics of several runs or commits side by side, deltas against the first."""
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+from pathlib import Path
+
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _emit(table: dict, command: str, fmt: str, out_path: str | None) -> None:
@@ -55,6 +58,7 @@ def compare_runs(run_ids: tuple, metrics_csv: str | None, fmt: str, out_path: st
 def compare_commits(refs: tuple, metrics_csv: str | None, fmt: str, out_path: str | None) -> None:
     """Compare the metrics recorded on commits (HEAD, HEAD~2, a branch or a hash prefix)."""
     from av_engine.refs import resolve_commit
+
     from .runtable import build_table
 
     repo_root = ensure_repo()

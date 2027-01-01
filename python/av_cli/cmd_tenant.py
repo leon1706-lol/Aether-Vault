@@ -3,8 +3,11 @@ gated behind an operator's own `admin` scope rather than a separate platform-sup
 tier. `list`/`show SLUG`/`update`/`suspend`/`resume` (V1.9.0) sit behind the same scope.
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail, resolve_remote
+import json
+
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

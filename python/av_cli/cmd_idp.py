@@ -5,10 +5,12 @@ Thin CLI over the `/api/sso-providers*` CRUD routes (`server.py`) — provider s
 round-trip back out in plaintext (`av idp show`/`list` always see the masked form).
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail, resolve_remote
-
 import json as _json
+from pathlib import Path
+
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

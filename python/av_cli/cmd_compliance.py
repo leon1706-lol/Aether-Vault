@@ -1,8 +1,11 @@
 """av compliance — a signed evidence pack for auditors."""
 from __future__ import annotations
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail, resolve_remote
+from pathlib import Path
+
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 @click.group()

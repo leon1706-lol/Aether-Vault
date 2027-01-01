@@ -1,6 +1,6 @@
 """av owner — the admin key, staff roles and license signing: what only the owner of Aether-Vault does."""
-import json
 import contextlib
+import json
 import os
 import secrets
 import sys
@@ -8,12 +8,13 @@ import time
 from datetime import timedelta
 from pathlib import Path
 
-from .core import *  # noqa: F401,F403
-from .core import current_output_mode, emit_json, fail
-from av_engine import fsutil
-from av_engine import accounts_store
+import click
+
+from av_engine import accounts_store, fsutil
+
 from . import account_api, owner_key
 from .cmd_license import utcnow
+from .core import current_output_mode, emit_json, fail
 from .device import device_hashes
 
 _PLANS = ("pro", "team", "enterprise", "enterprise_plus")
@@ -45,8 +46,9 @@ def _done(command: str, data: dict, text: str) -> None:
 
 def _signing_key(command: str):
     """(key id, private key): the newest key file whose public half the package knows."""
-    from av_server import license_check
     from cryptography.hazmat.primitives import serialization
+
+    from av_server import license_check
 
     known = license_check.public_keys()
     for path in sorted(owner_dir().glob("license-*.key"), key=lambda p: p.stat().st_mtime, reverse=True):
@@ -64,9 +66,10 @@ def owner() -> None:
 @owner.command(name="license-keygen")
 def license_keygen() -> None:
     """Make a signing key. The private half stays in your home folder; the public half ships with the package."""
-    from av_server import license_check
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    from av_server import license_check
 
     key_id = f"k{utcnow():%Y%m}-{secrets.token_hex(3)}"
     private = Ed25519PrivateKey.generate()

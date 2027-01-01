@@ -1,10 +1,10 @@
 """av cloud — optional sync of this repository to the cloud, off by default."""
-from .core import *  # noqa: F401,F403
-from .core import (current_output_mode, emit_json, ensure_repo, fail, load_config, load_pending_push,
-                   remove_pending_push, save_config)
-from av_engine import sync
-from av_engine import remotes
+import click
+
+from av_engine import remotes, sync
+
 from . import account_api
+from .core import current_output_mode, emit_json, ensure_repo, fail, load_config, load_pending_push, remove_pending_push, save_config
 
 CLOUD = "cloud"
 

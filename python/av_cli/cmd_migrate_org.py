@@ -1,10 +1,13 @@
 """av migrate org — many migrations run for an organisation (AV Main): connections, batches, jobs, approval, rights."""
 import json as _json
+import os
+from pathlib import Path
 from urllib.parse import quote
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail
+import click
+
 from . import admin_http
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _call(command: str, method: str, path: str, missing: str = "Not found.", **request):
@@ -100,10 +103,9 @@ def connection_remove(name: str) -> None:
 def discover_command(address: str, connection_name: str | None) -> None:
     """List what an organisation holds: github:ORG, gitlab:GROUP, huggingface:AUTHOR, wandb:ENTITY, clearml:,
     mlflow+https://SERVER or a bucket. Nothing is changed."""
+    from av_engine import accounts_store
     from av_integrations.migration import discover
     from av_plugin_sdk.errors import PluginError
-
-    from av_engine import accounts_store
 
     try:
         target = discover.Target()
@@ -403,9 +405,8 @@ def worker_command(server: str, work: str | None, worker_name: str | None, once:
 
     import requests
 
-    from av_integrations.migration import worker
-
     from av_engine.client import VaultClient
+    from av_integrations.migration import worker
 
     token = os.environ.get("AV_API_TOKEN")
     if not token:

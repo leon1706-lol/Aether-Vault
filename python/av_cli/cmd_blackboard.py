@@ -3,8 +3,11 @@ todo.md H.36). Beyond the ordered event stream: a place for hypotheses that outl
 one event, with authors and evidence, resolvable once settled.
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
+
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

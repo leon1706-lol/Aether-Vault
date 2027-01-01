@@ -6,7 +6,8 @@ import os
 import sys
 from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
 from .core import current_output_mode, emit_json, fail
 
 
@@ -146,8 +147,7 @@ def connection_test(name: str) -> None:
 @click.option("--list", "only_list", is_flag=True, help="Only say which sign-ins are there.")
 def connection_import(wanted, only_list) -> None:
     """Use a sign-in another tool already keeps on this PC. The secret stays where it is."""
-    from av_engine import logins
-    from av_engine import accounts_store
+    from av_engine import accounts_store, logins
 
     found = {login.name: login for login in logins.find(Path.cwd())}
     unknown = sorted(set(wanted) - set(found))

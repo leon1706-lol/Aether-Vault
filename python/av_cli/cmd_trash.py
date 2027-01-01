@@ -1,7 +1,8 @@
 """av project delete / av trash — delete projects and branches on the server and bring them back."""
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail
+import click
+
 from . import admin_http
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _done(command: str, data: dict, text: str) -> None:

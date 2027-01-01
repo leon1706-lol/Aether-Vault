@@ -4,9 +4,15 @@ primitives `cmd_policy.py`'s model-gate policies use. Suites are content-address
 (`casobj.py`); `.av/canaries.json` maps a human name to its suite's CAS object id.
 """
 import json
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
+
+from av_core.errors import EXIT_VALIDATION
+from av_engine.fsutil import atomic_write_text
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _registry_path(repo_root):
@@ -99,9 +105,10 @@ def canary_list() -> None:
 def canary_run(name: str, improver_id: str | None) -> None:
     """Evaluate NAME's checks against HEAD's metrics and report the result to the registry."""
     from av_engine import casobj
+    from av_engine.handoff import load_commit, resolve_head
+
     from .cmd_improver import current_improver_id
     from .cmd_policy import _OPS
-    from av_engine.handoff import load_commit, resolve_head
 
     repo_root = ensure_repo()
     reg = _load_registry(repo_root)

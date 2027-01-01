@@ -2,12 +2,17 @@
 double as `av eval` adapters via --adapter (raw JSON on stdin and stdout, non-zero exit = failed
 scoring), e.g. `av eval adapter add lean --command "av math lean --adapter"`."""
 import json
+import os
 import shutil
 import sys
 import tempfile
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from av_engine.objects import read_committed_to_temp
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _science(call):
@@ -41,8 +46,9 @@ def math() -> None:
 
 def committed_inventory(repo_root, directory, ref: str) -> dict:
     """Inventory of DIRECTORY's .lean files as they were at REF (reassembled by the one restore path)."""
-    from .domains import maths
     from av_engine.refs import resolve_commit
+
+    from .domains import maths
 
     commit = resolve_commit(repo_root, ref)
     if commit is None:

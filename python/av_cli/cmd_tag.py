@@ -12,8 +12,9 @@ registry on `av push`/`pull`/`fetch`/`clone`; an offline tag is queued in
 """
 from __future__ import annotations
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import configured_remote, current_output_mode, emit_json, fail, load_config
+import click
+
+from .core import configured_remote, current_output_mode, emit_json, ensure_repo, fail, load_config
 
 
 class _TagGroup(click.Group):

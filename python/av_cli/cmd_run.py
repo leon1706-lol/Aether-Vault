@@ -7,8 +7,13 @@ feeds the same state.
 import json
 import uuid
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
+
+from av_engine.envsnapshot import load_env_snapshot
+from av_engine.fsutil import atomic_write_text
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _state_path(repo_root):

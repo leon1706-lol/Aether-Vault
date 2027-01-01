@@ -2,8 +2,11 @@
 todo.md D.17). Exit 17 (`budget_exhausted`) is raised when `av budget consume` reports
 any dimension now exceeded.
 """
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
+
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

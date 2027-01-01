@@ -6,7 +6,6 @@ and a wrong auto-detected target has bitten this repo before (development/Proble
 """
 
 import datetime
-import hashlib
 import json as _json
 import os
 import secrets
@@ -18,6 +17,7 @@ from pathlib import Path
 import click
 
 from .core import current_output_mode, emit_json, fail, load_contract_schema  # noqa: F401
+from av_core.hashing import sha256_file
 
 
 def _now_iso() -> str:
@@ -55,13 +55,6 @@ def _to_libpq_url(url: str) -> str:
     """pg_dump/pg_restore/psql don't know the `+asyncpg` SQLAlchemy dialect suffix."""
     return url.replace("postgresql+asyncpg://", "postgresql://")
 
-
-def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def _av_version() -> str:
@@ -243,12 +236,12 @@ def backup_create(output_dir, database_url, data_dir, db_container, engine_conta
         "approx_row_counts": row_counts,
         "database": {
             "file": db_dump_path.name,
-            "sha256": _sha256_file(db_dump_path),
+            "sha256": sha256_file(db_dump_path),
             "bytes": db_dump_path.stat().st_size,
         },
         "objects": {
             "file": objects_archive_path.name,
-            "sha256": _sha256_file(objects_archive_path),
+            "sha256": sha256_file(objects_archive_path),
             "bytes": objects_archive_path.stat().st_size,
             "codec": codec,
         },
@@ -299,7 +292,7 @@ def backup_verify(backup_dir) -> None:
         if not part_path.is_file():
             problems.append(f"{part}: file {meta.get('file')!r} is missing")
             continue
-        actual_sha = _sha256_file(part_path)
+        actual_sha = sha256_file(part_path)
         if actual_sha != meta.get("sha256"):
             problems.append(f"{part}: sha256 mismatch (manifest={meta.get('sha256')}, actual={actual_sha})")
         actual_bytes = part_path.stat().st_size
@@ -390,7 +383,7 @@ def backup_restore(backup_dir, database_url, data_dir, db_container, engine_cont
     for part in ("database", "objects"):
         meta = manifest[part]
         member = out / meta["file"]
-        if member.is_file() and _sha256_file(member) != meta["sha256"]:
+        if member.is_file() and sha256_file(member) != meta["sha256"]:
             fail(None, "validation", f"Refusing to restore: {meta['file']} does not match the manifest checksum.",
                  command="admin backup restore")
 

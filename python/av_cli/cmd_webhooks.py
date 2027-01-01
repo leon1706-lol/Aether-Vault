@@ -7,8 +7,11 @@ list endpoint only ever returns a masked prefix.
 
 import json
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from av_engine.repo import load_config, resolve_remote
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _client(repo_root):

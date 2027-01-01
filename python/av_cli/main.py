@@ -86,7 +86,11 @@ def _find_source_root() -> Path:
     return Path(__file__).parents[2]
 
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import json
+
+from av_engine.repo import find_repo_root
+from av_engine.threads import setup_logging
+
 from .core import _AuthRetryGroup  # noqa: F401
 
 
@@ -375,10 +379,9 @@ def _load_env(group: click.Group) -> None:
 
 
 def _load_policy(group: click.Group) -> None:
+    from .cmd_collab import company
     from .cmd_policy import policy as policy_group
     from .cmd_policy import promote
-
-    from .cmd_collab import company
 
     policy_group.add_command(company)
     group.add_command(policy_group)
@@ -551,9 +554,8 @@ def _load_secrets(group: click.Group) -> None:
 
 def _load_domains(group: click.Group) -> None:
     from .cmd_aero import aero
-    from .cmd_physics import physics
-
     from .cmd_math import math
+    from .cmd_physics import physics
     from .cmd_quant import quant
 
     group.add_command(quant)
@@ -589,11 +591,11 @@ def _load_remote(group: click.Group) -> None:
 
 
 def _load_machine(group: click.Group) -> None:
+    from . import cmd_migrate_run as moving
+    from .cmd_certificate import certificate
     from .cmd_machine import hardware, migrate
     from .cmd_migrate_org import org, worker_command
-    from .cmd_certificate import certificate
     from .cmd_migrate_out import migrate_to
-    from . import cmd_migrate_run as moving
 
     migrate.add_command(org)
     migrate.add_command(certificate)
@@ -637,9 +639,9 @@ def _load_accounts(group: click.Group) -> None:
 
 
 def _load_licenses(group: click.Group) -> None:
+    from . import cmd_owner_price  # noqa: F401 -- adds `av owner price`
     from .cmd_license import license_
     from .cmd_owner import owner
-    from . import cmd_owner_price  # noqa: F401 -- adds `av owner price`
 
     group.add_command(license_)
     group.add_command(owner)

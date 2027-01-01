@@ -1,8 +1,10 @@
 """av capabilities — what is available here: installed software, this repository, its remote, the account."""
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
+from av_engine import editions, repoformat
+from av_engine.repo import find_repo_root, load_config
+
 from .core import configured_remote, current_output_mode, emit_json
-from av_engine import repoformat
-from av_engine import editions
 
 
 def driver_status_text() -> str:

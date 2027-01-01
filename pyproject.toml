@@ -135,11 +135,11 @@ target-version = "py311"
 extend-exclude = ["venv", "site", "formal/.lake", "build", "webui", "Aether-vault-Obsidian-Vault", "*_pb2.py", "*_pb2_grpc.py"]
 
 [tool.ruff.lint]
-# Correctness rules only (syntax errors, pyflakes, bugbear). Star-imports in the CLI facade (F403/F405) and FastAPI's
-# `Depends()` defaults (B008) are the project's idiom, not defects.
+# Correctness rules only (syntax errors, pyflakes, bugbear). FastAPI's `Depends()` defaults (B008) are the project's
+# idiom, not defects.
 select = ["E9", "F", "B"]
 # B904/B905/B007/B017: style rules (exception chaining, zip strictness, loop variables, blind pytest.raises) the codebase deliberately doesn't follow.
-ignore = ["F403", "F405", "B008", "B904", "B905", "B007", "B017"]
+ignore = ["B008", "B904", "B905", "B007", "B017"]
 
 [tool.ruff.lint.per-file-ignores]
 # The CLI facade re-exports names for the command modules and for tests that monkeypatch `main.<name>` / `core.<name>`.

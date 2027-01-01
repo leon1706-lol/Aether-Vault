@@ -14,6 +14,7 @@ One architecture for every feature, one client and output layer, and a garbage c
 ### Fixed
 - **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,
   improver and tool manifests, change sets, action logs, handoffs and environment snapshots survive `av gc`.
+- **The C++ decompressor refuses what zlib refuses:** a window above 32 KB and incomplete Huffman codes.
 
 ## v1.16.0 — 2026-12-30 · Phase 87
 AV Driver 1.1.0, migration from other tools with history and a signed certificate, a Plugin Store and new integrations.

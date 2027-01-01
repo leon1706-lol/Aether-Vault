@@ -9,8 +9,12 @@ execution, matching AGENTS.md non-negotiable #3 even though sandbox jobs are a n
 surface: `local` jobs in particular have real value fully offline.
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
+
+from av_core.errors import EXIT_VALIDATION
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 _DRIVER_NAMES = ("local", "docker", "kubernetes", "slurm")
 
@@ -87,9 +91,8 @@ def sandbox_run(command: tuple, driver: str, job_id: str | None, improver_id: st
     import uuid as _uuid
 
     from .sandbox.base import JobSpec, get_driver
-    from .sandbox.manifest import load_manifest, verify_spec_against_manifest
-
     from .sandbox.ids import validate_job_id
+    from .sandbox.manifest import load_manifest, verify_spec_against_manifest
 
     repo_root = ensure_repo()
     job_id = validate_job_id(job_id or str(_uuid.uuid4()))
@@ -131,7 +134,6 @@ def sandbox_run(command: tuple, driver: str, job_id: str | None, improver_id: st
 @click.option("--driver", type=click.Choice(_DRIVER_NAMES), required=True)
 def sandbox_status(job_id: str, driver: str) -> None:
     from .sandbox.base import get_driver
-
     from .sandbox.ids import validate_job_id
 
     repo_root = ensure_repo()
@@ -149,7 +151,6 @@ def sandbox_status(job_id: str, driver: str) -> None:
 @click.option("--driver", type=click.Choice(_DRIVER_NAMES), required=True)
 def sandbox_cancel(job_id: str, driver: str) -> None:
     from .sandbox.base import get_driver
-
     from .sandbox.ids import validate_job_id
 
     repo_root = ensure_repo()
@@ -168,7 +169,6 @@ def sandbox_cancel(job_id: str, driver: str) -> None:
 @click.option("--driver", type=click.Choice(_DRIVER_NAMES), required=True)
 def sandbox_logs(job_id: str, driver: str) -> None:
     from .sandbox.base import get_driver
-
     from .sandbox.ids import validate_job_id
 
     repo_root = ensure_repo()
@@ -193,6 +193,7 @@ def replay_actions(target: str, execute: bool, driver_name: str | None, assume_y
     first for a full environment-plus-decisions reproduction; this command deliberately
     does not auto-chain that heavier step itself."""
     from av_engine import casobj
+
     from .sandbox.base import JobSpec, get_driver
 
     repo_root = ensure_repo()

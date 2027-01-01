@@ -6,8 +6,9 @@ uses (`server.py::require_scope`'s scope strings) — a role binding is just a d
 DB-backed way to arrive at the same scopes list, not a parallel permission system.
 """
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail, resolve_remote
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

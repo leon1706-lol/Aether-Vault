@@ -7,15 +7,25 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 
 import importlib
 import importlib.util
+import json
+import os
 import re
 import shutil  # V1.6.0 (WS2.1): core.py no longer re-exports this via `import *`.
 import subprocess
+import sys
 import tempfile
 import time
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from . import main as _root
-from av_engine.fsutil import module_command
+from pathlib import Path
 
+import click
+
+from av_core.outputmode import current_output_mode
+from av_engine.fsutil import atomic_write_text, module_command
+from av_engine.ignore import iter_working_files
+from av_engine.repo import load_config
+
+from . import main as _root
+from .core import emit_json, fail
 
 
 def _print_synthetic_speed_check() -> None:
@@ -503,8 +513,8 @@ def _run_benchmark_in_subprocess(name: str, tool_order: list, repeat: int, no_da
     --dump-results` and reads the dataclasses back. A benchmark that can't start, or whose
     child dies, comes back as a FAILED-cell result with a footnote -- a real row in the
     report, never a silently missing one."""
-    from benchmarks.tool_runner import BenchmarkResult, Row, ToolStatus
     from av_engine import sysres
+    from benchmarks.tool_runner import BenchmarkResult, Row, ToolStatus
 
     def failed(note: str):
         return BenchmarkResult(
@@ -661,6 +671,7 @@ def benchmark(
     if check or record_only or venv_path:
         fail(None, "validation", "--check, --record-only and --venv go with --lite.", command="benchmark")
     from benchmarks.tool_runner import (
+        METHODOLOGY_NOTES,
         compare_to_baseline,
         daemon_mode_label,
         print_regression_report,
@@ -671,7 +682,6 @@ def benchmark(
         results_from_json_full,
         results_to_json,
         results_to_json_full,
-        METHODOLOGY_NOTES,
     )
 
     valid_competitors = {"git-lfs", "dvc", "mlflow"}

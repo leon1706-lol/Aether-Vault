@@ -6,8 +6,9 @@ server rejects a self-review (the target's own proposer) and requires the `revie
 scope. `av improver promote`'s `require_review` gate checks
 `GET /api/reviews?target_type=improver&target_id=<candidate>` directly.
 """
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

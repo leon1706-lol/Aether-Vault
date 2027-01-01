@@ -5,9 +5,13 @@ from __future__ import annotations
 import json
 import sys
 import time
+from pathlib import Path
 from typing import Any
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
+from av_engine.repo import find_repo_root
+
 from .core import current_output_mode, emit_json, fail
 
 
@@ -487,7 +491,8 @@ def suggest_setup(migration_id: str, into: str | None, apply_it: bool, yes: bool
 def inspect_source(location: str, name: str, connection: str) -> None:
     """Branches, files, sizes and warnings of a source. Nothing is changed."""
     from av_integrations import adapters
-    from av_integrations.migration import engine, plan as plans
+    from av_integrations.migration import engine
+    from av_integrations.migration import plan as plans
 
     def look():
         used, where = name, location

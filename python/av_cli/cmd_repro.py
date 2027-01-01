@@ -2,11 +2,16 @@
 import hashlib
 import json
 import math
+import os
 import shutil
 import tempfile
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from av_engine.commitpath import resolve_run_id
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _repro_file(repo_root, run_id: str):

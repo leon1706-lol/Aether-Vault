@@ -6,18 +6,33 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 """
 
 import datetime  # V1.6.0 (WS2.1): core.py no longer re-exports this via `import *`.
+import json
+import os
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
+from av_engine.exceptions import NetworkError, ValidationError
+from av_engine.fsutil import atomic_write_text
+from av_engine.index import Index
+from av_engine.materialize import resolve_head_tree, resolve_rev
+from av_engine.repo import load_config, resolve_remote, save_config
+from av_engine.threads import python_pool_size, resolve_threads
+
 from .core import (
     _collect_dirty_paths,
     _finalize_commit,
     _init_repo_structure,
     _materialize_tree,
-    merge_blockers,
     commit_author,
+    compression_option,
+    emit_json,
+    ensure_repo,
+    fail,
+    merge_blockers,
+    output_is_json,
     require_remote,
 )
-
 
 
 def _remote_target(repo_root, cfg: dict, remote_name: str | None) -> tuple[str, str | None]:
@@ -50,8 +65,8 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
     project's full commit history and materializes the default branch's tip; the cloned
     repo inherits the source project's identity, so pushes from either copy land in the
     same project."""
-    from av_engine.client import VaultClient
     from av_engine import sync
+    from av_engine.client import VaultClient
 
     ctx = click.get_current_context(silent=True)
     target = Path(directory).resolve() if directory else Path.cwd() / project
@@ -187,8 +202,8 @@ def pull(force: bool, remote_name: str | None) -> None:
     it refuses instead of guessing a merge — the fetched commits are stored locally first,
     so `av merge <remote-tip>` resolves it explicitly.
     """
-    from av_engine.client import VaultClient
     from av_engine import sync
+    from av_engine.client import VaultClient
 
     ctx = click.get_current_context(silent=True)
     repo_root = ensure_repo()
@@ -384,9 +399,9 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
     sides changed the same file differently, the merge aborts cleanly and lists the
     conflicts for --ours/--theirs to resolve. --markers writes both versions into the
     text files instead, to be edited, added with `av add` and finished with --continue."""
-    from av_engine.client import VaultClient
     from av_engine import sync
-    from av_engine.merge import find_merge_base, three_way_tree_merge, tree_is_flat, summarize_changes
+    from av_engine.client import VaultClient
+    from av_engine.merge import find_merge_base, summarize_changes, three_way_tree_merge, tree_is_flat
 
     ctx = click.get_current_context(silent=True)
     repo_root = ensure_repo()
@@ -740,8 +755,8 @@ def fetch(paths: tuple, layer_names: tuple, remote_name: str | None, fetch_all: 
     `checkout`/`stash pop`/`merge` already do this transparently as needed, so `fetch` is
     for pre-staging bytes ahead of time, not a prerequisite for them.
     """
-    from av_engine.client import shared_client
     from av_engine import sync
+    from av_engine.client import shared_client
 
     ctx = click.get_current_context(silent=True)
     repo_root = ensure_repo()

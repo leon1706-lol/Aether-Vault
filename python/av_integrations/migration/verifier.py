@@ -1,6 +1,7 @@
 """The independent check of a finished migration. It uses no adapter code (a test enforces that): it reads what AV
 stored, and the source a second way where there is one: Git itself (Git LFS objects from the disk), DVC's cache through
-DVC's own hash lists, or the files on disk. Without a second way the caller passes its own reader and the result says so."""
+DVC's own hash lists, or the files on disk. Without a second way the caller passes its own reader and the result says so.
+Its hashing is its own on purpose, not `av_core.hashing`: it shares no code with what it checks."""
 from __future__ import annotations
 
 import hashlib

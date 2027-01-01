@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
 from .core import current_output_mode, emit_json, fail
 
 
@@ -101,9 +103,8 @@ def _search(text: str, label: str, kind: str, only_installed: bool, offline: boo
 @click.option("--lock", "lock_file", type=click.Path(dir_okay=False), help="Write the installed versions and file hashes here.")
 def plugin_list(lock_file) -> None:
     """The installed plugins."""
-    from av_integrations.plugins import manager
-
     from av_engine.fsutil import atomic_write_json
+    from av_integrations.plugins import manager
 
     if lock_file:
         data = _guard(manager.lock_data)
@@ -187,9 +188,8 @@ def _confirm(prepared, yes: bool) -> None:
 
 
 def _install(what: str, version: str, allow_unlisted: bool, lock, yes: bool) -> dict:
-    from av_integrations.plugins import manager
-
     from av_engine import editions
+    from av_integrations.plugins import manager
 
     prepared = _guard(lambda: manager.prepare(what, version=version, allow_unlisted=allow_unlisted, lock=lock,
                                               edition_allows=not editions.is_lite()))

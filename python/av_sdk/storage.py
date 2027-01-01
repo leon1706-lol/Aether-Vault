@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
+from av_core.hashing import sha256_file
 from av_engine import fsutil
 from av_engine import pathsafe
 from av_engine import gguf_header
@@ -426,26 +427,9 @@ def _epoch(value: object) -> float:
 def verify_file(path: Path, digest: str, cancel: CancelToken | None = None) -> bool:
     """True when the bytes of `path` hash to `digest`."""
     try:
-        import aether_core  # type: ignore[import-not-found]
-
-        fast = getattr(aether_core, "hash_file", None)
-    except ImportError:
-        fast = None
-    if fast is not None and cancel is None:
-        try:
-            return bool(fast(str(path)) == digest)
-        except (OSError, ValueError, RuntimeError):  # the native module raises RuntimeError for a missing file
-            return False
-    h = hashlib.sha256()
-    try:
-        with open(path, "rb") as fh:
-            while block := fh.read(HASH_BLOCK):
-                if cancel is not None:
-                    cancel.check()
-                h.update(block)
+        return sha256_file(path, None if cancel is None else cancel.check) == digest
     except OSError:
         return False
-    return h.hexdigest() == digest
 
 
 @dataclass(frozen=True)

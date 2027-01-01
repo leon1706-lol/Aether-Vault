@@ -5,8 +5,13 @@ off` are exempt by construction, so an incident can never lock you out of undoin
 Server-side, unfreezing requires the `admin` scope, so a rogue local client can't bypass
 this by skipping `freeze_guard()` locally.
 """
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import json
+
+import click
+
+from av_engine.repo import load_config
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 
 def _client(repo_root):

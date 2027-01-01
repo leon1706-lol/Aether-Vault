@@ -1,13 +1,14 @@
 """av edition — which edition is in effect, and switching between AV Lite and AV Main."""
 import json
 import subprocess
-import tempfile
 import sys
+import tempfile
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
+from av_engine import editions, fsutil
+
 from .core import current_output_mode, emit_json, fail
-from av_engine import fsutil
-from av_engine import editions
 
 LABELS = {"lite": "Lite", "main": "Main"}
 

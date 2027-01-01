@@ -1,6 +1,12 @@
 """av card (V1.8.0): write a model or data card for a commit."""
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import os
+from pathlib import Path
+
+import click
+
+from av_engine.treecommit import commit_scoped_paths
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 @click.group()
@@ -9,8 +15,9 @@ def card() -> None:
 
 
 def _make(kind: str, ref: str, out_path: str | None, commit_it: bool, inspect: bool, max_inspect_mb: int) -> None:
-    from .cards import build_card
     from av_engine.refs import resolve_commit
+
+    from .cards import build_card
 
     repo_root = ensure_repo()
     commit = resolve_commit(repo_root, ref)

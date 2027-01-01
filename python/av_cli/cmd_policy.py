@@ -8,10 +8,16 @@ branch time; signature checking is tamper evidence, not a PKI (no key-to-identit
 import contextlib
 import io
 import json
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import EXIT_POLICY_DENIED, current_output_mode, emit_json
+import click
+
+from av_core.errors import EXIT_VALIDATION
+from av_engine.commitpath import resolve_run_id
 from av_engine.policies import load_policies, save_policies
+from av_engine.repo import load_config
+
+from .core import EXIT_POLICY_DENIED, current_output_mode, emit_json, ensure_repo, fail, json_envelope
 
 
 def _resolve_ref_ancestor(repo_root, ref_name: str | None) -> str | None:
@@ -72,7 +78,8 @@ def _latest_metrics_for_ref(repo_root, ref_name: str | None) -> dict | None:
     return None
 
 
-from .policy_gate import OPS as _OPS, evaluate  # noqa: E402,F401  (kept importable from here)
+from .policy_gate import OPS as _OPS  # noqa: E402,F401  (kept importable from here)
+from .policy_gate import evaluate
 
 
 @click.group()
@@ -166,8 +173,8 @@ def policy_remove(branch: str):
 def candidate_is_signed(repo_root, candidate_ref) -> tuple[bool, str]:
     """For `require_signature` policies — verifies the candidate's own embedded signature
     (not a detached one). Returns (signed_and_valid, reason) so a denial can say why."""
-    from av_engine.handoff import load_commit
     from av_core.signing import SigningUnavailable, verify_signature
+    from av_engine.handoff import load_commit
 
     commit = load_commit(repo_root, candidate_ref) if candidate_ref else None
     if not commit:
@@ -186,6 +193,7 @@ def _report_policy_outcome(repo_root, decision: str, rule: str | None) -> None:
     — never raises, and a silent no-op with no active run or no reachable server."""
     try:
         from av_engine.client import VaultClient
+
         from .core import resolve_remote
 
         run_id = resolve_run_id(repo_root)
@@ -371,6 +379,7 @@ def ctx_exit(code):
 
 def _client(repo_root):
     from av_engine.client import VaultClient
+
     from .core import resolve_remote
 
     return VaultClient(*resolve_remote(repo_root))
@@ -400,6 +409,7 @@ def pack_publish(file: str, sign: bool) -> None:
     """Publish FILE (any JSON document — typically .av/policies.json and/or
     .av/improver_policy.json) as the next entry on this project's policy-pack chain."""
     from av_engine import casobj
+
     from .cmd_freeze import freeze_guard
 
     repo_root = ensure_repo()

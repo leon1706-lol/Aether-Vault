@@ -1,9 +1,12 @@
 """av storage — keep this workspace's files in your own S3 or Azure bucket."""
 from __future__ import annotations
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail
+import os
+
+import click
+
 from . import admin_http
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _call(command: str, method: str, path: str, body: dict | None = None, missing: str = "No bucket is connected."):

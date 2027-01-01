@@ -1,10 +1,19 @@
 """`av show`, `av revert`, `av reset`, `av reflog`, `av ls-files`, `av ls-tree` (V1.9.0)."""
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 import click
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import _collect_dirty_paths, _materialize_tree, current_output_mode, emit_json
+from av_engine.commitpath import commit_staged
+from av_engine.ignore import iter_working_files
+from av_engine.index import Index
+from av_engine.materialize import resolve_rev
+from av_engine.repo import load_config, resolve_remote
+from av_engine.status import compute_status
+
+from .core import _collect_dirty_paths, _materialize_tree, current_output_mode, emit_json, ensure_repo, fail
 
 
 def _commit_of(repo_root, rev: str) -> tuple[str, dict]:

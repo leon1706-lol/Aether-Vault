@@ -13,6 +13,19 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 433. The C++ decompressor accepted compressed data that zlib refuses
+
+**Severity:** 3 (the output is still checked against its checksum and hash) · **Status:** fixed
+
+**Problem:** `inflate.h` accepted a zlib header claiming a window above 32 KB and Huffman codes that leave bit patterns
+unused; zlib rejects both. A property test found the first one.
+
+**Fix:** Both are refused as zlib does; the fixed block now builds all 32 distance codes, so it stays complete.
+
+**Verification:** Two cases in `tests/lite/test_native_core.py` that zlib and `native.zlib_inflate` must both refuse.
+
+---
+
 ### 432. The registry's garbage collection deleted objects that records still name
 
 **Severity:** 10 (data loss) · **Status:** fixed

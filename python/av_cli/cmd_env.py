@@ -9,11 +9,17 @@ import os
 import pathlib
 import platform as _platform
 import sys
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
+from av_engine.envsnapshot import canonical_env_bytes, load_env_snapshot
+from av_engine.fsutil import atomic_write_text
+
 from .core import (
     current_output_mode,
     emit_json,
+    ensure_repo,
     env_snapshot_file,
     env_snapshot_id,
     fail,
@@ -252,6 +258,7 @@ def resolve_replay_target(repo_root: Path, target: str | None):
     client = None
     try:
         from av_engine.client import VaultClient
+
         from .core import resolve_remote
 
         client = VaultClient(*resolve_remote(repo_root))

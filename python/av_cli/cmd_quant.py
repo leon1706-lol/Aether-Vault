@@ -2,9 +2,11 @@
 audits, purged/walk-forward split manifests, deflated Sharpe / backtest overfitting, and backtest
 records that join the normal run/commit history (so `av compare runs` and policies apply)."""
 import json
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _science(call):

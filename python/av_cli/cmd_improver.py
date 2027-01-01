@@ -8,10 +8,16 @@ concern, so neither reader's contract has to change.
 import datetime
 import json
 import os
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, resolve_remote
+import click
 
+from av_core.errors import EXIT_POLICY_DENIED, EXIT_REVIEW_REQUIRED
+from av_engine.fsutil import atomic_write_text
+from av_engine.repo import load_config
+from av_engine.staging import hash_file_safe
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
 
 # ---------------------------------------------------------------------------
 # Local state: `.av/improver/current` (active pointer) + `.av/improver_policy.json`
@@ -116,6 +122,7 @@ def improver() -> None:
 def improver_register(code_paths, prompt_paths, tool_schema_paths, parent_id, policy_pack_id, sign):
     """Register a new improver version from the given code/prompt/tool-schema files."""
     from av_engine import casobj
+
     from .cmd_freeze import freeze_guard
 
     repo_root = ensure_repo()
@@ -296,6 +303,7 @@ _RISK_LEVELS = ("low", "medium", "high")
 def improver_propose(diff_file: str, rationale: str, risk: str, improver_id: str | None):
     """Submit a structured self-edit proposal: diff + rationale + predicted risk."""
     from av_engine import casobj
+
     from .cmd_freeze import freeze_guard
 
     repo_root = ensure_repo()
@@ -512,6 +520,7 @@ def _evaluate_improver_policy(repo_root, client, cfg, pol, candidate) -> tuple[b
     passes. Kept as one function (rather than the R1 if/elif chain) now that there are
     three independent gates — a fourth is a one-branch addition here, not a rewrite."""
     from av_engine import casobj
+
     from .cmd_canary import latest_canary_passed
 
     if pol.get("require_canaries"):

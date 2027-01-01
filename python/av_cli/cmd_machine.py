@@ -2,9 +2,11 @@
 check what that machine can do. Logic lives in `machine.py` / `perfprofile.py`; this module
 only parses flags and renders. See docs/getting-started/new-machine.md."""
 import json
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import EditionGroup, current_output_mode, emit_json
+import click
+
+from .core import EditionGroup, current_output_mode, emit_json, ensure_repo, fail
 
 
 def _json() -> bool:

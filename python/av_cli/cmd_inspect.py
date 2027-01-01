@@ -4,9 +4,13 @@ npy/npz, HDF5/NetCDF/CGNS, FITS, meshes, parquet/arrow/csv, torch checkpoints an
 import fnmatch
 import shutil
 import tempfile
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from av_engine.objects import read_committed_to_temp
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def resolve_target(target: str) -> tuple[str, str | None, str | None]:

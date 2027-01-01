@@ -1,12 +1,16 @@
 """`av daemon start/stop/status/restart` -- lifecycle management for V1.5.0's opt-in
 background command executor. See `daemon.py`'s module docstring for the design invariants.
 """
+# module's own `taskkill` call needs it explicitly.
+import os
 import subprocess  # V1.6.0 (WS2.1): core.py no longer re-exports this via `import *`; this
-                    # module's own `taskkill` call needs it explicitly.
+import sys
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
 from av_engine.fsutil import module_command
-from .core import current_output_mode, emit_json  # noqa: E402
+
+from .core import current_output_mode, emit_json, ensure_repo  # noqa: E402
 
 
 @click.group()
@@ -34,8 +38,9 @@ def _cli_version() -> str:
               help="Run in this process instead of spawning a detached background one -- for debugging.")
 def daemon_start(idle_timeout: float | None, foreground: bool) -> None:
     """Start the daemon for the current repo, if one isn't already running."""
-    from . import daemon as daemon_module
     from av_engine import daemon_common
+
+    from . import daemon as daemon_module
     from . import daemon_client
 
     repo_root = ensure_repo()
@@ -109,8 +114,9 @@ def daemon_start(idle_timeout: float | None, foreground: bool) -> None:
 @daemon.command("stop")
 def daemon_stop() -> None:
     """Stop the daemon running for the current repo, if any."""
-    from . import daemon as daemon_module
     from av_engine import daemon_common
+
+    from . import daemon as daemon_module
     from . import daemon_client
 
     repo_root = ensure_repo()

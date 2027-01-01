@@ -1,9 +1,14 @@
 """av aero (V1.8.0): atmosphere and flow numbers, and indexing of CFD / system-simulation cases as
 versioned artifacts (OpenFOAM, SU2, CGNS, FMU)."""
 import json
+import os
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json
+import click
+
+from av_engine.treecommit import commit_scoped_paths
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _science(call):

@@ -130,12 +130,6 @@ def test_restore_skips_a_corrupt_shard_without_reading_it_whole(repo, monkeypatc
     assert json.loads(res.output)["data"]["failed"] == 1
 
 
-def test_sha256_streamed_matches_hashlib(tmp_path):
-    p = tmp_path / "x.bin"
-    payload = os.urandom(3 * 1024 * 1024 + 17)
-    p.write_bytes(payload)
-    assert cmd_registry._sha256_streamed(p) == hashlib.sha256(payload).hexdigest()
-
 
 def test_export_and_restore_carry_tags(repo, monkeypatch, tmp_path):
     blob = b"x" * 64

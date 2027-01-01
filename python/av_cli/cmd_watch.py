@@ -6,11 +6,17 @@ of a full os.walk() every tick -- the debounce/commit logic is identical either 
 """
 
 import fnmatch
+import json
 import os
 import threading
 import time
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+import click
+
+from av_core.outputmode import current_output_mode
+from av_engine.repo import load_config
+
+from .core import compression_option, ensure_repo, json_envelope
 
 
 def _try_start_watchdog(repo_root, pattern: str):
@@ -159,8 +165,9 @@ def watch(pattern: str, interval: float, debounce: float, max_commits: int) -> N
                         click.secho(f"[watch] new content: {rel}", fg="yellow")
                     # Stage through the REAL staging path (hashing/pointers/CDC/attributes),
                     # then commit through THE shared path (offline-queue semantics apply).
-                    from .core import stage_one_file
                     from av_engine import attributes as attr_mod
+
+                    from .core import stage_one_file
 
                     cfg = load_config(repo_root)
                     threshold = cfg.get("lfs_threshold_mb", 50) * 1024 * 1024

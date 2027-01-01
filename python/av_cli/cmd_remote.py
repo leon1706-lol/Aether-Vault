@@ -2,9 +2,13 @@
 `remote_url`; others live under `remotes` in `.av/config`. `push`/`pull`/`fetch`/`clone`
 take `--remote NAME`."""
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail, load_config, save_config
+import click
+
 from av_engine import remotes as _remotes
+from av_engine.pending import load_pending_push
+from av_engine.repo import resolve_remote
+
+from .core import current_output_mode, emit_json, ensure_repo, fail, load_config, save_config
 
 
 def _apply(command: str, change):

@@ -1,8 +1,12 @@
 """av migrate certificate — show, check and share a Migration Integrity Certificate."""
 import json as _json
+from pathlib import Path
 
-from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail
+import click
+
+from av_engine.repo import find_repo_root
+
+from .core import current_output_mode, emit_json, ensure_repo, fail
 
 
 def _load(command: str, what: str) -> dict:
@@ -56,9 +60,8 @@ def certificate_show(what):
               help="Also read the source again and say whether it still matches (needs the migration in this repository).")
 def certificate_verify(what, key, in_repo, with_source):
     """Check that a certificate is unchanged and signed (exit code 26 when not)."""
-    from av_plugin_sdk import certificate as checker
-
     from av_integrations.migration import certificate as made
+    from av_plugin_sdk import certificate as checker
 
     document = _load("verify", what)
     problems = checker.check(document, key=key)

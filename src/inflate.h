@@ -31,7 +31,8 @@ struct Bits {
 struct Code {
     short count[16] = {0};
     short symbol[320] = {0};
-    void build(const unsigned char *lengths, int n) {
+    // As zlib does, refuses a code that leaves bit patterns unused, except a lone one-bit literal or distance code.
+    void build(const unsigned char *lengths, int n, bool complete = false) {
         for (short &c : count) c = 0;
         for (int i = 0; i < n; ++i) ++count[lengths[i]];
         int left = 1;
@@ -39,6 +40,9 @@ struct Code {
             left = (left << 1) - count[bits];
             if (left < 0) throw std::runtime_error("over-subscribed code");
         }
+        int longest = 15;
+        while (longest > 0 && count[longest] == 0) --longest;
+        if (left > 0 && longest > 0 && (complete || longest != 1)) throw std::runtime_error("incomplete code");
         short offset[16] = {0};
         for (int bits = 1; bits < 15; ++bits) offset[bits + 1] = (short)(offset[bits] + count[bits]);
         for (int i = 0; i < n; ++i)
@@ -62,7 +66,7 @@ struct Code {
 inline std::string zlib_inflate(const std::string &input, std::size_t max_output) {
     if (input.size() < 6) throw std::runtime_error("truncated compressed data");
     const unsigned char *data = (const unsigned char *)input.data();
-    if ((data[0] & 0x0F) != 8 || ((data[0] << 8) | data[1]) % 31 != 0 || (data[1] & 0x20))
+    if ((data[0] & 0x0F) != 8 || (data[0] >> 4) > 7 || ((data[0] << 8) | data[1]) % 31 != 0 || (data[1] & 0x20))
         throw std::runtime_error("not a zlib stream");
     Bits in{data + 2, input.size() - 2};
     std::string out;
@@ -95,8 +99,8 @@ inline std::string zlib_inflate(const std::string &input, std::size_t max_output
         if (type == 1) {
             for (int i = 0; i < 288; ++i) lengths[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
             literals.build(lengths, 288);
-            for (int i = 0; i < 30; ++i) lengths[i] = 5;
-            distances.build(lengths, 30);
+            for (int i = 0; i < 32; ++i) lengths[i] = 5;  // 30 and 31 are refused where a distance is read
+            distances.build(lengths, 32);
         } else {
             int nliteral = (int)in.take(5) + 257, ndistance = (int)in.take(5) + 1, ncode = (int)in.take(4) + 4;
             if (nliteral > 286 || ndistance > 30) throw std::runtime_error("bad code counts");
@@ -104,7 +108,7 @@ inline std::string zlib_inflate(const std::string &input, std::size_t max_output
             unsigned char meta[19] = {0};
             for (int i = 0; i < ncode; ++i) meta[kOrder[i]] = (unsigned char)in.take(3);
             Code meta_code;
-            meta_code.build(meta, 19);
+            meta_code.build(meta, 19, true);
             for (int i = 0; i < nliteral + ndistance;) {
                 int symbol = meta_code.decode(in);
                 if (symbol < 16) {
