@@ -414,6 +414,11 @@
    "cli": "excluded:io",
    "run": "excluded:tested"
   },
+  "av_cli.online": {
+   "call": "excluded:io",
+   "registry": "excluded:io",
+   "require": "excluded:io"
+  },
   "av_cli.owner_key": {
    "_only_for_me": "excluded:tested",
    "default_path": "excluded:tested",
@@ -2354,6 +2359,14 @@
    "tag_object_hash": "excluded:third-party",
    "write_ref": "excluded:io",
    "write_tag": "excluded:io"
+  },
+  "av_engine.remote": {
+   "_rejected": "excluded:tested",
+   "_send": "excluded:io",
+   "call": "excluded:io",
+   "look": "excluded:io",
+   "registry": "excluded:io",
+   "require_online": "excluded:io"
   },
   "av_engine.remotes": {
    "add_remote": "excluded:tested",

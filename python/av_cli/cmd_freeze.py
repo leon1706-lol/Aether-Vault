@@ -11,13 +11,8 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 def project_frozen(repo_root) -> tuple[bool, str | None]:
@@ -26,7 +21,7 @@ def project_frozen(repo_root) -> tuple[bool, str | None]:
     opt-in gate; it must never itself become a new offline-resilience hazard)."""
     try:
         cfg = load_config(repo_root)
-        client = _client(repo_root)
+        client = online.registry(repo_root)
         if not client.server_available():
             return False, None
         resp = client.session.get(f"{client.server_url}/api/freeze/{cfg['project_id']}", timeout=5)
@@ -77,7 +72,7 @@ def freeze_status() -> None:
 
 def _set_freeze(repo_root, frozen: bool, reason: str | None) -> dict:
     cfg = load_config(repo_root)
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     if not client.server_available():
         fail(None, "unreachable_queued",
              f"Registry unreachable at {client.server_url} — freeze state is server-"

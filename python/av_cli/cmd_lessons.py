@@ -11,21 +11,10 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _require_online(repo_root):
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — lessons are server-authoritative.")
-    return client
+_WHY = "lessons are server-authoritative."
 
 
 @click.group()
@@ -40,7 +29,7 @@ def lessons_update(file: str) -> None:
     from av_engine import casobj
 
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     doc = json.loads(Path(file).read_text(encoding="utf-8"))
     doc.setdefault("updated_at", datetime.datetime.now(datetime.timezone.utc).isoformat())
     object_id = casobj.write_object(repo_root, doc)
@@ -67,7 +56,7 @@ def lessons_show(project_id: str | None) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/lessons/latest",
                               params={"project_id": project_id or cfg.get("project_id")})
     if resp.status_code != 200:
@@ -95,7 +84,7 @@ def lessons_search(query: str, project_id: str | None, limit: int) -> None:
     """Find the lessons versions whose document mentions QUERY (case-insensitive), newest first."""
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/lessons",
                               params={"project_id": project_id or cfg.get("project_id"), "q": query, "limit": limit})
     rows = resp.json().get("lessons", []) if resp.status_code == 200 else []

@@ -10,6 +10,7 @@ from click.testing import CliRunner
 from python.av_cli import cards, cmd_eval, cmd_tag
 from python.av_cli.main import cli
 from _engine_patch import patch_engine  # noqa: E402
+from av_engine import remote
 
 
 def av(*args):
@@ -83,7 +84,7 @@ class Client:
 
 def use(monkeypatch, routes, uploads=True):
     fake = Client(routes, uploads)
-    monkeypatch.setattr(cmd_eval, "_client", lambda root: fake)
+    monkeypatch.setattr(remote, "registry", lambda root: fake)
     return fake
 
 

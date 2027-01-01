@@ -7,21 +7,10 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _require_online(repo_root):
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — strategy memory is server-authoritative.")
-    return client
+_WHY = "strategy memory is server-authoritative."
 
 
 @click.group()
@@ -39,7 +28,7 @@ def strategy_add(technique: str, outcome: str, hyperparameters: str | None, data
                  run_ids: tuple) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     try:
         hp = json.loads(hyperparameters) if hyperparameters else None
         dm = json.loads(data_mix) if data_mix else None
@@ -67,7 +56,7 @@ def strategy_search(technique: str | None, outcome: str | None, query: str | Non
                     project_id: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     params = {"project_id": project_id or cfg.get("project_id")}
     if technique:
         params["technique"] = technique
@@ -93,7 +82,7 @@ def strategy_show(entry_id: str, project_id: str | None) -> None:
     minimal (one query endpoint, not two)."""
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/strategy",
                               params={"project_id": project_id or cfg.get("project_id")})
     rows = resp.json().get("entries", []) if resp.status_code == 200 else []

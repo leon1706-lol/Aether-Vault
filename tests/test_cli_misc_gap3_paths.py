@@ -8,8 +8,9 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_engine import casobj
-from python.av_cli import cmd_daemon, cmd_registry, daemon_client
+from python.av_cli import cmd_daemon, daemon_client
 from python.av_cli.main import cli
+from av_engine import remote
 
 pytestmark = pytest.mark.usefixtures("export_signing_key")
 
@@ -109,7 +110,7 @@ def test_registry_restore_counts_rejected_object_uploads_as_failed(repo, monkeyp
     client = types.SimpleNamespace(
         server_url="http://reg", server_available=lambda: True,
         session=types.SimpleNamespace(post=lambda url, data=None, json=None, timeout=None: (data and data.read(), Resp(500))[1]))
-    monkeypatch.setattr(cmd_registry, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     result = av("--output", "json", "registry", "restore", str(archive), "--allow-unsigned")
     data = json.loads(result.output)["data"]
     assert data["failed"] == 1 and data["objects_uploaded"] == 0
@@ -133,7 +134,6 @@ def test_watch_ignores_files_outside_the_glob(repo, monkeypatch):
 
 
 def test_replay_actions_downloads_a_log_object_it_does_not_hold(repo, monkeypatch):
-    from python.av_cli import cmd_sandbox
 
     object_id = casobj.write_object(repo, {"kind": "action_log", "actions": [{"action": "proposed"}]})
     path = casobj.object_path(repo, object_id)
@@ -148,7 +148,7 @@ def test_replay_actions_downloads_a_log_object_it_does_not_hold(repo, monkeypatc
     client = types.SimpleNamespace(
         server_url="http://reg", server_available=lambda: True, download_object=download,
         session=types.SimpleNamespace(get=lambda url, **kw: Resp(200, {"id": "log-1", "object_id": object_id})))
-    monkeypatch.setattr(cmd_sandbox, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     result = av("--output", "json", "replay-actions", "log-1")
     assert result.exit_code == 0, result.output
     assert json.loads(result.output)["data"]["actions"] and path.exists()

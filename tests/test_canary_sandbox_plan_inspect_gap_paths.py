@@ -7,6 +7,7 @@ from click.testing import CliRunner
 
 from python.av_cli import cmd_canary, cmd_inspect, cmd_plan, cmd_sandbox
 from python.av_cli.main import cli
+from av_engine import remote
 
 np = pytest.importorskip("numpy")
 
@@ -63,7 +64,7 @@ class Client:
 
 
 def patch(monkeypatch, module, client):
-    monkeypatch.setattr(module, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     return client
 
 

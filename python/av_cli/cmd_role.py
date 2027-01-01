@@ -8,13 +8,8 @@ DB-backed way to arrive at the same scopes list, not a parallel permission syste
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.group()
@@ -26,7 +21,7 @@ def role() -> None:
 def role_list() -> None:
     """List every role visible to your tenant — the six built-ins plus any custom ones."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.get(f"{client.server_url}/api/roles")
     except Exception:
@@ -52,7 +47,7 @@ def role_list() -> None:
 def role_grant(subject_type: str, subject_id: str, role_id: str, project_id: str | None) -> None:
     """Grant ROLE_ID (see `av role list`) to SUBJECT_ID."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     body = {"subject_type": subject_type, "subject_id": subject_id, "role_id": role_id}
     if project_id:
         body["scope_type"] = "project"
@@ -78,7 +73,7 @@ def role_grant(subject_type: str, subject_id: str, role_id: str, project_id: str
 def role_bindings(subject_id: str | None) -> None:
     """List active role bindings on your tenant."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     params = {"subject_id": subject_id} if subject_id else None
     try:
         resp = client.session.get(f"{client.server_url}/api/role-bindings", params=params)
@@ -101,7 +96,7 @@ def role_bindings(subject_id: str | None) -> None:
 def role_revoke(binding_id: str) -> None:
     """Revoke a role binding by id (see `av role bindings`)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.post(f"{client.server_url}/api/role-bindings/{binding_id}/revoke")
     except Exception:

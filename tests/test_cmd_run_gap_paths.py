@@ -6,6 +6,7 @@ from click.testing import CliRunner
 
 from python.av_cli import cmd_run
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 class Resp:
@@ -55,7 +56,7 @@ def repo(tmp_path, monkeypatch):
 
 def use(monkeypatch, routes, available=True):
     fake = FakeClient(routes, available)
-    monkeypatch.setattr(cmd_run, "_client", lambda root: fake)
+    monkeypatch.setattr(remote, "registry", lambda root: fake)
     return fake
 
 

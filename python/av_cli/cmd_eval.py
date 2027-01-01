@@ -10,22 +10,10 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _require_online(repo_root):
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — the eval registry is server-"
-             "authoritative.")
-    return client
+_WHY = "the eval registry is server-authoritative."
 
 
 @click.group("eval")
@@ -43,7 +31,7 @@ def eval_register(name: str, file: str, blind: bool) -> None:
     from av_engine import casobj
 
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     try:
         suite = json.loads(Path(file).read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
@@ -71,7 +59,7 @@ def eval_register(name: str, file: str, blind: bool) -> None:
 def eval_list(project_id: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/eval/suites",
                               params={"project_id": project_id or cfg.get("project_id")})
     rows = resp.json().get("suites", []) if resp.status_code == 200 else []
@@ -87,7 +75,7 @@ def eval_list(project_id: str | None) -> None:
 @click.argument("suite_id")
 def eval_show(suite_id: str) -> None:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/eval/suites/{suite_id}")
     if resp.status_code != 200:
         fail(None, "validation", f"Unknown eval suite: {suite_id}")
@@ -104,7 +92,7 @@ def eval_show(suite_id: str) -> None:
 def eval_freeze(suite_id: str) -> None:
     """Freeze SUITE_ID — no route may mutate it again (todo.md B.7)."""
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/eval/suites/{suite_id}/freeze")
     if resp.status_code == 403:
         fail(None, "scope_denied", "Token lacks the 'eval:write' scope required to freeze a suite.")
@@ -126,7 +114,7 @@ def eval_score(suite_id: str, run_id: str | None, metrics_raw: tuple) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     score = parse_metric_args(metrics_raw)
     resp = client.session.post(f"{client.server_url}/api/eval/results", json={
         "project_id": cfg["project_id"], "suite_id": suite_id, "run_id": run_id, "score": score,
@@ -150,7 +138,7 @@ def eval_score(suite_id: str, run_id: str | None, metrics_raw: tuple) -> None:
 def eval_results(suite_id: str | None, run_id: str | None, project_id: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     params = {"project_id": project_id or cfg.get("project_id")}
     if suite_id:
         params["suite_id"] = suite_id
@@ -170,7 +158,7 @@ def eval_results(suite_id: str | None, run_id: str | None, project_id: str | Non
 @click.argument("result_id", type=int)
 def eval_reveal(result_id: int) -> None:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/eval/results/{result_id}/reveal")
     if resp.status_code == 403:
         fail(None, "scope_denied", "Token lacks the 'scorer' scope required to reveal a result.")
@@ -196,7 +184,7 @@ def adapter_add(name: str, command_str: str) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     command = shlex.split(command_str)
     resp = client.session.post(f"{client.server_url}/api/eval/adapters", json={
         "project_id": cfg["project_id"], "name": name, "command": command,
@@ -214,7 +202,7 @@ def adapter_add(name: str, command_str: str) -> None:
 def adapter_list(project_id: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/eval/adapters",
                               params={"project_id": project_id or cfg.get("project_id")})
     rows = resp.json().get("adapters", []) if resp.status_code == 200 else []
@@ -237,7 +225,7 @@ def adapter_run(name: str, input_file: str | None, project_id: str | None) -> No
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/eval/adapters",
                               params={"project_id": project_id or cfg.get("project_id")})
     rows = resp.json().get("adapters", []) if resp.status_code == 200 else []

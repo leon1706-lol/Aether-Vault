@@ -10,13 +10,8 @@ import click
 from av_core.errors import EXIT_VALIDATION
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.group()
@@ -72,7 +67,7 @@ def manifest_set(improver_id: str, writable_paths: tuple, network: str | None,
     if publish:
         from av_engine import casobj
 
-        client = _client(repo_root)
+        client = online.registry(repo_root)
         if not client.server_available():
             fail(None, "unreachable_queued", "Registry unreachable — cannot publish (saved locally).")
         object_id = casobj.write_object(repo_root, manifest)

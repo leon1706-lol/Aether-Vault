@@ -9,6 +9,7 @@ from click.testing import CliRunner
 from python.av_engine import casobj
 from python.av_cli import cmd_policy
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 def av(*args):
@@ -194,7 +195,7 @@ def test_policy_pack_commands(repo, monkeypatch):
     doc = repo / "pack.json"
     doc.write_text(json.dumps({"rules": 1}))
     client = PackClient({"get": lambda url: Resp(404, {}), "post": lambda url, body: Resp(201, {"id": "pk1"})})
-    monkeypatch.setattr(cmd_policy, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     assert "published" in av("policy", "pack", "publish", str(doc), "--no-sign").output
     out = data(av("--output", "json", "policy", "pack", "publish", str(doc)))
     assert out["prev_id"] is None and out["object_id"]
@@ -219,7 +220,7 @@ def test_policy_pack_show_log_verify(repo, monkeypatch):
     oid = casobj.write_object(repo, {"rules": 1})
     row = pack_row(oid, prev="p0")
     client = PackClient({"get": lambda url: Resp(200, row), "post": None})
-    monkeypatch.setattr(cmd_policy, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     shown = av("policy", "pack", "show", "pk1").output
     assert "chain_hash" in shown and "signed: False" in shown
     assert data(av("--output", "json", "policy", "pack", "show", "pk1"))["document"] == {"rules": 1}

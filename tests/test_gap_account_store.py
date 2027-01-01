@@ -7,6 +7,7 @@ import pytest
 import requests
 from click.testing import CliRunner
 
+from av_engine import remote
 from python.av_cli import (account_api, accounts_store, admin_http, client, cmd_billing, cmd_login, device, fsutil,
                            owner_key)
 from python.av_cli.main import cli
@@ -180,7 +181,7 @@ def test_a_refusal_from_the_registry_keeps_its_meaning(home, monkeypatch, capsys
         boom = None
 
     monkeypatch.setattr(client, "VaultClient", Vault)
-    monkeypatch.setattr(admin_http, "resolve_remote", lambda root: (URL, None))
+    monkeypatch.setattr(remote, "resolve_remote", lambda root: (URL, None))
     for boom, code in ((None, 23), (client.InTrashError("x is in the trash"), 15)):
         Vault.boom = boom
         with pytest.raises(SystemExit) as stopped:

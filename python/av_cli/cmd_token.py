@@ -7,13 +7,8 @@ not a replacement.
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.group()
@@ -36,7 +31,7 @@ def token_create(name: str, scopes: tuple[str, ...], expires_in_days: int | None
     """Mint a new API token, scoped to your own tenant. Prints the token exactly once —
     it is never retrievable again (only its hash is stored server-side)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
 
     body: dict = {"name": name}
     if scopes:
@@ -76,7 +71,7 @@ def token_create(name: str, scopes: tuple[str, ...], expires_in_days: int | None
 def token_list() -> None:
     """List tokens for your own tenant (masked — the hash is never returned)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
 
     try:
         resp = client.session.get(f"{client.server_url}/api/tokens")
@@ -107,7 +102,7 @@ def token_revoke(token_id: str) -> None:
     new authentication attempt; an already-cached resolution on the server can lag by
     up to AV_AUTH_CACHE_TTL_SECS (default 30s)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
 
     try:
         resp = client.session.post(f"{client.server_url}/api/tokens/{token_id}/revoke")

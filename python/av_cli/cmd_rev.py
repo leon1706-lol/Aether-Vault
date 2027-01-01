@@ -10,10 +10,10 @@ from av_engine.commitpath import commit_staged
 from av_engine.ignore import iter_working_files
 from av_engine.index import Index
 from av_engine.materialize import resolve_rev
-from av_engine.repo import load_config, resolve_remote
 from av_engine.status import compute_status
 
 from .core import _collect_dirty_paths, _materialize_tree, current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 def _commit_of(repo_root, rev: str) -> tuple[str, dict]:
@@ -24,13 +24,6 @@ def _commit_of(repo_root, rev: str) -> tuple[str, dict]:
     if commit is None:
         fail(None, "validation", f"Commit '{rev}' is not stored locally.")
     return commit_hash, commit
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    cfg = load_config(repo_root)
-    return VaultClient(*resolve_remote(repo_root, cfg))
 
 
 def _signature_status(commit: dict) -> str:
@@ -159,7 +152,7 @@ def revert(rev: str, message: str | None, no_commit: bool, mainline: int | None)
     idx = Index(repo_root)
     if _collect_dirty_paths(repo_root, idx, merged):
         fail(None, "validation", "Working tree has uncommitted changes: commit or stash them before reverting.")
-    _materialize_tree(repo_root, _client(repo_root), merged, idx)
+    _materialize_tree(repo_root, online.registry(repo_root), merged, idx)
     idx = Index(repo_root)
     for path in set(merged) | set(head_tree):
         if merged.get(path) != head_tree.get(path):
@@ -217,7 +210,7 @@ def move_branch_to(repo_root, rev: str, mode: str, yes: bool) -> tuple[str, str 
     if mode == "hard" and not yes and _collect_dirty_paths(repo_root, idx, tree):
         fail(None, "validation", "--hard would discard uncommitted changes: re-run with --yes.")
     if mode == "hard":
-        _materialize_tree(repo_root, _client(repo_root), tree, idx, verify=True)
+        _materialize_tree(repo_root, online.registry(repo_root), tree, idx, verify=True)
         (repo_root / ".av" / "merge_state.json").unlink(missing_ok=True)  # like Git: a hard reset ends a merge
         (repo_root / ".av" / "last_conflict.json").unlink(missing_ok=True)
     elif mode == "mixed":

@@ -7,21 +7,10 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _require_online(repo_root):
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — the blackboard is server-authoritative.")
-    return client
+_WHY = "the blackboard is server-authoritative."
 
 
 @click.group()
@@ -36,7 +25,7 @@ def blackboard() -> None:
 def blackboard_post(claim: str, evidence_refs: tuple) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     evidence = []
     for raw in evidence_refs:
         kind, sep, ref = raw.partition(":")
@@ -61,7 +50,7 @@ def blackboard_post(claim: str, evidence_refs: tuple) -> None:
 def blackboard_list(status: str | None, project_id: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     params = {"project_id": project_id or cfg.get("project_id")}
     if status:
         params["status"] = status
@@ -79,7 +68,7 @@ def blackboard_list(status: str | None, project_id: str | None) -> None:
 @click.argument("entry_id")
 def blackboard_resolve(entry_id: str) -> None:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/blackboard/{entry_id}/resolve")
     if resp.status_code != 200:
         fail(None, "validation", f"Could not resolve {entry_id}: {resp.text[:200]}")

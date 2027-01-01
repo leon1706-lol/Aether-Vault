@@ -178,6 +178,16 @@ def _number(value, width):
     return [(value >> i) & 1 for i in range(width)]
 
 
+def _length_code(wanted, count=16):
+    """The header lines for the code that codes the code lengths: `wanted` maps a symbol to its length."""
+    order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+    return _number(count - 4, 4) + [bit for symbol in order[:count] for bit in _number(wanted.get(symbol, 0), 3)]
+
+
+def _zeros(count):
+    return [0] + _number(count - 11, 7)  # symbol 18, here always the one-bit code
+
+
 def _refused_by_both(packed, ours):
     with pytest.raises(zlib.error):
         zlib.decompress(packed)
@@ -194,17 +204,18 @@ def test_a_window_above_32_kb_is_refused():
 def test_incomplete_codes_are_refused():
     # a last, dynamic block: 257 literal codes, 1 distance code
     start = [1] + _number(2, 2) + _number(0, 5) + _number(0, 5)
-    order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
-
-    def lengths_of_the_length_code(wanted):
-        return _number(16 - 4, 4) + [bit for symbol in order[:16] for bit in _number(wanted.get(symbol, 0), 3)]
-
     # the code for the code lengths is itself incomplete
-    _refused_by_both(_stream(start + lengths_of_the_length_code({2: 2})), "incomplete code")
+    _refused_by_both(_stream(start + _length_code({2: 2})), "incomplete code")
     # it is complete (18: "0", 0: "10", 2: "11"), but the literals get only two codes of two bits
-    zeros = lambda count: [0] + _number(count - 11, 7)  # noqa: E731
-    literals = [1, 1] + zeros(138) + zeros(117) + [1, 1] + [1, 0]
-    _refused_by_both(_stream(start + lengths_of_the_length_code({18: 1, 0: 2, 2: 2}) + literals), "incomplete code")
+    literals = [1, 1] + _zeros(138) + _zeros(117) + [1, 1] + [1, 0]
+    _refused_by_both(_stream(start + _length_code({18: 1, 0: 2, 2: 2}) + literals), "incomplete code")
+
+
+def test_the_unused_half_of_a_lone_code_is_refused():
+    # end-of-block is the only literal, with one bit; there is no distance code
+    start = [1] + _number(2, 2) + _number(0, 5) + _number(0, 5)
+    lengths = _zeros(138) + _zeros(118) + [1, 1] + [1, 0]
+    _refused_by_both(_stream(start + _length_code({18: 1, 0: 2, 1: 2}, count=18) + lengths + [1] * 16), "bad code")
 
 
 def test_every_power_of_two_and_its_neighbours_print_alike():

@@ -7,13 +7,8 @@ hand rather than through an IdP.
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.group()
@@ -28,7 +23,7 @@ def user() -> None:
 def user_create(username: str, email: str | None, display_name: str | None) -> None:
     """Provision a local user (source='local')."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     body = {"username": username}
     if email:
         body["email"] = email
@@ -57,7 +52,7 @@ def user_create(username: str, email: str | None, display_name: str | None) -> N
 def user_list() -> None:
     """List users on your tenant."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.get(f"{client.server_url}/api/users")
     except Exception:
@@ -83,7 +78,7 @@ def user_list() -> None:
 def user_suspend(user_id: str) -> None:
     """Suspend a user and immediately revoke every live session/token they hold."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.post(f"{client.server_url}/api/users/{user_id}/suspend")
     except Exception:

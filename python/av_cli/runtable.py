@@ -40,10 +40,10 @@ def run_metrics(repo_root: Path, run_id: str) -> tuple[dict, str]:
     local = commit_metrics_for_run(repo_root, run_id)
     if local:
         return local, "local commits"
-    from .cmd_run import _client
+    from av_engine import remote
 
     try:
-        client = _client(repo_root)
+        client = remote.registry(repo_root)
         if not getattr(client, "locked", False) and client.server_available():
             body = client.session.get(f"{client.server_url}/api/runs/{run_id}").json()
             if isinstance(body, dict) and body.get("metrics_summary"):

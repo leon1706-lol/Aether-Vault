@@ -17,7 +17,10 @@ from av_engine.fsutil import atomic_write_text
 from av_engine.repo import load_config
 from av_engine.staging import hash_file_safe
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
+
+_WHY = "improver versioning needs the registry (no offline queue for this artifact type yet)."
 
 # ---------------------------------------------------------------------------
 # Local state: `.av/improver/current` (active pointer) + `.av/improver_policy.json`
@@ -66,21 +69,6 @@ def save_improver_policies(repo_root, policies: dict) -> None:
                       json.dumps(policies, indent=2, sort_keys=True))
 
 
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _require_online(repo_root):
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — improver versioning needs "
-             "the registry (no offline queue for this artifact type yet).")
-    return client
-
-
 def _hash_paths(repo_root, raw_paths: tuple) -> list[dict]:
     out = []
     for raw in raw_paths:
@@ -127,7 +115,7 @@ def improver_register(code_paths, prompt_paths, tool_schema_paths, parent_id, po
 
     repo_root = ensure_repo()
     freeze_guard(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     parent_id = parent_id or current_improver_id(repo_root)
 
     manifest = {
@@ -218,7 +206,7 @@ def improver_list(project_id: str | None, limit: int):
     """List improver versions known to the registry."""
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/improvers",
                               params={"project_id": project_id or cfg.get("project_id"),
                                       "limit": limit})
@@ -243,7 +231,7 @@ def improver_show(improver_id: str):
     from av_engine import casobj
 
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/improvers/{improver_id}")
     if resp.status_code != 200:
         fail(None, "validation", f"Unknown improver version: {improver_id}")
@@ -272,7 +260,7 @@ def improver_show(improver_id: str):
 def improver_lineage(improver_id: str, depth: int):
     """Walk one improver version's parent chain."""
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/improvers/{improver_id}/lineage",
                               params={"depth": depth})
     if resp.status_code != 200:
@@ -308,7 +296,7 @@ def improver_propose(diff_file: str, rationale: str, risk: str, improver_id: str
 
     repo_root = ensure_repo()
     freeze_guard(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     improver_id = improver_id or current_improver_id(repo_root)
 
     diff_text = Path(diff_file).read_text(encoding="utf-8")
@@ -346,7 +334,7 @@ def improver_propose(diff_file: str, rationale: str, risk: str, improver_id: str
 
 
 def _transition(repo_root, cs_id: str, new_status: str) -> dict:
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/change-sets/{cs_id}/status",
                                json={"status": new_status})
     if resp.status_code != 200:
@@ -382,7 +370,7 @@ def improver_apply(change_set_id: str):
 
     repo_root = ensure_repo()
     freeze_guard(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/change-sets/{change_set_id}")
     if resp.status_code != 200:
         fail(None, "validation", f"Unknown change set: {change_set_id}")
@@ -561,7 +549,7 @@ def _server_promotion(repo_root, candidate: str, into_branch: str, force: bool, 
     """The registry's own decision (its policy pack outranks local files), or None when it can't be reached: promotion
     stays usable offline. A forced bypass the registry refuses to an unprivileged token is a scope denial."""
     try:
-        client = _client(repo_root)
+        client = online.registry(repo_root)
         if not client.server_available():
             return None
         resp = client.session.post(f"{client.server_url}/api/improvers/{candidate}/promote",
@@ -593,7 +581,7 @@ def improver_promote(candidate: str | None, into_branch: str, force: bool, dry_r
 
     allowed, reason, deciding_rule = True, "no improver policy armed", None
     if pol and not force:
-        client = _require_online(repo_root)
+        client = online.require(repo_root, _WHY)
         cfg = load_config(repo_root)
         allowed, reason, deciding_rule = _evaluate_improver_policy(repo_root, client, cfg, pol, candidate)
     elif force and pol:

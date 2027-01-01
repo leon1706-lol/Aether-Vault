@@ -80,6 +80,7 @@ def _latest_metrics_for_ref(repo_root, ref_name: str | None) -> dict | None:
 
 from .policy_gate import OPS as _OPS  # noqa: E402,F401  (kept importable from here)
 from .policy_gate import evaluate
+from . import online
 
 
 @click.group()
@@ -192,15 +193,10 @@ def _report_policy_outcome(repo_root, decision: str, rule: str | None) -> None:
     """Best-effort telemetry pointer from the active run to the policy decision just made
     — never raises, and a silent no-op with no active run or no reachable server."""
     try:
-        from av_engine.client import VaultClient
-
-        from .core import resolve_remote
-
         run_id = resolve_run_id(repo_root)
         if not run_id:
             return
-        client = VaultClient(*resolve_remote(repo_root))
-        client.report_run_policy_outcome(run_id, decision, rule)
+        online.registry(repo_root).report_run_policy_outcome(run_id, decision, rule)
     except Exception:
         pass  # telemetry only — a reporting failure must never affect the promotion itself
 
@@ -377,25 +373,7 @@ def ctx_exit(code):
 # a policy pack is a published snapshot with a tamper-evident history.
 # ---------------------------------------------------------------------------
 
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    from .core import resolve_remote
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _pack_require_online(repo_root):
-    """Same reachability contract every other read/write against the registry uses --
-    an unguarded `client.session.get/post` would otherwise raise a raw ConnectionError
-    instead of the documented `unreachable_queued`/13."""
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — policy packs are server-"
-             "authoritative.")
-    return client
-
+_PACK_WHY = "policy packs are server-authoritative."
 
 @click.group("pack")
 def policy_pack() -> None:
@@ -427,7 +405,7 @@ def pack_publish(file: str, sign: bool) -> None:
             doc["signature"] = sig
     object_id = casobj.write_object(repo_root, doc)
 
-    client = _pack_require_online(repo_root)
+    client = online.require(repo_root, _PACK_WHY)
     if not client.upload_object(casobj.object_path(repo_root, object_id), object_id):
         fail(None, "unreachable_queued", "Failed to upload the policy pack object.")
 
@@ -454,7 +432,7 @@ def pack_publish(file: str, sign: bool) -> None:
 def rollback_policy_pack(repo_root) -> dict:
     """Re-publishes the previous pack's document as the newest chain entry (the chain is append-only, so a rollback is a
     new entry, never a deletion). Guard-free: `av incident rollback` calls it right after freezing."""
-    client = _pack_require_online(repo_root)
+    client = online.require(repo_root, _PACK_WHY)
     cfg = load_config(repo_root)
     resp = client.session.get(f"{client.server_url}/api/policy-packs",
                               params={"project_id": cfg["project_id"], "limit": 2})
@@ -477,7 +455,7 @@ def pack_show(pack_id: str) -> None:
     from av_engine import casobj
 
     repo_root = ensure_repo()
-    client = _pack_require_online(repo_root)
+    client = online.require(repo_root, _PACK_WHY)
     resp = client.session.get(f"{client.server_url}/api/policy-packs/{pack_id}")
     if resp.status_code != 200:
         fail(None, "validation", f"Unknown policy pack: {pack_id}")
@@ -504,7 +482,7 @@ def pack_log(project_id: str | None, limit: int) -> None:
     """List this project's policy-pack chain, newest first."""
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _pack_require_online(repo_root)
+    client = online.require(repo_root, _PACK_WHY)
     resp = client.session.get(f"{client.server_url}/api/policy-packs",
                               params={"project_id": project_id or cfg.get("project_id"),
                                       "limit": limit})
@@ -528,7 +506,7 @@ def pack_verify(pack_id: str) -> None:
     from av_engine import casobj
 
     repo_root = ensure_repo()
-    client = _pack_require_online(repo_root)
+    client = online.require(repo_root, _PACK_WHY)
     resp = client.session.get(f"{client.server_url}/api/policy-packs/{pack_id}")
     if resp.status_code != 200:
         fail(None, "validation", f"Unknown policy pack: {pack_id}")

@@ -11,6 +11,7 @@ from python.av_engine import fsutil
 from python.av_engine import casobj
 from python.av_cli import runtable
 from python.av_server import audit_signing, device_flow, identity, sso_crypto
+from av_engine import remote
 
 
 def run(coro):
@@ -97,7 +98,7 @@ def test_secret_encryption_refuses_when_it_cannot_protect_the_value(monkeypatch)
 
 
 def test_run_metrics_skip_bad_sweeps_and_a_failing_registry(tmp_path, monkeypatch):
-    from python.av_cli import cmd_run, sweeps
+    from python.av_cli import sweeps
 
     sweeps_dir = tmp_path / "sw"
     sweeps_dir.mkdir()
@@ -106,9 +107,9 @@ def test_run_metrics_skip_bad_sweeps_and_a_failing_registry(tmp_path, monkeypatc
     monkeypatch.setattr(runtable, "commit_metrics_for_run", lambda root, run_id: None)
     client = types.SimpleNamespace(server_url="http://r", server_available=lambda: True,
                                    session=types.SimpleNamespace(get=lambda url: types.SimpleNamespace(json=lambda: {"metrics_summary": {"loss": 1}})))
-    monkeypatch.setattr(cmd_run, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     assert runtable.run_metrics(tmp_path, "r1") == ({"loss": 1}, "registry")
-    monkeypatch.setattr(cmd_run, "_client", lambda root: (_ for _ in ()).throw(RuntimeError("down")))
+    monkeypatch.setattr(remote, "registry", lambda root: (_ for _ in ()).throw(RuntimeError("down")))
     assert runtable.run_metrics(tmp_path, "r1")[0] == {}
 
 

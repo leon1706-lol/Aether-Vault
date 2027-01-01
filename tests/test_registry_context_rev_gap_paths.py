@@ -6,8 +6,8 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_registry
 from python.av_cli.main import cli
+from av_engine import remote
 
 pytestmark = pytest.mark.usefixtures("export_signing_key")
 
@@ -80,7 +80,7 @@ def test_export_walks_every_page_of_commits_refs_and_tags(repo, monkeypatch):
 
     server = Server({"/api/commits": commit_page, "/api/refs?": ref_page, "/api/refs/": {"meta": None},
                      "/api/runs": lambda p: (_ for _ in ()).throw(RuntimeError("no runs"))})
-    monkeypatch.setattr(cmd_registry, "_client", lambda root: server)
+    monkeypatch.setattr(remote, "registry", lambda root: server)
     result = av("--output", "json", "registry", "export", str(repo / "out"))
     assert result.exit_code == 0, result.output
     data = json.loads(result.output)["data"]
@@ -98,7 +98,7 @@ def test_restore_skips_corrupt_shards(repo, monkeypatch):
     (archive / "manifest.json").write_text(json.dumps({"objects": [{"hash": h_good}, {"hash": h_bad}, {"hash": "e" * 64}],
                                                        "commits": [], "refs": {}}))
     server = Server({}, post_status=409)
-    monkeypatch.setattr(cmd_registry, "_client", lambda root: server)
+    monkeypatch.setattr(remote, "registry", lambda root: server)
     result = av("registry", "restore", str(archive), "--allow-unsigned")
     assert "CORRUPT archive shard" in result.output and "missing shard" in result.output
 

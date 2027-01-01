@@ -8,21 +8,10 @@ scope. `av improver promote`'s `require_review` gate checks
 """
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _require_online(repo_root):
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — reviews are server-authoritative.")
-    return client
+_WHY = "reviews are server-authoritative."
 
 
 _TARGET_TYPES = ("change_set", "improver")
@@ -35,7 +24,7 @@ def review() -> None:
 
 def _submit(target_type: str, target_id: str, decision: str, comment: str | None) -> None:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/reviews", json={
         "target_type": target_type, "target_id": target_id, "decision": decision,
         "comment": comment,
@@ -75,7 +64,7 @@ def review_reject(target_id: str, target_type: str, comment: str | None) -> None
 @click.option("--target", "target_id", default=None)
 def review_list(target_type: str | None, target_id: str | None) -> None:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     params = {}
     if target_type:
         params["target_type"] = target_type
@@ -107,7 +96,7 @@ def critique() -> None:
 @click.option("--target-type", type=click.Choice(_TARGET_TYPES), default="improver", show_default=True)
 def critique_add(target_id: str, objection: str, target_type: str) -> None:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/critiques",
                                json={"target_type": target_type, "target_id": target_id,
                                      "objection": objection})
@@ -126,7 +115,7 @@ def critique_add(target_id: str, objection: str, target_type: str) -> None:
 @click.option("--status", type=click.Choice(["open", "resolved", "waived"]), default=None)
 def critique_list(target_type: str | None, target_id: str | None, status: str | None) -> None:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     params = {}
     if target_type:
         params["target_type"] = target_type
@@ -145,7 +134,7 @@ def critique_list(target_type: str | None, target_id: str | None, status: str | 
 
 def _finalize_critique(critique_id: str, action: str, resolution: str | None) -> dict:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/critiques/{critique_id}/{action}",
                                json={"resolution": resolution})
     if resp.status_code == 403:

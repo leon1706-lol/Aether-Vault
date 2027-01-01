@@ -276,8 +276,8 @@
    "wp": "WP3",
    "source": "plan",
    "text": "Move the vault's own modules out of av_cli (index, refs, merge, sync, transport, client, objstore, localgc, journal, statcache, integrity and the like) and split core.py there: repo.py, ignore.py, thr",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "python/av_engine/ and av_core/outputmode.py; old paths are aliases (tests/golden/module_paths_1_16.json); differences: the data source code went to av_integrations/remotes_io.py, not the engine; client.py is split into client.py, client_objects.py and refusals.py; load/save_policies is av_engine/policies.py",
    "places": []
   },
   {
@@ -285,8 +285,8 @@
    "wp": "WP3",
    "source": "plan",
    "text": "commit_staged() → _finalize_commit() and _materialize_tree() stay the only write paths and move unchanged. Update the paths in AGENTS.md.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "commitpath.py and materialize.py moved unchanged; paths updated in AGENTS.md",
    "places": []
   },
   {
@@ -294,8 +294,8 @@
    "wp": "WP3",
    "source": "plan",
    "text": "Remove all 87 star imports. About 100 tests patch names in core: point them at the new home without weakening them. Watch start time: lazy imports stay lazy.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/test_structure.py has no star import left; test patches use tests/_engine_patch.py",
    "places": []
   },
   {
@@ -303,8 +303,8 @@
    "wp": "WP3",
    "source": "plan",
    "text": "One hashing module over the C++ core. Copies that stay on purpose, with the reason at the top: av_server/sysres.py, and the migration verifier, which must stay independent of what it checks.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_core/hashing.py with tests/test_hashing.py; av_server/sysres.py and the migration verifier keep their own copy, reason at the top",
    "places": []
   },
   {

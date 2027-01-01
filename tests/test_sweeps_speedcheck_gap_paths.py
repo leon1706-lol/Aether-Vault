@@ -8,6 +8,7 @@ from click.testing import CliRunner
 
 from python.av_cli import speedcheck, sweeps
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 @pytest.fixture
@@ -83,9 +84,8 @@ def test_trial_failures_timeouts_missing_programs_and_sandbox_wrapping(repo, mon
 
 
 def test_finish_remote_never_raises(repo, monkeypatch):
-    import python.av_cli.cmd_run as cmd_run
 
-    monkeypatch.setattr(cmd_run, "_client", lambda root: (_ for _ in ()).throw(RuntimeError("down")))
+    monkeypatch.setattr(remote, "registry", lambda root: (_ for _ in ()).throw(RuntimeError("down")))
     sweeps._finish_remote(repo, "rid", True, {"a": 1})
 
 

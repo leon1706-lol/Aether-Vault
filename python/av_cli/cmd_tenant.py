@@ -7,13 +7,8 @@ import json
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.group()
@@ -27,7 +22,7 @@ def tenant() -> None:
 def tenant_create(slug: str, name: str) -> None:
     """Provision a new tenant (requires an admin-scoped credential)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.post(f"{client.server_url}/api/tenants",
                                     json={"slug": slug, "name": name})

@@ -80,7 +80,7 @@ def test_perf_version_fallback(monkeypatch):
     real = builtins.__import__
 
     def deny(name, *a, **k):
-        if name.startswith("av_cli") or name in ("setuptools_scm", "importlib.metadata"):
+        if name.startswith("av_core") or name in ("setuptools_scm", "importlib.metadata"):
             raise ImportError(name)
         return real(name, *a, **k)
 

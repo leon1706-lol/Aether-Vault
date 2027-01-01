@@ -7,6 +7,7 @@ from click.testing import CliRunner
 
 from python.av_cli import cmd_registry
 from python.av_cli.main import cli
+from av_engine import remote
 
 pytestmark = pytest.mark.usefixtures("export_signing_key")
 
@@ -83,7 +84,7 @@ def setup(tmp_path, monkeypatch):
     def use(**kw):
         client_kw = {k: kw.pop(k) for k in ("up", "download") if k in kw}
         sess = Session(**kw)
-        monkeypatch.setattr(cmd_registry, "_client", lambda root: Client(sess, **client_kw))
+        monkeypatch.setattr(remote, "registry", lambda root: Client(sess, **client_kw))
         return sess
 
     return tmp_path, use

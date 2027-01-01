@@ -6,6 +6,7 @@ from click.testing import CliRunner
 from python.av_engine import casobj
 from python.av_cli import cmd_improver
 from python.av_cli.main import cli
+from av_engine import remote
 
 SIG = {"alg": "ed25519", "sig": "c2ln", "pub": "cHVi"}
 
@@ -53,7 +54,7 @@ def _repo(tmp_path, monkeypatch):
     monkeypatch.setenv("AV_NO_DAEMON", "1")
     assert CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0
     client = FakeClient()
-    monkeypatch.setattr(cmd_improver, "_client", lambda repo_root: client)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: client)
     monkeypatch.setattr(casobj, "sign_object", lambda doc, repo_root: dict(SIG))
     return client
 

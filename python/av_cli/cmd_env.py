@@ -24,6 +24,7 @@ from .core import (
     env_snapshot_id,
     fail,
 )
+from . import online
 
 # Curated pins: the packages that dominate training reproducibility in practice.
 _CURATED = ["torch", "torchvision", "lightning", "pytorch_lightning", "transformers",
@@ -257,11 +258,7 @@ def resolve_replay_target(repo_root: Path, target: str | None):
     """
     client = None
     try:
-        from av_engine.client import VaultClient
-
-        from .core import resolve_remote
-
-        client = VaultClient(*resolve_remote(repo_root))
+        client = online.registry(repo_root)
     except Exception:
         client = None
 

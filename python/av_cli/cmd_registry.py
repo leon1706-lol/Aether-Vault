@@ -17,13 +17,8 @@ from av_core.errors import EXIT_VALIDATION
 from av_engine.fsutil import atomic_write_json
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 class _NullProgressBar:
@@ -121,7 +116,7 @@ def _collect_exportable_object_hashes(commits: list[dict]) -> set[str]:
 def export(out_dir: str, project_id: str | None, resume: bool, sign_key: str | None) -> None:
     """Export commits+refs+runs+objects from the configured registry into OUT_DIR."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     json_mode = current_output_mode() == "json"
 
     if not client.server_available():
@@ -268,7 +263,7 @@ def restore(archive_dir: str, resume: bool, allow_unsigned: bool, trusted_key: s
     re-verified BEFORE upload, so a corrupted archive fails loudly instead of poisoning
     the registry."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     json_mode = current_output_mode() == "json"
     if not client.server_available():
         fail(None, "unreachable_queued", f"Registry unreachable at {client.server_url}.",

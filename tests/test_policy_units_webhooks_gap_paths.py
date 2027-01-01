@@ -6,8 +6,9 @@ import click
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_policy, cmd_webhooks
+from python.av_cli import cmd_policy
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 def av(*args):
@@ -141,7 +142,7 @@ def test_webhook_commands_report_registry_state(repo, monkeypatch):
     client = hook({("GET", "/webhooks"): Resp(200, {"webhooks": [row]}),
                    ("GET", "/admin/webhook-deliveries"): Resp(200, deliveries),
                    ("POST", "/admin/webhook-deliveries/1/replay"): Resp(200, {"ok": True})})
-    monkeypatch.setattr(cmd_webhooks, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     assert "disabled: too many failures" in av("webhooks", "show", "w" * 8).output
     shown = json.loads(av("--output", "json", "webhooks", "show", "w" * 8).output)
     assert shown["data"]["webhook"]["id"] == row["id"]
@@ -165,9 +166,3 @@ def test_tenant_update_validates_and_prints(repo, monkeypatch):
     monkeypatch.setattr(admin_http, "call", lambda *a, **k: {"slug": "acme"})
     assert "Updated acme." in av("tenant", "update", "acme", "--name", "Acme").output
     assert json.loads(av("--output", "json", "tenant", "update", "acme", "--name", "A").output)["data"]["slug"] == "acme"
-
-
-def test_tenant_client_resolves_the_configured_registry(repo):
-    from python.av_cli import cmd_tenant
-
-    assert cmd_tenant._client(repo).server_url == "http://localhost:8000"

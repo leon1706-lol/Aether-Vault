@@ -12,7 +12,10 @@ from av_core.errors import EXIT_VALIDATION
 from av_engine.fsutil import atomic_write_text
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
+
+_WHY = "canary results are server-authoritative."
 
 
 def _registry_path(repo_root):
@@ -31,21 +34,6 @@ def _load_registry(repo_root) -> dict:
 
 def _save_registry(repo_root, reg: dict) -> None:
     atomic_write_text(_registry_path(repo_root), json.dumps(reg, indent=2, sort_keys=True))
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _require_online(repo_root):
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — canary results are server-"
-             "authoritative.")
-    return client
 
 
 @click.group()
@@ -135,7 +123,7 @@ def canary_run(name: str, improver_id: str | None) -> None:
                         "threshold": threshold, "value": value, "passed": ok})
 
     improver_id = improver_id or current_improver_id(repo_root)
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     reported = False
     if improver_id and not getattr(client, "locked", False) and client.server_available():
         if client.upload_object(casobj.object_path(repo_root, object_id), object_id):
@@ -178,7 +166,7 @@ def canary_status(improver_id: str | None, project_id: str | None) -> None:
     improver_id = improver_id or current_improver_id(repo_root)
     if not improver_id:
         fail(None, "validation", "No improver id given and no current pointer set.")
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/canary-results",
                               params={"project_id": project_id or cfg.get("project_id"),
                                       "improver_id": improver_id, "limit": 1})

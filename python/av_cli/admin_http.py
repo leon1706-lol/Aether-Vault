@@ -1,14 +1,13 @@
 """Shared HTTP helper for the remote-administration commands (tenant/user/role)."""
 from __future__ import annotations
 
-from .core import fail, resolve_remote
+from . import online
+from .core import fail
 
 
 def call(repo_root, command: str, method: str, path: str, *, json_body=None, params=None, missing: str = "Not found."):
     """One admin request: returns the JSON body, or exits through `fail` with the documented code."""
-    from av_engine.client import VaultClient
-
-    client = VaultClient(*resolve_remote(repo_root))
+    client = online.registry(repo_root)
     try:
         resp = client.session.request(method, f"{client.server_url}{path}", json=json_body, params=params)
     except Exception as exc:

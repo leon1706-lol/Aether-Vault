@@ -12,23 +12,12 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
+
+_WHY = "plans are server-authoritative."
 
 _EXPECTED_KEYS = ("hypotheses", "ablations", "budget", "stop_rules")
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _require_online(repo_root):
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — plans are server-authoritative.")
-    return client
 
 
 def _validate_plan_doc(doc) -> list[str]:
@@ -78,7 +67,7 @@ def plan_create(file: str) -> None:
     from av_engine import casobj
 
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     doc = json.loads(Path(file).read_text(encoding="utf-8"))
     object_id = casobj.write_object(repo_root, doc)
     if not client.upload_object(casobj.object_path(repo_root, object_id), object_id):
@@ -102,7 +91,7 @@ def plan_show(plan_id: str) -> None:
     from av_engine import casobj
 
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/plans/{plan_id}")
     if resp.status_code != 200:
         fail(None, "validation", f"Unknown plan: {plan_id}")
@@ -123,7 +112,7 @@ def plan_show(plan_id: str) -> None:
 @click.option("--run", "run_id", required=True)
 def plan_attach(plan_id: str, run_id: str) -> None:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/runs/{run_id}/plan",
                                json={"plan_id": plan_id})
     if resp.status_code != 200:

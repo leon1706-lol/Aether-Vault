@@ -6,21 +6,10 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _require_online(repo_root):
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — budgets are server-authoritative.")
-    return client
+_WHY = "budgets are server-authoritative."
 
 
 @click.group()
@@ -38,7 +27,7 @@ def budget_set(scope_ref: str, scope: str, compute_seconds_limit: float | None,
               storage_bytes_limit: int | None, step_limit: int | None) -> None:
     """Create a budget account for SCOPE_REF (a run id, or a lineage root run id)."""
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     cfg = load_config(repo_root)
     if compute_seconds_limit is None and storage_bytes_limit is None and step_limit is None:
         fail(None, "validation",
@@ -61,7 +50,7 @@ def budget_set(scope_ref: str, scope: str, compute_seconds_limit: float | None,
 @click.argument("budget_id")
 def budget_show(budget_id: str) -> None:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.get(f"{client.server_url}/api/budgets/{budget_id}")
     if resp.status_code != 200:
         fail(None, "validation", f"Unknown budget: {budget_id}")
@@ -84,7 +73,7 @@ def budget_show(budget_id: str) -> None:
 @click.option("--run", "run_id", required=True)
 def budget_attach(budget_id: str, run_id: str) -> None:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/runs/{run_id}/budget",
                                json={"budget_id": budget_id})
     if resp.status_code != 200:
@@ -108,7 +97,7 @@ def budget_consume(budget_id: str, compute_seconds: float, storage_bytes: int, s
     updated budget row in `error.data` so a caller sees what was spent without a second
     round trip."""
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/budgets/{budget_id}/consume", json={
         "compute_seconds": compute_seconds, "storage_bytes": storage_bytes, "steps": steps,
         **({"auto_stop": True} if auto_stop else {}),

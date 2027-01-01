@@ -5,8 +5,9 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_strategy, cmd_tools, lowmem_tests
+from python.av_cli import lowmem_tests
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 def av(*args):
@@ -48,10 +49,10 @@ class Client:
 
 
 def test_strategy_show_offline_unknown_and_text(repo, monkeypatch):
-    monkeypatch.setattr(cmd_strategy, "_client", lambda root: Client(online=False))
+    monkeypatch.setattr(remote, "registry", lambda root: Client(online=False))
     assert av("strategy", "show", "e1").exit_code == 13
     entry = {"id": "e1", "technique": "warmup", "outcome": "helped"}
-    monkeypatch.setattr(cmd_strategy, "_client", lambda root: Client(reply=Resp(200, {"entries": [entry]})))
+    monkeypatch.setattr(remote, "registry", lambda root: Client(reply=Resp(200, {"entries": [entry]})))
     assert "warmup — helped" in av("strategy", "show", "e1").output
     assert av("strategy", "show", "nope").exit_code == 15
 
@@ -97,9 +98,9 @@ def test_backup_verify_flags_an_unknown_migration_head(repo, tmp_path):
 
 
 def test_tool_manifest_publishing_failures(repo, monkeypatch):
-    monkeypatch.setattr(cmd_tools, "_client", lambda root: Client(online=False))
+    monkeypatch.setattr(remote, "registry", lambda root: Client(online=False))
     assert "cannot publish" in av("tools", "manifest", "set", "imp-1", "--network", "none", "--publish").output
-    monkeypatch.setattr(cmd_tools, "_client", lambda root: Client(uploads=False))
+    monkeypatch.setattr(remote, "registry", lambda root: Client(uploads=False))
     assert "Failed to upload" in av("tools", "manifest", "set", "imp-1", "--gpu", "--publish").output
 
 

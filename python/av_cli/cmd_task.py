@@ -3,21 +3,10 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
-def _require_online(repo_root):
-    client = _client(repo_root)
-    if not client.server_available():
-        fail(None, "unreachable_queued",
-             f"Registry unreachable at {client.server_url} — tasks are server-authoritative.")
-    return client
+_WHY = "tasks are server-authoritative."
 
 
 @click.group()
@@ -32,7 +21,7 @@ def task() -> None:
 def task_propose(title: str, description: str | None, difficulty: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/tasks", json={
         "project_id": cfg["project_id"], "title": title, "description": description,
         "difficulty": difficulty,
@@ -53,7 +42,7 @@ def task_propose(title: str, description: str | None, difficulty: str | None) ->
 def task_list(project_id: str | None, status_filter: str | None) -> None:
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     params = {"project_id": project_id or cfg.get("project_id")}
     if status_filter:
         params["status"] = status_filter
@@ -69,7 +58,7 @@ def task_list(project_id: str | None, status_filter: str | None) -> None:
 
 def _set_status(task_id: str, status: str) -> dict:
     repo_root = ensure_repo()
-    client = _require_online(repo_root)
+    client = online.require(repo_root, _WHY)
     resp = client.session.post(f"{client.server_url}/api/tasks/{task_id}/status",
                                json={"status": status})
     if resp.status_code != 200:

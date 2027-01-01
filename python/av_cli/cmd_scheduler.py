@@ -9,13 +9,8 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.group()
@@ -29,7 +24,7 @@ def scheduler_queue(project_id: str | None) -> None:
     """List runs currently in flight (status == running) for a scheduler to act on."""
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot read the scheduler queue.")
     resp = client.session.get(f"{client.server_url}/api/scheduler/queue",

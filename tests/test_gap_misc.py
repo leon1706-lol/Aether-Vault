@@ -16,6 +16,7 @@ from python.av_engine import accounts_store
 from python.av_cli import account_api, cmd_owner, cmd_owner_price, owner_key, sweeps
 from python.av_cli.main import cli
 from _engine_patch import patch_engine  # noqa: E402
+from av_engine import remote
 
 NOW = datetime(2026, 12, 1)
 URL = "http://cloud.test"
@@ -152,15 +153,9 @@ def test_a_sweep_and_a_registry_helper_reach_the_registry(home, monkeypatch):
     posted = []
     fake = SimpleNamespace(locked=False, server_available=lambda: True, server_url=URL,
                            session=SimpleNamespace(post=lambda url, **k: posted.append(url)))
-    monkeypatch.setattr("python.av_cli.cmd_run._client", lambda root: fake)
+    monkeypatch.setattr(remote, "registry", lambda root: fake)
     sweeps._finish_remote(home, "r1", True, {"loss": 1})
     assert posted == [f"{URL}/api/runs/r1/complete"]
-    from python.av_engine import client as client_module
-    from python.av_cli import cmd_registry
-
-    monkeypatch.setattr(client_module, "VaultClient", lambda *a: a)
-    monkeypatch.setattr(cmd_registry, "resolve_remote", lambda root: (URL, "t"))
-    assert cmd_registry._client(home) == (URL, "t")
 
 
 def test_a_finished_run_that_the_registry_drops(home, monkeypatch):
@@ -169,7 +164,7 @@ def test_a_finished_run_that_the_registry_drops(home, monkeypatch):
 
     fake = SimpleNamespace(locked=False, server_available=lambda: True, server_url=URL,
                            session=SimpleNamespace(post=down))
-    monkeypatch.setattr("python.av_cli.cmd_run._client", lambda root: fake)
+    monkeypatch.setattr(remote, "registry", lambda root: fake)
     av("run", "start", "trial")
     av("run", "finish")
 

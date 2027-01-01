@@ -5,7 +5,8 @@ from pathlib import Path
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.group()
@@ -26,9 +27,7 @@ def _checked(command: str, data: bytes, public_key: str | None) -> dict:
 @click.option("-o", "--out", "out_path", type=click.Path(dir_okay=False), default="av-evidence.zip", show_default=True)
 def compliance_export(out_path: str) -> None:
     """Download the signed pack: audit trail, lineage, approvals, access list and a summary."""
-    from av_engine.client import VaultClient
-
-    client = VaultClient(*resolve_remote(ensure_repo()))
+    client = online.registry(ensure_repo())
     try:
         resp = client.session.post(f"{client.server_url}/api/compliance/export", timeout=600)
     except Exception as exc:

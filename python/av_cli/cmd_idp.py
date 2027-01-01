@@ -10,13 +10,8 @@ from pathlib import Path
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.group()
@@ -50,7 +45,7 @@ def idp_add(name, kind, issuer, client_id, client_secret, idp_metadata_url, idp_
             config_json, disabled) -> None:
     """Register a new SSO provider. Prints its id — pass that to `av login --provider`."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
 
     config: dict = {
         "jit_provisioning": jit_provisioning,
@@ -113,7 +108,7 @@ def idp_add(name, kind, issuer, client_id, client_secret, idp_metadata_url, idp_
 def idp_list() -> None:
     """List SSO providers configured for your tenant (secrets always masked)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.get(f"{client.server_url}/api/sso-providers")
     except Exception:
@@ -139,7 +134,7 @@ def idp_list() -> None:
 def idp_show(provider_id: str) -> None:
     """Show one SSO provider's config (secrets masked)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.get(f"{client.server_url}/api/sso-providers/{provider_id}")
     except Exception:
@@ -166,7 +161,7 @@ def json_module_dumps(obj) -> str:
 def idp_test(provider_id: str) -> None:
     """Check that a provider's IdP metadata/config is reachable (not a full login)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.get(f"{client.server_url}/api/sso-providers/{provider_id}/test")
     except Exception:
@@ -193,7 +188,7 @@ def idp_remove(provider_id: str) -> None:
     """Delete an SSO provider. Existing `user_identities` links are left in place
     (harmless once the provider itself is gone -- login for it simply 404s)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.delete(f"{client.server_url}/api/sso-providers/{provider_id}")
     except Exception:

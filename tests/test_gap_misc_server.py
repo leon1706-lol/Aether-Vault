@@ -21,6 +21,7 @@ from python.av_cli.main import cli
 from python.av_server import (access, accounts, alerts, backends, collab, edition, netguard, own_storage,
                               plan_state, public_pages, sso_oidc, sysres, trials, usage)
 from _engine_patch import patch_engine  # noqa: E402
+from av_engine import remote
 
 
 class Result:
@@ -157,7 +158,7 @@ def test_an_evidence_pack_is_announced_in_plain_text(home, tmp_path, monkeypatch
 def test_a_run_that_the_registry_accepts(home, monkeypatch):
     fake = SimpleNamespace(locked=False, server_available=lambda: True, server_url=URL,
                            session=SimpleNamespace(post=lambda *a, **k: SimpleNamespace(status_code=200)))
-    monkeypatch.setattr("python.av_cli.cmd_run._client", lambda root: fake)
+    monkeypatch.setattr(remote, "registry", lambda root: fake)
     av("run", "start", "trial")
     av("run", "finish")
 

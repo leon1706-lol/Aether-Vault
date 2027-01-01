@@ -13,6 +13,7 @@ import requests
 from click.testing import CliRunner
 
 from python.av_cli.main import cli
+from av_engine import remote
 
 MODULES = ["cmd_idp", "cmd_role", "cmd_user", "cmd_tenant", "cmd_token", "cmd_scim", "cmd_audit", "cmd_webhooks",
            "cmd_blackboard", "cmd_budget", "cmd_canary", "cmd_eval", "cmd_freeze", "cmd_improver", "cmd_lessons",
@@ -193,8 +194,8 @@ def test_commands_finish_through_documented_exit_codes(repo, monkeypatch, reply_
         if path[-1] in BLOCKING:
             continue
         module = importlib.import_module(f"python.av_cli.{module_name}")
-        if hasattr(module, "_client"):
-            monkeypatch.setattr(module, "_client", lambda *a, _r=reply, **k: FakeClient(_r))
+        if hasattr(module, "online"):
+            monkeypatch.setattr(remote, "registry", lambda *a, _r=reply, **k: FakeClient(_r))
         for mode, full in (([], False), (["--output", "json"], False), ([], True), (["--output", "json"], True)):
             result = CliRunner().invoke(cli, [*mode, *path, *sample_args(cmd, full)], catch_exceptions=True)
             exc = result.exception

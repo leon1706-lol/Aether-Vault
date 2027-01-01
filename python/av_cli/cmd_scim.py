@@ -6,13 +6,8 @@ rather than inventing a second token system.
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.group()
@@ -26,7 +21,7 @@ def scim_status() -> None:
     has no optional dependency — but still absent if `python/av_server/scim.py` failed
     to import for some other reason)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.get(f"{client.server_url}/scim/v2/ServiceProviderConfig")
     except Exception:
@@ -57,7 +52,7 @@ def scim_token_create(name: str, expires_in_days: int | None) -> None:
     Bearer credential. Printed exactly once, same rule as every other token in this
     system."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
 
     body: dict = {"name": name, "scopes": ["scim"]}
     if expires_in_days is not None:
@@ -92,7 +87,7 @@ def scim_token_revoke(token_id: str) -> None:
     """Revoke a SCIM token by id (see `av token list` — SCIM tokens show `scim` in their
     scopes). Takes effect immediately for new requests."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.post(f"{client.server_url}/api/tokens/{token_id}/revoke")
     except Exception:

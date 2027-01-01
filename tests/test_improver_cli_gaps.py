@@ -11,6 +11,7 @@ from test_improver import _fake_client, _FakeRegistry, fake_reg  # noqa: E402,F4
 
 from python.av_cli import cmd_improver  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
+from av_engine import remote
 
 
 def invoke(*args):
@@ -140,7 +141,7 @@ class _Client:
 
 
 def _stub_client(monkeypatch, session, available=True):
-    monkeypatch.setattr(cmd_improver, "_client", lambda repo_root: _Client(session, available))
+    monkeypatch.setattr(remote, "registry", lambda repo_root: _Client(session, available))
 
 
 def test_server_promotion_returns_the_registry_decision_or_none(repo, monkeypatch):

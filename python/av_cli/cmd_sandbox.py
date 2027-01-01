@@ -14,15 +14,10 @@ import click
 from av_core.errors import EXIT_VALIDATION
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 _DRIVER_NAMES = ("local", "docker", "kubernetes", "slurm")
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
 
 
 def _parse_mount(raw: str):
@@ -42,7 +37,7 @@ def _report_job(repo_root, job_id: str, driver: str, improver_id: str | None,
                 command: list[str], state: str) -> None:
     """Best-effort telemetry — never raises, never blocks the sandbox operation itself."""
     try:
-        client = _client(repo_root)
+        client = online.registry(repo_root)
         if not client.server_available():
             return
         cfg = load_config(repo_root)
@@ -56,7 +51,7 @@ def _report_job(repo_root, job_id: str, driver: str, improver_id: str | None,
 
 def _report_status(repo_root, job_id: str, state: str, exit_code: int | None) -> None:
     try:
-        client = _client(repo_root)
+        client = online.registry(repo_root)
         if not client.server_available():
             return
         client.session.post(f"{client.server_url}/api/sandbox/jobs/{job_id}/status",
@@ -197,7 +192,7 @@ def replay_actions(target: str, execute: bool, driver_name: str | None, assume_y
     from .sandbox.base import JobSpec, get_driver
 
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot fetch the action log.")
 
@@ -272,7 +267,7 @@ def sandbox_queue(project_id: str | None, state_filter: str | None) -> None:
     capability of its own, this is what makes it visible anyway."""
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — the sandbox queue is server-authoritative.")
     params = {"project_id": project_id or cfg.get("project_id")}

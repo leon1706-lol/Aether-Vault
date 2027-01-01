@@ -13,22 +13,17 @@ from av_engine.envsnapshot import load_env_snapshot
 from av_engine.fsutil import atomic_write_text
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 def _state_path(repo_root):
     return repo_root / ".av" / "run.json"
 
 
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
-
-
 def _register_remote(repo_root, payload: dict) -> tuple[bool, dict | None]:
     """POST /api/runs; returns (registered, response_dict_or_None). Never raises."""
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     if not client.server_available():
         return False, None
     try:
@@ -140,7 +135,7 @@ def finish(metrics_raw: tuple, as_failed: bool) -> None:
 
     status = "failed" if as_failed else "completed"
     endpoint = f"/api/runs/{run_id}/{'fail' if as_failed else 'complete'}"
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     delivered = False
     if not getattr(client, "locked", False) and client.server_available():
         try:
@@ -186,7 +181,7 @@ def list_runs(project_id: str | None, status_filter: str | None, kind_filter: st
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     pid = project_id or cfg.get("project_id")
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     params = {"project_id": pid, "limit": limit}
     if status_filter:
         params["status"] = status_filter
@@ -214,7 +209,7 @@ def list_runs(project_id: str | None, status_filter: str | None, kind_filter: st
 @click.argument("run_id")
 def show(run_id: str) -> None:
     """Show one run incl. linked commits."""
-    client = _client(ensure_repo())
+    client = online.registry(ensure_repo())
     try:
         resp = client.session.get(f"{client.server_url}/api/runs/{run_id}")
         body = resp.json()
@@ -250,7 +245,7 @@ def run_integrity_check(run_id: str, suite_id: str) -> None:
     most recent (revealed) score, and report them to the registry — best-effort, never a
     gate. Flags a large relative train/eval gap on any metric present in both."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot compare against eval results.")
 
@@ -310,7 +305,7 @@ def run_stop(run_id: str, reason: str | None) -> None:
     """External stop (todo.md D.19/D.20) — distinct from `run finish --fail`: this is
     something OUTSIDE the run deciding to end it (a scheduler, an auto-stop check), not
     the training process reporting its own failure."""
-    client = _client(ensure_repo())
+    client = online.registry(ensure_repo())
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot stop a remote run.")
     resp = client.session.post(f"{client.server_url}/api/runs/{run_id}/stop",
@@ -403,7 +398,7 @@ def branch_policy_check(run_id: str) -> None:
     pol = _load_branch_policy(repo_root)
     if not pol:
         fail(None, "validation", "No branch policy armed — `av run branch-policy set` first.")
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot read the run's metrics.")
     resp = client.session.get(f"{client.server_url}/api/runs/{run_id}")
@@ -451,7 +446,7 @@ def run_auto_stop_check(run_id: str, metric_name: str, minimize: bool, patience:
     import math
 
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     if not client.server_available():
         fail(None, "unreachable_queued", "Registry unreachable — cannot read metric history.")
 

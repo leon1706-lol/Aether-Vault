@@ -9,16 +9,9 @@ import json
 
 import click
 
-from av_engine.repo import load_config, resolve_remote
 
 from .core import current_output_mode, emit_json, ensure_repo, fail
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    cfg = load_config(repo_root)
-    return VaultClient(*resolve_remote(repo_root, cfg))
+from . import online
 
 
 def _request(client, method: str, path: str, json_body=None, params=None):
@@ -45,7 +38,7 @@ def webhooks() -> None:
 def add(url: str, secret: str, project_id: str | None, kinds: tuple) -> None:
     """Subscribe URL to registry events, signed with SECRET."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     resp = _request(client, "POST", "/api/webhooks", {
         "url": url,
         "secret": secret,
@@ -68,7 +61,7 @@ def add(url: str, secret: str, project_id: str | None, kinds: tuple) -> None:
 def list_webhooks() -> None:
     """List webhooks (secrets masked — never printed in full)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     resp = _request(client, "GET", "/api/webhooks")
     rows = resp.json().get("webhooks", []) if resp.status_code == 200 else []
     if current_output_mode() == "json":
@@ -93,7 +86,7 @@ def list_webhooks() -> None:
 def remove(webhook_id: str) -> None:
     """Delete a webhook subscription by id."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     resp = _request(client, "DELETE", f"/api/webhooks/{webhook_id}")
     if resp.status_code == 404:
         fail(None, "validation", f"No such webhook: {webhook_id}")
@@ -108,7 +101,7 @@ def remove(webhook_id: str) -> None:
 def test(webhook_id: str) -> None:
     """Deliver a signed ping event to this webhook now."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     resp = _request(client, "POST", f"/api/webhooks/{webhook_id}/test")
     if resp.status_code == 404:
         fail(None, "validation", f"No such webhook: {webhook_id}")
@@ -123,7 +116,7 @@ def test(webhook_id: str) -> None:
 def enable(webhook_id: str) -> None:
     """v1.2.5: re-enable a webhook (e.g. after it auto-disabled) and clear its failure streak."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     resp = _request(client, "POST", f"/api/webhooks/{webhook_id}/enable")
     if resp.status_code == 404:
         fail(None, "validation", f"No such webhook: {webhook_id}")
@@ -138,7 +131,7 @@ def enable(webhook_id: str) -> None:
 def show(webhook_id: str) -> None:
     """v1.2.5: config + health summary + last 5 delivery outcomes for one webhook."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     resp = _request(client, "GET", "/api/webhooks")
     rows = resp.json().get("webhooks", []) if resp.status_code == 200 else []
     row = next((w for w in rows if w["id"] == webhook_id or w["id"].startswith(webhook_id)), None)
@@ -180,7 +173,7 @@ def deliveries(webhook_id: str | None, status: str | None, event_kind: str | Non
                since: str | None, until: str | None, limit: int, cursor: str | None) -> None:
     """v1.2.5: inspect the delivery ledger — attempts, outcomes, dead-letters."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     params: dict = {"limit": limit}
     if webhook_id:
         params["webhook_id"] = webhook_id
@@ -222,7 +215,7 @@ def purge(status: str, webhook_id: str | None, yes: bool) -> None:
     if not yes and current_output_mode() != "json":
         click.confirm(f"Delete every {status} delivery" + (f" of webhook {webhook_id}" if webhook_id else "") + "?", abort=True)
     params = {"status": status, **({"webhook_id": webhook_id} if webhook_id else {})}
-    resp = _request(_client(repo_root), "DELETE", "/api/admin/webhook-deliveries", params=params)
+    resp = _request(online.registry(repo_root), "DELETE", "/api/admin/webhook-deliveries", params=params)
     body = resp.json()
     if current_output_mode() == "json":
         emit_json(None, "webhooks purge", data=body)
@@ -235,7 +228,7 @@ def purge(status: str, webhook_id: str | None, yes: bool) -> None:
 def replay(delivery_id: int) -> None:
     """v1.2.5: re-queue one failed/dead delivery for immediate retry."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     resp = _request(client, "POST", f"/api/admin/webhook-deliveries/{delivery_id}/replay")
     if resp.status_code == 404:
         fail(None, "validation", f"No such delivery: {delivery_id}")

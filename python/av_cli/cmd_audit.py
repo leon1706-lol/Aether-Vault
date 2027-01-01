@@ -9,13 +9,8 @@ import os
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
-
-
-def _client(repo_root):
-    from av_engine.client import VaultClient
-
-    return VaultClient(*resolve_remote(repo_root))
+from .core import current_output_mode, emit_json, ensure_repo, fail
+from . import online
 
 
 @click.group()
@@ -77,7 +72,7 @@ def list_entries(action: str | None, action_prefix: str | None, project_id: str 
                  cursor: str | None) -> None:
     """List recent audit entries from the configured registry."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
 
     params = _audit_filter_params(action, action_prefix, project_id, username,
                                    status_code, outcome, since, until)
@@ -135,7 +130,7 @@ def export_entries(action: str | None, action_prefix: str | None, project_id: st
                    since: str | None, until: str | None, fmt: str, out_path: str | None) -> None:
     """Export the FILTERED audit trail (no pagination) as jsonl or csv, for compliance."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
 
     params = _audit_filter_params(action, action_prefix, project_id, username,
                                    status_code, outcome, since, until)
@@ -190,7 +185,7 @@ def verify_chain(since_id: int, export_path: str | None, public_key_hex: str | N
     """Verify the audit log's hash chain is intact (v1.3.3, WP-32) — reports the first
     broken row, if any, and whether present signatures verify."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
 
     if export_path:
         _verify_export_offline(client, export_path, public_key_hex, expect_last_hash)
@@ -264,7 +259,7 @@ def anchor_chain(anchors_path: str) -> None:
     """Append the audit chain's current head to ANCHORS_PATH (an append-only file kept OFF the database host).
     Run it on a schedule; `av audit verify --anchors` later proves nothing before an anchor was rewritten."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
     try:
         resp = client.session.get(f"{client.server_url}/api/admin/audit/anchor")
     except Exception:
@@ -340,7 +335,7 @@ def _verify_export_offline(client, export_path: str, public_key_hex: str | None,
 def prune_entries(before_days: int | None, yes: bool, dry_run: bool) -> None:
     """Prune old audit entries on the registry. Admin-only, irreversible (unless --dry-run)."""
     repo_root = ensure_repo()
-    client = _client(repo_root)
+    client = online.registry(repo_root)
 
     if not dry_run and not yes and current_output_mode() != "json":
         label = f"older than {before_days} day(s)" if before_days is not None else "past the registry's default retention window"

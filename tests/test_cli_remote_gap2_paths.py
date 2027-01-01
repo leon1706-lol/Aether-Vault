@@ -6,9 +6,10 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_engine import handoff
-from python.av_cli import cmd_rev, cmd_scheduler
+from python.av_cli import cmd_rev
 from python.av_cli.main import cli
 from _engine_patch import patch_engine  # noqa: E402
+from av_engine import remote
 
 
 @pytest.fixture
@@ -25,7 +26,7 @@ def test_scheduler_queue_lists_running_runs(repo, monkeypatch):
     resp = types.SimpleNamespace(status_code=200, json=lambda: {"queue": rows})
     client = types.SimpleNamespace(server_url="http://x", server_available=lambda: True,
                                    session=types.SimpleNamespace(get=lambda *_a, **_k: resp))
-    monkeypatch.setattr(cmd_scheduler, "_client", lambda _r: client)
+    monkeypatch.setattr(remote, "registry", lambda _r: client)
     result = CliRunner().invoke(cli, ["scheduler", "queue"])
     assert result.exit_code == 0
     assert "abcdef12" in result.output and "loss=0.5" in result.output
