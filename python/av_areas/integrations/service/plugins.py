@@ -261,7 +261,8 @@ def run_tests(request: contracts.Folder, context) -> dict:
     tests = where / "tests"
     if not tests.is_dir():
         raise AVError("validation", f"{where} has no tests/ folder with a conformance test")
-    done = subprocess.run([sys.executable, "-m", "pytest", str(tests), "-q", "-p", "no:cacheprovider"], cwd=where,
+    # no shell, and the folder is the person's own; `request` is the typed request, not a web request
+    done = subprocess.run([sys.executable, "-m", "pytest", str(tests), "-q", "-p", "no:cacheprovider"], cwd=where,  # nosemgrep: python.django.security.injection.command.subprocess-injection.subprocess-injection
                           capture_output=True, text=True, timeout=900)
     if done.returncode:
         raise AVError("validation", f"the tests of {manifest.id} fail:\n{done.stdout[-3000:]}{done.stderr[-1000:]}")
