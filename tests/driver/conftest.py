@@ -32,13 +32,15 @@ def no_real_registry(monkeypatch):
 
     # the suite imports the CLI under two names, which are two sets of modules
     for root in ("av_cli", "python.av_cli"):
-        core = importlib.import_module(f"{root}.core")
+        # The commands bind the name at import, so all are imported before the first patch: one imported after it would
+        # keep the patched function for the rest of the run.
+        modules = [importlib.import_module(f"{root}.{name}") for name in ("core", "cmd_repo", "cmd_sync", "cmd_bridge")]
 
-        def isolated(repo_root, extra_config=None, real=core._init_repo_structure):
+        def isolated(repo_root, extra_config=None, real=modules[0]._init_repo_structure):
             real(repo_root, {**(extra_config or {}), "remote_url": "http://127.0.0.1:9"})
 
-        for name in ("core", "cmd_repo", "cmd_sync"):  # the commands bound the name at import
-            monkeypatch.setattr(importlib.import_module(f"{root}.{name}"), "_init_repo_structure", isolated)
+        for module in modules:
+            monkeypatch.setattr(module, "_init_repo_structure", isolated)
 
 
 @pytest.fixture(autouse=True)

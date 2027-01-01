@@ -88,8 +88,10 @@ class Repo:
 
     @staticmethod
     def _refused(exc: Exception) -> None:
-        """A locked account or an ended plan reaches callers as its typed SDK error."""
-        code = getattr(exc, "av_code", None)
+        """A registry that refuses (sign-in, plan, lock, policy) reaches callers as its typed SDK error."""
+        from av_engine.refusals import AuthenticationError
+
+        code = getattr(exc, "av_code", None) or ("auth_failed" if isinstance(exc, AuthenticationError) else None)
         if code:
             raise error_from_code(code, str(exc)) from None
 

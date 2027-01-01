@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from _isolated_env import subprocess_env
+
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = ROOT / "packaging" / "aether-vault-driver" / "av_driver"
 ALLOWED = {"av_sdk.storage", "av_sdk"}  # the contract (and the package it lives in)
@@ -33,11 +35,13 @@ def test_the_driver_imports_only_the_storage_contract_from_the_rest_of_aether_va
     assert offenders == []
 
 
-def test_ordinary_av_commands_never_import_the_driver_package():
+def test_ordinary_av_commands_never_import_the_driver_package(tmp_path):
     code = ("import sys\nimport av_cli.main as m\nfrom click.testing import CliRunner\n"
             "for args in (['--version'], ['--help'], ['capabilities'], ['edition']):\n    CliRunner().invoke(m.cli, args)\n"
             "print(sorted(x for x in sys.modules if x == 'av_driver' or x.startswith('av_driver.')))")
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT, check=False)
+    # outside the checkout, whose own .av names the developer's registry
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=tmp_path,
+                            env=subprocess_env(tmp_path / "home"), check=False)
     assert result.stdout.strip().splitlines()[-1] == "[]", result.stdout + result.stderr
 
 
@@ -47,3 +51,15 @@ def test_status_and_help_for_driver_start_nothing_and_import_no_runtime_pieces()
             "print(sorted(x for x in sys.modules if x.startswith('av_driver.')))")
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT, check=False)
     assert result.stdout.strip().splitlines()[-1] == "[]", result.stdout + result.stderr
+
+
+def test_the_dead_registry_patch_of_these_tests_does_not_outlive_them(tmp_path):
+    # a fresh interpreter: the fault needs the command modules not to be imported yet
+    code = ("import sys\nsys.path[:0] = ['tests/driver', '.']\n"
+            "import pytest\nimport conftest\nmp = pytest.MonkeyPatch()\n"
+            "conftest.no_real_registry.__wrapped__(mp)\nmp.undo()\n"
+            "import python.av_cli.cmd_repo as repo, python.av_cli.cmd_sync as sync, python.av_cli.core as core\n"
+            "print(repo._init_repo_structure is core._init_repo_structure is sync._init_repo_structure)")
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT,
+                            env=subprocess_env(tmp_path / "home"), check=False)
+    assert result.stdout.strip().splitlines()[-1] == "True", result.stdout + result.stderr

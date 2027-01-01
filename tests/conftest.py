@@ -3,6 +3,7 @@ import threading
 import sys
 import importlib
 import os
+import shutil
 import socket
 import tempfile
 from pathlib import Path
@@ -40,6 +41,26 @@ os.environ.setdefault("AV_QUIET", "off")
 
 # No background job loop in tests: they call the jobs themselves with a fixed clock.
 os.environ.setdefault("AV_JOBS", "0")
+
+# One fake user profile for the whole run, from here on: collection and module- or session-wide fixtures run before any
+# per-test fixture and would otherwise read and write the owner's real ~/.aether-vault, their sign-in included.
+os.environ.setdefault("AV_TEST_REAL_HOME", str(Path.home()))  # xdist workers inherit the fake profile, not this
+SESSION_HOME = Path(tempfile.mkdtemp(prefix="avh-", dir="/tmp" if os.name != "nt" and os.path.isdir("/tmp") else None))
+for _name in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME"):
+    os.environ[_name] = str(SESSION_HOME)
+
+# A developer's own registry: `av init` names localhost:8000, so without this a test's commit is pushed to it. CI starts
+# its own throwaway registry there, and AV_TEST_LIVE_REGISTRY=1 asks for the live tests on purpose.
+LIVE_REGISTRY_ALLOWED = bool(os.environ.get("CI") or os.environ.get("AV_TEST_LIVE_REGISTRY"))
+if not LIVE_REGISTRY_ALLOWED:
+    _connect = socket.socket.connect
+
+    def _connect_elsewhere(self, address):
+        if isinstance(address, tuple) and address[1] == 8000 and address[0] in ("127.0.0.1", "::1"):
+            raise ConnectionRefusedError("tests do not reach a developer's registry (AV_TEST_LIVE_REGISTRY=1 allows it)")
+        return _connect(self, address)
+
+    socket.socket.connect = _connect_elsewhere
 
 import importlib.abc
 import importlib.util
@@ -113,14 +134,13 @@ _LEAKY_ENV = (
 
 @pytest.fixture(scope="session")
 def isolated_home():
-    """A per-session fake home, so tests never read the owner's real `~/.aether-vault`.
+    """The fake home of this session, so tests never read the owner's real `~/.aether-vault`.
     Kept short: the daemon's unix socket lives under it and macOS caps socket paths at 104 bytes."""
-    import shutil
-    import tempfile
+    return SESSION_HOME
 
-    home = Path(tempfile.mkdtemp(prefix="avh-", dir="/tmp" if os.name != "nt" and os.path.isdir("/tmp") else None))
-    yield home
-    shutil.rmtree(home, ignore_errors=True)
+
+def pytest_unconfigure(config):
+    shutil.rmtree(SESSION_HOME, ignore_errors=True)
 
 
 @pytest.fixture(autouse=True)
@@ -141,25 +161,6 @@ def _isolate_user_config(isolated_home, monkeypatch):
     perfprofile.reset_cache()
     yield
     perfprofile.reset_cache()
-
-
-# A developer's own registry: `av init` names localhost:8000, so without this a test's commit is pushed to it. CI starts
-# its own throwaway registry there, and AV_TEST_LIVE_REGISTRY=1 asks for the live tests on purpose.
-LIVE_REGISTRY_ALLOWED = bool(os.environ.get("CI") or os.environ.get("AV_TEST_LIVE_REGISTRY"))
-
-
-@pytest.fixture(autouse=True)
-def _no_live_registry(monkeypatch):
-    if LIVE_REGISTRY_ALLOWED:
-        return
-    real = socket.socket.connect
-
-    def connect(self, address):
-        if isinstance(address, tuple) and address[1] == 8000 and address[0] in ("127.0.0.1", "::1"):
-            raise ConnectionRefusedError("tests do not reach a developer's registry (AV_TEST_LIVE_REGISTRY=1 allows it)")
-        return real(self, address)
-
-    monkeypatch.setattr(socket.socket, "connect", connect)
 
 
 @pytest.fixture

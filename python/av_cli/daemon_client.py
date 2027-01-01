@@ -11,7 +11,7 @@ pays even that.
 from __future__ import annotations
 
 
-from av_engine.fsutil import module_command
+from av_engine.fsutil import module_command, read_text_with_retry
 import contextlib
 import os
 import re
@@ -56,7 +56,7 @@ def _read_state(repo_root, cli_version: str) -> dict | None:
     try:
         import json
 
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(read_text_with_retry(path))  # the daemon replaces it after a request
     except (OSError, ValueError):
         return None
 
@@ -65,7 +65,7 @@ def _read_token(repo_root, cli_version: str) -> str | None:
     path = daemon_common.state_file(repo_root, PROTOCOL_VERSION, cli_version)
     key_path = path.with_suffix(".key")
     try:
-        return key_path.read_text(encoding="utf-8").strip()
+        return read_text_with_retry(key_path).strip()
     except OSError:
         return None
 

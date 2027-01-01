@@ -1165,3 +1165,25 @@ def test_second_windows_daemon_exits_without_touching_the_first(repo):
     finally:
         _winapi.CloseHandle(first)
         server.cleanup_state_files()
+
+
+def test_a_state_file_being_replaced_is_read_again_not_taken_for_no_daemon(repo, monkeypatch):
+    """Windows: reading while the daemon replaces the file is refused for a moment."""
+    from pathlib import Path
+
+    state = daemon_common.state_file(repo, PROTOCOL_VERSION, "v")
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text('{"endpoint": "somewhere"}', encoding="utf-8")
+    state.with_suffix(".key").write_text("token", encoding="utf-8")
+    real, refused = Path.read_text, []
+
+    def read_text(path, *args, **kwargs):
+        if path.name.startswith(state.stem) and path.name not in refused:
+            refused.append(path.name)
+            raise PermissionError(path.name)
+        return real(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    assert daemon_client._read_state(repo, "v") == {"endpoint": "somewhere"}
+    assert daemon_client._read_token(repo, "v") == "token"
+    assert len(refused) == 2

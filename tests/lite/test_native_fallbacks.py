@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import shutil
 import struct
 import zlib
@@ -33,6 +34,26 @@ def attempt(env, cwd, *args) -> str:
 def handed_over(env, cwd, *args, why: str) -> None:
     trace = attempt(env, cwd, *args)
     assert f"handed to Python: {why}" in trace, trace
+
+
+#: With no config the default address is localhost:8000, where the developer's own registry may run. The launcher does
+#: not look at this; the Python it hands over to loads it.
+CLOSE_PORT_8000 = """
+import socket
+_connect = socket.socket.connect
+def connect(self, address):
+    if isinstance(address, tuple) and address[1] == 8000:
+        raise ConnectionRefusedError("tests do not reach the default registry")
+    return _connect(self, address)
+socket.socket.connect = connect
+"""
+
+
+def with_port_8000_closed(env: dict, tmp_path) -> dict:
+    folder = tmp_path / "closed-port"
+    folder.mkdir()
+    (folder / "sitecustomize.py").write_text(CLOSE_PORT_8000, encoding="utf-8")
+    return {**env, "PYTHONPATH": os.pathsep.join([str(folder), env["PYTHONPATH"]])}
 
 
 class FakeRegistry:
@@ -309,8 +330,10 @@ COMMIT = ["commit", "-m", "m", "--no-upload"]
      "the commit file is missing"),
     (lambda r: configure(r, remote_url="http://127.0.0.1:9"), ["fetch", "nothing.txt"], "not a tracked path"),
 ], ids=lambda value: "" if callable(value) else "-".join(value) if isinstance(value, list) else value)
-def test_local_states_it_leaves_to_python(env, repo, damage, args, why):
+def test_local_states_it_leaves_to_python(env, repo, tmp_path, damage, args, why):
     damage(repo)
+    if why == "no config" and args == ["pull"]:
+        env = with_port_8000_closed(env, tmp_path)
     handed_over(env, repo, *args, why=why)
 
 

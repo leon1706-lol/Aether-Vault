@@ -14,6 +14,8 @@ from av_sdk import Repo
 from python.av_engine import actionlog
 from python.av_cli.main import cli
 
+from _isolated_env import point_at_dead_registry, subprocess_env
+
 
 def av(*args):
     return CliRunner().invoke(cli, list(args))
@@ -149,9 +151,10 @@ def test_the_replay_chain_works_end_to_end_with_a_real_cli_repro(tmp_path):
     env_repo.mkdir()
     av_exe = [sys.executable, "-m", "python.av_cli.main"]
     root = str(__import__("pathlib").Path(__file__).resolve().parents[1])
-    env = {**__import__("os").environ, "AV_NO_DAEMON": "1", "PYTHONPATH": root}
+    env = subprocess_env(tmp_path / "home", PYTHONPATH=root)
     run = lambda *a: subprocess.run([*av_exe, *a], cwd=env_repo, env=env, capture_output=True, text=True)  # noqa: E731
     assert run("init", "--mode", "local", "--yes", "--no-repl").returncode == 0
+    point_at_dead_registry(env_repo)
     run("run", "start", "r1")
     run("context", "note", "decided to lower lr")
     lines = [json.loads(line) for line in (env_repo / ".av" / "actions.jsonl").read_text(encoding="utf-8").splitlines()]

@@ -146,10 +146,13 @@ def test_every_error_code_names_itself_and_the_next_step(tmp_path):
 
 REMOTE = """
 repo = Repo.init(root)
+config = root / ".av" / "config"
+# Main's default names localhost:8000: the commit must queue against a closed port instead
+if json.loads(config.read_text()).get("remote_url"):
+    config.write_text(json.dumps({{**json.loads(config.read_text()), "remote_url": "http://127.0.0.1:9"}}))
 (root / "a.bin").write_bytes(bytes.fromhex({seed!r}) * 64)
 repo.add("a.bin")
 repo.commit("first")
-config = root / ".av" / "config"
 config.write_text(json.dumps({{**json.loads(config.read_text()), "remote_url": {url!r},
                               "project_name": {seed!r}, "project_id": {seed!r}}}))
 pushed = repo.push()
@@ -172,6 +175,25 @@ def test_auth_failure_is_typed(tmp_path, make_registry):
     protected = make_registry("right-token")
     sdk("lite", tmp_path, REMOTE.format(seed=uuid.uuid4().hex, url=protected.url).replace(
         'out["push"] = [pushed["still_queued"], pushed["reachable"]]', 'out["push"] = pushed["still_queued"]'))
+
+
+def test_a_refused_push_of_queued_commits_is_typed_and_keeps_them(tmp_path, make_registry):
+    protected = make_registry("right-token")
+    found = sdk("lite", tmp_path, """
+    repo = Repo.init(root)
+    config = root / ".av" / "config"
+    def point_at(url):
+        config.write_text(json.dumps({**json.loads(config.read_text()), "remote_url": url,
+                                      "project_name": "refused", "project_id": "refused"}))
+    point_at("http://127.0.0.1:9")
+    (root / "a.bin").write_text("queued")
+    repo.add("a.bin")
+    repo.commit("first")
+    point_at(""" + repr(protected.url) + """)
+    out["push"] = error(repo.push)
+    out["queued"] = repo.status()["queued"]
+    """)
+    assert found["push"][:2] == ["auth_failed", 12] and found["queued"] == 1, found
 
 
 def test_the_documented_table_covers_every_promised_capability():
