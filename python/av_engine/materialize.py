@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 import json
+import os
+import stat
 from pathlib import Path
 
 import click
@@ -134,16 +136,34 @@ def merge_blockers(repo_root: Path, idx: Index, ours: dict, result: dict, theirs
     return sorted(blocked), dirty - blocked
 
 
+def _unchanged_paths(repo_root: Path, entries: dict, tree: dict) -> set[str]:
+    """Paths whose file already holds what `tree` wants: the index names the same hash, nothing is staged, and a regular
+    file has the size and time the index recorded for it. The same rule `status` calls clean."""
+    unchanged = set()
+    for rel_path, info in tree.items():
+        entry = entries.get(rel_path)
+        if not entry or entry.get("staged") or entry.get("hash") != info.get("hash"):
+            continue
+        try:
+            found = os.lstat(repo_root / rel_path)
+        except OSError:
+            continue
+        if stat.S_ISREG(found.st_mode) and found.st_size == entry.get("size") and found.st_mtime_ns == entry.get("mtime_ns"):
+            unchanged.add(rel_path)
+    return unchanged
+
+
 def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: Index, verify: bool = False,
                       keep: set[str] | None = None) -> None:
     """Makes the index and the working tree match a flat commit tree. The one shared
     restore path behind `checkout`, `av clone`, and `av pull`: replaces idx.entries,
-    deletes working files the tree no longer contains, then re-stats every entry and
-    clears its staged flag so `av status` reads clean immediately after."""
+    writes the files that differ, deletes working files the tree no longer contains, then
+    re-stats every entry and clears its staged flag so `av status` reads clean immediately after."""
     import shutil  # V1.6.0 (WS2.1): checkout/clone/pull-only -- never status/add.
     # Every path comes from a remote or stored commit: check them all before anything is downloaded or written.
     validate_tree_paths(tree.get("code", {}) if "code" in tree or "artifacts" in tree else tree)
     validate_tree_paths(tree.get("artifacts", {}))
+    unchanged: set[str] = set()
     if "code" not in tree and "artifacts" not in tree:
         # Fail closed: every object must be local and sound before the first working-tree write, so a restore either
         # completes or leaves the tree exactly as it was.
@@ -155,7 +175,10 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
                 _sync.ensure_objects_local(repo_root, client, tree)
             except ValidationError as exc:
                 raise click.ClickException(str(exc))
-        missing = tree_missing_objects(repo_root, tree, verify=verify)
+        unchanged = _unchanged_paths(repo_root, idx.entries, tree)
+        # Only what will be written is hashed; an object that is gone stops the switch either way.
+        missing = (tree_missing_objects(repo_root, {p: i for p, i in tree.items() if p not in unchanged}, verify=verify)
+                   + tree_missing_objects(repo_root, {p: tree[p] for p in unchanged}))
         if missing:
             why = "the server is unreachable" if not server_up else "the server could not supply them"
             raise MissingObjectError(
@@ -212,7 +235,8 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
             # Restore every tracked file's content from the CAS, not just artifacts --
             # `code` files are written to .av/objects by `add()` too, so an older commit's
             # code must be materialized here the same way.
-            materialize_file(repo_root, client, rel_path, h, layers, chunks, verify=verify)
+            if rel_path not in unchanged:
+                materialize_file(repo_root, client, rel_path, h, layers, chunks, verify=verify)
 
     for rel_path in old_entries:
         if rel_path not in idx.entries:

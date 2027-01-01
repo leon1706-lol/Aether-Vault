@@ -2253,6 +2253,7 @@
    "_clear_the_way": "excluded:io",
    "_collect_dirty_paths": "excluded:io",
    "_materialize_tree": "excluded:io",
+   "_unchanged_paths": "excluded:io",
    "merge_blockers": "excluded:io",
    "resolve_head_tree": "excluded:io",
    "resolve_rev": "excluded:io"

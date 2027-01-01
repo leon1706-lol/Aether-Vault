@@ -108,11 +108,12 @@ def diff_trees(old_tree: Tree | None, new_tree: Tree | None) -> dict[str, Any]:
         low = path.lower()
         return any(low.endswith(e) for e in DATASET_EXTS) or "dataset" in low
 
+    just_added = set(added)  # a lookup in the list would make a first commit of many files quadratic
     datasets = sorted(
         p for p in set(new_tree) | set(old_tree)
         if (_is_dataset(p, new_tree.get(p) or {}) or _is_dataset(p, old_tree.get(p) or {}))
         and (old_tree.get(p) or {}).get("hash") != (new_tree.get(p) or {}).get("hash")
-        and p not in added  # brand-new datasets count as added, not "changed"
+        and p not in just_added  # brand-new datasets count as added, not "changed"
     )
 
     def _bytes(tree: Tree) -> int:

@@ -13,6 +13,78 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 440. `Repo.push()` raised an internal error when the registry refused the sign-in
+
+**Severity:** 4 (nothing lost; code that catches `SDKError` crashed instead) · **Status:** 🟢 `fixed` (2027-01-01)
+
+**Problem:** The SDK translated only refusals that carry a code, and a plain 401 has none.
+**Fix:** `Repo._refused` turns it into `AuthFailedError` (`auth_failed`, 12).
+**Verification:** A push of a queued commit to a protected registry raises it and the commit stays queued.
+
+---
+
+### 439. A test fixture of the Driver stayed in place for the rest of the run
+
+**Severity:** 3 (tests only; two registry tests failed depending on the order, others were silently pointed at a dead
+address) · **Status:** 🟢 `fixed` (2027-01-01)
+
+**Problem:** `no_real_registry` patched `core` before `cmd_repo` and `cmd_sync` were imported, so they copied the patch
+and pytest restored it as their original.
+**Fix:** The command modules are imported before the first patch.
+**Verification:** `test_the_dead_registry_patch_of_these_tests_does_not_outlive_them`.
+
+---
+
+### 438. Windows sometimes ran a command without the daemon right after another one
+
+**Severity:** 3 (no wrong result; the speed-up was silently lost, and `test_daemon.py` failed in about 4 of 12 runs) ·
+**Status:** 🟢 `fixed` (2027-01-01)
+
+**Problem:** The daemon replaces its state file after answering; Windows refuses a read during that moment, and the
+client took this for "no daemon".
+**Fix:** The state and key files are read with `read_text_with_retry`.
+**Verification:** `test_daemon.py` refuses one read of each file; the whole file then passed 25 times in a row.
+
+---
+
+### 437. Tests used the owner's real sign-in and reached their registry
+
+**Severity:** 8 (tests wrote `~/.aether-vault/config.json`, refreshed the saved session and sent requests to the
+developer's registry) · **Status:** 🟢 `fixed` (2027-01-01)
+
+**Problem:** The fake home and the block on port 8000 were per-test fixtures, so module-wide fixtures and collection
+ran before them; five tests' child processes reached `localhost:8000` through a repository's default address.
+**Fix:** `conftest.py` sets the fake home and the block when it is imported; those tests give their repositories a
+dead address.
+**Verification:** A run with a hook that refuses the real profile and port 8000 in every process logs nothing.
+
+---
+
+### 436. Switching branches wrote every file, changed or not
+
+**Severity:** 6 (`av checkout` took 377 s on 100,000 files, and rebuilt an unchanged large checkpoint every time) ·
+**Status:** 🟢 `fixed` (2027-01-01)
+
+**Problem:** `_materialize_tree` wrote each file of the target version without looking at what was there.
+**Fix:** A file is left alone when the index entry is not staged, names the target's hash and the regular file has the
+recorded size and time, the same rule by which `status` calls it clean.
+**Verification:** The switch now takes about 9.5 s; `test_checkout_unchanged.py` covers edited, staged, missing and
+linked files and a missing stored object.
+
+---
+
+### 435. Comparing a first commit of many files took quadratic time
+
+**Severity:** 5 (`av diff` on 100,000 new files did not come back in reasonable time) · **Status:** 🟢 `fixed` (2027-01-01)
+
+**Problem:** `semdiff.diff_trees` looked every path up in the list of added files, so a comparison with nothing (a
+first commit, or a branch full of new files) grew with the square of the file count: 100,000 files took 32 s in that
+line alone.
+**Fix:** The lookup uses a set.
+**Verification:** `test_semdiff.py` compares 100,000 added files in 0.4 s and fails on the old code.
+
+---
+
 ### 434. Four route tests only saw part of the server
 
 **Severity:** 6 (guards that passed while checking nothing for many routes) · **Status:** 🟢 `fixed` (2027-01-01)
