@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from av_cli.formal import load_cases
-from av_cli.audit_chain_verify import verify_export
+from av_areas.governance.rules import verify_export
 from av_core.audit_chain import compute_chain_hash
 
 

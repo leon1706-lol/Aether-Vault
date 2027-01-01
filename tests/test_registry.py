@@ -1,4 +1,4 @@
-from python.av_cli.cmd_registry import _collect_exportable_object_hashes
+from python.av_areas.governance.service.archive import _collect_exportable_object_hashes
 from python.av_cli.main import load_registry, update_registry, load_config, save_config
 
 

@@ -308,12 +308,6 @@ def _load_scim(group: click.Group) -> None:
     group.add_command(scim)
 
 
-def _load_admin(group: click.Group) -> None:
-    from .cmd_admin import admin
-
-    group.add_command(admin)
-
-
 def _load_support(group: click.Group) -> None:
     from .cmd_support import support, support_bundle
 
@@ -364,26 +358,10 @@ def _load_watch(group: click.Group) -> None:
     group.add_command(watch)
 
 
-def _load_registry(group: click.Group) -> None:
-    from .cmd_registry import registry
-    from .cmd_registry import verify as registry_verify
-
-    group.add_command(registry)
-    # Top-level alias: docs have always told users to run `av verify <hash>`, so this
-    # registers the same object under both names -- mirrors the `replay`/`env replay` pattern.
-    group.add_command(registry_verify)
-
-
 def _load_webhooks(group: click.Group) -> None:
     from .cmd_webhooks import webhooks
 
     group.add_command(webhooks)
-
-
-def _load_audit(group: click.Group) -> None:
-    from .cmd_audit import audit as audit_group
-
-    group.add_command(audit_group)
 
 
 def _load_backend(group: click.Group) -> None:
@@ -402,12 +380,6 @@ def _load_docs(group: click.Group) -> None:
     from .cmd_docs import docs
 
     group.add_command(docs)
-
-
-def _load_secrets(group: click.Group) -> None:
-    from .cmd_secrets import secrets
-
-    group.add_command(secrets)
 
 
 def _load_rev(group: click.Group) -> None:
@@ -493,31 +465,12 @@ def _load_licenses(group: click.Group) -> None:
     group.add_command(owner)
 
 
-def _load_hold(group: click.Group) -> None:
-    from .cmd_hold import hold
-
-    group.add_command(hold)
-
-
-def _load_trash(group: click.Group) -> None:
-    from .cmd_trash import project, trash
-
-    group.add_command(project)
-    group.add_command(trash)
-
-
 def _load_collab(group: click.Group) -> None:
     from .cmd_collab import alerts, comment, page
 
     group.add_command(comment)
     group.add_command(alerts)
     group.add_command(page)
-
-
-def _load_compliance(group: click.Group) -> None:
-    from .cmd_compliance import compliance
-
-    group.add_command(compliance)
 
 
 def _load_ask(group: click.Group) -> None:
@@ -536,10 +489,7 @@ def _load_storage(group: click.Group) -> None:
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("storage",), _load_storage),
     (("ask",), _load_ask),
-    (("compliance",), _load_compliance),
     (("comment", "alerts", "page"), _load_collab),
-    (("project", "trash"), _load_trash),
-    (("hold",), _load_hold),
     (("license", "owner"), _load_licenses),
     (("account", "billing", "cloud", "device", "trial"), _load_accounts),
     (("init", "update"), _load_repo),
@@ -565,7 +515,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("login", "logout", "whoami"), _load_login),
     (("idp",), _load_idp),
     (("scim",), _load_scim),
-    (("admin",), _load_admin),
     (("support-bundle", "support"), _load_support),
     (("doctor", "gc"), _load_maintenance),
     (("test", "benchmark", "prove"), _load_devtools),
@@ -573,16 +522,13 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
       "import-mlflow", "import-pytorch"), _load_integrations),
     (("diff",), _load_diff),
     (("watch",), _load_watch),
-    (("registry", "verify"), _load_registry),
     (("webhooks",), _load_webhooks),
-    (("audit",), _load_audit),
     (("daemon",), _load_daemon),
     (("migrate", "hardware"), _load_machine),
     (("connection",), _load_connection),
     (("plugin",), _load_plugin),
     (("bridge",), _load_bridge),
     (("docs",), _load_docs),
-    (("secrets",), _load_secrets),
     (("backend",), _load_backend),
 ]
 

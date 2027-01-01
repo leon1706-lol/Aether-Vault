@@ -333,6 +333,20 @@ def sign_object(doc: dict, repo_root: Path) -> dict | None:
     }
 
 
+def verify_hex(message: str, signature_hex: str, public_key_hex: str) -> bool:
+    """One ed25519 signature over `message`, checked with the public key alone; False also without [sign]."""
+    try:
+        _, _, Ed25519PublicKey = _crypto()
+    except SigningUnavailable:
+        return False
+    try:
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(bytes.fromhex(signature_hex),
+                                                                                message.encode())
+        return True
+    except Exception:
+        return False
+
+
 def verify_object(doc: dict) -> tuple[bool, str]:
     """Verifies `doc`'s embedded `signature` over its canonical (signature-excluded) bytes.
     Mirrors `verify_signature()`'s (ok, reason) contract; an unsigned doc isn't a

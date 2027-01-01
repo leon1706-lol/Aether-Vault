@@ -169,7 +169,7 @@ def test_the_real_jobs_run_against_the_database(cloud, monkeypatch):
 
 
 def test_pruning_old_audit_rows_keeps_the_chain_verifiable(db):  # noqa: F811
-    from python.av_cli.audit_chain_verify import verify_export
+    from python.av_areas.governance.rules import verify_export
     from python.av_server.models import DBAuditLog
     from python.av_server import gc_run
 

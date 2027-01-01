@@ -29,7 +29,7 @@ from av_areas.evaluation.server import routes as _routes_evaluation
 from av_areas.evaluation.server import service as _services_evaluation
 from av_areas.sandbox.server import routes as _routes_sandbox
 from av_areas.research.server import routes as _routes_research
-from .routes import audit_log as _routes_audit_log
+from av_areas.governance.server.routes import audit as _routes_audit_log
 from .routes import webhooks as _routes_webhooks
 from .routes import tenants as _routes_tenants
 from .routes import users as _routes_users

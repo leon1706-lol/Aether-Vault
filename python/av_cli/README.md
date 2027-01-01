@@ -34,17 +34,16 @@ objects, so code written for 1.16 keeps working.
   (V1.5.0, `av daemon` start/stop/status/restart).
 - agent-facing groups - `cmd_diff.py`, `cmd_run.py`, `cmd_env.py`
   (snapshot/replay incl. the top-level `av replay` alias),
-  `cmd_watch.py`, `cmd_registry.py` (export/restore/keygen/attest/verify),
-  `cmd_webhooks.py`, `cmd_audit.py`, `cmd_support.py` (redacted diagnostics bundle).
+  `cmd_watch.py`, `cmd_webhooks.py`, `cmd_support.py` (redacted diagnostics bundle).
+- Governance - `audit`, `compliance`, `hold`, `project`, `trash`, `admin backup`, `secrets`, `registry` and `verify`
+  live in `av_areas/governance/`.
 - RSI control plane - the improver, task, plan, strategy, lessons, blackboard, critique, context, tools, freeze and
   incident commands live in `av_areas/agents/`; `sandbox`, `replay-actions` and `scheduler` in `av_areas/sandbox/`.
 - Enterprise groups - `cmd_tenant.py`/`cmd_user.py`/`cmd_role.py`/`cmd_token.py`
   (DB-backed tenant/user/RBAC/token administration), `cmd_login.py` (SSO device-code
   login, `av login`/`logout`/`whoami`), `cmd_idp.py` (SSO identity provider admin),
-  `cmd_scim.py` (SCIM provisioning-token admin), `cmd_admin.py` (`av admin backup`
-  create/verify/restore).
-- feature modules - `repl.py`, `docker_runtime.py`, `update_check.py`, `speedcheck.py`, `audit_chain_verify.py`
-  (client-side audit-chain verification), `enterprise.py` (enterprise/cloud login), `graph.py` (the Obsidian vault note
+  `cmd_scim.py` (SCIM provisioning-token admin).
+- feature modules - `repl.py`, `docker_runtime.py`, `update_check.py`, `speedcheck.py`, `enterprise.py` (enterprise/cloud login), `graph.py` (the Obsidian vault note
   generator behind `av graph`) and `ui.py` (shared terminal rendering helpers).
 - `schemas/` - every published JSON Schema contract (`envelope-1.0`, `event-1.0`,
   `run-1.0`, `webhook-payload-1.0`, `semdiff-1.0`, `avh-2.0`), shipped in the wheel via

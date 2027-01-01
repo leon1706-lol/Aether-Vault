@@ -12,13 +12,13 @@ from av_areas.registry import ROUTES as AREA_ROUTES
 
 from .services.limits import MAX_COMMIT_BODY_BYTES
 from .services.auth import _RATE_LIMITER, _REDIS_RATE_LIMITER, _enforce_project_tenant, _enforce_tenant_active, _handoff_source_alive, require_token
-from . import access, accounts, alerts, collab, compliance, edition, fabric_routes, handoff, holds, launch_check, licenses, metrics, migration_routes, org_rules, own_storage, platform_admin, price_book, public_pages, rate_limit, store_routes, support, trash, trials, workload
+from . import access, accounts, alerts, collab, edition, fabric_routes, handoff, launch_check, licenses, metrics, migration_routes, org_rules, own_storage, platform_admin, price_book, public_pages, rate_limit, store_routes, support, trials, workload
 from .billing import programs as billing_programs, routes as billing_routes
 from .redis_cache import cache
 from .services import idle
 from .services.background import lifespan
 from .services.settings import logger
-from .routes import system, objects, commits, repository, events, audit_log, webhooks, tenants, users, sso_providers
+from .routes import system, objects, commits, repository, events, webhooks, tenants, users, sso_providers
 
 
 app = FastAPI(title="Aether-Vault Server", version="1.4.0", lifespan=lifespan,
@@ -168,7 +168,6 @@ app.include_router(events.router)
 for _entry in AREA_ROUTES:  # the routes the areas declare
     _module, _, _name = _entry.partition(":")
     app.include_router(getattr(importlib.import_module(_module), _name))
-app.include_router(audit_log.router)
 app.include_router(webhooks.router)
 app.include_router(tenants.router)
 app.include_router(users.router)
@@ -213,7 +212,6 @@ app.include_router(licenses.router)
 app.include_router(fabric_routes.router)
 
 app.include_router(migration_routes.router)
-app.include_router(holds.router)
 
 app.include_router(store_routes.router)
 
@@ -222,13 +220,11 @@ app.include_router(support.router)
 
 app.include_router(price_book.router)
 
-app.include_router(trash.router)
 
 app.include_router(collab.router)
 app.include_router(alerts.router)
 app.include_router(org_rules.router)
 app.include_router(workload.router)
-app.include_router(compliance.router)
 app.include_router(own_storage.router)
 app.include_router(public_pages.router)
 app.include_router(launch_check.router)

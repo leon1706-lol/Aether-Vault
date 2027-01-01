@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from av_engine import casobj
-from av_cli import backup_security, machine
+from av_core import sealing
+from av_cli import machine
 from av_engine import staging
 from av_plugin_sdk.errors import Damaged
 from av_plugin_sdk.types import FileItem, RunRecord
@@ -110,8 +111,8 @@ def write(plan: dict[str, Any], target: Path, *, encrypt: bool = False, on_secre
             if encrypt:
                 sealed = work / "sealed"
                 try:
-                    backup_security.encrypt_file(zipped, sealed, backup_security.passphrase())
-                except backup_security.BackupSecurityError as error:
+                    sealing.encrypt_file(zipped, sealed, sealing.passphrase())
+                except sealing.BackupSecurityError as error:
                     raise MigrationError(str(error)) from error
                 zipped = sealed
             names = _place(zipped, target)

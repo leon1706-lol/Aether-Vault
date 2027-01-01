@@ -384,8 +384,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area governance:  audit, compliance, hold, trash, admin, secrets, registry",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_areas/governance (audit compliance hold project trash admin secrets registry verify): 29 operations, services, commands, audit/hold/trash/compliance routes, legal_holds and trash tables. Deletion checks stay in av_server/holds.py and trash.py; backup sealing moved to av_core/sealing.py; one admin request helper in av_engine/remote.py. tests/areas/governance, DB server tests, snapshot unchanged, real runs. Noticed, unchanged: av registry attest names keygen, which makes no attestation key",
    "places": []
   },
   {

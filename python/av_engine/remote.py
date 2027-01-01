@@ -12,7 +12,7 @@ from av_engine.repo import resolve_remote
 if TYPE_CHECKING:
     from av_engine.client import VaultClient
 
-__all__ = ["registry", "require_online", "send", "call", "look"]
+__all__ = ["registry", "require_online", "send", "call", "look", "administer"]
 
 
 def registry(repo_root: Path) -> VaultClient:
@@ -77,3 +77,39 @@ def look(client: Any, path: str, *, params: dict | None = None, offline: str | N
     if resp.status_code == 401:
         raise _rejected()
     return resp.json() if resp.status_code == 200 else None
+
+
+def administer(client: Any, method: str, path: str, *, what: str, json: Any = None, params: dict | None = None,
+               missing: str = "Not found.") -> Any:
+    """One request of an administration command (`what`): the JSON answer, or the refusal with its documented code."""
+    try:
+        resp = client.session.request(method, f"{client.server_url}{path}", json=json, params=params)
+    except Exception as exc:
+        if getattr(exc, "av_code", None):
+            raise AVError(exc.av_code, str(exc)) from exc
+        raise AVError("unreachable_queued", "Registry unreachable — nothing changed.") from exc
+    if resp.status_code == 403:
+        _forbidden(resp)
+    if resp.status_code == 404:
+        raise AVError("validation", missing)
+    if resp.status_code >= 400:
+        raise AVError("validation", f"{what} failed: HTTP {resp.status_code} {resp.text[:200]}")
+    return resp.json()
+
+
+def _forbidden(resp: Any) -> None:
+    detail = ""
+    try:
+        detail = str(resp.json().get("detail", ""))
+    except ValueError:
+        pass
+    if "policy_denied" in detail:
+        reason = resp.json()["detail"]
+        raise AVError("policy_denied", f"Refused: {reason['reason'] if isinstance(reason, dict) else reason}.")
+    if "plan_required" in detail:
+        raise AVError("plan_required", "The workspace is read-only or its plan has no room (see `av billing status`).")
+    if "tenant_denied" in detail:
+        raise AVError("tenant_denied", "The tenant is suspended or not yours.")
+    if "entitlement_denied" in detail:
+        raise AVError("scope_denied", f"The tenant's plan does not allow this ({detail}).")
+    raise AVError("scope_denied", f"Your token lacks the required scope ({detail or 'forbidden'}).")

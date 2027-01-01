@@ -9,7 +9,7 @@ writable `AV_DATA_DIR`.
 - `app.py` - the application: middleware (token, rate limit, CORS), the order of the routes, and the routes that write
   no audit row. `server.py` is only the old name: `av_server.server:app` and every name it had still work.
 - `routes/` - one file per topic: `system`, `objects`, `commits`, `repository` (refs, stats, GC, sync, projects,
-  dashboard), `events`, `audit_log`, `webhooks`, `tenants`, `users`, `sso_providers`. The routes
+  dashboard), `events`, `webhooks`, `tenants`, `users`, `sso_providers`. The routes
   of a feature live with its area in `av_areas/<area>/server/`.
 - `services/` - what several routes share: `auth`, `events` (events, webhook delivery and retry), `trees`, `store`,
   `limits`, `quota`, `runs`, `cursors`, `background`, `settings`, `idle`.
@@ -55,5 +55,8 @@ writable `AV_DATA_DIR`.
 
 `accounts.py`, `passwords.py`, `oauth_login.py`, `mailer.py` (sign-up and sign-in) · `plans.json`, `pricing.py`, `plan_rules.py`, `plan_state.py`
 (prices and what a workspace may do) · `billing/` (Stripe, Paddle, fake) · `licenses.py`, `license_check.py` · `trials.py`, `usage.py`, `jobs.py` ·
-`platform_admin.py`, `support.py`, `owner_tool.py`, `price_book.py`, `launch_check.py` (owner and admin) · `trash.py`, `collab.py`, `alerts.py`,
-`org_rules.py`, `compliance.py`, `own_storage.py`, `public_pages.py` (plan features).
+`platform_admin.py`, `support.py`, `owner_tool.py`, `price_book.py`, `launch_check.py` (owner and admin) · `collab.py`, `alerts.py`,
+`org_rules.py`, `own_storage.py`, `public_pages.py` (plan features).
+
+`holds.py` and `trash.py` are the checks every deletion path runs (a held project, a trashed one, what is due for purging);
+their routes, like the audit trail's and the evidence pack's, are in `av_areas/governance/server/`.

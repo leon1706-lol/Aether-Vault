@@ -10,8 +10,9 @@ from test_accounts import api, bearer, deliver, inbox, sql  # noqa: F401
 from test_server import _make_commit, client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trash import P, av, push, repo  # noqa: F401
 from test_trial_and_jobs import cloud, member, on_clock  # noqa: F401
-from python.av_server import collab, compliance  # noqa: E402,F401
-from python.av_cli.compliance_verify import verify_pack  # noqa: E402
+from python.av_areas.governance.server.routes import compliance  # noqa: E402,F401
+from python.av_server import collab  # noqa: E402,F401
+from python.av_areas.governance.service.pack import verify_pack  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
 from python.av_server import alerts, org_rules, public_pages  # noqa: E402
 

@@ -1,24 +1,16 @@
 """Legal hold: nothing may remove the data of a held project. Every path that deletes asks here.
 
 Commits, refs, runs and events of a held project stay, and so do its files, because garbage collection keeps what
-any commit refers to. Audit records name no project reliably, so none of a held workspace's records are removed."""
+any commit refers to. Audit records name no project reliably, so none of a held workspace's records are removed.
+Setting and releasing a hold are routes of the governance area."""
 from __future__ import annotations
 
-import os
-
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import HTTPException
 from sqlalchemy import or_, select, tuple_
 
 from .audit import audit as _audit
-from .callers import require
-from .callers import tenant_and_name as _caller
 from . import holds_rules
-from .database import get_session
-from .models import DBAuditLog, DBCommit, DBEvent, DBLegalHold, DBProject, utcnow_naive
-
-router = APIRouter()
-SCOPE = "hold:manage"
-MAX_REASON = 2000
+from .models import DBAuditLog, DBEvent, DBLegalHold
 
 
 async def held_projects(db, tenant_id: str) -> set[str]:
@@ -57,95 +49,3 @@ async def refuse_if_held(db, tenant_id: str, project_id: str | None, action: str
     _audit(db, who, "hold.refused", tenant_id, {"action": action}, 403, project_id=project_id)
     await db.commit()
     raise HTTPException(status_code=403, detail={"error": "policy_denied", "reason": "legal hold"})
-
-
-def _require(request: Request) -> None:
-    require(request, SCOPE)
-
-
-def _out(row: DBLegalHold) -> dict:
-    return {"id": row.id, "project_id": row.project_id, "reason": row.reason, "set_by": row.set_by,
-            "set_at": row.created_at.isoformat(), "released_by": row.released_by,
-            "released_at": row.released_at.isoformat() if row.released_at else None,
-            "release_reason": row.release_reason}
-
-
-async def _reason(request: Request) -> str:
-    try:
-        body = await request.json()
-    except ValueError:
-        body = None
-    reason = body.get("reason") if isinstance(body, dict) else None
-    if not isinstance(reason, str) or not reason.strip() or len(reason) > MAX_REASON:
-        raise HTTPException(status_code=422, detail=f"a reason of 1 to {MAX_REASON} characters is required")
-    return reason.strip()
-
-
-async def _known(db, tenant_id: str, project_id: str) -> bool:
-    for model, column in ((DBCommit, DBCommit.project_id), (DBProject, DBProject.id)):
-        found = await db.execute(select(column).where(column == project_id, model.tenant_id == tenant_id).limit(1))
-        if found.first() is not None:
-            return True
-    return False
-
-
-async def _active(db, tenant_id: str, project_id: str) -> DBLegalHold | None:
-    return (await db.execute(select(DBLegalHold).where(
-        DBLegalHold.tenant_id == tenant_id, DBLegalHold.project_id == project_id,
-        DBLegalHold.released_at.is_(None)).with_for_update())).scalar_one_or_none()
-
-
-@router.get("/api/holds")
-async def list_holds(request: Request, released: bool = False, db=Depends(get_session)):
-    tenant_id, _ = _caller(request)
-    stmt = select(DBLegalHold).where(DBLegalHold.tenant_id == tenant_id).order_by(DBLegalHold.id)
-    if not released:
-        stmt = stmt.where(DBLegalHold.released_at.is_(None))
-    return [_out(row) for row in (await db.execute(stmt)).scalars()]
-
-
-@router.get("/api/holds/{project_id}")
-async def show_hold(project_id: str, request: Request, db=Depends(get_session)):
-    tenant_id, _ = _caller(request)
-    rows = (await db.execute(select(DBLegalHold).where(
-        DBLegalHold.tenant_id == tenant_id, DBLegalHold.project_id == project_id)
-        .order_by(DBLegalHold.id))).scalars().all()
-    return {"project_id": project_id, "held": any(row.released_at is None for row in rows),
-            "history": [_out(row) for row in rows]}
-
-
-@router.post("/api/holds/{project_id}", status_code=201)
-async def set_hold(project_id: str, request: Request, db=Depends(get_session)):
-    _require(request)
-    tenant_id, who = _caller(request)
-    reason = await _reason(request)
-    if not await _known(db, tenant_id, project_id):
-        raise HTTPException(status_code=404, detail="Project not found")
-    if await _active(db, tenant_id, project_id) is not None:
-        raise HTTPException(status_code=409, detail="the project is already held")
-    row = DBLegalHold(tenant_id=tenant_id, project_id=project_id, reason=reason, set_by=who, created_at=utcnow_naive())
-    db.add(row)
-    await db.flush()
-    _audit(db, who, "hold.set", tenant_id, {"reason": reason}, 201, project_id=project_id)
-    await db.commit()
-    return _out(row)
-
-
-@router.post("/api/holds/{project_id}/release")
-async def release_hold(project_id: str, request: Request, db=Depends(get_session)):
-    _require(request)
-    tenant_id, who = _caller(request)
-    reason = await _reason(request)
-    row = await _active(db, tenant_id, project_id)
-    if row is None:
-        raise HTTPException(status_code=404, detail="the project is not held")
-    two_person = os.environ.get("AV_MIGRATION_FOUR_EYES") == "1"
-    if not holds_rules.may_release(True, row.set_by, who, two_person):
-        _audit(db, who, "hold.refused", tenant_id, {"action": "hold.release"}, 403, project_id=project_id)
-        await db.commit()
-        raise HTTPException(status_code=403, detail={"error": "policy_denied",
-                                                     "reason": "a second person must release the hold"})
-    row.released_at, row.released_by, row.release_reason = utcnow_naive(), who, reason
-    _audit(db, who, "hold.released", tenant_id, {"reason": reason}, 200, project_id=project_id)
-    await db.commit()
-    return _out(row)

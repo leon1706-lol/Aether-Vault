@@ -198,21 +198,6 @@ class DBObjectLocation(Base):
     restored_until = Column(DateTime, nullable=True)
 
 
-class DBTrashItem(Base):
-    __tablename__ = "trash"
-
-    id = _key()
-    tenant_id = _tenant()
-    kind = Column(String, nullable=False)  # project | branch
-    name = Column(String, nullable=False)
-    payload = Column(JSON, nullable=True)
-    deleted_by = Column(String, nullable=False)
-    deleted_at = _created()
-    purge_at = Column(DateTime, nullable=False, index=True)
-    restored_at = Column(DateTime, nullable=True)
-    purged_at = Column(DateTime, nullable=True)
-
-
 class DBPublicPage(Base):
     __tablename__ = "public_pages"
 

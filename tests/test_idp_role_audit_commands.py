@@ -6,7 +6,7 @@ import requests
 from click.testing import CliRunner
 
 from python.av_engine import client as client_mod
-from python.av_cli import audit_chain_verify
+from python.av_areas.governance import rules as audit_chain_verify
 from python.av_cli.main import cli
 
 

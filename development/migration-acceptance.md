@@ -46,7 +46,7 @@ Checked on 2026-12-29 by searching the new code for second clients, stores, hash
 | Outbound addresses | `remotes_io.check_endpoint`, called by `core/http.py`, the only HTTP client of the adapters |
 | Paths and names | `av_engine/pathsafe.py` |
 | Models, data, notebooks | `sci/formats.py`, `cards.py`, `gguf_header.py`, `sci/notebook.py` |
-| Signatures, encryption | `signing.py`, `backup_security.py` |
+| Signatures, encryption | `signing.py`, `sealing.py` |
 | File hashes | `core.hash_file_safe`; streams have one loop in `core/transfer.py` |
 | Plugin processes | `av_cli/sandbox/` |
 | Server side | `org_rules.py`, `alerts.py`, `compliance.py`, leases as in `fabric_routes.py`, `av support-bundle --migration` |

@@ -5,14 +5,15 @@ from .activity import DBAuditLog, DBEvent, DBRun, DBRunCommit, DBWebhook, DBWebh
 from av_areas.agents.server.tables import (DBBlackboardEntry, DBChangeSet, DBCritique, DBImproverVersion,
                                            DBLessons, DBPlan, DBProjectFreeze, DBStrategyEntry, DBTask,
                                            DBToolManifest)
+from av_areas.governance.server.tables import DBLegalHold, DBTrashItem
 from av_areas.evaluation.server.tables import (DBBudget, DBCanaryResult, DBEvalAdapter, DBEvalResult, DBEvalSuite,
                                                DBPolicyPack, DBReview)
 from av_areas.research.server.tables import DBCausalLink
 from av_areas.sandbox.server.tables import DBActionLog, DBSandboxJob
 from .identity import DBApiToken, DBGroup, DBGroupMember, DBProject, DBRole, DBRoleBinding, DBSession, DBSsoProvider, DBTenant, DBUser, DBUserIdentity
 from .accounts import DBAccount, DBAccountIdentity, DBBillingEvent, DBDevice, DBDiscountSlot, DBEmailOutbox, DBEmailToken, DBJobRun, DBOwnerKey, DBOwnerKeyReset, DBPriceBook, DBPriceChange, DBPriceConsent, DBReferral, DBSpentRefreshToken, DBTrial
-from .workspace import DBAlertRule, DBComment, DBDiscount, DBFabricAuthority, DBFabricMember, DBLicense, DBMention, DBObjectLocation, DBOrgRules, DBPublicPage, DBStorageBackend, DBSubscription, DBSupportGrant, DBSupportMessage, DBSupportTicket, DBTenantUsage, DBTrashItem, DBUsageDaily, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadProfile, DBWorkloadToken, DBWorkspaceInvite
-from .migration import DBLegalHold, DBMigrationBatch, DBMigrationCertificate, DBMigrationConnection, DBMigrationEvent, DBMigrationIdentity, DBMigrationJob
+from .workspace import DBAlertRule, DBComment, DBDiscount, DBFabricAuthority, DBFabricMember, DBLicense, DBMention, DBObjectLocation, DBOrgRules, DBPublicPage, DBStorageBackend, DBSubscription, DBSupportGrant, DBSupportMessage, DBSupportTicket, DBTenantUsage, DBUsageDaily, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadProfile, DBWorkloadToken, DBWorkspaceInvite
+from .migration import DBMigrationBatch, DBMigrationCertificate, DBMigrationConnection, DBMigrationEvent, DBMigrationIdentity, DBMigrationJob
 
 #: Readable only with `app.bypass_rls` set (see migrations 0020-0021).
 PLATFORM_TABLES = (

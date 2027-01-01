@@ -4,7 +4,7 @@ import json
 import pytest
 from test_admin_backup_commands import URL, _signing_key, fake, healed, make_data, run  # noqa: F401
 
-from python.av_cli import backup_security as bsec
+from python.av_core import sealing as bsec
 
 
 def _create(tmp_path, *extra):

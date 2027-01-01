@@ -517,7 +517,7 @@ def test_daemon_watches_the_cli_modules_for_staleness():
     (1, "pg_restore: error: connection failed\n", True),
 ])
 def test_pg_restore_tolerates_only_a_newer_clients_unknown_setting(code, stderr, failed):
-    from python.av_cli.cmd_admin import _pg_restore_failed
+    from python.av_areas.governance.server.service.backup import _pg_restore_failed
 
     assert _pg_restore_failed(code, stderr) is failed
 

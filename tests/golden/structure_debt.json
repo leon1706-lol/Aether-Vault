@@ -1,7 +1,5 @@
 {
  "imports": [
-  "python/av_cli/audit_chain_verify.py -> av_server",
-  "python/av_cli/cmd_admin.py -> av_server",
   "python/av_cli/cmd_driver.py -> av_sdk",
   "python/av_cli/cmd_fs.py -> av_sdk",
   "python/av_cli/cmd_integrations.py -> av_plugins",
@@ -9,10 +7,8 @@
   "python/av_cli/cmd_migrate_run.py -> av_sdk",
   "python/av_cli/cmd_owner.py -> av_server",
   "python/av_cli/cmd_owner_price.py -> av_server",
-  "python/av_cli/compliance_verify.py -> av_server",
   "python/av_cli/driver_repo.py -> av_sdk",
   "python/av_cli/owner_key.py -> av_server",
-  "python/av_integrations/adapters/package.py -> av_cli",
   "python/av_integrations/core/limits.py -> av_integrations",
   "python/av_integrations/core/transfer.py -> av_sdk",
   "python/av_integrations/migration/package.py -> av_cli",

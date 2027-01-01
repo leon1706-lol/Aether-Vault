@@ -9,6 +9,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from av_core.signing import verify_hex
+
 
 def _crypto():
     try:
@@ -101,13 +103,4 @@ def verify(chain_hash: str, signature_hex: str, public_key_hex_str: str) -> bool
     """Verifies one (chain_hash, signature) pair against a given public key -- the
     shape an EXTERNAL verifier uses (they hold only the public key, from `av audit
     verify` or the public-key endpoint, never the private key)."""
-    crypto = _crypto()
-    if crypto is None:
-        return False
-    _, Ed25519PublicKey, _ = crypto
-    try:
-        public_key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex_str))
-        public_key.verify(bytes.fromhex(signature_hex), chain_hash.encode())
-        return True
-    except Exception:
-        return False
+    return _crypto() is not None and verify_hex(chain_hash, signature_hex, public_key_hex_str)

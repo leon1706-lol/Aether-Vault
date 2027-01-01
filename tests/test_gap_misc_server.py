@@ -147,9 +147,9 @@ def test_a_support_bundle_from_a_reachable_registry(home, tmp_path, monkeypatch)
 
 
 def test_an_evidence_pack_is_announced_in_plain_text(home, tmp_path, monkeypatch):
-    from python.av_cli import cmd_compliance
+    from av_areas.governance.service import pack
 
-    monkeypatch.setattr(cmd_compliance, "_checked", lambda *a: {"audit_entries": 3})
+    monkeypatch.setattr(pack, "_checked", lambda *a: {"audit_entries": 3})
     monkeypatch.setattr("requests.Session.post",
                         lambda self, url, **k: SimpleNamespace(status_code=200, content=b"zip"))
     assert "3 audit entries" in av("compliance", "export", "-o", str(tmp_path / "e.zip"))
@@ -433,13 +433,13 @@ def test_the_last_corners(db, monkeypatch, tmp_path):
 
 
 def test_a_backup_warns_about_objects_in_customer_buckets(tmp_path, monkeypatch):
-    from python.av_cli import cmd_admin
+    from av_areas.governance.server.service import backup as backup_service
     from test_admin_backup_commands import URL as DATABASE, Fake, make_data
 
     fake = Fake(tmp_path, table_count="3")
-    monkeypatch.setattr(cmd_admin.subprocess, "run", fake.run)
-    monkeypatch.setattr(cmd_admin.shutil, "which", lambda name: f"/bin/{name}")
-    monkeypatch.setattr(cmd_admin, "_psql_scalar", lambda url, sql, container: "3" if "object_locations" in sql else "0020")
+    monkeypatch.setattr(backup_service.subprocess, "run", fake.run)
+    monkeypatch.setattr(backup_service.shutil, "which", lambda name: f"/bin/{name}")
+    monkeypatch.setattr(backup_service, "_psql_scalar", lambda url, sql, container: "3" if "object_locations" in sql else "0020")
     out = av("admin", "backup", "create", str(tmp_path / "bk"), "--database-url", DATABASE,
              "--data-dir", str(make_data(tmp_path)))
     assert "live in workspaces' own buckets" in out

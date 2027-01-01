@@ -48,7 +48,7 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_core/signing.py": ("tests/test_signing.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_signing_canonical.py",
                                    "tests/test_audit_cas.py", "tests/test_casobj.py", "tests/test_formal_differential_cas_object.py"),
     "python/av_core/audit_chain.py": ("tests/test_audit_coverage.py", "tests/test_fuzz_targets.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_audit_chain.py"),
-    "python/av_cli/audit_chain_verify.py": ("tests/test_audit_coverage.py", "tests/test_fuzz_targets.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_audit_chain.py"),
+    "python/av_areas/governance/rules.py": ("tests/test_audit_coverage.py", "tests/test_fuzz_targets.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_audit_chain.py"),
     "python/av_server/plan_rules.py": ("tests/test_plan_pricing.py", "tests/test_formal_differential_plans.py"),
     "python/av_server/pricing.py": ("tests/test_plan_pricing.py",),
     "python/av_server/license_check.py": ("tests/test_license_check.py",),

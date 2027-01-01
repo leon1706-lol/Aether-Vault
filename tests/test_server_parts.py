@@ -18,7 +18,7 @@ from av_server import tablebase as base  # noqa: E402
 from av_server.models import activity, identity, migration, workspace  # noqa: E402
 from av_server.models import repository as repository_tables  # noqa: E402
 from av_server.routes import (  # noqa: E402
-    audit_log, commits, events, objects, repository, sso_providers, system, tenants, users, webhooks,
+    commits, events, objects, repository, sso_providers, system, tenants, users, webhooks,
 )
 from av_server.services import auth, background, cursors, idle, limits, quota, settings, store, trees  # noqa: E402
 from av_server.services import events as event_service  # noqa: E402
@@ -35,6 +35,9 @@ from av_areas.agents.server import tables as agents_tables  # noqa: E402
 from av_areas.sandbox.server import routes as sandbox_routes  # noqa: E402
 from av_areas.sandbox.server import tables as sandbox_tables  # noqa: E402
 from av_areas.agents.server.routes import control, improvers, knowledge  # noqa: E402
+from av_areas.governance.server.routes import audit as audit_log  # noqa: E402
+from av_areas.governance.server.routes import compliance, holds, trash  # noqa: E402
+from av_areas.governance.server import tables as governance_tables  # noqa: E402
 
 
 def test_every_name_is_still_there_and_read_from_the_part_that_has_it(monkeypatch):
@@ -70,7 +73,7 @@ ROUTE_FILES = {
     improvers: "/api/improvers", knowledge: "/api/strategy", research_routes: "/api/causal-links", objects: "/api/objects/{hash}",
     control: "/api/freeze/{project_id}", repository: "/api/refs/{ref_name:path}", runs: "/api/runs", sandbox_routes: "/api/sandbox/jobs",
     sso_providers: "/api/sso-providers", system: "/api/health", tenants: "/api/tokens", users: "/api/users",
-    webhooks: "/api/webhooks",
+    webhooks: "/api/webhooks", compliance: "/api/compliance/export", holds: "/api/holds", trash: "/api/trash",
 }
 SERVICES = {
     auth: "require_scope", evaluation_service: "_reviewable_target", background: "lifespan", cursors: "_encode_id_cursor", event_service: "_emit_event",
@@ -114,7 +117,7 @@ def test_imports_only_go_down():
 
 
 def test_every_table_file_is_re_exported():
-    of_areas = (run_tables, research_tables, evaluation_tables, agents_tables, sandbox_tables)
+    of_areas = (run_tables, research_tables, evaluation_tables, agents_tables, sandbox_tables, governance_tables)
     files = (account_tables, activity, base, identity, migration, repository_tables, workspace, *of_areas)
     folder = Path(models.__file__).parent
     own = {p.stem for p in folder.glob("[!_]*.py") if "sys.modules[__name__]" not in p.read_text(encoding="utf-8")}

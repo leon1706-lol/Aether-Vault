@@ -9,7 +9,7 @@ import sys
 import pytest
 
 from av_core import signing
-from av_cli.audit_chain_verify import verify_export
+from av_areas.governance.rules import verify_export
 from av_engine.merge import tree_is_flat
 from av_areas.evaluation.rules import evaluate
 from av_engine.revparse import is_hex_prefix
@@ -140,11 +140,9 @@ def test_verify_export_counts_signatures_verified_failed_and_absent(tmp_path, mo
     assert verify_export(rows, None)["signature_checks"] == {"verified": 0, "failed": 2, "absent": 1}   # a signature with no key is not verified
 
 
-def test_a_missing_signing_module_fails_the_signature_instead_of_raising(monkeypatch):
-    from av_cli import audit_chain_verify
-
-    monkeypatch.setitem(sys.modules, "av_server.audit_signing", None)
-    assert audit_chain_verify._verify_signature("h", "00", "00") is False
+def test_without_the_sign_extra_a_signature_fails_instead_of_raising(monkeypatch):
+    monkeypatch.setattr(signing, "_crypto", lambda: (_ for _ in ()).throw(signing.SigningUnavailable("no [sign]")))
+    assert signing.verify_hex("h", "00", "00") is False
 
 
 # --- signing -------------------------------------------------------------------------------------------------------------------------

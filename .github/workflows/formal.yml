@@ -12,7 +12,7 @@ on:
       - "scripts/formal_inventory.py"
       - ".github/workflows/formal.yml"
       - "python/av_engine/attributes.py"
-      - "python/av_cli/audit_chain_verify.py"
+      - "python/av_areas/governance/rules.py"
       - "python/av_engine/casobj.py"
       - "python/av_cli/core.py"
       - "python/av_engine/commitpath.py"

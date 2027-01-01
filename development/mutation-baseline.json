@@ -95,7 +95,7 @@
       "tried": 1,
       "survivors": []
     },
-    "python/av_cli/audit_chain_verify.py": {
+    "python/av_areas/governance/rules.py": {
       "tried": 5,
       "survivors": []
     },

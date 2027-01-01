@@ -4,7 +4,7 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli.cmd_secrets import sensitive_keys
+from python.av_areas.governance.command.secrets import sensitive_keys
 from python.av_cli.main import cli
 
 ENV = "AV_API_TOKEN=tok-123\nPOSTGRES_PASSWORD=pw\nPUBLIC_URL=http://x\nEMPTY_TOKEN=\n# AV_SECRET_KEY=commented\n"

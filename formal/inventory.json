@@ -252,6 +252,130 @@
    "score": "excluded:io",
    "show": "excluded:io"
   },
+  "av_areas.governance.area": {
+   "_asks": "excluded:tested",
+   "_changes": "excluded:tested",
+   "_reads": "excluded:tested",
+   "_registry": "excluded:tested"
+  },
+  "av_areas.governance.rules": {
+   "verify_export": "spec:AuditChain"
+  },
+  "av_areas.governance.server.routes.audit": {
+   "_apply_audit_filters": "excluded:tested",
+   "_audit_row_dict": "excluded:tested",
+   "audit_anchor": "excluded:io",
+   "audit_signing_public_key": "excluded:io",
+   "export_audit_log": "excluded:io",
+   "get_audit_log": "excluded:io",
+   "prune_audit_log": "excluded:io",
+   "verify_audit_chain": "excluded:io"
+  },
+  "av_areas.governance.server.routes.compliance": {
+   "_json": "excluded:tested",
+   "_row": "excluded:tested",
+   "audit_rows": "excluded:tested",
+   "broken_row": "excluded:tested",
+   "collect": "excluded:tested",
+   "export": "excluded:tested",
+   "seal": "excluded:tested"
+  },
+  "av_areas.governance.server.routes.holds": {
+   "_active": "excluded:io",
+   "_known": "excluded:io",
+   "_out": "excluded:tested",
+   "_reason": "excluded:io",
+   "_require": "excluded:io",
+   "list_holds": "excluded:io",
+   "release_hold": "excluded:io",
+   "set_hold": "excluded:io",
+   "show_hold": "excluded:io"
+  },
+  "av_areas.governance.server.routes.trash": {
+   "_item": "excluded:tested",
+   "_open_items": "excluded:tested",
+   "_out": "excluded:tested",
+   "_project_name": "excluded:tested",
+   "_purge_at": "excluded:tested",
+   "_refuse_frozen": "excluded:tested",
+   "delete_branch": "excluded:tested",
+   "delete_project": "excluded:tested",
+   "empty_trash": "excluded:tested",
+   "list_trash": "excluded:tested",
+   "restore": "excluded:tested"
+  },
+  "av_areas.governance.server.service.backup": {
+   "_av_version": "excluded:tested",
+   "_now_iso": "excluded:io",
+   "_pg_restore_failed": "excluded:tested",
+   "_psql_scalar": "excluded:io",
+   "_restore_body": "excluded:io",
+   "_run_pg_restore": "excluded:io",
+   "_to_libpq_url": "excluded:tested",
+   "create": "excluded:io",
+   "restore": "excluded:io",
+   "verify": "excluded:io"
+  },
+  "av_areas.governance.service.archive": {
+   "_collect_checksum_lists": "excluded:tested",
+   "_collect_exportable_object_hashes": "excluded:tested",
+   "_connected": "excluded:io",
+   "_load_state": "excluded:tested",
+   "_note": "excluded:tested",
+   "_progress": "excluded:tested",
+   "_save_state": "excluded:tested",
+   "_state_path": "excluded:tested",
+   "export": "excluded:io",
+   "restore": "excluded:io"
+  },
+  "av_areas.governance.service.audit": {
+   "_client": "excluded:tested",
+   "_params": "excluded:tested",
+   "_verify_export": "excluded:io",
+   "anchor": "excluded:io",
+   "check_anchors": "excluded:io",
+   "export": "excluded:io",
+   "listing": "excluded:io",
+   "prune": "excluded:io",
+   "verify": "excluded:io"
+  },
+  "av_areas.governance.service.holds": {
+   "_call": "excluded:io",
+   "_project_id": "excluded:tested",
+   "delete_project": "excluded:io",
+   "empty": "excluded:tested",
+   "holds": "excluded:io",
+   "release": "excluded:io",
+   "restore": "excluded:io",
+   "set_hold": "excluded:io",
+   "show": "excluded:io",
+   "trash_items": "excluded:tested"
+  },
+  "av_areas.governance.service.pack": {
+   "_checked": "excluded:tested",
+   "export": "excluded:io",
+   "verify": "excluded:io",
+   "verify_pack": "excluded:tested"
+  },
+  "av_areas.governance.service.secrets": {
+   "_fernet": "excluded:io",
+   "seal": "excluded:io",
+   "sensitive_keys": "excluded:tested",
+   "state": "excluded:io",
+   "unseal": "excluded:io"
+  },
+  "av_areas.governance.service.signing": {
+   "_commit": "excluded:tested",
+   "_embedded": "excluded:tested",
+   "attest": "excluded:io",
+   "export_signature": "excluded:io",
+   "fingerprint": "excluded:tested",
+   "invoke_mergeless_attest_tag": "excluded:io",
+   "keygen": "excluded:tested",
+   "listing": "excluded:tested",
+   "rotate": "excluded:tested",
+   "verify": "excluded:io"
+  },
   "av_areas.research.area": {
    "_computes": "excluded:tested"
   },
@@ -599,10 +723,6 @@
    "setup": "excluded:tested",
    "turn_off": "excluded:tested"
   },
-  "av_cli.audit_chain_verify": {
-   "_verify_signature": "excluded:crypto-primitive",
-   "verify_export": "spec:AuditChain"
-  },
   "av_cli.backend": {
    "_docker": "excluded:io",
    "_wait_healthy": "excluded:io",
@@ -621,20 +741,6 @@
    "status": "excluded:tested",
    "stop": "excluded:tested",
    "stop_service": "excluded:tested"
-  },
-  "av_cli.backup_security": {
-   "_canonical": "excluded:tested",
-   "_key": "excluded:tested",
-   "_need_crypto": "excluded:tested",
-   "_nonce": "excluded:tested",
-   "decrypt_file": "excluded:io",
-   "encrypt_file": "excluded:io",
-   "passphrase": "excluded:io",
-   "sign_manifest": "excluded:io",
-   "verify_manifest": "excluded:tested"
-  },
-  "av_cli.compliance_verify": {
-   "verify_pack": "excluded:tested"
   },
   "av_cli.core": {
    "_is_network_error": "excluded:tested",
@@ -833,15 +939,12 @@
    "_find_source_root": "excluded:io",
    "_get_aether_core": "excluded:tested",
    "_load_accounts": "excluded:tested",
-   "_load_admin": "excluded:io",
    "_load_ask": "excluded:tested",
-   "_load_audit": "excluded:io",
    "_load_auth": "excluded:io",
    "_load_backend": "excluded:io",
    "_load_bridge": "excluded:io",
    "_load_capabilities": "excluded:io",
    "_load_collab": "excluded:tested",
-   "_load_compliance": "excluded:tested",
    "_load_connection": "excluded:io",
    "_load_daemon": "excluded:io",
    "_load_devtools": "excluded:io",
@@ -852,7 +955,6 @@
    "_load_fs": "excluded:io",
    "_load_fsck": "excluded:io",
    "_load_history": "excluded:io",
-   "_load_hold": "excluded:io",
    "_load_idp": "excluded:io",
    "_load_integrations": "excluded:io",
    "_load_licenses": "excluded:tested",
@@ -861,13 +963,11 @@
    "_load_maintenance": "excluded:io",
    "_load_plugin": "excluded:io",
    "_load_quiet": "excluded:io",
-   "_load_registry": "excluded:io",
    "_load_remote": "excluded:io",
    "_load_repo": "excluded:io",
    "_load_rev": "excluded:io",
    "_load_role": "excluded:io",
    "_load_scim": "excluded:io",
-   "_load_secrets": "excluded:io",
    "_load_shell": "excluded:io",
    "_load_staging": "excluded:io",
    "_load_storage": "excluded:tested",
@@ -876,7 +976,6 @@
    "_load_tag": "excluded:io",
    "_load_tenant": "excluded:io",
    "_load_token": "excluded:io",
-   "_load_trash": "excluded:tested",
    "_load_upgrade": "excluded:io",
    "_load_user": "excluded:io",
    "_load_watch": "excluded:io",
@@ -1041,6 +1140,17 @@
   "av_core.review_gate": {
    "review_decision": "spec:ReviewGate"
   },
+  "av_core.sealing": {
+   "_canonical": "excluded:tested",
+   "_key": "excluded:tested",
+   "_need_crypto": "excluded:tested",
+   "_nonce": "excluded:tested",
+   "decrypt_file": "excluded:io",
+   "encrypt_file": "excluded:io",
+   "passphrase": "excluded:io",
+   "sign_manifest": "excluded:io",
+   "verify_manifest": "excluded:tested"
+  },
   "av_core.signing": {
    "_canonical_timestamp": "excluded:io",
    "_crypto": "excluded:third-party",
@@ -1060,6 +1170,7 @@
    "sign_object": "excluded:io",
    "sign_payload": "excluded:io",
    "verify_detached": "excluded:third-party",
+   "verify_hex": "excluded:tested",
    "verify_object": "spec:CasObject",
    "verify_signature": "spec:SigningCanonical"
   },
@@ -2735,7 +2846,9 @@
   },
   "av_engine.remote": {
    "_ask": "excluded:io",
+   "_forbidden": "excluded:tested",
    "_rejected": "excluded:tested",
+   "administer": "excluded:io",
    "call": "excluded:io",
    "look": "excluded:io",
    "registry": "excluded:io",
@@ -3934,15 +4047,6 @@
    "mentions_seen": "excluded:tested",
    "resolve_comment": "excluded:tested"
   },
-  "av_server.compliance": {
-   "_json": "excluded:tested",
-   "_row": "excluded:tested",
-   "audit_rows": "excluded:tested",
-   "broken_row": "excluded:tested",
-   "collect": "excluded:tested",
-   "export": "excluded:tested",
-   "seal": "excluded:tested"
-  },
   "av_server.database": {
    "_alembic_config": "excluded:tested",
    "_apply_bypass_rls": "excluded:io",
@@ -4032,20 +4136,11 @@
    "source_hash": "excluded:tested"
   },
   "av_server.holds": {
-   "_active": "excluded:io",
-   "_known": "excluded:io",
-   "_out": "excluded:tested",
-   "_reason": "excluded:io",
-   "_require": "excluded:io",
    "held_pairs": "excluded:io",
    "held_projects": "excluded:io",
-   "list_holds": "excluded:io",
    "refuse_if_held": "excluded:io",
-   "release_hold": "excluded:io",
    "removable_audit": "excluded:tested",
    "removable_events": "excluded:tested",
-   "set_hold": "excluded:io",
-   "show_hold": "excluded:io",
    "tenant_is_held": "excluded:io"
   },
   "av_server.holds_rules": {
@@ -4385,16 +4480,6 @@
   "av_server.redis_cache": {
    "_filter_name": "excluded:tested"
   },
-  "av_server.routes.audit_log": {
-   "_apply_audit_filters": "excluded:tested",
-   "_audit_row_dict": "excluded:tested",
-   "audit_anchor": "excluded:io",
-   "audit_signing_public_key": "excluded:io",
-   "export_audit_log": "excluded:io",
-   "get_audit_log": "excluded:io",
-   "prune_audit_log": "excluded:io",
-   "verify_audit_chain": "excluded:io"
-  },
   "av_server.routes.commits": {
    "_commit_conflicts": "excluded:tested",
    "_commit_payload": "excluded:third-party",
@@ -4699,23 +4784,12 @@
    "utcnow_naive": "excluded:io"
   },
   "av_server.trash": {
-   "_item": "excluded:tested",
-   "_open_items": "excluded:tested",
-   "_out": "excluded:tested",
    "_parents": "excluded:tested",
-   "_project_name": "excluded:tested",
-   "_purge_at": "excluded:tested",
    "_reachable": "excluded:tested",
-   "_refuse_frozen": "excluded:tested",
-   "delete_branch": "excluded:tested",
-   "delete_project": "excluded:tested",
-   "empty_trash": "excluded:tested",
-   "list_trash": "excluded:tested",
    "project_is_trashed": "excluded:tested",
    "purge": "excluded:tested",
    "purge_due": "excluded:tested",
    "refuse": "excluded:tested",
-   "restore": "excluded:tested",
    "trashed_projects": "excluded:tested"
   },
   "av_server.trials": {

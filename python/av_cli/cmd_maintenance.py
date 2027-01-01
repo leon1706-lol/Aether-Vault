@@ -258,7 +258,7 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
         warn(f"the native `av` launcher was built for {baked}, this CLI is {__version__}: it cannot reach the "
              "daemon and falls back to Python on every call. Run `pip install -e .` (or reinstall) to rebuild it")
 
-    from .cmd_secrets import sensitive_keys
+    from av_areas.governance.command.secrets import sensitive_keys
 
     env_file = repo_root / ".env"
     exposed = sensitive_keys(env_file.read_text(encoding="utf-8", errors="replace")) if env_file.is_file() else []

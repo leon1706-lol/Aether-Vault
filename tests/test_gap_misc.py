@@ -225,7 +225,9 @@ def test_the_manifest_reads_a_counting_flag():
 # --- the server ------------------------------------------------------------------------------------
 
 def test_who_may_call_what(monkeypatch):
-    from python.av_server import compliance, licenses, org_rules, own_storage, public_pages, support, trash, trials
+    from python.av_areas.governance.server.routes import compliance
+    from python.av_areas.governance.server.routes import trash as trash_routes
+    from python.av_server import licenses, org_rules, own_storage, public_pages, support, trials
 
     someone = SimpleNamespace(username="u", tenant_id="t", platform_role=None)
     assert "scope_denied" in refused(licenses._workspace, request())
@@ -234,7 +236,7 @@ def test_who_may_call_what(monkeypatch):
     assert "scope_denied" in refused(org_rules._manage, None, request(principal=someone))
     assert "scope_denied" in refused(own_storage._admin, None, request(principal=someone))
     assert "scope_denied" in refused(public_pages._owner, None, request(principal=someone))
-    assert "scope_denied" in refused(trash._require, request(), "admin")
+    assert "scope_denied" in refused(trash_routes._require, request(), "admin")
     assert "scope_denied" in refused(trials._owns, request(), None)
     assert "scope_denied" in refused(compliance.export, request(principal=someone), None)
     run(licenses._require_verified_account(request(headers={}), None))

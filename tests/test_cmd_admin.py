@@ -9,7 +9,7 @@ import json
 
 from click.testing import CliRunner
 
-from python.av_cli import cmd_admin
+from python.av_areas.governance.server.service import backup as backup_service
 from python.av_cli.main import cli
 
 
@@ -137,7 +137,7 @@ def test_backup_verify_flags_an_unknown_schema_version(tmp_path):
 
 def test_backup_restore_refuses_a_nonempty_database_without_force(tmp_path, monkeypatch):
     _write_fake_backup(tmp_path)
-    monkeypatch.setattr(cmd_admin, "_psql_scalar", lambda *a, **kw: "5")
+    monkeypatch.setattr(backup_service, "_psql_scalar", lambda *a, **kw: "5")
     result = invoke("admin", "backup", "restore", str(tmp_path),
                      "--database-url", "postgresql://u:p@h/db", "--data-dir", str(tmp_path / "data"),
                      "--allow-unsigned")
@@ -147,9 +147,9 @@ def test_backup_restore_refuses_a_nonempty_database_without_force(tmp_path, monk
 
 def test_backup_restore_proceeds_on_an_empty_database(tmp_path, monkeypatch):
     _write_fake_backup(tmp_path)
-    monkeypatch.setattr(cmd_admin, "_psql_scalar", lambda *a, **kw: "0")
+    monkeypatch.setattr(backup_service, "_psql_scalar", lambda *a, **kw: "0")
     calls = []
-    # `cmd_admin.subprocess` is the real, process-wide `subprocess` module, so this patch
+    # `backup_service.subprocess` is the real, process-wide `subprocess` module, so this patch
     # is unavoidably global -- an unrelated stdlib caller (`platform.win32_ver()`, which
     # some import chain can trigger mid-test) also calls `subprocess.check_output()` on
     # Windows, so the fake result needs a real `.stdout` in the right text/bytes mode.
@@ -158,14 +158,14 @@ def test_backup_restore_proceeds_on_an_empty_database(tmp_path, monkeypatch):
         text_mode = bool(kw.get("text") or kw.get("universal_newlines") or kw.get("encoding"))
         return type("R", (), {"returncode": 0, "stdout": "" if text_mode else b"", "stderr": "" if text_mode else b""})()
 
-    monkeypatch.setattr(cmd_admin.subprocess, "run", _fake_run)
-    monkeypatch.setattr(cmd_admin.shutil, "which", lambda name: f"/usr/bin/{name}")
+    monkeypatch.setattr(backup_service.subprocess, "run", _fake_run)
+    monkeypatch.setattr(backup_service.shutil, "which", lambda name: f"/usr/bin/{name}")
 
     async def _fake_heal():
         return None
 
     # _apply_schema is imported inside the function; patch the module it's imported
-    # from -- the bare `av_server.database` cmd_admin.py itself uses, not
+    # from -- the bare `av_server.database` backup_service.py itself uses, not
     # `python.av_server...` (a separate sys.modules entry only this test suite uses).
     import av_server.database as db_module
     monkeypatch.setattr(db_module, "_apply_schema", lambda engine: _fake_heal())

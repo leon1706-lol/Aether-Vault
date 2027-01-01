@@ -122,7 +122,7 @@ def casobj_verify(data: bytes) -> None:
 
 
 def audit_export_verify(data: bytes) -> None:
-    from av_cli.audit_chain_verify import verify_export
+    from av_areas.governance.rules import verify_export
 
     rows = [r for r in (_json(line) for line in data.splitlines()) if isinstance(r, dict)]
     verify_export(rows, None)

@@ -5,7 +5,8 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_registry
+from python.av_areas.governance.command import registry as cmd_registry
+from python.av_areas.governance.service import archive
 from python.av_cli.main import cli
 from av_engine import remote
 
@@ -153,7 +154,7 @@ def test_restore_failures(setup):
 
 def test_state_file_corruption_and_helpers(tmp_path):
     (tmp_path / ".export-state.json").write_text("{not json")
-    assert cmd_registry._load_state(tmp_path, "export")["completed_objects"] == []
+    assert archive._load_state(tmp_path, "export")["completed_objects"] == []
     with pytest.raises(SystemExit) as exc:
         cmd_registry.ctx_exit(3)
     assert exc.value.code == 3

@@ -352,7 +352,7 @@ python/av_areas/sandbox/server/routes.py::_action_log_to_dict(). The registry-pu
 
 ## `backup-manifest-1.0`
 
-python/av_cli/cmd_admin.py::backup_create(). Written alongside db.dump and the objects archive by `av admin backup create`; read back by `av admin backup verify`/`restore`. See docs/operations/dr.md.
+python/av_areas/governance/command/admin.py::backup_create(). Written alongside db.dump and the objects archive by `av admin backup create`; read back by `av admin backup verify`/`restore`. See docs/operations/dr.md.
 
 ??? note "Raw schema"
 
@@ -360,7 +360,7 @@ python/av_cli/cmd_admin.py::backup_create(). Written alongside db.dump and the o
     {
       "$id": "https://aether-vault.dev/schemas/backup-manifest-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_cli/cmd_admin.py::backup_create(). Written alongside db.dump and the objects archive by `av admin backup create`; read back by `av admin backup verify`/`restore`. See docs/operations/dr.md.",
+      "description": "python/av_areas/governance/command/admin.py::backup_create(). Written alongside db.dump and the objects archive by `av admin backup create`; read back by `av admin backup verify`/`restore`. See docs/operations/dr.md.",
       "properties": {
         "alembic_head": {
           "type": [

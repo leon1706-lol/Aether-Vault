@@ -13,6 +13,7 @@ What every other package shares and what has no dependency on AV itself.
 | `errors.py`, `area.py`, `operations.py` | Exit codes and errors; the types an area is declared with; the one way an operation runs |
 | `netaddress.py` | Which addresses are public |
 | `audit_chain.py` | The hash chain of the audit log |
+| `signing.py`, `sealing.py` | Ed25519 signatures of commits and rows; encrypted files and signed manifests of backups |
 
 Rule: nothing here imports `av_cli`, `av_server`, `av_sdk` or another AV package (`tests/test_structure.py`).
 Example: `from av_core.canonical import object_id; object_id({"kind": "plan"})`.

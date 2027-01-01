@@ -19,14 +19,14 @@ _LITE = frozenset("""
     account add auth billing branch bridge capabilities checkout clone cloud commit completion config connection daemon diff doctor driver
     edition fetch file fsck fs gc hardware help import-lightning import-mlflow import-pytorch import-transformers init list-meta log
     login logout ls-files ls-tree merge migrate plugin pull push quiet reflog
-    remote reset restore revert rm show stash status switch tag trial unstage update upgrade verify whoami
+    remote reset restore revert rm show stash status switch tag trial unstage update upgrade whoami
 """.split())
 
 # Every other top-level command. Listed so that a new command cannot be added without choosing its edition.
 _MAIN = frozenset("""
-    add-user admin alerts ask audit backend benchmark comment compliance device docs graph
-    handoff hold idp license list-users owner page project prove registry remove-user role
-    scim secrets storage support support-bundle tenant test token trash user watch
+    add-user alerts ask backend benchmark comment device docs graph
+    handoff idp license list-users owner page prove remove-user role
+    scim storage support support-bundle tenant test token user watch
     webhooks webui
 """.split())
 
