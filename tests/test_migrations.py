@@ -59,14 +59,12 @@ def test_baseline_covers_full_current_schema():
 
 
 def test_legacy_columns_map_matches_models():
-    """Every entry in _LEGACY_COLUMNS must correspond to a real models.py column."""
+    """Every entry in _LEGACY_COLUMNS must correspond to a real the models package column."""
     import io
     import re
 
-    models_src = io.open(
-        Path(__file__).resolve().parents[1] / "python" / "av_server" / "models.py",
-        encoding="utf-8",
-    ).read()
+    folder = Path(__file__).resolve().parents[1] / "python" / "av_server" / "models"
+    models_src = "".join(io.open(path, encoding="utf-8").read() + "\n" for path in sorted(folder.glob("*.py")))
     model_class = {
         "commits": "DBCommit", "trees": "DBTree", "audit_log": "DBAuditLog",
         "webhooks": "DBWebhook", "runs": "DBRun",
@@ -98,10 +96,10 @@ def test_legacy_columns_map_matches_models():
             models_src,
             re.S,
         )
-        assert block, f"models.py lost its {model_class[table]} class?"
+        assert block, f"the models package lost its {model_class[table]} class?"
         for col in cols:
             assert re.search(rf"^\s*{col} = Column\(", block.group(1), re.M), \
-                f"_LEGACY_COLUMNS references {table}.{col}, which is not in models.py"
+                f"_LEGACY_COLUMNS references {table}.{col}, which is not in the models package"
 
 
 def test_heal_legacy_columns_adds_only_missing_on_sqlite(tmp_path):

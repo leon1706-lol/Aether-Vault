@@ -1,0 +1,26 @@
+"""The registry's tables. One declarative `Base`; one file per topic."""
+from .base import Base, DEFAULT_TENANT_ID, utcnow_naive, _new_uuid
+from .repository import DBCommit, DBObject, DBRef, DBTree
+from .activity import DBAuditLog, DBEvent, DBRun, DBRunCommit, DBWebhook, DBWebhookDelivery
+from .research import DBActionLog, DBBlackboardEntry, DBBudget, DBCanaryResult, DBCausalLink, DBChangeSet, DBCritique, DBEvalAdapter, DBEvalResult, DBEvalSuite, DBImproverVersion, DBLessons, DBPlan, DBPolicyPack, DBProjectFreeze, DBReview, DBSandboxJob, DBStrategyEntry, DBTask, DBToolManifest
+from .identity import DBApiToken, DBGroup, DBGroupMember, DBProject, DBRole, DBRoleBinding, DBSession, DBSsoProvider, DBTenant, DBUser, DBUserIdentity
+from .accounts import DBAccount, DBAccountIdentity, DBBillingEvent, DBDevice, DBDiscountSlot, DBEmailOutbox, DBEmailToken, DBJobRun, DBOwnerKey, DBOwnerKeyReset, DBPriceBook, DBPriceChange, DBPriceConsent, DBReferral, DBSpentRefreshToken, DBTrial
+from .workspace import DBAlertRule, DBComment, DBDiscount, DBFabricAuthority, DBFabricMember, DBLicense, DBMention, DBObjectLocation, DBOrgRules, DBPublicPage, DBStorageBackend, DBSubscription, DBSupportGrant, DBSupportMessage, DBSupportTicket, DBTenantUsage, DBTrashItem, DBUsageDaily, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadProfile, DBWorkloadToken, DBWorkspaceInvite
+from .migration import DBLegalHold, DBMigrationBatch, DBMigrationCertificate, DBMigrationConnection, DBMigrationEvent, DBMigrationIdentity, DBMigrationJob
+
+#: Readable only with `app.bypass_rls` set (see migrations 0020-0021).
+PLATFORM_TABLES = (
+    "accounts", "account_identities", "email_tokens", "email_outbox", "spent_refresh_tokens", "devices",
+    "trials", "owner_keys", "owner_key_resets", "billing_events", "price_book", "price_changes",
+    "price_consents", "job_runs", "discount_slots", "referrals",
+)
+#: Row-level security by tenant (see migrations 0022-0023).
+WORKSPACE_TABLES = (
+    "workspace_invites", "subscriptions", "licenses", "support_tickets", "support_messages", "support_grants",
+    "tenant_usage", "usage_daily", "discounts", "comments", "mentions", "notification_rules", "storage_backends",
+    "object_locations", "trash", "public_pages", "org_rules",
+    "workload_issuers", "workload_bindings", "workload_profiles", "workload_tokens",
+    "fabric_authorities", "fabric_members",
+)
+
+__all__ = ["_new_uuid", "Base", "DBAccount", "DBAccountIdentity", "DBActionLog", "DBAlertRule", "DBApiToken", "DBAuditLog", "DBBillingEvent", "DBBlackboardEntry", "DBBudget", "DBCanaryResult", "DBCausalLink", "DBChangeSet", "DBComment", "DBCommit", "DBCritique", "DBDevice", "DBDiscount", "DBDiscountSlot", "DBEmailOutbox", "DBEmailToken", "DBEvalAdapter", "DBEvalResult", "DBEvalSuite", "DBEvent", "DBFabricAuthority", "DBFabricMember", "DBGroup", "DBGroupMember", "DBImproverVersion", "DBJobRun", "DBLegalHold", "DBLessons", "DBLicense", "DBMention", "DBMigrationBatch", "DBMigrationCertificate", "DBMigrationConnection", "DBMigrationEvent", "DBMigrationIdentity", "DBMigrationJob", "DBObject", "DBObjectLocation", "DBOrgRules", "DBOwnerKey", "DBOwnerKeyReset", "DBPlan", "DBPolicyPack", "DBPriceBook", "DBPriceChange", "DBPriceConsent", "DBProject", "DBProjectFreeze", "DBPublicPage", "DBRef", "DBReferral", "DBReview", "DBRole", "DBRoleBinding", "DBRun", "DBRunCommit", "DBSandboxJob", "DBSession", "DBSpentRefreshToken", "DBSsoProvider", "DBStorageBackend", "DBStrategyEntry", "DBSubscription", "DBSupportGrant", "DBSupportMessage", "DBSupportTicket", "DBTask", "DBTenant", "DBTenantUsage", "DBToolManifest", "DBTrashItem", "DBTree", "DBTrial", "DBUsageDaily", "DBUser", "DBUserIdentity", "DBWebhook", "DBWebhookDelivery", "DBWorkloadBinding", "DBWorkloadIssuer", "DBWorkloadProfile", "DBWorkloadToken", "DBWorkspaceInvite", "DEFAULT_TENANT_ID", "PLATFORM_TABLES", "WORKSPACE_TABLES", "utcnow_naive"]

@@ -887,13 +887,13 @@ review is manual now.
 
 The schema is owned by Alembic (`python/av_server/migrations/`); `create_all` is gone. Server startup runs the chain programmatically (`python/av_server/database.py::init_db`) — no alembic.ini, no manual step:
 
-1. Fresh database → the full migration chain (`python/av_server/migrations/versions/`) creates every table exactly as `models.py` defines them, then records the head in `alembic_version`.
-2. Unrecorded schema (a pre-Alembic create_all volume, or any database whose version rows were lost while the tables stayed) → startup creates any MISSING models.py tables, heals known column drift in place (`_LEGACY_COLUMNS`) and stamps the chain applied. Zero-touch; only future revisions ever execute on it. Replaying into existing tables would crash startup with DuplicateTableError — that's what adoption detection exists to prevent (see [Probleme.md](Probleme.md) #70/#73).
+1. Fresh database → the full migration chain (`python/av_server/migrations/versions/`) creates every table exactly as `models/` defines them, then records the head in `alembic_version`.
+2. Unrecorded schema (a pre-Alembic create_all volume, or any database whose version rows were lost while the tables stayed) → startup creates any MISSING model tables, heals known column drift in place (`_LEGACY_COLUMNS`) and stamps the chain applied. Zero-touch; only future revisions ever execute on it. Replaying into existing tables would crash startup with DuplicateTableError — that's what adoption detection exists to prevent (see [Probleme.md](Probleme.md) #70/#73).
 
 Authoring a new migration:
 
 ```sql
--- 1. change python/av_server/models.py
+-- 1. change python/av_server/models/
 -- 2. generate + review:
 --    alembic revision --autogenerate -m "add X"   (run from a checkout with DATABASE_URL set)
 -- 3. restart the server — init_db() upgrades to head on boot
@@ -907,7 +907,7 @@ Authoring a new migration:
 table touches five files, not just the migration itself — a subset missed here has
 surfaced on a legacy-volume-adoption path before (see `development/Probleme.md`):
 
-1. `python/av_server/models.py` — the ORM model, the real source of truth.
+1. `python/av_server/models/` — the ORM model, the real source of truth.
 2. `python/av_server/database.py::_LEGACY_COLUMNS` — the same column, so a pre-Alembic or
    adoption-healed volume gets it too (`_heal_legacy_columns`).
 3. `tests/test_migrations.py::test_migration_chain_resolves_to_single_head` — the

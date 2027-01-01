@@ -3773,7 +3773,7 @@
    "window_open": "spec:MigrationWindow",
    "within": "spec:MigrationRules"
   },
-  "av_server.models": {
+  "av_server.models.base": {
    "_created": "excluded:tested",
    "_key": "excluded:tested",
    "_new_uuid": "excluded:io",

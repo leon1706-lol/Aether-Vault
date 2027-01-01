@@ -4,7 +4,7 @@ Revision ID: 0001
 Revises:
 Create Date: 2026-08-22
 
-Hand-written to match python/av_server/models.py exactly at the point migrations were
+Hand-written to match python/av_server/models/ exactly at the point migrations were
 adopted (v1.1.1 cycle). Databases created by the old create_all startup predate this
 revision and are handled zero-touch by database.py's legacy-detection path: it heals
 the two columns that postdate them (commits.extra_parents, trees.chunks) and stamps

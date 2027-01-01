@@ -11,7 +11,10 @@ pytest.importorskip("fastapi", reason="server extras not installed")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _routes import all_routes  # noqa: E402
-from av_server import app, server  # noqa: E402
+from av_server import app, models, server  # noqa: E402
+from av_server.models import accounts as account_tables  # noqa: E402
+from av_server.models import activity, base, identity, migration, research, workspace  # noqa: E402
+from av_server.models import repository as repository_tables  # noqa: E402
 from av_server.routes import (  # noqa: E402
     audit_log, commits, evaluation, events, improvers, knowledge, objects, planning, policies, repository, runs,
     sandbox, sso_providers, system, tenants, users, webhooks,
@@ -89,3 +92,17 @@ def test_imports_only_go_down():
                 elif isinstance(node, ast.ImportFrom) and node.level == 1 and folder == "routes":
                     wrong.append(f"{folder}/{path.name} imports a route file")
     assert not wrong
+
+
+def test_every_table_file_is_re_exported():
+    files = (account_tables, activity, base, identity, migration, repository_tables, research, workspace)
+    folder = Path(models.__file__).parent
+    assert {p.stem for p in folder.glob("[!_]*.py")} == {module.__name__.rsplit(".", 1)[1] for module in files}
+    tables = {}
+    for module in files:
+        for name, value in vars(module).items():
+            if isinstance(value, type) and value.__module__ == module.__name__:
+                assert getattr(models, name) is value
+                tables[value.__tablename__] = value
+    assert set(tables) == set(models.Base.metadata.tables)
+    assert set(models.PLATFORM_TABLES) | set(models.WORKSPACE_TABLES) <= set(tables)

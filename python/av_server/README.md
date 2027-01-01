@@ -14,7 +14,7 @@ writable `AV_DATA_DIR`.
 - `services/` - what several routes share: `auth`, `events` (events, webhook delivery and retry), `trees`, `store`,
   `limits`, `quota`, `runs`, `cursors`, `background`, `settings`, `idle`.
 - `audit.py` - the one audit writer; `callers.py` - who is asking and what they may do.
-- `models.py` - SQLAlchemy schema: `DBObject`, `DBTree` (per-layer + per-chunk
+- `models/` - SQLAlchemy schema, one file per topic: `DBObject`, `DBTree` (per-layer + per-chunk
   manifests), `DBCommit` (`extra_parents`, `signature`/`env_snapshot_id`),
   `DBRef`, and `DBRun` (incl. `policy_outcome`)/`DBRunCommit`/`DBEvent`/`DBWebhook`/
   `DBAuditLog` (with `status_code`)/`DBWebhookDelivery`.
