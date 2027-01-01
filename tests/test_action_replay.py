@@ -226,7 +226,7 @@ def test_replay_actions_without_server_queues(repo, unreachable_client):
 
 
 def test_replay_actions_prints_sequence(repo, monkeypatch):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     doc = {"kind": "action_log", "actions": [
         {"ts": "2026-01-01T00:00:00Z", "actor": "agent", "action": "proposed", "details": {}},
@@ -243,7 +243,7 @@ def test_replay_actions_prints_sequence(repo, monkeypatch):
 
 
 def test_replay_actions_falls_back_to_run_id_lookup(repo, monkeypatch):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     doc = {"kind": "action_log", "actions": []}
     object_id = casobj.write_object(repo, doc)
@@ -264,7 +264,7 @@ def test_replay_actions_unknown_target_fails(repo, monkeypatch):
 
 
 def test_replay_actions_execute_reruns_commands(repo, monkeypatch):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     doc = {"kind": "action_log", "actions": [
         {"ts": "t", "actor": "agent", "action": "ran_check",

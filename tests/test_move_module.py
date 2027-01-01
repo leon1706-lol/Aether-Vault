@@ -116,3 +116,12 @@ def test_every_module_path_of_1_16_still_imports():
         except ImportError:
             pass
     assert not missing
+
+
+def test_both_halves_of_a_split_import_line_keep_its_comment():
+    line = "from av_cli import index, refs  # noqa: F401\n"
+    assert move_module.rewrite_absolute(line, "av_cli.index", "av_engine.index") == (
+        "from av_engine import index  # noqa: F401\nfrom av_cli import refs  # noqa: F401\n")
+    line = "from . import index, refs  # noqa: F401\n"
+    assert move_module.rewrite_relative(line, ["av_cli"], "av_cli.index", "av_engine.index") == (
+        "from av_engine import index  # noqa: F401\nfrom . import refs  # noqa: F401\n")

@@ -1,4 +1,4 @@
-//! The accounts on this computer, in the same files as the CLI (`python/av_cli/accounts_store.py`):
+//! The accounts on this computer, in the same files as the CLI (`python/av_engine/accounts_store.py`):
 //! `~/.aether-vault/accounts.json`, `device.key`, `accounts.lock` and the short-lived unlock files.
 //! A change here needs the same change there; `tests/desktop_vectors.json` keeps the formats together.
 

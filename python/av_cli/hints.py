@@ -7,7 +7,7 @@ import os
 import sys
 import time
 
-from . import fsutil
+from av_engine import fsutil
 
 WEEK = 7 * 24 * 3600
 TEXT = {

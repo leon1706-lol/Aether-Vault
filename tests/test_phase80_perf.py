@@ -3,7 +3,8 @@ import hashlib
 import sys
 
 
-from python.av_cli import core, daemon, daemon_client, pointer, ui
+from python.av_engine import pointer
+from python.av_cli import core, daemon, daemon_client, ui
 
 
 def _obj(repo, digest):

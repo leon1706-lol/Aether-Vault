@@ -22,8 +22,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
-from av_cli import fsutil, gguf_header, integrity, objstore, pathsafe, refs, repoformat
-from av_cli.exceptions import AetherVaultException
+from av_engine import fsutil
+from av_engine import pathsafe
+from av_engine import gguf_header
+from av_engine import repoformat
+from av_cli import integrity, objstore, refs
+from av_engine.exceptions import AetherVaultException
 from av_core import codec as objcodec
 
 from .exceptions import SDKError, error_from_code
@@ -173,7 +177,7 @@ def safe_paths(paths: Iterable[str]) -> None:
 
 def check_transport(url: str, credential: str | None = "credential") -> None:
     """Refuses to send a credential over plain HTTP to another computer."""
-    from av_cli import transport
+    from av_engine import transport
 
     reason = transport.refusal(url) if credential else None
     if reason:
@@ -182,7 +186,7 @@ def check_transport(url: str, credential: str | None = "credential") -> None:
 
 def allow_insecure(url: str) -> None:
     """An administrator's decision that this registry may get credentials over plain HTTP, for this process."""
-    from av_cli import transport
+    from av_engine import transport
 
     transport.allow(url)
 
@@ -207,7 +211,7 @@ def remote_spec(spec: str, repo_root: str | os.PathLike[str] | None = None) -> d
 
 def sign_document(document: Mapping[str, object], root: str | os.PathLike[str]) -> dict[str, object] | None:
     """A signature over `document` with the repository's signing key, or None when it has none (signing is opt-in)."""
-    from av_cli import casobj
+    from av_engine import casobj
 
     signature = casobj.sign_object(dict(document), Path(root))
     return None if signature is None else dict(signature)
@@ -215,7 +219,7 @@ def sign_document(document: Mapping[str, object], root: str | os.PathLike[str]) 
 
 def verify_document(document: Mapping[str, object]) -> tuple[bool, str]:
     """(valid, reason) for a document carrying a `signature` made by `sign_document`."""
-    from av_cli import casobj
+    from av_engine import casobj
 
     ok, reason = casobj.verify_object(dict(document))
     return bool(ok), str(reason)
@@ -230,7 +234,7 @@ def hardware_facts() -> dict[str, Any]:
 
 def available_memory_mb() -> float | None:
     """RAM the system could hand out now without swapping; None when it cannot be asked."""
-    from av_cli import sysres
+    from av_engine import sysres
 
     value = sysres.available_mb()
     return None if value is None else float(value)
@@ -752,7 +756,7 @@ class Repository:
         return Followed(True, local, remote)
 
     def _point(self, branch: str, commit: str) -> None:
-        from av_cli.fsutil import RepoLock
+        from av_engine.fsutil import RepoLock
 
         with RepoLock(self.root):
             refs.write_ref(self.root, f"refs/heads/{branch}", commit, "write-back")
@@ -814,7 +818,8 @@ class Repository:
         """For a branch that moved both here (not sent yet) and on the registry. Changes to different files: ours are
         replayed on top of the registry's. The same file on both sides: ours go to the branch `aside` as they are, and
         `branch` follows the registry. Both sides are kept either way."""
-        from av_cli import core, merge, sync
+        from av_engine import merge
+        from av_cli import core, sync
 
         def load(commit: str) -> dict[str, Any] | None:
             return sync.load_local_commit(self.root, commit)
@@ -901,7 +906,7 @@ def open_repository(path: str | os.PathLike[str]) -> Repository:
 def credential_for(url: str, account: str | None = None) -> str | None:
     """The token this user holds for the registry at `url` (never for another server), or None. A locked account
     raises `account_locked`; the caller decides whether to go on without a credential."""
-    from av_cli import accounts_store
+    from av_engine import accounts_store
 
     if not accounts_store.exists():
         return None
@@ -927,7 +932,7 @@ def _driver_policy(client: Any) -> dict[str, object]:
 def _remote_error(exc: BaseException) -> StorageError:
     """Maps what the registry client raises to the published codes."""
     from av_cli import client as vc
-    from av_cli import exceptions as ex
+    from av_engine import exceptions as ex
 
     if isinstance(exc, StorageError):
         return exc
@@ -1161,7 +1166,8 @@ def _is_full_hash(text: str) -> bool:
 def open_remote(url: str, project: str, credential: str | None = None) -> RemoteRepository:
     """Connects to the registry at `url` and picks `project` (id, name or unique name prefix). The credential is sent
     only to this `url`, and never over plain HTTP to a remote host."""
-    from av_cli import sync, transport
+    from av_engine import transport
+    from av_cli import sync
     from av_cli.client import VaultClient
 
     try:

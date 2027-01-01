@@ -7,7 +7,7 @@ import os
 import pytest
 
 from python.av_cli import core, journal
-from python.av_cli.index import Index
+from python.av_engine.index import Index
 
 
 def commit(repo, av, name, content, message=None):

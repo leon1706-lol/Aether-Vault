@@ -16,7 +16,7 @@ import uuid
 from pathlib import Path
 from typing import Callable
 
-from .index import Index
+from av_engine.index import Index
 
 Probe = tuple[str, float]  # (label, elapsed_ms)
 # (label, samples_ms, median_ms, budget_ms, budget_class) — the perf gate's median-of-N
@@ -202,7 +202,7 @@ def run_synthetic_probes(
 
     # Semantic-diff cost over a synthetic 500-entry tree pair (a third carry chunk
     # manifests, mirroring a checkpoint-heavy repo) -- the path `av diff`/.avh ride.
-    from .semdiff import diff_trees
+    from av_engine.semdiff import diff_trees
 
     def _synth_tree(chunked_every: int) -> dict:
         tree: dict = {}

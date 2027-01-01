@@ -5,7 +5,8 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import enterprise, session_store, tags_sync
+from python.av_engine import session_store
+from python.av_cli import enterprise, tags_sync
 from python.av_cli import refs as _refs
 from python.av_cli.core import load_config
 from python.av_cli.main import cli
@@ -54,7 +55,7 @@ class Registry:
 
 
 def test_pending_file_corruption_is_reported(repo):
-    from python.av_cli.exceptions import CorruptStateError
+    from python.av_engine.exceptions import CorruptStateError
 
     (repo / ".av" / "pending_tags").write_text('{"not": "a list"}')
     with pytest.raises(CorruptStateError):

@@ -11,7 +11,8 @@ from pathlib import Path
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, fail
-from . import account_api, docs_sync, fsutil
+from av_engine import fsutil
+from . import account_api, docs_sync
 from .cmd_owner import _done, owner
 from av_server import price_rules, pricing
 

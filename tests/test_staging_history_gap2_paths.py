@@ -8,7 +8,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import worktree
-from python.av_cli.exceptions import AmbiguousCommitHash
+from python.av_engine.exceptions import AmbiguousCommitHash
 from python.av_cli.main import cli
 from python.av_server import metrics
 

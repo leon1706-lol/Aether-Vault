@@ -3,7 +3,8 @@ import json
 
 from click.testing import CliRunner
 
-from python.av_cli import casobj, cmd_improver
+from python.av_engine import casobj
+from python.av_cli import cmd_improver
 from python.av_cli.main import cli
 
 SIG = {"alg": "ed25519", "sig": "c2ln", "pub": "cHVi"}

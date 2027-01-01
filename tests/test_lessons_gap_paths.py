@@ -59,7 +59,7 @@ def test_lessons_update_outcomes(repo, monkeypatch):
 
 
 def test_lessons_show_downloads_a_missing_document(repo, monkeypatch):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     reads = []
     monkeypatch.setattr(casobj, "read_object", lambda root, oid: reads.append(oid) or (None if len(reads) == 1 else {"a": 1}))

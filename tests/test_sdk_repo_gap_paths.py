@@ -5,7 +5,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_sdk import Repo, SDKError
-from av_cli.exceptions import AetherVaultException, NetworkError
+from av_engine.exceptions import AetherVaultException, NetworkError
 from python.av_cli.main import cli
 
 
@@ -92,7 +92,7 @@ class Client:
 
 
 def test_signed_improver_documents_carry_the_signature(repo, monkeypatch):
-    from av_cli import casobj
+    from av_engine import casobj
 
     client = Client()
     monkeypatch.setattr(Repo, "_online_client", lambda self: client)

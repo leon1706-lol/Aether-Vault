@@ -8,8 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .exceptions import ReportedValidationError
-from .fsutil import module_command
+from av_engine.exceptions import ReportedValidationError
+from av_engine.fsutil import module_command
 
 FILE_NAME = "Aether-Vault-Admin-Key.txt"
 _ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no look-alikes

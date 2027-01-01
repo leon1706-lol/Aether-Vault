@@ -6,7 +6,7 @@ where a single `pytest tests/` process gets OOM-killed (V1.6.3; the owner's dev 
 Used by `scripts/run_tests_lowmem.py` and `av test --lowmem`. Each unit is a fresh
 interpreter: `-p no:cacheprovider` (no `.pytest_cache` churn), `--no-cov`, `-o addopts=`
 (pyproject's addopts never apply), `-q`. Peak RSS per unit is measured through
-`av_cli.sysres.run_measured` so the runner's own report doubles as evidence.
+`av_engine.sysres.run_measured` so the runner's own report doubles as evidence.
 
 State (`state.json`, default under the OS temp dir) records every unit that passed, so a
 killed run resumes where it stopped with `resume=True` -- the default.
@@ -90,7 +90,7 @@ def parse_counts(output: str) -> tuple[int, int, int, int]:
 
 
 def _wait_for_free_ram(min_free_mb: int, echo, max_wait_s: float = 120.0) -> None:
-    from .sysres import available_mb
+    from av_engine.sysres import available_mb
 
     waited = 0.0
     while waited < max_wait_s:
@@ -152,7 +152,7 @@ def run_lowmem(
     `_DEFAULT_CHUNKS`, or every file when `chunk_size > 0`). `files` restricts the run
     to those paths (relative to `tests_dir`'s parent or absolute). Never deadlocks on the
     RAM floor: after 120 s it runs the unit anyway and says so."""
-    from .sysres import run_measured
+    from av_engine.sysres import run_measured
 
     tests_dir = Path(tests_dir)
     source_root = tests_dir.parent

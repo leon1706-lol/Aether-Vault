@@ -5,7 +5,7 @@ wholesale). Every number here is measured with `scripts/rss_scoreboard.py` on th
 dev box named in `BENCHMARKS.md`'s machine profile (3.9 GB RAM, 4 logical cores, Windows 10,
 Python 3.14) unless a row says otherwise. Peak RSS = high-water mark of the **whole process
 tree** the command spawns (`av` on PATH is a launcher that re-execs the real CLI, so a
-parent-only probe would report a 4 MB stub — see `av_cli/sysres.py`).
+parent-only probe would report a 4 MB stub — see `av_engine/sysres.py`).
 
 ## How to measure
 

@@ -76,7 +76,7 @@ def watch(pattern: str, interval: float, debounce: float, max_commits: int) -> N
     as soon as its size/mtime stops changing for DEBOUNCE seconds. Ctrl+C exits; the
     offline queue keeps everything safe until `av push`.
     """
-    from .index import Index
+    from av_engine.index import Index
 
     repo_root = ensure_repo()
     json_mode = current_output_mode() == "json"
@@ -160,7 +160,7 @@ def watch(pattern: str, interval: float, debounce: float, max_commits: int) -> N
                     # Stage through the REAL staging path (hashing/pointers/CDC/attributes),
                     # then commit through THE shared path (offline-queue semantics apply).
                     from .core import stage_one_file
-                    from . import attributes as attr_mod
+                    from av_engine import attributes as attr_mod
 
                     cfg = load_config(repo_root)
                     threshold = cfg.get("lfs_threshold_mb", 50) * 1024 * 1024

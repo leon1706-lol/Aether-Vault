@@ -6,11 +6,12 @@ import shutil
 from pathlib import Path
 
 import pytest
-from av_cli import editions, fsutil
+from av_engine import fsutil
+from av_cli import editions
 from click.testing import CliRunner
 
 from plugin_wheels import Store, manifest, wheel
-from python.av_cli import fsutil as tree_fsutil
+from python.av_engine import fsutil as tree_fsutil
 from python.av_cli.main import cli
 
 

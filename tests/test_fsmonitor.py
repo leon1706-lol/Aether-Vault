@@ -6,7 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from python.av_cli import core, fswatch
+from python.av_engine import fswatch
+from python.av_cli import core
 from python.av_cli.core import Index, _status_full, compute_status, visible_working_file
 
 pytest.importorskip("watchdog")

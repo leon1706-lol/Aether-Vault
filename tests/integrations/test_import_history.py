@@ -159,7 +159,7 @@ def test_a_torn_commit_file_is_written_again(repo, tmp_path, monkeypatch):
 
 def test_wrong_input_is_refused(repo, tmp_path):
     one = file(tmp_path, "one", b"1")
-    from python.av_cli import pointer
+    from python.av_engine import pointer
 
     stub = file(tmp_path, "stub", pointer._POINTER_MAGIC + b"...")
     for bad, needle in [

@@ -177,8 +177,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "python/av_core/: errors.py (codes, exit codes, fail), ids.py, codec.py (today av_server/objcodec.py, imported by casobj.py), hashing.py, signing.py, jsonfile.py, relpath.py, refnames.py, operations.py",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_core: codec, canonical, signing, relpath, refnames, netaddress, audit_chain, errors, area, operations; scripts/build_registry.py; tests/test_structure.py. Difference from the plan: ids.py comes with the lifecycle store (6.1), hashing.py with 3.4, jsonfile.py with 1.4. The server's remaining imports of av_cli (review gate and business rules) leave with their areas in 4A; they are listed in tests/golden/structure_debt.json.",
    "places": []
   },
   {
@@ -187,7 +187,7 @@
    "source": "plan",
    "text": "python/av_engine/remote.py: registry(repo_root) -> VaultClient, require_online(repo_root, what) -> VaultClient, call(client, method, path, *, json=None, params=None, ok=(200, 201), command) -> Any: ad",
    "state": "open",
-   "evidence": "",
+   "evidence": "Order differs from the plan: WP3 (engine) runs first, because the registry client, its configuration and sign-in live in av_cli.",
    "places": []
   },
   {

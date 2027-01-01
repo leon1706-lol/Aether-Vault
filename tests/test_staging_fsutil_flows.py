@@ -6,7 +6,8 @@ import threading
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import client as client_mod, fsutil
+from python.av_engine import fsutil
+from python.av_cli import client as client_mod
 from python.av_cli.main import cli
 
 
@@ -148,7 +149,7 @@ def test_version_and_long_path_fallbacks(monkeypatch):
     real = builtins.__import__
 
     def deny(name, globals=None, locals=None, fromlist=(), level=0):
-        if (name == "importlib.metadata") or (level == 1 and name == "_version"):
+        if (name == "importlib.metadata") or (name == "av_core._version"):
             raise ImportError(name)
         return real(name, globals, locals, fromlist, level)
 

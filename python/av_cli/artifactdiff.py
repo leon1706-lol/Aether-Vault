@@ -7,7 +7,9 @@ import json
 from collections.abc import Iterator
 from pathlib import Path
 
-from . import gguf_header, objstore, semdiff
+from av_engine import semdiff
+from av_engine import gguf_header
+from . import objstore
 
 TEXT_DIFF_MAX_BYTES = 2 * 1024 * 1024
 TEXT_DIFF_MAX_LINES = 400
@@ -210,9 +212,10 @@ def compare_commits(repo_root: Path, a: str | None = None, b: str | None = None,
 
 def compare_working(repo_root: Path, paths=()) -> dict:
     """HEAD against the tracked files as they are now, added or not. The index is not changed; `target` is None."""
-    from . import attributes, core
+    from av_engine import attributes
+    from . import core
     from .handoff import load_commit, resolve_head
-    from .index import Index
+    from av_engine.index import Index
 
     head_hash = resolve_head(repo_root)[1]
     head = (load_commit(repo_root, head_hash) if head_hash else None) or {}
@@ -233,7 +236,7 @@ def compare_working(repo_root: Path, paths=()) -> dict:
 def compare_staged(repo_root: Path, paths=()) -> dict:
     """HEAD against the index: what `av commit` would record now. `target` is None."""
     from .handoff import load_commit, resolve_head
-    from .index import Index
+    from av_engine.index import Index
 
     head_hash = resolve_head(repo_root)[1]
     head = (load_commit(repo_root, head_hash) if head_hash else None) or {}

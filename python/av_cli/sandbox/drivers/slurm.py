@@ -38,7 +38,7 @@ class SlurmDriver:
         return self.scripts_dir / f"{validate_job_id(job_id)}.out"
 
     def submit(self, spec: JobSpec) -> JobStatus:
-        from ...fsutil import atomic_write_text
+        from av_engine.fsutil import atomic_write_text
 
         name = _job_name(spec.job_id)
         out_path = self._output_path(spec.job_id)

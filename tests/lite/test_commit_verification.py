@@ -8,7 +8,7 @@ import zlib
 import pytest
 
 from python.av_cli import sync
-from python.av_cli.exceptions import IntegrityFailedError
+from python.av_engine.exceptions import IntegrityFailedError
 from python.av_core.signing import canonical_commit_bytes
 
 

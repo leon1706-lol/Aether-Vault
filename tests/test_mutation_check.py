@@ -142,9 +142,9 @@ def test_main_reports_each_target(tmp_path, monkeypatch, capsys):
 
 
 def test_the_checked_files_are_a_copy_so_a_killed_run_leaves_the_checkout_alone(monkeypatch):
-    target = ROOT / "python" / "av_cli" / "merge.py"
+    target = ROOT / "python" / "av_engine" / "merge.py"
     before = target.read_bytes()
-    monkeypatch.setattr(mc, "TARGETS", {"python/av_cli/merge.py": ("tests/test_merge.py",)})
+    monkeypatch.setattr(mc, "TARGETS", {"python/av_engine/merge.py": ("tests/test_merge.py",)})
     seen = {}
     calls = {"count": 0}
 
@@ -152,7 +152,7 @@ def test_the_checked_files_are_a_copy_so_a_killed_run_leaves_the_checkout_alone(
         calls["count"] += 1
         if calls["count"] == 1:
             return True
-        seen["mutated"] = (mc.ROOT / "python" / "av_cli" / "merge.py").read_bytes()
+        seen["mutated"] = (mc.ROOT / "python" / "av_engine" / "merge.py").read_bytes()
         seen["real"] = target.read_bytes()
         seen["root"] = mc.ROOT
         raise KeyboardInterrupt

@@ -21,6 +21,8 @@ LAYERS = {"av_core": 1, "av_engine": 2, "av_integrations.core": 2, "av_areas": 3
 NEW_LAYERS = ("av_core", "av_engine", "av_areas")
 MAX_LINES = 600
 NETWORK = {"requests", "httpx", "urllib.request", "http.client", "aiohttp"}
+#: the web access to the registry itself: its client and the renewal of a stored sign-in
+REGISTRY_ACCESS = {"av_engine.remote", "av_engine.client", "av_engine.accounts_store"}
 CLOCK = {("time", "time"), ("time", "monotonic"), ("datetime", "now"), ("datetime", "utcnow"), ("datetime", "today"),
          ("date", "today")}
 
@@ -97,7 +99,7 @@ def violations(path: Path, source: str) -> dict[str, set[str]]:
                      for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
             if calls & CLOCK:
                 add("rules read the clock")
-        if NETWORK & imported and module != "av_engine.remote":
+        if NETWORK & imported and module not in REGISTRY_ACCESS:
             add("network outside the safe web access")
     return found
 

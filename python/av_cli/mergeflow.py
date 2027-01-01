@@ -7,10 +7,10 @@ import re
 from pathlib import Path
 
 from . import core
-from .exceptions import ReportedValidationError
-from .fsutil import RepoLock, atomic_write_json
-from .index import Index
-from .merge import find_merge_base, three_way_tree_merge
+from av_engine.exceptions import ReportedValidationError
+from av_engine.fsutil import RepoLock, atomic_write_json
+from av_engine.index import Index
+from av_engine.merge import find_merge_base, three_way_tree_merge
 from .sync import load_local_commit
 
 
@@ -117,7 +117,7 @@ def _put(repo_root: Path, client, rel_path: str, entry: dict | None) -> None:
 def _stored_text(repo_root: Path, digest: str) -> str | None:
     from av_core import codec as objcodec
 
-    from .markers import LIMIT, as_text
+    from av_engine.markers import LIMIT, as_text
 
     data = bytearray()
     for block in objcodec.iter_object(repo_root / ".av" / "objects" / digest[:2] / digest[2:]):
@@ -128,7 +128,7 @@ def _stored_text(repo_root: Path, digest: str) -> str | None:
 
 
 def _marked(repo_root: Path, digest: str) -> bool:
-    from .markers import has_markers
+    from av_engine.markers import has_markers
 
     try:
         return has_markers(_stored_text(repo_root, digest) or "")
@@ -139,7 +139,7 @@ def _marked(repo_root: Path, digest: str) -> bool:
 def write_markers(repo_root: Path, client, *, force: bool = False) -> dict:
     """Writes both sides into each conflicting text file, between conflict markers. The user edits and `av add`s them."""
     from . import sync
-    from .markers import merge_text
+    from av_engine.markers import merge_text
 
     with RepoLock(repo_root):
         state = load_state(repo_root)

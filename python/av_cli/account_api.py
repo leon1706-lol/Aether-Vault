@@ -4,8 +4,8 @@ from __future__ import annotations
 import sys
 import time
 
-from . import transport
-from . import accounts_store
+from av_engine import transport
+from av_engine import accounts_store
 from .core import current_output_mode, fail
 
 

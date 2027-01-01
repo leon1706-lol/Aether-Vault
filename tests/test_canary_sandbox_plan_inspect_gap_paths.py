@@ -93,7 +93,7 @@ def test_canary_run_reports_results_and_exits_nonzero_on_failure(repo, monkeypat
     assert client.posted and client.posted[0][1]["passed"] is False
     client.uploads = False
     assert av("canary", "run", "c", "--improver", "imp-1").exit_code == 15
-    import python.av_cli.casobj as casobj
+    import python.av_engine.casobj as casobj
 
     monkeypatch.setattr(casobj, "read_object", lambda root, oid: None)
     assert "missing locally" in av("canary", "run", "c").output
@@ -127,7 +127,7 @@ def test_sandbox_mount_parsing_and_cancel_reporting(repo, monkeypatch):
 
 
 def test_replay_actions_prints_the_log_and_its_replay_results(repo, monkeypatch):
-    import python.av_cli.casobj as casobj
+    import python.av_engine.casobj as casobj
 
     doc = {"actions": [{"action": "train", "actor": "agent", "ts": "t0", "command": ["echo", "1"]},
                        {"action": "think", "actor": "agent"}]}
@@ -167,7 +167,7 @@ def test_plan_validation_text_and_registry_failures(repo, monkeypatch):
 
 
 def test_plan_show_downloads_a_missing_document(repo, monkeypatch):
-    import python.av_cli.casobj as casobj
+    import python.av_engine.casobj as casobj
 
     calls = []
 

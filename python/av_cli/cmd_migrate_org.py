@@ -62,7 +62,7 @@ def connection() -> None:
 def connection_share(name: str, parallel: int | None, workers: int | None, rate: int | None,
                      per_second: int | None) -> None:
     """Copy one of your `av connection` entries, with its secret, to the registry."""
-    from . import accounts_store
+    from av_engine import accounts_store
 
     try:
         record = accounts_store.connection(name)
@@ -103,7 +103,7 @@ def discover_command(address: str, connection_name: str | None) -> None:
     from av_integrations.migration import discover
     from av_plugin_sdk.errors import PluginError
 
-    from . import accounts_store
+    from av_engine import accounts_store
 
     try:
         target = discover.Target()

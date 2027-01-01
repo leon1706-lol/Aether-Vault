@@ -39,7 +39,7 @@ def may(root, scope):
 
 @pytest.mark.parametrize("command", [["logout"], ["account", "lock"], ["account", "remove", "me"]])
 def test_signing_out_locking_and_removing_end_registry_rights(tmp_path, monkeypatch, command):
-    from av_cli import accounts_store
+    from av_engine import accounts_store
 
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / "driver"))
     monkeypatch.setenv("AV_HOME", str(tmp_path / "home"))

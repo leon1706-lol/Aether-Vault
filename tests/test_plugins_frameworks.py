@@ -319,7 +319,7 @@ def test_lite_has_no_plugins_that_commit_by_themselves(repo, monkeypatch):
 
     for module in (editions, installed):
         monkeypatch.setattr(module, "is_lite", lambda: True)
-    from av_cli.exceptions import AetherVaultException
+    from av_engine.exceptions import AetherVaultException
 
     from av_plugins._shared import require_main
     from av_plugins.peft import save_adapter

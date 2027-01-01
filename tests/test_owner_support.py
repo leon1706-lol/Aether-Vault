@@ -11,7 +11,8 @@ from click.testing import CliRunner
 from test_accounts import PASSWORD, api, bearer, deliver, inbox, sql  # noqa: F401
 from test_server import AV_TEST_DATABASE_URL, client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trial_and_jobs import cloud, member  # noqa: F401
-from python.av_cli import fsutil, owner_key  # noqa: E402
+from python.av_engine import fsutil  # noqa: E402
+from python.av_cli import owner_key
 from python.av_cli.main import cli  # noqa: E402
 from python.av_server import platform_admin, support  # noqa: E402
 

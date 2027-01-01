@@ -7,7 +7,7 @@ import subprocess
 import pytest
 
 from av_integrations.adapters import gitannex
-from av_cli.fsutil import long_path
+from av_engine.fsutil import long_path
 from av_integrations.adapters.git import GitSource
 from av_plugin_sdk.errors import NotFound
 from av_plugin_sdk.types import Scope

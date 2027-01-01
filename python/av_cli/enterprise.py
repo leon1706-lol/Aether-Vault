@@ -6,12 +6,13 @@ enterprise` and a bare `av login` end up in the exact same authenticated state.
 from __future__ import annotations
 
 import time
-from . import transport
+from av_engine import transport
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-from . import session_store, ui
+from av_engine import session_store
+from . import ui
 
 
 @dataclass

@@ -18,7 +18,7 @@ from python.av_cli.core import (
     hash_and_publish_whole_file,
     hash_file_safe,
 )
-from python.av_cli.index import Index
+from python.av_engine.index import Index
 
 
 def _init_av_dir(repo_root):
@@ -297,7 +297,7 @@ def test_add_still_calls_is_pointer_file_for_a_genuinely_modified_file(repo):
     """A real content change (different mtime/size) must still be staged, not skipped."""
     from click.testing import CliRunner
     from python.av_cli.main import cli
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     (repo / "f.py").write_text("x = 1")
     assert CliRunner().invoke(cli, ["add", "f.py"]).exit_code == 0

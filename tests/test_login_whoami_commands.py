@@ -6,7 +6,8 @@ import pytest
 import requests
 from click.testing import CliRunner
 
-from python.av_cli import cmd_login, session_store
+from python.av_engine import session_store
+from python.av_cli import cmd_login
 from python.av_cli.main import cli
 
 

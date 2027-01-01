@@ -72,7 +72,7 @@ def rewrite_relative(text: str, package: list[str], old: str, new: str) -> str:
         alias = hit[0].partition(" as ")[2] or leaf
         moved = f"{indent}from {new_parent} import {new_leaf}" + ("" if alias == new_leaf else f" as {alias}")
         rest = [name for name in listed if name not in hit]
-        keep = f"\n{indent}from {match['dots']}{match['module']} import {', '.join(rest)}" if rest else ""
+        keep = f"\n{indent}from {match['dots']}{match['module']} import {', '.join(rest)}{comment}" if rest else ""
         return moved + comment + keep
 
     return _RELATIVE.sub(replace, text)
@@ -99,7 +99,7 @@ def rewrite_absolute(text: str, old: str, new: str) -> str:
         alias = hit[0].partition(" as ")[2] or leaf
         moved = f"{indent}from {prefix}{new_parent} import {new_leaf}" + ("" if alias == new_leaf else f" as {alias}")
         rest = [name for name in listed if name not in hit]
-        keep = f"\n{indent}from {prefix}{parent} import {', '.join(rest)}" if rest else ""
+        keep = f"\n{indent}from {prefix}{parent} import {', '.join(rest)}{comment}" if rest else ""
         return moved + comment + keep
 
     return re.sub(rf"^(?P<indent>[ \t]*)from (?P<prefix>python\.)?{re.escape(parent)} import (?P<names>[^\n(]+)$",

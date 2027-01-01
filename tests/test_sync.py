@@ -675,7 +675,7 @@ def test_clone_round_trips_chunked_checkpoint(fake_registry, tmp_path, monkeypat
     assert "(LFS," in r.output and "chunks)" in r.output
     assert invoke("commit", "-m", "ckpt").exit_code == 0
 
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
     chunks = Index(source).get_entry("checkpoint.pt")["chunks"]
     assert len(chunks) >= 2
 
@@ -735,7 +735,7 @@ class _CountingFakeClient(client_module.VaultClient):
 
 def test_materialize_tree_prefetches_missing_parts_in_one_batch(tmp_path):
     from python.av_cli import core
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     repo_root = tmp_path / "repo"
     (repo_root / ".av").mkdir(parents=True)
@@ -788,7 +788,7 @@ def test_materialize_tree_skips_batch_check_when_everything_is_already_local(tmp
     missing -- the prefetch this test guards must never turn a warm, fully-local checkout
     into an unnecessary network call."""
     from python.av_cli import core
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     repo_root = tmp_path / "repo"
     (repo_root / ".av").mkdir(parents=True)
@@ -826,7 +826,7 @@ def test_fetch_downloads_missing_whole_file_object(repo, monkeypatch):
     assert invoke("add", "model.bin").exit_code == 0
     assert invoke("commit", "-m", "v1").exit_code == 0
 
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
     h = Index(repo).get_entry("model.bin")["hash"]
     obj_path = repo / ".av" / "objects" / h[:2] / h[2:]
     original_bytes = obj_path.read_bytes()
@@ -879,7 +879,7 @@ def test_fetch_single_layer_downloads_only_that_layer(repo, monkeypatch):
     assert invoke("add", "model.safetensors").exit_code == 0
     assert invoke("commit", "-m", "v1").exit_code == 0
 
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
     layers = Index(repo).get_entry("model.safetensors")["layers"]
     layer_a = next(l for l in layers if l["name"] == "layer_a")
     layer_b = next(l for l in layers if l["name"] == "layer_b")
@@ -938,7 +938,7 @@ def test_fetch_all_prefetches_every_object_in_head_tree(repo, monkeypatch):
     invoke("add", "a.bin", "b.bin")
     invoke("commit", "-m", "v1")
 
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
     idx = Index(repo)
     ha, hb = idx.get_entry("a.bin")["hash"], idx.get_entry("b.bin")["hash"]
     objects = {}

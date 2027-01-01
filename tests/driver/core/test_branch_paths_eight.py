@@ -12,7 +12,8 @@ import types
 
 import pytest
 
-from av_cli import blocklist, gguf_header, quiet
+from av_engine import gguf_header
+from av_cli import blocklist, quiet
 from av_driver import api, kernel, kernel_windows
 from av_driver.core import metrics
 from av_driver.data import gguf

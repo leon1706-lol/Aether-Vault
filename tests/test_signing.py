@@ -11,7 +11,7 @@ import pytest
 
 from python.av_core import signing
 from python.av_cli.core import commit_staged
-from python.av_cli.index import Index
+from python.av_engine.index import Index
 from python.av_core.signing import (
     canonical_commit_bytes,
     generate_keypair,
@@ -48,7 +48,7 @@ def signed_repo(tmp_path, monkeypatch):
 def _stage_and_commit(repo_root, name="f.txt", content=b"x", message="m"):
     (repo_root / name).write_bytes(content)
     idx = Index(repo_root)
-    from python.av_cli.attributes import flags_for, load_attributes
+    from python.av_engine.attributes import flags_for, load_attributes
     from python.av_cli.core import stage_one_file, load_config
 
     rel = name

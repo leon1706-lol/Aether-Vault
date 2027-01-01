@@ -5,10 +5,10 @@ via `session_store.py` and picked up automatically by every other command throug
 `resolve_remote()` — a third credential path alongside `av auth *` and `av token *`.
 """
 
-from . import transport
+from av_engine import transport
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, fail, find_repo_root, load_config, resolve_remote
-from . import session_store
+from av_engine import session_store
 
 import time
 
@@ -155,7 +155,7 @@ def logout() -> None:
     """Clear the locally stored SSO session (does not revoke it server-side -- use
     `av token revoke` for a static token, or ask an admin to revoke your session row)."""
     session_store.clear_session()
-    from . import accounts_store
+    from av_engine import accounts_store
 
     if accounts_store.exists():
         accounts_store.sign_out()

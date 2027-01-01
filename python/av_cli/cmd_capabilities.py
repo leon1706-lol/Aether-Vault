@@ -1,7 +1,8 @@
 """av capabilities — what is available here: installed software, this repository, its remote, the account."""
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import configured_remote, current_output_mode, emit_json
-from . import editions, repoformat
+from av_engine import repoformat
+from . import editions
 
 
 def driver_status_text() -> str:
@@ -65,7 +66,7 @@ def remote_layer(repo_root) -> dict | None:
 
 
 def account_layer() -> dict:
-    from . import accounts_store
+    from av_engine import accounts_store
 
     try:
         data = accounts_store.load()

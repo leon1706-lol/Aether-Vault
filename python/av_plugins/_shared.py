@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from av_cli.exceptions import AetherVaultException
+from av_engine.exceptions import AetherVaultException
 
 
 def require_main(what: str) -> None:

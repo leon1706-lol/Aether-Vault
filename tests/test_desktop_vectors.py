@@ -4,7 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from python.av_cli import accounts_store, device
+from python.av_engine import accounts_store
+from python.av_cli import device
 
 VECTORS = json.loads((Path(__file__).parent / "desktop_vectors.json").read_text(encoding="utf-8"))
 

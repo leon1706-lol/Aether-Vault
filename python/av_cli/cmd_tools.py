@@ -66,7 +66,7 @@ def manifest_set(improver_id: str, writable_paths: tuple, network: str | None,
 
     published_id = None
     if publish:
-        from . import casobj
+        from av_engine import casobj
 
         client = _client(repo_root)
         if not client.server_available():

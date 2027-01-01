@@ -52,7 +52,7 @@ def canary() -> None:
 @click.argument("file", type=click.Path(exists=True, dir_okay=False))
 def canary_register(name: str, file: str) -> None:
     """Register NAME as a canary suite loaded from FILE (JSON: {"checks": [...]})."""
-    from . import casobj
+    from av_engine import casobj
 
     repo_root = ensure_repo()
     try:
@@ -98,7 +98,7 @@ def canary_list() -> None:
               help="Improver version this canary run is FOR (defaults to the current pointer).")
 def canary_run(name: str, improver_id: str | None) -> None:
     """Evaluate NAME's checks against HEAD's metrics and report the result to the registry."""
-    from . import casobj
+    from av_engine import casobj
     from .cmd_improver import current_improver_id
     from .cmd_policy import _OPS
     from .handoff import load_commit, resolve_head

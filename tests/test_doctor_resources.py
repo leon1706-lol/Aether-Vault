@@ -5,7 +5,8 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import core, perfprofile, resources_report, sysres
+from python.av_engine import sysres
+from python.av_cli import core, perfprofile, resources_report
 from python.av_cli.main import cli
 
 

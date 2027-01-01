@@ -48,7 +48,7 @@ def test_hard_max_caps_below_the_ram_cap(monkeypatch):
 
 
 def test_no_probe_means_no_ram_cap(monkeypatch):
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     monkeypatch.setattr(sysres, "available_mb", lambda: None)
     assert core.effective_stage_workers(0) == core.python_pool_size(0)

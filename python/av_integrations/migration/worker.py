@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
 from av_cli import core
-from av_cli.fsutil import module_command
+from av_engine.fsutil import module_command
 from av_plugin_sdk.context import Connection
 from av_server import migration_policy
 

@@ -11,7 +11,8 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from av_cli import backup_security, casobj, core, machine
+from av_engine import casobj
+from av_cli import backup_security, core, machine
 from av_plugin_sdk.errors import Damaged
 from av_plugin_sdk.types import FileItem, RunRecord
 

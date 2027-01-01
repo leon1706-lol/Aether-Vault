@@ -41,7 +41,7 @@ class FakeClient:
 
 
 def test_legacy_trees_restore_pointers_from_cache_or_server(repo, capsys):
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     cached, remote = "a" * 64, "b" * 64
     obj = repo / ".av" / "objects" / cached[:2] / cached[2:]
@@ -59,7 +59,7 @@ def test_legacy_trees_restore_pointers_from_cache_or_server(repo, capsys):
 
 
 def test_missing_objects_without_a_server_leave_the_tree_untouched(repo):
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     tree = {"f.bin": {"hash": "e" * 64, "size": 3, "type": "file"}}
     with pytest.raises(core.MissingObjectError, match="working tree was not touched"):
@@ -68,7 +68,7 @@ def test_missing_objects_without_a_server_leave_the_tree_untouched(repo):
 
 def test_a_server_that_cannot_supply_an_object_leaves_the_tree_untouched(repo, monkeypatch):
     from python.av_cli import sync
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     (repo / "keep.txt").write_text("old")
     monkeypatch.setattr(sync, "ensure_objects_local", lambda *a: None)  # online, yet the object never arrives
@@ -80,7 +80,7 @@ def test_a_server_that_cannot_supply_an_object_leaves_the_tree_untouched(repo, m
 
 def test_a_validation_failure_while_fetching_surfaces_as_a_cli_error(repo, monkeypatch):
     from python.av_cli import sync
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     monkeypatch.setattr(sync, "ensure_objects_local", lambda *a: (_ for _ in ()).throw(core.ValidationError("bad object")))
     with pytest.raises(core.click.ClickException, match="bad object"):

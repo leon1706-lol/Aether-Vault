@@ -6,7 +6,8 @@ import sys
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, fail
-from . import editions, fsutil
+from av_engine import fsutil
+from . import editions
 
 LABELS = {"lite": "Lite", "main": "Main"}
 
@@ -96,7 +97,7 @@ def edition(setting: str | None, yes: bool) -> None:
 
 def low_memory_hint() -> str | None:
     from .perfprofile import active_profile_name
-    from .sysres import total_ram_mb
+    from av_engine.sysres import total_ram_mb
 
     total = total_ram_mb()
     if total and total < 8 * 1024 and active_profile_name() != "lowmem":

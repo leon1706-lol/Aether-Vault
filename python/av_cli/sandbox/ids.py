@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from ..exceptions import UnsafePathError
+from av_engine.exceptions import UnsafePathError
 
 _JOB_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$")
 

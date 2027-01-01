@@ -9,7 +9,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_cli import core, machine, perfprofile
-from av_cli.fsutil import long_path
+from av_engine.fsutil import long_path
 from av_cli.main import cli
 
 NEW_NOW = "2026-12-07"
@@ -455,7 +455,7 @@ def test_long_path_passes_max_path_on_windows(tmp_path):
 def test_long_path_is_identity_off_windows(monkeypatch):
     import types
 
-    from av_cli import fsutil
+    from av_engine import fsutil
 
     # Patching the real os.name breaks pathlib on Python 3.10; swap only fsutil's reference.
     monkeypatch.setattr(fsutil, "os", types.SimpleNamespace(name="posix"))

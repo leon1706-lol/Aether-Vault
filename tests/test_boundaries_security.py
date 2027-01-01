@@ -10,9 +10,9 @@ import pytest
 
 from av_core import signing
 from av_cli.audit_chain_verify import verify_export
-from av_cli.merge import tree_is_flat
+from av_engine.merge import tree_is_flat
 from av_cli.policy_gate import evaluate
-from av_cli.revparse import is_hex_prefix
+from av_engine.revparse import is_hex_prefix
 from av_core.audit_chain import compute_chain_hash
 from av_server.authz import union_permissions
 from av_server.gc_mark import TreeRow, mark_alive

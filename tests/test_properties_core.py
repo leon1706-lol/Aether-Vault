@@ -5,8 +5,9 @@ import pytest
 hypothesis = pytest.importorskip("hypothesis")
 from hypothesis import assume, given, strategies as st  # noqa: E402
 
-from python.av_cli import casobj, revparse  # noqa: E402
-from python.av_cli.pointer import create_pointer, parse_pointer  # noqa: E402
+from python.av_engine import revparse  # noqa: E402
+from python.av_engine import casobj
+from python.av_engine.pointer import create_pointer, parse_pointer  # noqa: E402
 from python.av_server import authz  # noqa: E402
 from python.av_core.refnames import ref_name_problem  # noqa: E402
 

@@ -10,7 +10,9 @@ from pathlib import Path
 
 from .core import *  # noqa: F401,F403
 from .core import current_output_mode, emit_json, fail
-from . import accounts_store, account_api, fsutil, owner_key
+from av_engine import fsutil
+from av_engine import accounts_store
+from . import account_api, owner_key
 from .cmd_license import utcnow
 from .device import device_hashes
 

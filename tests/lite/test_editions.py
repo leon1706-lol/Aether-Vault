@@ -7,7 +7,8 @@ import sys
 
 import pytest
 
-from python.av_cli import cmd_edition, editions, fsutil
+from python.av_engine import fsutil
+from python.av_cli import cmd_edition, editions
 
 
 from .conftest import needs_main
@@ -89,7 +90,7 @@ def test_edition_command_switches_both_ways(no_env, av):
 def test_edition_shows_note_and_low_memory_hint(no_env, monkeypatch, av):
     installed(monkeypatch, False)
     cmd_edition.store_setting("main")
-    monkeypatch.setattr("python.av_cli.sysres.total_ram_mb", lambda: 4096.0)
+    monkeypatch.setattr("python.av_engine.sysres.total_ram_mb", lambda: 4096.0)
     out = av("edition").output
     assert "not installed" in out and "lowmem" in out
 
@@ -210,7 +211,7 @@ def test_capabilities_remote_reachable_and_offline(repo, monkeypatch, av):
 
 
 def test_capabilities_signed_in(repo, monkeypatch, av):
-    from python.av_cli import accounts_store
+    from python.av_engine import accounts_store
 
     monkeypatch.setattr(accounts_store, "load", lambda: {"active": "me", "accounts": {"me": {"kind": "server", "url": "https://x"}}})
     assert av.json("capabilities")["data"]["account"] == {"signed_in": True, "name": "me", "kind": "server", "url": "https://x"}

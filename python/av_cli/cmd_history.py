@@ -11,7 +11,7 @@ import uuid       # this module's own stash-id generation needs them explicitly.
 from . import worktree
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import RepoLock
-from .pathsafe import validate_tree_paths
+from av_engine.pathsafe import validate_tree_paths
 
 
 
@@ -435,7 +435,7 @@ def _stash_push(message: str | None, include_untracked: bool = False) -> None:
     head_tree = resolve_head_tree(repo_root)
     stash_entries = []
 
-    from . import attributes
+    from av_engine import attributes
 
     attr_rules = attributes.load_attributes(repo_root)
     for rel_path in dirty_paths:

@@ -13,7 +13,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from av_cli import accounts_store, core, journal, tags_sync
+from av_engine import accounts_store
+from av_cli import core, journal, tags_sync
 from av_cli.main import cli
 from av_integrations import adapters
 from av_integrations.migration import engine, explain, plan, proof, report, runs, state, verifier

@@ -41,7 +41,7 @@ def load_manifest(repo_root: Path, improver_id: str) -> ToolManifest:
 
 
 def save_manifest(repo_root: Path, improver_id: str, manifest: dict) -> None:
-    from ..fsutil import atomic_write_text
+    from av_engine.fsutil import atomic_write_text
 
     path = _manifest_path(repo_root, improver_id)
     path.parent.mkdir(parents=True, exist_ok=True)

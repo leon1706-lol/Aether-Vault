@@ -167,7 +167,7 @@ def test_plan_and_lessons_upload_then_register(repo, monkeypatch):
 
 
 def test_lessons_show_reads_the_object(repo, monkeypatch):
-    from av_cli import casobj
+    from av_engine import casobj
 
     object_id = casobj.write_object(repo.path, {"k": "v"})
     wire(monkeypatch, 200, {"object_id": object_id, "id": "l"})

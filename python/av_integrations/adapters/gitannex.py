@@ -7,7 +7,7 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
-from av_cli.fsutil import long_path
+from av_engine.fsutil import long_path
 
 # keys are written with these replacements wherever they are a file name
 _ESCAPES = str.maketrans({"&": "&a", "%": "&s", ":": "&c", "/": "%"})

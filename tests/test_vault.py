@@ -2,11 +2,11 @@ import json
 import pytest
 from pathlib import Path
 
-from python.av_cli.pointer import create_pointer, parse_pointer, is_pointer_file
-from python.av_cli.index import Index
+from python.av_engine.pointer import create_pointer, parse_pointer, is_pointer_file
+from python.av_engine.index import Index
 from python.av_cli.handoff import classify_lineage, diff_model_weights, generate_handoff, load_commit
-from python.av_cli.fsutil import find_commit_file
-from python.av_cli.exceptions import AmbiguousCommitHash
+from python.av_engine.fsutil import find_commit_file
+from python.av_engine.exceptions import AmbiguousCommitHash
 
 def test_create_and_parse_pointer(tmp_path):
     p = tmp_path / "model.pt"

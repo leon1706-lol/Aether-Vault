@@ -115,7 +115,7 @@ def archive_index(path: Path) -> list[list[Any]] | None:
 def gguf_index(path: Path) -> list[Any] | None:
     """[data start, [[name, type id, shape, offset in the file]]] of a .gguf file, so that a reader finds a tensor without
     parsing the header (which carries the vocabulary too). None when the header is not one a reader could trust."""
-    from . import gguf_header
+    from av_engine import gguf_header
 
     length = FIRST_HEADER
     try:

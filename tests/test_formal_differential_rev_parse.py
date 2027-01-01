@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from av_cli.formal import load_cases
-from av_cli.revparse import is_hex_prefix, parse_rev, pick_prefix, walk
+from av_engine.revparse import is_hex_prefix, parse_rev, pick_prefix, walk
 
 
 def test_python_matches_the_lean_model():

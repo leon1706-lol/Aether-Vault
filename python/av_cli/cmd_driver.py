@@ -808,7 +808,7 @@ def driver_doctor(fix: bool) -> None:
     """Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter, versions, storage
     format) and say what to do about each problem."""
     from .cmd_capabilities import remote_layer, repository_layer
-    from .fsutil import get_version
+    from av_engine.fsutil import get_version
 
     api = require_driver()
     repo_root = find_repo_root()

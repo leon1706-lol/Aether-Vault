@@ -562,7 +562,7 @@ def attest(commit_hash: str) -> None:
 
 def invoke_mergeless_attest_tag(repo_root, tags):
     """Records the attestation as a zero-content metadata commit (audit-friendly)."""
-    from .index import Index
+    from av_engine.index import Index
     from .core import commit_staged
 
     idx = Index(repo_root)

@@ -13,7 +13,9 @@ from click.testing import CliRunner
 from test_gap_misc import NOW, URL, av, home, later, refused, request, run  # noqa: F401
 from test_server import client, db, server_module  # noqa: F401
 from test_server_scim import H, scoped_users  # noqa: F401
-from python.av_cli import account_api, accounts_store, cmd_owner, daemon_common, sysres as cli_sysres  # noqa: F401
+from python.av_engine import accounts_store  # noqa: F401
+from python.av_engine import sysres as cli_sysres  # noqa: F401
+from python.av_cli import account_api, cmd_owner, daemon_common  # noqa: F401
 from python.av_cli.main import cli
 from python.av_server import (access, accounts, alerts, backends, collab, edition, netguard, own_storage,
                               plan_state, public_pages, sso_oidc, sysres, trials, usage)

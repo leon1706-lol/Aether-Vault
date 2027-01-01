@@ -14,7 +14,9 @@ from click.testing import CliRunner
 
 from test_server import AV_TEST_DATABASE_URL, AV_TEST_REDIS_URL, client, db  # noqa: F401
 from test_accounts import PASSWORD, sql  # noqa: F401
-from python.av_cli import account_api, accounts_store, fsutil  # noqa: E402,F401
+from python.av_engine import fsutil  # noqa: E402,F401
+from python.av_engine import accounts_store
+from python.av_cli import account_api  # noqa: F401
 from python.av_cli.main import cli  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +26,7 @@ URL = "https://registry.example"
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     monkeypatch.setattr(fsutil, "USER_CONFIG_DIR", tmp_path / "home")
-    from python.av_cli import session_store
+    from python.av_engine import session_store
 
     monkeypatch.setattr(session_store, "SESSION_PATH", tmp_path / "home" / "session.json")
     return tmp_path / "home"
@@ -117,7 +119,7 @@ def test_an_expired_token_is_refreshed_once(home, monkeypatch):
 
 
 def test_an_old_session_becomes_the_first_account(home):
-    from python.av_cli import session_store
+    from python.av_engine import session_store
 
     session_store.save_session(token="sso-token", url=URL, username="kim")
     assert accounts_store.credential_for(URL) == "sso-token"

@@ -29,7 +29,7 @@ def _json(data: bytes):
 
 
 def pointer(data: bytes) -> None:
-    from av_cli.pointer import create_pointer, parse_pointer
+    from av_engine.pointer import create_pointer, parse_pointer
 
     parsed = parse_pointer(_text(data))
     if parsed and "original_path" in parsed and len(parsed["hash"]) == 64:
@@ -57,7 +57,7 @@ def avignore(data: bytes) -> None:
 
 
 def avattributes(data: bytes) -> None:
-    from av_cli import attributes
+    from av_engine import attributes
 
     rules = []
     for line in _text(data).splitlines():
@@ -113,7 +113,7 @@ def commit_json(data: bytes) -> None:
 
 
 def casobj_verify(data: bytes) -> None:
-    from av_cli import casobj
+    from av_engine import casobj
 
     doc = _json(data)
     if isinstance(doc, dict):
@@ -129,7 +129,7 @@ def audit_export_verify(data: bytes) -> None:
 
 
 def policy_pack(data: bytes) -> None:
-    from av_cli import casobj
+    from av_engine import casobj
 
     doc = _json(data)
     if isinstance(doc, dict):
@@ -171,7 +171,7 @@ def ref_name(data: bytes) -> None:
 
 
 def rev_parse(data: bytes) -> None:
-    from av_cli import revparse
+    from av_engine import revparse
 
     try:
         base, ops = revparse.parse_rev(_text(data))
@@ -193,8 +193,8 @@ def safetensors_header(data: bytes) -> None:
 
 
 def rel_path(data: bytes) -> None:
-    from av_cli.exceptions import UnsafePathError
-    from av_cli.pathsafe import validate_rel_path
+    from av_engine.exceptions import UnsafePathError
+    from av_engine.pathsafe import validate_rel_path
 
     for windows in (False, True):
         try:
@@ -235,7 +235,7 @@ def read_object(data: bytes) -> None:
     import hashlib
     import tempfile
 
-    from av_cli import casobj
+    from av_engine import casobj
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)

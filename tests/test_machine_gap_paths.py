@@ -209,7 +209,7 @@ def test_docker_facts_and_ram(monkeypatch):
     assert machine.docker_facts(which=lambda n: None)["present"] is False
     facts = machine.docker_facts(which=lambda n: "/d", run=lambda c, timeout=None: (0, "x\n8000000000\n"))
     assert facts == {"present": True, "running": True, "memory_gb": 8.0}
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     monkeypatch.setattr(sysres, "snapshot", lambda: {"total_ram_mb": 2048})
     assert machine.total_ram_gb() == 2.0

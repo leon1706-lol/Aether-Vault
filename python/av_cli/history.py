@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .fsutil import find_commit_file
+from av_engine.fsutil import find_commit_file
 
 
 def load_commit_local(repo_root: Path, commit_hash: str) -> dict | None:
@@ -20,7 +20,7 @@ def load_commit_local(repo_root: Path, commit_hash: str) -> dict | None:
     Local-only by design: `av log` deliberately does not fall back to the registry, so a
     history view never blocks on the network or half-renders when offline.
     """
-    from .exceptions import AmbiguousCommitHash
+    from av_engine.exceptions import AmbiguousCommitHash
 
     try:
         commit_path = find_commit_file(repo_root, commit_hash)

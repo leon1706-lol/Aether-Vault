@@ -71,7 +71,7 @@ def plan_validate(file: str) -> None:
 @click.argument("file", type=click.Path(exists=True, dir_okay=False))
 def plan_create(file: str) -> None:
     """Register FILE as a new plan object."""
-    from . import casobj
+    from av_engine import casobj
 
     repo_root = ensure_repo()
     client = _require_online(repo_root)
@@ -95,7 +95,7 @@ def plan_create(file: str) -> None:
 @plan.command("show")
 @click.argument("plan_id")
 def plan_show(plan_id: str) -> None:
-    from . import casobj
+    from av_engine import casobj
 
     repo_root = ensure_repo()
     client = _require_online(repo_root)

@@ -18,9 +18,10 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from av_cli import core, fsutil, journal, refs, tags_sync
-from av_cli.fsutil import RepoLock
-from av_cli.index import Index
+from av_engine import fsutil
+from av_cli import core, journal, refs, tags_sync
+from av_engine.fsutil import RepoLock
+from av_engine.index import Index
 from av_cli.integrity import commit_state, object_is_sound, ref_targets
 from av_cli.objstore import _pieces, object_file
 from av_plugin_sdk.base import Source
@@ -97,7 +98,7 @@ def lend(connection: Connection | None) -> Iterator[None]:
 
 def signed_in(connection: str, location: str = "", name: str = "") -> Connection:
     """The named `av connection` with its secret, which is only ever held in memory."""
-    from av_cli import accounts_store
+    from av_engine import accounts_store
 
     lent = _LENT.get()
     if lent is not None and lent.name == connection:

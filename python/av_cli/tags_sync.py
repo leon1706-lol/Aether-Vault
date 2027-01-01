@@ -28,14 +28,14 @@ def load_pending_tags(repo_root: Path) -> list[dict]:
         if not isinstance(data, list):
             raise ValueError("expected a list")
     except (OSError, ValueError) as exc:
-        from .exceptions import CorruptStateError
+        from av_engine.exceptions import CorruptStateError
 
         raise CorruptStateError(f"{path} can't be read ({exc}); left as it is.") from exc
     return data
 
 
 def _save(repo_root: Path, entries: list[dict]) -> None:
-    from .fsutil import atomic_write_json_compact
+    from av_engine.fsutil import atomic_write_json_compact
 
     path = _path(repo_root)
     if not entries:
@@ -51,7 +51,7 @@ def _remote_of(entry: dict) -> str:
 def queue_tag(repo_root: Path, name: str, target: str | None, *, force: bool = False,
               delete: bool = False, remote: str = ORIGIN) -> None:
     """Queues a tag push (or delete), replacing an older entry for the same tag and remote."""
-    from .fsutil import RepoLock
+    from av_engine.fsutil import RepoLock
 
     with RepoLock(repo_root, "queue.lock"):
         entries = [e for e in load_pending_tags(repo_root) if not (e["name"] == name and _remote_of(e) == remote)]
@@ -112,7 +112,7 @@ def flush_pending_tags(repo_root: Path, client, cfg: dict, remote: str = ORIGIN)
         elif outcome == "unreachable":
             break
     if done:
-        from .fsutil import RepoLock
+        from av_engine.fsutil import RepoLock
 
         with RepoLock(repo_root, "queue.lock"):
             keys = {(e["name"], _remote_of(e)) for e in done}

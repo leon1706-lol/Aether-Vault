@@ -13,7 +13,8 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, BinaryIO
 
-from av_cli import cards, core, pathsafe, refs, sync
+from av_engine import pathsafe
+from av_cli import cards, core, refs, sync
 from av_integrations.rules.history import order_revisions
 
 from ..core import transfer

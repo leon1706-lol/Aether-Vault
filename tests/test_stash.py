@@ -8,7 +8,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli
-from python.av_cli.index import Index
+from python.av_engine.index import Index
 
 
 def invoke(*args):

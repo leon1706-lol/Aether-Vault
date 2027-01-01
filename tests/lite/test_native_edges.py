@@ -10,7 +10,7 @@ import time
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from av_cli.fsutil import RepoLock
+from av_engine.fsutil import RepoLock
 
 from .test_native_fallbacks import COMMIT, FakeRegistry, attempt, committed, repo, stage  # noqa: F401 - fixtures
 from .test_native_net import certificate, digest, fetch, native, plain, serve  # noqa: F401 - serve is a fixture

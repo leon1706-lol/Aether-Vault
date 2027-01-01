@@ -21,7 +21,7 @@ wheels/
 *.egg
 
 # setuptools-scm generated version file (derived from git tags at build time)
-python/av_cli/_version.py
+python/av_core/_version.py
 
 # Native av launcher's version header -- setup.py's BuildExtWithLauncher regenerates this
 # from the same setuptools-scm version on every build (see src/launcher/av_launcher_version.h's

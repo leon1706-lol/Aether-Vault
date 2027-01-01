@@ -121,7 +121,7 @@ def cli(ctx: click.Context, verbose: bool, silent: bool, output_mode: str, show_
     setup_logging(verbose, silent)
 
     if show_version:
-        from .fsutil import get_version
+        from av_engine.fsutil import get_version
 
         click.echo(f"av {get_version()}")
         raise click.exceptions.Exit(0)
@@ -801,7 +801,7 @@ def run() -> None:
         # regardless of whether the user ever opted in (the overwhelming common case is
         # they haven't -- `auto_update` defaults False and nothing here sets it without an
         # explicit `av update --enable-auto-update`).
-        from .fsutil import USER_CONFIG_DIR
+        from av_engine.fsutil import USER_CONFIG_DIR
 
         try:
             cfg_text = (USER_CONFIG_DIR / "config.json").read_text(encoding="utf-8")

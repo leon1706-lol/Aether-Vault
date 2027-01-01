@@ -103,7 +103,7 @@ def plugin_list(lock_file) -> None:
     """The installed plugins."""
     from av_integrations.plugins import manager
 
-    from .fsutil import atomic_write_json
+    from av_engine.fsutil import atomic_write_json
 
     if lock_file:
         data = _guard(manager.lock_data)

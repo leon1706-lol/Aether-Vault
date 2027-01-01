@@ -19,7 +19,7 @@ import os
 import uuid
 from pathlib import Path
 
-from av_cli.exceptions import AetherVaultException
+from av_engine.exceptions import AetherVaultException
 
 from .exceptions import SDKError, error_from_code
 
@@ -61,7 +61,7 @@ class Repo:
     # -- internal helpers -----------------------------------------------------
 
     def _index(self):
-        from av_cli.index import Index
+        from av_engine.index import Index
 
         return Index(self.path)
 
@@ -203,7 +203,7 @@ class Repo:
         return Path(path) if Path(path).is_absolute() else self.path / path
 
     def _writable(self) -> None:
-        from av_cli import repoformat
+        from av_engine import repoformat
 
         problem = repoformat.problem(self._cfg())
         if problem:
@@ -211,7 +211,7 @@ class Repo:
 
     def _restoring(self, fn):
         import click
-        from av_cli.exceptions import MissingObjectError
+        from av_engine.exceptions import MissingObjectError
 
         try:
             return fn()
@@ -226,7 +226,7 @@ class Repo:
     # -- add ------------------------------------------------------------------
 
     def add(self, *paths: str | Path) -> dict:
-        from av_cli import attributes as attr_mod
+        from av_engine import attributes as attr_mod
         from av_cli.core import iter_working_files, stage_one_file
 
         self._writable()
@@ -337,7 +337,7 @@ class Repo:
         "already_local": n, "bytes": n}`.
         """
         from av_cli.core import resolve_head_tree
-        from av_cli.exceptions import NetworkError
+        from av_engine.exceptions import NetworkError
         from av_cli import sync
 
         rel_paths = []
@@ -455,7 +455,8 @@ class Repo:
         except SDKError as exc:
             if exc.code != "validation":
                 raise
-        from av_cli import artifactdiff, semdiff
+        from av_engine import semdiff
+        from av_cli import artifactdiff
 
         empty = artifactdiff.compare_trees(self.path, {}, {})
         return {**empty, "base": None, "target": None, "summary": semdiff.human_summary(empty)}
@@ -701,7 +702,7 @@ class Repo:
     def improver_register(self, *, code_paths=(), prompt_paths=(), tool_schema_paths=(),
                           parent_id: str | None = None, policy_pack_id: str | None = None,
                           sign: bool = True) -> dict:
-        from av_cli import casobj
+        from av_engine import casobj
         from av_cli.cmd_improver import _hash_paths, _set_current, current_improver_id
 
         self._freeze_guard()
@@ -747,7 +748,7 @@ class Repo:
         return {"id": improver_id}
 
     def improver_show(self, improver_id: str) -> dict:
-        from av_cli import casobj
+        from av_engine import casobj
 
         client = self._online_client()
         resp = client.session.get(f"{client.server_url}/api/improvers/{improver_id}")
@@ -770,7 +771,7 @@ class Repo:
 
     def improver_propose(self, diff_text: str, rationale: str, *, risk: str = "low",
                          improver_id: str | None = None) -> dict:
-        from av_cli import casobj
+        from av_engine import casobj
         from av_cli.cmd_improver import current_improver_id
 
         self._freeze_guard()
@@ -891,7 +892,7 @@ class Repo:
     # -- canaries -----------------------------------------------------------------
 
     def canary_run(self, name: str, *, improver_id: str | None = None) -> dict:
-        from av_cli import casobj
+        from av_engine import casobj
         from av_cli.cmd_canary import _load_registry
         from av_cli.cmd_improver import current_improver_id
         from av_cli.cmd_policy import _OPS  # type: ignore[attr-defined]
@@ -1035,7 +1036,7 @@ class Repo:
     # -- plans --------------------------------------------------------------------
 
     def plan_create(self, doc: dict) -> dict:
-        from av_cli import casobj
+        from av_engine import casobj
 
         client = self._online_client()
         object_id = casobj.write_object(self.path, doc)
@@ -1099,7 +1100,7 @@ class Repo:
     # -- lessons ------------------------------------------------------------------
 
     def lessons_update(self, doc: dict) -> dict:
-        from av_cli import casobj
+        from av_engine import casobj
 
         client = self._online_client()
         doc = dict(doc)
@@ -1114,7 +1115,7 @@ class Repo:
         return {**resp.json(), "object_id": object_id}
 
     def lessons_show(self, *, project_id: str | None = None) -> dict | None:
-        from av_cli import casobj
+        from av_engine import casobj
 
         client = self._online_client()
         resp = client.session.get(f"{client.server_url}/api/lessons/latest",
@@ -1193,7 +1194,7 @@ class Repo:
         from av_cli.sandbox.base import JobSpec, get_driver
         from av_cli.sandbox.manifest import load_manifest, verify_spec_against_manifest
 
-        from av_cli.exceptions import UnsafePathError
+        from av_engine.exceptions import UnsafePathError
         from av_cli.sandbox.ids import validate_job_id
 
         try:
@@ -1252,7 +1253,7 @@ class Repo:
 
         published_id = None
         if publish:
-            from av_cli import casobj
+            from av_engine import casobj
 
             client = self._online_client()
             object_id = casobj.write_object(self.path, manifest)

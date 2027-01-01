@@ -11,7 +11,7 @@ pays even that.
 from __future__ import annotations
 
 
-from .fsutil import module_command
+from av_engine.fsutil import module_command
 import contextlib
 import os
 import re

@@ -22,8 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
-from .fsutil import long_path as _lp
-from .fsutil import module_command
+from av_engine.fsutil import long_path as _lp
+from av_engine.fsutil import module_command
 
 TRANSFER_DIR = "av-transfer"
 GIB = 1 << 30
@@ -512,7 +512,7 @@ def docker_facts(which: Callable[[str], str | None] = shutil.which, run: Runner 
 
 
 def total_ram_gb() -> float | None:
-    from . import sysres
+    from av_engine import sysres
 
     mb = sysres.snapshot().get("total_ram_mb")
     return round(mb / 1024, 1) if mb else None

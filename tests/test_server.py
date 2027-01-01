@@ -2254,7 +2254,7 @@ def test_run_summary_aggregates_lineage_commits_and_semantic_diff(db):
     assert body["total_commits"] == 2
     assert {c["hash"] for c in body["commits"]} == {c1["hash"], c2["hash"]}
     # v1.3.0: files.added/removed/changed carry {path, kind} objects (matching
-    # av_cli.semdiff's own schema), not bare path strings.
+    # av_engine.semdiff's own schema), not bare path strings.
     assert body["semantic_summary"]["files"]["added"] == [{"path": "b.txt", "kind": "code"}]
     assert body["semantic_summary"]["files"]["changed"] == []
     assert body["semantic_summary"]["totals"]["bytes_after"] == 30
@@ -2279,12 +2279,12 @@ def test_run_summary_no_semantic_diff_with_fewer_than_two_commits(db):
 def test_server_side_summary_matches_client_side_semdiff_on_the_same_trees():
     """v1.3.0 (todo.md item 3): server.py::_summarize_tree_diff() is a deliberate,
     independent re-implementation (the server package never imports av_cli) of exactly
-    what av_cli.semdiff.diff_trees() computes — this is the shared-golden-fixture proof
+    what av_engine.semdiff.diff_trees() computes — this is the shared-golden-fixture proof
     that the two can never silently drift apart the way the files-only version already
     had (it used to omit models/chunks/datasets entirely). Stack-free: pure functions,
     no live server needed, but lives here (not test_semdiff.py) since it's inherently a
     cross-package comparison."""
-    from python.av_cli.semdiff import diff_trees
+    from python.av_engine.semdiff import diff_trees
     from python.av_server.server import _summarize_tree_diff
 
     old_tree = {

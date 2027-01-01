@@ -107,7 +107,7 @@ def test_error_responses_are_not_recorded_and_a_corrupt_store_is_tolerated(repo,
 
 
 def test_an_unwritable_store_never_fails_the_commit(repo, monkeypatch):
-    from python.av_cli import fsutil
+    from python.av_engine import fsutil
 
     server = daemon_module.DaemonServer(repo, "t")
     calls = _counting_execute(server, monkeypatch)

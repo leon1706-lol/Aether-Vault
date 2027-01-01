@@ -1,6 +1,6 @@
 """SDK exception types mirroring the CLI exit-code registry (docs/agents/for-agents.md)."""
 
-from av_cli.exceptions import AetherVaultException
+from av_engine.exceptions import AetherVaultException
 from av_core.errors import EXIT_CODES
 
 

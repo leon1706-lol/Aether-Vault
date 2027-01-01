@@ -135,7 +135,7 @@ def test_generate_handoff_end_to_end(repo):
     avh, note = handoff.generate_handoff(repo, diff_weights=True, agent_instructions="go")
     text = note.read_text(encoding="utf-8")
     assert "## Weight Changes" in text and "## Model Paths" in text and "## Dataset Lineage" in text
-    from python.av_cli.exceptions import ValidationError
+    from python.av_engine.exceptions import ValidationError
 
     with pytest.raises(ValidationError, match="already exists"):
         handoff.generate_handoff(repo)
@@ -145,7 +145,7 @@ def test_generate_handoff_end_to_end(repo):
 
 
 def test_generate_rejects_invalid_document(repo, monkeypatch):
-    from python.av_cli.exceptions import ValidationError
+    from python.av_engine.exceptions import ValidationError
 
     monkeypatch.setattr(handoff, "validate_handoff", lambda doc: ["boom"])
     with pytest.raises(ValidationError, match="failed validation"):

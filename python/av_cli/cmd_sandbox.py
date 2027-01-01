@@ -192,7 +192,7 @@ def replay_actions(target: str, execute: bool, driver_name: str | None, assume_y
     action-log id or a run id. Combine with `av env replay <snapshot-id> --execute`
     first for a full environment-plus-decisions reproduction; this command deliberately
     does not auto-chain that heavier step itself."""
-    from . import casobj
+    from av_engine import casobj
     from .sandbox.base import JobSpec, get_driver
 
     repo_root = ensure_repo()

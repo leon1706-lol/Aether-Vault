@@ -4,7 +4,8 @@ import sys
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, fail, find_repo_root, load_config, save_config
-from . import account_api, accounts_store
+from av_engine import accounts_store
+from . import account_api
 
 
 def _done(command: str, data: dict, text: str) -> None:
@@ -104,7 +105,7 @@ def remove(name: str) -> None:
         try:
             import requests
 
-            from . import transport
+            from av_engine import transport
 
             token = accounts_store.credential_for(entry["url"], name)
             if token and not transport.refusal(entry["url"]):

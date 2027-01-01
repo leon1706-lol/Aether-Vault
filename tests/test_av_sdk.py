@@ -160,7 +160,7 @@ def test_fetch_parity_sdk_vs_cli_when_everything_already_local(repo):
 
 def test_fetch_via_sdk_downloads_missing_object(repo):
     import av_cli.client as client_module
-    from av_cli.index import Index
+    from av_engine.index import Index
 
     (repo / "m.bin").write_bytes(b"x" * 500)
     inv_cli(repo, "add", "m.bin")

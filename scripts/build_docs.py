@@ -125,7 +125,8 @@ def edition_line(words: list[str]) -> str:
 
 
 def editions_page() -> str:
-    from av_cli import editions, repoformat
+    from av_engine import repoformat
+    from av_cli import editions
 
     def commands(wanted: bool) -> str:
         rows = []

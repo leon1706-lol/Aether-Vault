@@ -36,7 +36,7 @@ def _stub_commits(monkeypatch):
 
 
 def test_diff_prints_models_chunks_datasets_and_notebooks(repo, monkeypatch):
-    import python.av_cli.semdiff as semdiff
+    import python.av_engine.semdiff as semdiff
 
     _stub_commits(monkeypatch)
 
@@ -54,7 +54,7 @@ def test_diff_prints_models_chunks_datasets_and_notebooks(repo, monkeypatch):
 
 
 def test_diff_prints_notebook_and_array_rows(repo, monkeypatch):
-    import python.av_cli.semdiff as semdiff
+    import python.av_engine.semdiff as semdiff
 
     _stub_commits(monkeypatch)
 

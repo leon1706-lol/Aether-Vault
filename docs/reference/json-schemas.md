@@ -2947,7 +2947,7 @@ python/av_server/server.py::_run_to_dict(). See docs/agents/contracts.md.
 
 ## `semdiff-1.0`
 
-python/av_cli/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v2's semantic_summary, and GET /api/runs/{id}/summary's semantic_summary. See docs/agents/contracts.md.
+python/av_engine/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v2's semantic_summary, and GET /api/runs/{id}/summary's semantic_summary. See docs/agents/contracts.md.
 
 ??? note "Raw schema"
 
@@ -2975,7 +2975,7 @@ python/av_cli/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v2's
       },
       "$id": "https://aether-vault.dev/schemas/semdiff-1.0.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "description": "python/av_cli/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v2's semantic_summary, and GET /api/runs/{id}/summary's semantic_summary. See docs/agents/contracts.md.",
+      "description": "python/av_engine/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v2's semantic_summary, and GET /api/runs/{id}/summary's semantic_summary. See docs/agents/contracts.md.",
       "properties": {
         "artifacts": {
           "description": "v1.14.0+, additive. One row per added, removed, modified or renamed file.",

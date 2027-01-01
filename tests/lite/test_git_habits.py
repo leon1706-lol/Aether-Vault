@@ -6,7 +6,7 @@ import stat
 
 import pytest
 
-from python.av_cli.markers import LIMIT, as_text, has_markers, merge_text
+from python.av_engine.markers import LIMIT, as_text, has_markers, merge_text
 
 
 def commit(av, message, *extra):

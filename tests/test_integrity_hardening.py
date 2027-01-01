@@ -10,7 +10,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import core
-from python.av_cli.index import Index
+from python.av_engine.index import Index
 from python.av_cli.main import cli
 from _isolated_env import point_at_dead_registry, subprocess_env
 
@@ -133,7 +133,7 @@ def test_commit_is_queued_before_the_ref_moves(repo, unreachable_client, monkeyp
     (repo / "a.txt").write_text("v1")
     invoke("add", "a.txt")
     seen: dict = {}
-    from python.av_cli import fsutil
+    from python.av_engine import fsutil
 
     real_write = fsutil.atomic_write_text
     monkeypatch.setattr(core, "_persist_natively", lambda *args: False)  # the Python writer's order
@@ -258,7 +258,7 @@ def test_lock_times_out_as_a_validation_error(repo, monkeypatch):
     monkeypatch.setenv("AV_LOCK_TIMEOUT", "0.2")
     script = (
         f"import sys, time; sys.path.insert(0, {str(REPO_ROOT)!r}); from pathlib import Path\n"
-        "from python.av_cli.fsutil import RepoLock\n"
+        "from python.av_engine.fsutil import RepoLock\n"
         f"lock = RepoLock(Path({str(repo)!r})); lock.acquire(); print('held', flush=True); time.sleep(20)\n"
     )
     holder = subprocess.Popen([sys.executable, "-c", script], env=subprocess_env(repo.parent / "home"), stdout=subprocess.PIPE, text=True)
@@ -276,7 +276,7 @@ def test_lock_times_out_as_a_validation_error(repo, monkeypatch):
 def test_lock_is_released_when_its_holder_dies(repo):
     script = (
         f"import sys, os; sys.path.insert(0, {str(REPO_ROOT)!r}); from pathlib import Path\n"
-        "from python.av_cli.fsutil import RepoLock\n"
+        "from python.av_engine.fsutil import RepoLock\n"
         f"RepoLock(Path({str(repo)!r})).acquire(); os._exit(0)\n"
     )
     subprocess.run([sys.executable, "-c", script], env=subprocess_env(repo.parent / "home"), check=True, timeout=60)

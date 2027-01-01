@@ -228,7 +228,7 @@ def test_large_file_verification_is_streaming(root):
 
 
 def test_a_downloaded_object_that_does_not_hash_to_its_id_is_not_cached(tmp_path):
-    from python.av_cli.exceptions import MissingObjectError
+    from python.av_engine.exceptions import MissingObjectError
 
     src, dst = tmp_path / "src", tmp_path / "dst"
     src.write_bytes(b"damaged")

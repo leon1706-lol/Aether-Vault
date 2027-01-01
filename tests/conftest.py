@@ -136,10 +136,11 @@ def _isolate_user_config(isolated_home, monkeypatch):
         monkeypatch.setenv(var, str(isolated_home))
     for var in _LEAKY_ENV:
         monkeypatch.delenv(var, raising=False)
-    from python.av_cli import fsutil, perfprofile
+    from python.av_engine import fsutil
+    from python.av_cli import perfprofile
 
     # `av_cli` and `python.av_cli` are separate module objects, each with its own copy of the path.
-    for module in (fsutil, importlib.import_module("av_cli.fsutil")):
+    for module in (fsutil, importlib.import_module("av_engine.fsutil")):
         monkeypatch.setattr(module, "USER_CONFIG_DIR", isolated_home / ".aether-vault")
     perfprofile.reset_cache()
     yield

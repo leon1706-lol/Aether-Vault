@@ -149,7 +149,7 @@ def test_a_broken_gguf_is_refused(tmp_path, monkeypatch, data):
 
 def test_every_known_type_size_matches_the_library():
     constants = pytest.importorskip("gguf.constants")
-    from av_cli import gguf_header
+    from av_engine import gguf_header
 
     theirs = {int(k): tuple(v) for k, v in constants.GGML_QUANT_SIZES.items()}
     assert {k: (block, size) for k, (_name, block, size) in gguf_header.TYPES.items()} == theirs

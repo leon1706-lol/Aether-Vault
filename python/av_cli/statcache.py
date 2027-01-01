@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 from .daemon_common import user_runtime_dir
-from .fsutil import atomic_write_text
+from av_engine.fsutil import atomic_write_text
 
 #: Their content decides the output, so they are watched besides the tracked files.
 CONTROL_FILES = (".av/index", ".av/HEAD", ".av/config", ".avignore", ".gitignore")
@@ -76,7 +76,8 @@ class Recording:
 @contextlib.contextmanager
 def recording(repo_root: Path):
     """Yields what the command inside looks at, or None when this call must not be cached."""
-    from . import core, fswatch
+    from av_engine import fswatch
+    from . import core
 
     seen = None
     if not fswatch.enabled():  # the monitor skips the walk that would be recorded

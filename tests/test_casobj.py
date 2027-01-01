@@ -1,4 +1,4 @@
-"""python/av_cli/casobj.py — content-addressed CAS objects for non-file RSI artifacts.
+"""python/av_engine/casobj.py — content-addressed CAS objects for non-file RSI artifacts.
 
 Pure-logic + filesystem tests, no server needed. Signing round-trips are skipped without
 the `[sign]` extra, same convention as tests/test_signing.py.
@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from python.av_cli import casobj
+from python.av_engine import casobj
 
 
 def test_canonical_bytes_is_sorted_keys_json_excluding_signature():

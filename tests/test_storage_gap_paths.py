@@ -72,7 +72,7 @@ def test_contained_accepts_only_what_lies_inside_the_root(tmp_path):
 
 
 def test_posix_rss_dispatches_to_the_darwin_reader(monkeypatch):
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(sysres, "_darwin_rss_mb", lambda pid: 12.5)
@@ -83,7 +83,7 @@ def test_posix_rss_dispatches_to_the_darwin_reader(monkeypatch):
 def test_windows_memory_queries_report_failure_as_none(monkeypatch):
     import ctypes
 
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     fake = types.SimpleNamespace(kernel32=types.SimpleNamespace(GlobalMemoryStatusEx=lambda ref: 0))
     monkeypatch.setattr(ctypes, "windll", fake)
@@ -94,7 +94,7 @@ def test_windows_memory_queries_report_failure_as_none(monkeypatch):
 def test_windows_descendants_is_empty_without_a_snapshot(monkeypatch):
     import ctypes
 
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     kernel32 = types.SimpleNamespace(
         CreateToolhelp32Snapshot=lambda *a: 0,

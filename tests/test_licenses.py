@@ -8,7 +8,7 @@ from click.testing import CliRunner
 from test_accounts import api, bearer, inbox, sql  # noqa: F401
 from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trial_and_jobs import cloud, member  # noqa: F401
-from python.av_cli import fsutil  # noqa: E402
+from python.av_engine import fsutil  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
 from python.av_server import licenses, plan_state  # noqa: E402
 

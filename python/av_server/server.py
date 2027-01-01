@@ -2758,7 +2758,7 @@ _DATASET_EXTS = {".parquet", ".csv", ".h5", ".hdf5", ".npz", ".npy", ".arrow",
 
 def _summarize_tree_diff(old_tree: dict, new_tree: dict) -> dict:
     """A server-OWNED semantic summary for the run-detail endpoint — deliberately NOT
-    importing python/av_cli/semdiff.py (the server package has never depended on av_cli).
+    importing python/av_engine/semdiff.py (the server package has never depended on av_cli).
     Independently re-implemented but algorithmically identical, proven so by a shared
     golden fixture test so the two can never silently drift apart."""
     old_tree = old_tree or {}

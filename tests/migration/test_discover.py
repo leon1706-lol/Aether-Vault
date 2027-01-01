@@ -8,7 +8,9 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from av_cli import accounts_store, cmd_migrate_org, fsutil, remotes_io
+from av_engine import fsutil
+from av_engine import accounts_store
+from av_cli import cmd_migrate_org, remotes_io
 from av_cli.main import cli
 from av_integrations.migration import discover
 from av_plugin_sdk.errors import NotFound, Unsupported

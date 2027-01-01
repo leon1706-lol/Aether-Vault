@@ -386,7 +386,7 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
     text files instead, to be edited, added with `av add` and finished with --continue."""
     from .client import VaultClient
     from . import sync
-    from .merge import find_merge_base, three_way_tree_merge, tree_is_flat, summarize_changes
+    from av_engine.merge import find_merge_base, three_way_tree_merge, tree_is_flat, summarize_changes
 
     ctx = click.get_current_context(silent=True)
     repo_root = ensure_repo()

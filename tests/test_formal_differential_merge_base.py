@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from av_cli.formal import load_cases
-from av_cli.merge import find_merge_base
+from av_engine.merge import find_merge_base
 
 
 def _ancestors(parents, node):

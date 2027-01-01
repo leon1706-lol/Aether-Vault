@@ -276,7 +276,7 @@ def test_canary_run_reports_and_reflects_head_metrics(repo, fake_reg, tmp_path):
         r.commit("c1", metrics={"val_loss": 0.4})
         base = r.improver_register(sign=False)
 
-        from python.av_cli import casobj
+        from python.av_engine import casobj
 
         suite = {"kind": "canary_suite", "name": "core",
                  "checks": [{"name": "loss_ok", "metric": "val_loss", "op": "<=", "threshold": 0.6}]}

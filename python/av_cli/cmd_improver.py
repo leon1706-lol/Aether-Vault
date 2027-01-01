@@ -115,7 +115,7 @@ def improver() -> None:
                    "(`av registry keygen`) — never fails registration if no key is present.")
 def improver_register(code_paths, prompt_paths, tool_schema_paths, parent_id, policy_pack_id, sign):
     """Register a new improver version from the given code/prompt/tool-schema files."""
-    from . import casobj
+    from av_engine import casobj
     from .cmd_freeze import freeze_guard
 
     repo_root = ensure_repo()
@@ -233,7 +233,7 @@ def improver_list(project_id: str | None, limit: int):
 @click.argument("improver_id")
 def improver_show(improver_id: str):
     """Show one improver version's manifest content."""
-    from . import casobj
+    from av_engine import casobj
 
     repo_root = ensure_repo()
     client = _require_online(repo_root)
@@ -295,7 +295,7 @@ _RISK_LEVELS = ("low", "medium", "high")
               help="Which improver version this proposes to change (defaults to current).")
 def improver_propose(diff_file: str, rationale: str, risk: str, improver_id: str | None):
     """Submit a structured self-edit proposal: diff + rationale + predicted risk."""
-    from . import casobj
+    from av_engine import casobj
     from .cmd_freeze import freeze_guard
 
     repo_root = ensure_repo()
@@ -424,7 +424,7 @@ def _empty_manifest_object_id(repo_root, client) -> str:
     """A change-set applied against no known parent still needs SOME manifest object to
     point at — an explicitly-empty one, distinguishable from a real registered manifest
     by its `code`/`prompts`/`tool_schemas` all being empty lists."""
-    from . import casobj
+    from av_engine import casobj
 
     doc = {"kind": "improver_manifest", "manifest_version": "1.0", "parent_id": None,
           "code": [], "prompts": [], "tool_schemas": [], "policy_pack_id": None,
@@ -511,7 +511,7 @@ def _evaluate_improver_policy(repo_root, client, cfg, pol, candidate) -> tuple[b
     the FIRST denial, or (True, "improver policy satisfied", None) if every armed rule
     passes. Kept as one function (rather than the R1 if/elif chain) now that there are
     three independent gates — a fourth is a one-branch addition here, not a rewrite."""
-    from . import casobj
+    from av_engine import casobj
     from .cmd_canary import latest_canary_passed
 
     if pol.get("require_canaries"):

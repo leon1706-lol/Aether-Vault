@@ -6,7 +6,7 @@ import functools
 import json
 import os
 
-from . import fsutil
+from av_engine import fsutil
 
 EDITIONS = ("lite", "main")
 SETTINGS = ("lite", "main", "auto")

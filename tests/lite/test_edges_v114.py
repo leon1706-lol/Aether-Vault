@@ -10,7 +10,7 @@ import pytest
 
 from python.av_cli import cmd_repo, core, editions, journal, statcache, sync, tags_sync, worktree
 from python.av_cli.client import AuthenticationError, VaultClient
-from av_cli.exceptions import AetherVaultException, CorruptStateError
+from av_engine.exceptions import AetherVaultException, CorruptStateError
 from python.av_cli.integrity import object_is_sound
 from av_sdk import Repo
 from av_sdk.exceptions import SDKError

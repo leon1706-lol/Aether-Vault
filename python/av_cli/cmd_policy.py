@@ -416,7 +416,7 @@ def policy_pack() -> None:
 def pack_publish(file: str, sign: bool) -> None:
     """Publish FILE (any JSON document — typically .av/policies.json and/or
     .av/improver_policy.json) as the next entry on this project's policy-pack chain."""
-    from . import casobj
+    from av_engine import casobj
     from .cmd_freeze import freeze_guard
 
     repo_root = ensure_repo()
@@ -481,7 +481,7 @@ def rollback_policy_pack(repo_root) -> dict:
 @click.argument("pack_id")
 def pack_show(pack_id: str) -> None:
     """Show one policy pack's content and chain metadata."""
-    from . import casobj
+    from av_engine import casobj
 
     repo_root = ensure_repo()
     client = _pack_require_online(repo_root)
@@ -532,7 +532,7 @@ def pack_verify(pack_id: str) -> None:
     """Verify one policy pack's chain hash and (if present) its signature."""
     import hashlib as _hashlib
 
-    from . import casobj
+    from av_engine import casobj
 
     repo_root = ensure_repo()
     client = _pack_require_online(repo_root)

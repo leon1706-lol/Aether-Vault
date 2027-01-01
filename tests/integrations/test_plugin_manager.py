@@ -5,7 +5,7 @@ import json
 import zipfile
 
 import pytest
-from av_cli import fsutil
+from av_engine import fsutil
 from av_integrations.plugins import PluginRefused, manager, store, trust
 
 from plugin_wheels import Store, manifest, wheel

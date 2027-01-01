@@ -53,7 +53,7 @@ and close what it lists first: it must show no open pull request from Dependabot
 |---|---|
 | CLI commands | `python/av_cli/cmd_*.py` (registered in `main.py`) |
 | Shared logic | `python/av_cli/core.py` (`commit_staged`, envelope helpers, exit codes) |
-| Semantic diffs | `python/av_cli/semdiff.py` |
+| Semantic diffs | `python/av_engine/semdiff.py` |
 | Agent SDK | `python/av_sdk/` (`from av_sdk import Repo`) |
 | Editions and packaging | `python/av_cli/editions.py` (what is AV Lite vs AV Main), `repoformat.py`; `packaging/aether-vault/` (the Main package) |
 | AV Driver | `packaging/aether-vault-driver/` (`av_driver`; imports only `av_sdk.storage`), commands `cmd_driver.py`, `cmd_fs.py`, `quiet.py`; docs `docs/driver/`; kernel module `packaging/aether-vault-kmod/` (GPL-2.0, that folder only) |

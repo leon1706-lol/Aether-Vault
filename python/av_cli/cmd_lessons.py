@@ -33,7 +33,7 @@ def lessons() -> None:
 @click.argument("file", type=click.Path(exists=True, dir_okay=False))
 def lessons_update(file: str) -> None:
     """Publish FILE as the new current lessons version."""
-    from . import casobj
+    from av_engine import casobj
 
     repo_root = ensure_repo()
     client = _require_online(repo_root)
@@ -59,7 +59,7 @@ def lessons_update(file: str) -> None:
 @click.option("--project", "project_id", default=None)
 def lessons_show(project_id: str | None) -> None:
     """Show the CURRENT (latest) lessons document."""
-    from . import casobj
+    from av_engine import casobj
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)

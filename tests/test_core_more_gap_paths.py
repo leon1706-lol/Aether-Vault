@@ -85,7 +85,7 @@ def test_config_loading_survives_corruption_and_unstatable_files(tmp_path, monke
 
 
 def test_remotes_resolve_by_name_and_by_session(tmp_path, monkeypatch):
-    from python.av_cli import session_store
+    from python.av_engine import session_store
 
     monkeypatch.setattr(session_store, "load_session", lambda: None)
     cfg = {"remote_url": "http://a", "remote_api_token": "t", "remotes": {"b": {"url": "http://b", "token": "bt"}, "c": {}}}

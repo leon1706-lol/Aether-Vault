@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 
 from . import core
-from .exceptions import AmbiguousCommitHash, MissingObjectError, ReportedValidationError
-from .fsutil import RepoLock, find_commit_file
-from .index import Index
+from av_engine.exceptions import AmbiguousCommitHash, MissingObjectError, ReportedValidationError
+from av_engine.fsutil import RepoLock, find_commit_file
+from av_engine.index import Index
 
 
 class WorktreeError(ReportedValidationError):
@@ -297,7 +297,7 @@ def branch_from(repo_root: Path, name: str, start: str, *, force: bool, checkout
 
 def stage_tracked(repo_root: Path, idx) -> None:
     """`av commit -a`: stages every changed or deleted tracked file."""
-    from . import attributes
+    from av_engine import attributes
 
     threshold = core.load_config(repo_root).get("lfs_threshold_mb", 50) * 1024 * 1024
     rules = attributes.load_attributes(repo_root)

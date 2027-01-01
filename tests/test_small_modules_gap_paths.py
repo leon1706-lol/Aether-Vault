@@ -104,7 +104,7 @@ def test_mlflow_plugin_requires_mlflow(monkeypatch):
 
 
 def test_pointer_inputs_are_validated():
-    from python.av_cli import pointer
+    from python.av_engine import pointer
 
     path = Path("f.bin")
     with pytest.raises(ValueError, match="Invalid SHA256"):
@@ -116,8 +116,8 @@ def test_pointer_inputs_are_validated():
 
 
 def test_corrupt_index_is_refused_not_overwritten(tmp_path):
-    from python.av_cli.exceptions import CorruptStateError
-    from python.av_cli.index import Index
+    from python.av_engine.exceptions import CorruptStateError
+    from python.av_engine.index import Index
 
     (tmp_path / ".av").mkdir()
     (tmp_path / ".av" / "index").write_text(json.dumps({"entries": [], "removed": []}))
@@ -129,7 +129,7 @@ def test_corrupt_index_is_refused_not_overwritten(tmp_path):
 
 
 def test_unreadable_attribute_files_are_ignored(tmp_path):
-    from python.av_cli import attributes
+    from python.av_engine import attributes
 
     (tmp_path / ".avattributes").mkdir()
     assert attributes.load_attributes(tmp_path) == []

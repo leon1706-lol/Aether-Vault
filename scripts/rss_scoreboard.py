@@ -17,7 +17,7 @@ Rows (each is `--runs` invocations; peak = max of per-run peaks, avg = mean of t
 
 Output JSON schema "rss-scoreboard-1.0" is what `scripts/append_perf_history.py
 --from-scoreboard` and `development/MEMORY.md`'s before/after table consume.
-Dependency-free: `av_cli.sysres` does the measuring (no psutil).
+Dependency-free: `av_engine.sysres` does the measuring (no psutil).
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "python"))
 
-from av_cli import sysres  # noqa: E402
+from av_engine import sysres  # noqa: E402
 
 SCHEMA = "rss-scoreboard-1.0"
 ALL_SCENARIOS = [

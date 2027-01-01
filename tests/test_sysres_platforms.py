@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from python.av_cli import sysres
+from python.av_engine import sysres
 
 PROC_STAT = "42 (my proc) S 7 0 0\n"
 

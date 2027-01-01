@@ -16,7 +16,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .exceptions import IntegrityFailedError, NetworkError, ValidationError
+from av_engine.exceptions import IntegrityFailedError, NetworkError, ValidationError
 
 DEFAULT_BRANCH_CANDIDATES = ("main", "master")
 _FETCH_WORKERS = 8
@@ -482,7 +482,7 @@ def write_fetched_commit(repo_root: Path, commit_data: dict, *, durable: bool = 
     the fsync -- for `av clone`, where every commit file can always be re-fetched by
     redoing the clone, unlike `av pull`/`av merge`'s writes (kept durable: those integrate
     into a repo whose OWN un-pushed commits already made stronger promises)."""
-    from .fsutil import atomic_write_json
+    from av_engine.fsutil import atomic_write_json
 
     atomic_write_json(repo_root / ".av" / "commits" / f"{commit_data['hash']}.json", commit_data,
                        durable=durable)

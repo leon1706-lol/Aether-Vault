@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from av_cli.formal import load_cases
-from av_cli import stage_math
+from av_engine import stage_math
 
 
 def test_python_matches_the_lean_model():

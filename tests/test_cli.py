@@ -5,7 +5,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli
-from python.av_cli.index import Index
+from python.av_engine.index import Index
 
 
 def invoke(*args):
@@ -1064,7 +1064,7 @@ def test_test_new_and_impacted_select_changed_test_files(repo, monkeypatch):
     from python.av_cli import cmd_devtools
 
     calls = _popen_calls(monkeypatch)
-    monkeypatch.setattr(cmd_devtools, "_changed_files", lambda root: ["tests/test_cli.py", "python/av_cli/merge.py", "README.md"])
+    monkeypatch.setattr(cmd_devtools, "_changed_files", lambda root: ["tests/test_cli.py", "python/av_engine/merge.py", "README.md"])
     assert invoke("test", "--new").exit_code == 0
     assert "tests/test_cli.py" in calls[0]["args"] and not any("merge_base" in a for a in calls[0]["args"])
     calls.clear()
@@ -2058,7 +2058,7 @@ def _enable_auto_update_on_disk(monkeypatch, tmp_path) -> None:
     read of the user config (V1.6.0, WS2.1) instead of always calling into `update_check`
     and letting IT decide -- these tests exercise that call, so the on-disk flag it gates on
     must say yes first."""
-    import python.av_cli.fsutil as fsutil_module
+    import python.av_engine.fsutil as fsutil_module
 
     monkeypatch.setattr(fsutil_module, "USER_CONFIG_DIR", tmp_path)
     (tmp_path / "config.json").write_text('{"auto_update": true}', encoding="utf-8")
@@ -2086,7 +2086,7 @@ def test_run_starts_the_background_update_exactly_once_after_cli_exits(monkeypat
 def test_run_skips_the_background_update_when_not_opted_in_on_disk(monkeypatch, tmp_path):
     """The common case: no user config at all (or `auto_update` false/absent) -- `run()`
     never even imports `update_check`, let alone calls into it."""
-    import python.av_cli.fsutil as fsutil_module
+    import python.av_engine.fsutil as fsutil_module
     import python.av_cli.main as main_module
     import python.av_cli.update_check as update_check_module
 
@@ -2288,7 +2288,7 @@ def test_attributes_no_layer_split_stores_safetensors_whole(repo):
 
 
 def test_attributes_pattern_scoping_last_match_wins(repo):
-    from python.av_cli import attributes as attrs_mod
+    from python.av_engine import attributes as attrs_mod
 
     rules = attrs_mod.load_attributes(repo)
     assert rules == []  # absent file → no rules, zero cost

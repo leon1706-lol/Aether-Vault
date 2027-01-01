@@ -181,7 +181,7 @@ def digest(plan: dict[str, Any]) -> str:
 def _sign_in_address(name: str) -> str:
     if not name:
         return ""
-    from av_cli import accounts_store
+    from av_engine import accounts_store
 
     try:
         return str(accounts_store.connection(name).get("url") or "")

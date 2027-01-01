@@ -7,7 +7,7 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import _get_aether_core, _IGNORED_DIRS
-from . import transport
+from av_engine import transport
 from . import main as _root
 
 
@@ -134,7 +134,8 @@ def _loose_private_keys(keys_dir: Path) -> list[Path]:
 
 
 def _edition_checks(repo_root: Path, cfg: dict, ok, warn) -> None:
-    from . import editions, repoformat
+    from av_engine import repoformat
+    from . import editions
     from .cmd_edition import low_memory_hint, package_versions
 
     info = editions.describe()

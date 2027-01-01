@@ -6,7 +6,7 @@
    "device_sign_in": "excluded:tested",
    "store_sign_in": "excluded:tested"
   },
-  "av_cli.accounts_store": {
+  "av_engine.accounts_store": {
    "_b64": "excluded:tested",
    "_check_pin": "excluded:tested",
    "_current_tokens": "excluded:tested",
@@ -91,7 +91,7 @@
    "setup": "excluded:tested",
    "turn_off": "excluded:tested"
   },
-  "av_cli.attributes": {
+  "av_engine.attributes": {
    "flags_for": "spec:Attributes",
    "load_attributes": "excluded:io"
   },
@@ -149,7 +149,7 @@
    "_inspect_file": "excluded:io",
    "build_card": "excluded:io"
   },
-  "av_cli.casobj": {
+  "av_engine.casobj": {
    "object_path": "excluded:io",
    "read_object": "excluded:io",
    "write_object": "excluded:io"
@@ -475,7 +475,7 @@
   "av_cli.freeze_gate": {
    "frozen_blocks": "spec:FreezeGate"
   },
-  "av_cli.fsutil": {
+  "av_engine.fsutil": {
    "_os_unlock": "excluded:io",
    "_replace_with_retry": "excluded:io",
    "_try_os_lock": "excluded:io",
@@ -492,7 +492,7 @@
    "read_text_with_retry": "excluded:io",
    "replaying": "excluded:tested"
   },
-  "av_cli.fswatch": {
+  "av_engine.fswatch": {
    "_changed_dirs": "excluded:io",
    "_dir_mtimes": "excluded:io",
    "_drop_tree": "excluded:tested",
@@ -504,7 +504,7 @@
    "narrowed_status": "excluded:io",
    "reset": "excluded:tested"
   },
-  "av_cli.gguf_header": {
+  "av_engine.gguf_header": {
    "data_bytes": "excluded:tested",
    "layout": "excluded:tested",
    "tensors": "excluded:tested",
@@ -572,7 +572,7 @@
    "stored_objects": "excluded:io",
    "tree_entries": "excluded:tested"
   },
-  "av_cli.isolated": {
+  "av_engine.isolated": {
    "main": "excluded:io"
   },
   "av_cli.journal": {
@@ -608,7 +608,7 @@
    "reachable": "excluded:io",
    "roots": "excluded:io"
   },
-  "av_cli.logins": {
+  "av_engine.logins": {
    "_config": "excluded:io",
    "_docker_config": "excluded:io",
    "_docker_host": "excluded:tested",
@@ -754,7 +754,7 @@
    "cli": "excluded:io",
    "run": "excluded:tested"
   },
-  "av_cli.markers": {
+  "av_engine.markers": {
    "_apply": "excluded:tested",
    "_changes": "excluded:tested",
    "_closed": "excluded:tested",
@@ -762,7 +762,7 @@
    "has_markers": "excluded:tested",
    "merge_text": "excluded:tested"
   },
-  "av_cli.merge": {
+  "av_engine.merge": {
    "find_merge_base": "spec:MergeBase",
    "summarize_changes": "spec:Merge",
    "three_way_tree_merge": "spec:Merge",
@@ -812,7 +812,7 @@
    "read": "excluded:tested",
    "save": "excluded:tested"
   },
-  "av_cli.pathsafe": {
+  "av_engine.pathsafe": {
    "_is_link": "excluded:io",
    "_walk": "excluded:io",
    "ensure_parent_dirs": "excluded:io",
@@ -827,7 +827,7 @@
    "reset_cache": "excluded:tested",
    "set_profile": "excluded:io"
   },
-  "av_cli.pointer": {
+  "av_engine.pointer": {
    "create_pointer": "excluded:io",
    "get_pointer_path": "excluded:io",
    "is_pointer_file": "excluded:io",
@@ -902,7 +902,7 @@
    "_prompt_label": "excluded:io",
    "run_repl": "excluded:io"
   },
-  "av_cli.repoformat": {
+  "av_engine.repoformat": {
    "_version_tuple": "excluded:tested",
    "features": "excluded:io",
    "problem": "excluded:tested"
@@ -924,7 +924,7 @@
   "av_cli.review_gate": {
    "review_decision": "spec:ReviewGate"
   },
-  "av_cli.revparse": {
+  "av_engine.revparse": {
    "is_hex_prefix": "spec:RevParse",
    "parse_rev": "spec:RevParse",
    "pick_prefix": "spec:RevParse",
@@ -1017,13 +1017,13 @@
    "parse": "excluded:tested",
    "registry": "excluded:third-party"
   },
-  "av_cli.semdiff": {
+  "av_engine.semdiff": {
    "_chunk_hashes": "spec:Semdiff",
    "_layer_map": "spec:Semdiff",
    "diff_trees": "spec:Semdiff",
    "human_summary": "excluded:tested"
   },
-  "av_cli.session_store": {
+  "av_engine.session_store": {
    "_secure_permissions": "excluded:io",
    "clear_session": "excluded:tested",
    "load_session": "excluded:io",
@@ -1043,7 +1043,7 @@
    "run_synthetic_probes_sampled": "excluded:io",
    "storage_stats": "excluded:io"
   },
-  "av_cli.stage_math": {
+  "av_engine.stage_math": {
    "native_cap": "spec:StageWorkers",
    "pool_size": "spec:StageWorkers",
    "stage_workers": "spec:StageWorkers",
@@ -1101,7 +1101,7 @@
    "verified_payload": "excluded:third-party",
    "write_fetched_commit": "excluded:io"
   },
-  "av_cli.sysres": {
+  "av_engine.sysres": {
    "_cgroup_room_mb": "excluded:io",
    "_darwin_available_mb": "excluded:io",
    "_darwin_rss_mb": "excluded:io",
@@ -1141,7 +1141,7 @@
    "queue_tag": "excluded:io",
    "tag_meta": "excluded:io"
   },
-  "av_cli.transport": {
+  "av_engine.transport": {
    "_origin": "excluded:tested",
    "_split": "excluded:tested",
    "allow": "excluded:tested",

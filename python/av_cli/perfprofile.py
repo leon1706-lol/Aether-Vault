@@ -36,7 +36,7 @@ _cache: dict[str, str] = {}
 
 
 def _config_path() -> Path:
-    from .fsutil import USER_CONFIG_DIR
+    from av_engine.fsutil import USER_CONFIG_DIR
 
     return USER_CONFIG_DIR / "config.json"
 
@@ -70,7 +70,7 @@ def reset_cache() -> None:
 
 def set_profile(name: str) -> Path:
     """Writes `profile` into the user config (other keys kept); returns the config path."""
-    from .fsutil import atomic_write_json
+    from av_engine.fsutil import atomic_write_json
 
     if name not in PROFILE_NAMES:
         raise ValueError(f"unknown profile {name!r}: choose one of {', '.join(PROFILE_NAMES)}")

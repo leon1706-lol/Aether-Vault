@@ -90,7 +90,7 @@ def test_lowmem_syncs_readme_counts_only_after_a_fresh_run(tmp_path, monkeypatch
 
 
 def test_child_benchmark_process_outcomes(tmp_path, monkeypatch):
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     loader = lambda raw: []
     monkeypatch.setattr(sysres, "available_mb", lambda: 5000)

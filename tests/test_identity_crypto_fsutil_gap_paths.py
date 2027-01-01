@@ -7,7 +7,9 @@ import types
 import pytest
 
 from python.av_core import signing
-from python.av_cli import casobj, fsutil, runtable
+from python.av_engine import fsutil
+from python.av_engine import casobj
+from python.av_cli import runtable
 from python.av_server import audit_signing, device_flow, identity, sso_crypto
 
 
@@ -111,8 +113,10 @@ def test_run_metrics_skip_bad_sweeps_and_a_failing_registry(tmp_path, monkeypatc
 
 
 def test_version_falls_back_to_package_metadata_then_dev(monkeypatch):
-    monkeypatch.setitem(sys.modules, "av_cli._version", None)
-    monkeypatch.setitem(sys.modules, "av_cli._version", None)
+    import av_core
+
+    monkeypatch.delattr(av_core, "_version", raising=False)
+    monkeypatch.setitem(sys.modules, "av_core._version", None)
     import importlib.metadata as metadata
 
     monkeypatch.setattr(metadata, "version", lambda name: "9.9.9")

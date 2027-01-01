@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 #: runs a folder import in its own process and leaves it, without any clean-up, at the named function
 DIES = """
 import os, sys
-from av_cli import core, fsutil
+from av_engine import fsutil
+from av_cli import core
 from av_integrations.migration import engine
 fsutil.USER_CONFIG_DIR = __import__("pathlib").Path(sys.argv[3])
 module, name, after = sys.argv[4].split(":")

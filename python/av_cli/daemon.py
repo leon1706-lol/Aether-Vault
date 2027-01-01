@@ -208,7 +208,7 @@ class DaemonServer:
                            "exit_code": result.get("exit_code", 1)}
         self._intents = dict(sorted(intents.items(), key=lambda kv: kv[1]["at"])[-INTENT_KEEP:])
         with contextlib.suppress(OSError):
-            from .fsutil import atomic_write_text
+            from av_engine.fsutil import atomic_write_text
 
             # No fsync: it guards against this process dying, which keeps the OS cache; a power cut takes the retrying client too.
             atomic_write_text(self.repo_root / ".av" / INTENT_FILE, json.dumps(self._intents), durable=False)
@@ -410,7 +410,7 @@ class DaemonServer:
     def cleanup_state_files(self) -> None:
         """Removes this daemon's state files, but never another live daemon's: a second daemon
         that lost the endpoint race must not delete the winner's files."""
-        from . import fswatch
+        from av_engine import fswatch
 
         fswatch.reset()
         path = daemon_common.state_file(self.repo_root, PROTOCOL_VERSION, self.cli_version)
@@ -461,13 +461,13 @@ def _process_rss_mb() -> float | None:
     """This process' resident set size in MiB -- `av daemon status`'s `rss_mb` field, the
     number the idle trim exists to shrink. Probes live in `sysres` (shared with doctor,
     staging, benchmarks); this wrapper keeps the daemon's own import surface minimal."""
-    from .sysres import current_rss_mb
+    from av_engine.sysres import current_rss_mb
 
     return current_rss_mb()
 
 
 def _process_peak_rss_mb() -> float | None:
-    from .sysres import peak_rss_mb
+    from av_engine.sysres import peak_rss_mb
 
     return peak_rss_mb()
 

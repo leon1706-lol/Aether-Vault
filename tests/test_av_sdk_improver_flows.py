@@ -5,7 +5,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_sdk import Repo, SDKError
-from python.av_cli import casobj
+from python.av_engine import casobj
 from python.av_cli.main import cli
 
 

@@ -4,7 +4,7 @@ import os
 import shutil
 from pathlib import Path
 
-from .index import Index
+from av_engine.index import Index
 
 DATASET_EXTS = {'.csv', '.parquet', '.h5', '.arrow', '.json', '.jsonl'}
 MODEL_EXTS = {'.pt', '.pth', '.safetensors', '.onnx', '.ckpt'}
@@ -116,7 +116,7 @@ def _metrics_history_tail(repo_root: Path, limit: int = 10) -> list[dict]:
 
 def build_semantic_summary(repo_root: Path, current_commit: dict | None) -> dict | None:
     """Semantic diff vs the parent commit via semdiff (layers/chunks/datasets)."""
-    from .semdiff import diff_trees, human_summary
+    from av_engine.semdiff import diff_trees, human_summary
 
     if not current_commit:
         return None
@@ -154,8 +154,8 @@ def resolve_head(repo_root: Path) -> tuple[str, str | None]:
 
 
 def load_commit(repo_root: Path, commit_hash: str) -> dict | None:
-    from .exceptions import AmbiguousCommitHash
-    from .fsutil import find_commit_file
+    from av_engine.exceptions import AmbiguousCommitHash
+    from av_engine.fsutil import find_commit_file
 
     try:
         commit_path = find_commit_file(repo_root, commit_hash)
@@ -434,7 +434,7 @@ def generate_handoff(
     since: str | None = None,
     with_memory: bool = True,
 ) -> tuple[Path, Path]:
-    from .exceptions import ValidationError
+    from av_engine.exceptions import ValidationError
 
     avh_path = repo_root / "handoff.avh"
     if avh_path.exists() and not update:

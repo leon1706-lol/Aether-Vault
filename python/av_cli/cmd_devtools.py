@@ -14,7 +14,7 @@ import tempfile
 import time
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from . import main as _root
-from .fsutil import module_command
+from av_engine.fsutil import module_command
 
 
 
@@ -504,7 +504,7 @@ def _run_benchmark_in_subprocess(name: str, tool_order: list, repeat: int, no_da
     child dies, comes back as a FAILED-cell result with a footnote -- a real row in the
     report, never a silently missing one."""
     from benchmarks.tool_runner import BenchmarkResult, Row, ToolStatus
-    from . import sysres
+    from av_engine import sysres
 
     def failed(note: str):
         return BenchmarkResult(

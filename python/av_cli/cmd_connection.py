@@ -24,7 +24,8 @@ def _at_terminal() -> bool:
 
 def _guard(action):
     """Store and address problems become the usual error envelope."""
-    from . import accounts_store, remotes_io
+    from av_engine import accounts_store
+    from . import remotes_io
 
     try:
         return action()
@@ -51,7 +52,8 @@ def connection() -> None:
 @click.option("--replace", is_flag=True, help="Change a connection that already exists.")
 def connection_add(name, kind, url, reference, secret_stdin, no_secret, options, allow_private, replace) -> None:
     """Store a connection under NAME."""
-    from . import accounts_store, remotes_io
+    from av_engine import accounts_store
+    from . import remotes_io
 
     pairs = dict(item.partition("=")[::2] for item in options)
     if any("=" not in item for item in options):
@@ -82,7 +84,7 @@ def connection_add(name, kind, url, reference, secret_stdin, no_secret, options,
 @connection.command("list")
 def connection_list() -> None:
     """Every connection, without secrets."""
-    from . import accounts_store
+    from av_engine import accounts_store
 
     rows = [_public(name, record) for name, record in sorted(_guard(accounts_store.connections).items())]
     if current_output_mode() == "json":
@@ -98,7 +100,7 @@ def connection_list() -> None:
 @click.argument("name")
 def connection_show(name: str) -> None:
     """One connection, without its secret."""
-    from . import accounts_store
+    from av_engine import accounts_store
 
     row = _public(name, _guard(lambda: accounts_store.connection(name)))
     if current_output_mode() == "json":
@@ -112,7 +114,8 @@ def connection_show(name: str) -> None:
 @click.argument("name")
 def connection_test(name: str) -> None:
     """Can the secret be read, is the address allowed, does it answer? The sign-in itself is checked at first use."""
-    from . import accounts_store, remotes_io
+    from av_engine import accounts_store
+    from . import remotes_io
 
     def probe() -> dict:
         record = accounts_store.connection(name)
@@ -143,7 +146,8 @@ def connection_test(name: str) -> None:
 @click.option("--list", "only_list", is_flag=True, help="Only say which sign-ins are there.")
 def connection_import(wanted, only_list) -> None:
     """Use a sign-in another tool already keeps on this PC. The secret stays where it is."""
-    from . import accounts_store, logins
+    from av_engine import logins
+    from av_engine import accounts_store
 
     found = {login.name: login for login in logins.find(Path.cwd())}
     unknown = sorted(set(wanted) - set(found))
@@ -178,7 +182,7 @@ def connection_import(wanted, only_list) -> None:
 @click.argument("name")
 def connection_remove(name: str) -> None:
     """Forget a connection. The other system's own sign-in is not touched."""
-    from . import accounts_store
+    from av_engine import accounts_store
 
     _guard(lambda: accounts_store.remove_connection(name))
     if current_output_mode() == "json":

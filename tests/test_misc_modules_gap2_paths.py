@@ -30,7 +30,7 @@ def test_lowmem_names_files_outside_the_checkout_by_absolute_path(tmp_path, monk
     def boom(*_a, **_k):
         raise RuntimeError("no subprocess")
 
-    monkeypatch.setattr("python.av_cli.sysres.run_measured", boom)
+    monkeypatch.setattr("python.av_engine.sysres.run_measured", boom)
     monkeypatch.setattr(lowmem_tests, "_wait_for_free_ram", lambda *_a, **_k: None)
     summary = lowmem_tests.run_lowmem(tests_dir, files=[str(outside)], state_path=tmp_path / "s.json",
                                       echo=lambda *_a: None)

@@ -6,7 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from . import casobj, objstore
+from av_engine import casobj
+from . import objstore
 from av_core.signing import canonical_commit_bytes
 
 

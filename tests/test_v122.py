@@ -16,9 +16,9 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import cmd_audit
-from python.av_cli.attributes import load_attributes  # noqa: F401 (parity with core use)
+from python.av_engine.attributes import load_attributes  # noqa: F401 (parity with core use)
 from python.av_cli.handoff import build_handoff_dict, validate_handoff
-from python.av_cli.semdiff import diff_trees
+from python.av_engine.semdiff import diff_trees
 from python.av_cli.main import cli
 
 _SCHEMA_PATH = Path(__file__).resolve().parents[1] / "python" / "av_cli" / "schemas" / "avh-2.0.schema.json"
@@ -35,7 +35,7 @@ def _commit_tree(repo_root, tree: dict, message: str):
     """Commits a synthetic flat tree via the real single writer. tree entries are full
     index-entry dicts."""
     from python.av_cli.core import commit_staged
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     idx = Index(repo_root)
     idx.entries.update(tree)

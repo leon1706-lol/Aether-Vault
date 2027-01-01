@@ -36,7 +36,7 @@ def eval_group() -> None:
               help="Scores against this suite stay hidden from non-scorer readers until revealed.")
 def eval_register(name: str, file: str, blind: bool) -> None:
     """Register NAME as an eval suite loaded from FILE."""
-    from . import casobj
+    from av_engine import casobj
 
     repo_root = ensure_repo()
     client = _require_online(repo_root)

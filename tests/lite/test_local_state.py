@@ -6,7 +6,8 @@ import os
 
 import pytest
 
-from python.av_cli import editions, localgc, repoformat
+from python.av_engine import repoformat
+from python.av_cli import editions, localgc
 from python.av_cli.core import load_config, save_config
 
 from .conftest import lite_process, needs_main
@@ -173,7 +174,7 @@ def test_gc_local_keeps_everything_referenced(repo, av):
 
 
 def test_gc_local_follows_documents_and_keeps_stashes(repo, av):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     commit_file(av, repo)
     inner = casobj.write_object(repo, {"kind": "lesson"})
@@ -256,7 +257,8 @@ def test_doctor_names_the_edition_and_a_local_only_repository(repo, av):
 
 
 def test_doctor_reports_broken_and_mismatched_installs(repo, av, monkeypatch):
-    from python.av_cli import cmd_edition, perfprofile, sysres
+    from python.av_engine import sysres
+    from python.av_cli import cmd_edition, perfprofile
 
     monkeypatch.setattr(cmd_edition, "package_versions", lambda: {"aether-vault": "1.14.0", "aether-vault-lite": None})
     assert "--force-reinstall --no-deps aether-vault-lite" in av("doctor").output

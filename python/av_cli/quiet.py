@@ -8,7 +8,8 @@ import sys
 import time
 from pathlib import Path
 
-from . import fsutil, quiet_rules
+from av_engine import fsutil
+from . import quiet_rules
 
 LOW_MEMORY_MB = 1024
 _last = 0  # when this process last saw a trigger
@@ -82,7 +83,7 @@ def on_battery(supplies: Path = Path("/sys/class/power_supply")) -> bool:
 
 def signals(programs: list[str]) -> list[str]:
     """Why quiet would be wanted now, in plain words."""
-    from . import sysres
+    from av_engine import sysres
 
     found = []
     if _full_screen():

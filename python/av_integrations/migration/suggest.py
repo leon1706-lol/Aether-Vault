@@ -287,7 +287,7 @@ def build(root: Path, *, lite: bool) -> Suggestion:
 def apply(root: Path, suggestion: Suggestion) -> str:
     """One commit, so `av revert` undoes it. Only on a clean tree, and only files still as they were read."""
     from av_cli import core
-    from av_cli.index import Index
+    from av_engine.index import Index
 
     from .state import MigrationError
 

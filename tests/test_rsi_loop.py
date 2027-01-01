@@ -171,7 +171,7 @@ def _install_fake(monkeypatch, reg: _FakeRegistry):
 
 
 def _register_canary_suite(repo_path):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     suite = {"kind": "canary_suite", "name": "core-capability",
              "checks": [{"name": "loss_ok", "metric": "val_loss", "op": "<=", "threshold": 0.6}]}

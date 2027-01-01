@@ -33,7 +33,7 @@ def trusted_keys(repo_root: Path) -> set[str]:
 
 def log_signer_problem(doc: dict | None, repo_root: Path) -> str | None:
     """Why the action log may not be trusted, or None when it is signed by a trusted key."""
-    from .. import casobj
+    from av_engine import casobj
 
     if not doc:
         return "the action log could not be read"

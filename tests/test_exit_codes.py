@@ -557,7 +557,8 @@ def test_plan_required_exits_23(repo, monkeypatch):
 
 
 def test_account_locked_exits_24(repo, monkeypatch, tmp_path):
-    from python.av_cli import accounts_store, fsutil
+    from python.av_engine import fsutil
+    from python.av_engine import accounts_store
 
     monkeypatch.setattr(fsutil, "USER_CONFIG_DIR", tmp_path / "home")
     accounts_store.add("ann", "server", "http://localhost:8000", tokens={"access": "t"})

@@ -18,7 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from python.av_cli import speedcheck, sysres
+from python.av_engine import sysres
+from python.av_cli import speedcheck
 
 SAMPLES = 3  # first is discarded as warm-up
 _MIN_SAMPLES_OVER_BUDGET = 2

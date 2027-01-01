@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from av_cli.formal import load_cases
-from av_cli.merge import summarize_changes, three_way_tree_merge, tree_is_flat
+from av_engine.merge import summarize_changes, three_way_tree_merge, tree_is_flat
 
 
 def _tree(obj):

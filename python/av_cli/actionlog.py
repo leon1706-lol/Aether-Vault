@@ -104,7 +104,7 @@ def read_actions(repo_root: Path) -> list[dict]:
 def publish_action_log(repo_root: Path, client, project_id: str, run_id: str | None = None) -> str | None:
     """Content-addresses the current action log and uploads it, returning the object id
     (or None if the log is empty). Never raises — this is a nice-to-have record, not a gate."""
-    from . import casobj
+    from av_engine import casobj
 
     actions = read_actions(repo_root)
     if not actions:

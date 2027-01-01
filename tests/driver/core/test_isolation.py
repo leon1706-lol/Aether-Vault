@@ -26,7 +26,7 @@ def test_the_driver_imports_only_the_storage_contract_from_the_rest_of_aether_va
     for path in sorted(PACKAGE.rglob("*.py")):
         for module in imported_modules(path):
             top = module.split(".")[0]
-            if top in ("av_core", "av_cli", "av_server", "av_plugins", "aether_core"):
+            if top in ("av_core", "av_engine", "av_cli", "av_server", "av_plugins", "aether_core"):
                 offenders.append(f"{path.relative_to(PACKAGE)}: {module}")
             elif top == "av_sdk" and module not in ALLOWED:
                 offenders.append(f"{path.relative_to(PACKAGE)}: {module}")

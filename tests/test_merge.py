@@ -14,7 +14,7 @@ from click.testing import CliRunner
 
 from python.av_cli.main import cli
 from python.av_cli import client as client_module
-from python.av_cli.merge import (
+from python.av_engine.merge import (
     find_merge_base,
     summarize_changes,
     three_way_tree_merge,

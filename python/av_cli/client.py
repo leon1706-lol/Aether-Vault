@@ -9,8 +9,9 @@ import click
 import requests
 from pathlib import Path
 
-from . import hints, transport
-from .exceptions import InsecureTransportError
+from av_engine import transport
+from . import hints
+from av_engine.exceptions import InsecureTransportError
 
 
 def _default_timeout() -> tuple[float, float]:
@@ -301,7 +302,7 @@ class VaultClient:
         """Streams the raw, UNVERIFIED bytes of an object, or of bytes `[start, end)` of it; the caller hashes what it
         needs. A registry that ignores the range answers 200: the prefix is skipped here and `ranges_ignored` is set,
         so a caller can stop asking. Raises `MissingObjectError` (404) or `NetworkError`; a 401 raises as usual."""
-        from .exceptions import MissingObjectError, NetworkError
+        from av_engine.exceptions import MissingObjectError, NetworkError
 
         headers: dict = {}
         ranged = start is not None or end is not None

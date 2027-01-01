@@ -136,7 +136,7 @@ def test_a_range_past_the_end_is_empty_and_a_dead_registry_is_a_network_error(va
             raise requests.exceptions.ConnectionError("down")
 
         monkeypatch.setattr(remote.client.session, "get", gone)
-        from av_cli.exceptions import NetworkError
+        from av_engine.exceptions import NetworkError
 
         with pytest.raises(NetworkError):
             list(remote.client.open_object(hashlib.sha256(b"x").hexdigest()))
@@ -158,7 +158,7 @@ def test_a_registry_that_is_restoring_is_a_network_error(vault, stub):  # noqa: 
     digest = storage.open_repository(vault).resolve("HEAD").files["weights.bin"].pieces[0].digest
     with storage.open_remote(stub.url, "demo") as remote:
         stub.status_for_objects = 503
-        from av_cli.exceptions import NetworkError
+        from av_engine.exceptions import NetworkError
 
         with pytest.raises(NetworkError):
             list(remote.client.open_object(digest))

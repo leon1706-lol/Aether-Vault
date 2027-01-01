@@ -14,7 +14,8 @@ from test_billing import buy, checkout, shop, status  # noqa: F401
 from test_owner_support import owner_login, set_owner, two_step
 from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trial_and_jobs import cloud, member, on_clock  # noqa: F401
-from python.av_cli import cmd_owner_price, docs_sync, fsutil  # noqa: E402
+from python.av_engine import fsutil  # noqa: E402
+from python.av_cli import cmd_owner_price, docs_sync
 from python.av_cli.main import cli  # noqa: E402
 from python.av_server import price_book, price_rules, pricing  # noqa: E402
 from python.av_server.billing import base  # noqa: E402

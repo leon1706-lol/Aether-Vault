@@ -76,7 +76,7 @@ def test_promote_forwards_the_output_of_a_failing_landing_step(repo, monkeypatch
 
 
 def test_policy_pack_publish_signs_when_a_key_exists(repo, monkeypatch):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     monkeypatch.setattr(casobj, "sign_object", lambda doc, root: {"alg": "ed25519", "sig": "s"})
     seen = {}

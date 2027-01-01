@@ -39,7 +39,7 @@
       "tried": 15,
       "survivors": []
     },
-    "python/av_cli/merge.py": {
+    "python/av_engine/merge.py": {
       "tried": 10,
       "survivors": []
     },
@@ -67,7 +67,7 @@
       "tried": 11,
       "survivors": []
     },
-    "python/av_cli/revparse.py": {
+    "python/av_engine/revparse.py": {
       "tried": 15,
       "survivors": []
     },
@@ -173,7 +173,7 @@
         }
       ]
     },
-    "python/av_cli/pathsafe.py": {
+    "python/av_engine/pathsafe.py": {
       "tried": 19,
       "survivors": [
         {
@@ -203,7 +203,7 @@
         }
       ]
     },
-    "python/av_cli/casobj.py": {
+    "python/av_engine/casobj.py": {
       "tried": 11,
       "survivors": []
     },

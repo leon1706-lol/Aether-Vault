@@ -14,7 +14,7 @@ import re
 import struct
 from pathlib import Path
 
-from . import fsutil
+from av_engine import fsutil
 
 NAME = "journal"
 #: Records after which a commit checkpoints by itself, to bound the file and the work of a replay.
@@ -145,7 +145,7 @@ def recover_on_open(repo_root: Path) -> None:
 
 def _recover_queue(repo_root: Path, snapshot: list[dict]) -> None:
     from .core import load_pending_push, save_pending_push
-    from .exceptions import CorruptStateError
+    from av_engine.exceptions import CorruptStateError
 
     try:
         present = load_pending_push(repo_root)
@@ -158,8 +158,8 @@ def _recover_queue(repo_root: Path, snapshot: list[dict]) -> None:
 
 
 def _recover_index(repo_root: Path, tree: dict) -> None:
-    from .exceptions import CorruptStateError
-    from .index import Index
+    from av_engine.exceptions import CorruptStateError
+    from av_engine.index import Index
 
     try:
         idx = Index(repo_root)

@@ -1,5 +1,5 @@
 """Semantic diff engine tests — pure functions over synthetic trees (v1.2.0)."""
-from python.av_cli.semdiff import diff_trees, human_summary
+from python.av_engine.semdiff import diff_trees, human_summary
 
 
 def _entry(h="a" * 64, size=100, type_="artifact", layers=None, chunks=None):

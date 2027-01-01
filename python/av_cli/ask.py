@@ -9,7 +9,8 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import fsutil, history
+from av_engine import fsutil
+from . import history
 from .handoff import _context_notes
 
 DEFAULT_MODEL = "claude-opus-5-5"

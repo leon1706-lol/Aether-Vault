@@ -59,7 +59,9 @@ import click
 
 from av_core.errors import AVError
 
-from . import editions, journal, repoformat, transport
+from av_engine import transport
+from av_engine import repoformat
+from . import editions, journal
 
 if TYPE_CHECKING:
     from .client import VaultClient
@@ -84,7 +86,7 @@ from .fsutil import (
     find_commit_file,
     read_text_with_retry,
 )
-from .index import Index
+from av_engine.index import Index
 from .pointer import (
     create_pointer,
     get_pointer_path,
@@ -99,7 +101,8 @@ for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
-from . import __version__, stage_math
+from av_engine import stage_math
+from . import __version__
 from .exceptions import (
     AetherVaultException,
     AmbiguousCommitHash,
@@ -115,9 +118,9 @@ from .exceptions import (
     UnsafePathError,
     ValidationError,
 )
-from .index import Index
-from .pathsafe import ensure_parent_dirs, safe_repo_path, validate_tree_paths
-from .pointer import create_pointer, get_pointer_path, is_pointer_file, parse_pointer
+from av_engine.index import Index
+from av_engine.pathsafe import ensure_parent_dirs, safe_repo_path, validate_tree_paths
+from av_engine.pointer import create_pointer, get_pointer_path, is_pointer_file, parse_pointer
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -273,7 +276,7 @@ def effective_stage_workers(threads: int, available_mb: float | None = None) -> 
     if threads == 1:
         return 1
     if available_mb is None:
-        from .sysres import available_mb as probe
+        from av_engine.sysres import available_mb as probe
 
         available_mb = probe()
     reserve = _env_int("AV_STAGE_RESERVE_MB", _DEFAULT_STAGE_RESERVE_MB) or 0
@@ -2183,7 +2186,7 @@ def compute_status(repo_root: Path, idx: Index) -> tuple[list[str], list[str], l
 
     Inside the daemon with `AV_FSMONITOR=1` a verified change monitor may narrow the scan
     (`fswatch.narrowed_status`); anything it cannot vouch for runs the full scan below."""
-    from . import fswatch
+    from av_engine import fswatch
 
     if fswatch.enabled():
         narrowed = fswatch.narrowed_status(
@@ -2735,7 +2738,7 @@ def commit_tree_changes(
             raise ValidationError(f"the base commit {base[:12]} is not in this repository")
         tree: dict = {path: dict(entry) for path, entry in ((base_commit or {}).get("tree") or {}).items()}
         threshold_bytes = cfg.get("lfs_threshold_mb", 50) * 1024 * 1024
-        from .attributes import flags_for, load_attributes
+        from av_engine.attributes import flags_for, load_attributes
 
         rules, idx = load_attributes(repo_root), _MemoryIndex(repo_root, {})
         changed: set[str] = set()
@@ -2840,7 +2843,7 @@ def import_history(repo_root: Path, revisions, *, migration_id: str, result_sink
         pieces.mkdir(parents=True, exist_ok=True)
         cfg = load_config(repo_root)
         _restore_imported(repo_root, pieces)
-        from .attributes import flags_for, load_attributes
+        from av_engine.attributes import flags_for, load_attributes
         from .client import VaultClient
 
         client = VaultClient(*resolve_remote(repo_root, cfg))  # never used: a batched commit sends nothing
@@ -3040,13 +3043,13 @@ def resolve_remote(repo_root: Path, cfg: dict | None = None, remote: str | None 
     else:
         token = cfg.get("remote_api_token")
 
-    from . import session_store
+    from av_engine import session_store
 
     env_token = os.environ.get("AV_ACCESS_TOKEN")
     if env_token and os.environ.get("AV_ACCESS_TOKEN_URL", "").rstrip("/") == remote_url.rstrip("/"):
         return remote_url, env_token
 
-    from . import accounts_store
+    from av_engine import accounts_store
 
     if accounts_store.exists():
         bound = entry.get("account") if remote and remote != ORIGIN else None
@@ -3141,7 +3144,7 @@ def commit_scoped_paths(
 
     Returns the new commit hash, or None when nothing changed.
     """
-    from .attributes import flags_for, load_attributes
+    from av_engine.attributes import flags_for, load_attributes
 
     idx = Index(repo_root)
     # Shallow snapshot, not a deepcopy (V1.6.3): `Index.add_entry` always binds a NEW dict

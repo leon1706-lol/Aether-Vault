@@ -14,9 +14,9 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .exceptions import ReportedValidationError
+from av_engine.exceptions import ReportedValidationError
 from av_core.refnames import validate_ref_name
-from .revparse import is_hex_prefix, parse_rev, pick_prefix, walk
+from av_engine.revparse import is_hex_prefix, parse_rev, pick_prefix, walk
 
 HEADS = "refs/heads"
 TAGS = "refs/tags"
@@ -111,7 +111,7 @@ def read_reflog(repo_root: Path, ref: str = "HEAD", limit: int | None = None) ->
 def write_ref(repo_root: Path, ref: str, new: str, action: str) -> None:
     """Atomically points `ref` (e.g. "refs/heads/main") at `new` and logs the move, on the
     ref's own log and on HEAD's when HEAD follows it."""
-    from .fsutil import atomic_write_text
+    from av_engine.fsutil import atomic_write_text
 
     journal.checkpoint(repo_root)
     path = repo_root / ".av" / ref
@@ -128,7 +128,7 @@ def write_ref(repo_root: Path, ref: str, new: str, action: str) -> None:
 def set_head(repo_root: Path, content: str, action: str) -> None:
     """Writes `.av/HEAD` (`ref: refs/heads/b` or a bare hash) and logs a HEAD move when the
     commit it resolves to changed."""
-    from .fsutil import atomic_write_text
+    from av_engine.fsutil import atomic_write_text
 
     journal.checkpoint(repo_root)
 
@@ -202,7 +202,7 @@ def tag_object_hash(body: dict) -> str:
 
 def write_tag(repo_root: Path, name: str, target: str, *, body: dict | None = None, force: bool = False) -> dict:
     """Creates tag `name` at commit `target` (immutable: an existing tag needs `force`)."""
-    from .fsutil import atomic_write_json, atomic_write_text
+    from av_engine.fsutil import atomic_write_json, atomic_write_text
 
     validate_name = validate_ref_name
     try:

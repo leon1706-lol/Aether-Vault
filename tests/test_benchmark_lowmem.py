@@ -28,7 +28,7 @@ def test_lowmem_runs_each_benchmark_in_a_subprocess_and_merges_one_report(tmp_pa
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from benchmarks.tool_runner import BenchmarkResult, Row, ToolStatus, results_to_json_full
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     launched = []
 
@@ -59,7 +59,7 @@ def test_lowmem_runs_each_benchmark_in_a_subprocess_and_merges_one_report(tmp_pa
 
 
 def test_lowmem_reports_a_failed_row_when_ram_never_frees_up(monkeypatch):
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     monkeypatch.setattr(sysres, "available_mb", lambda: 100.0)
     monkeypatch.setattr(cmd_devtools.time, "sleep", lambda s: None)
@@ -74,7 +74,7 @@ def test_lowmem_reports_a_failed_row_when_ram_never_frees_up(monkeypatch):
 
 
 def test_lowmem_reports_a_failed_row_when_the_child_dies(monkeypatch):
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     monkeypatch.setattr(sysres, "available_mb", lambda: 9999.0)
     monkeypatch.setattr(sysres, "run_measured", lambda *a, **k: sysres.MeasuredRun(137, 1.0, None))

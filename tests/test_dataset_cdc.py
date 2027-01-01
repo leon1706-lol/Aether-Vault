@@ -18,9 +18,9 @@ framework-free and always runs.
 
 import pytest
 
-from python.av_cli.attributes import flags_for, load_attributes
+from python.av_engine.attributes import flags_for, load_attributes
 from python.av_cli.core import CHUNKABLE_EXTS, load_config, stage_one_file
-from python.av_cli.index import Index
+from python.av_engine.index import Index
 
 aether_core = pytest.importorskip("aether_core")
 

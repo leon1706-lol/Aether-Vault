@@ -193,7 +193,7 @@ relative_files = true
 patch = ["subprocess"]
 omit = [
     "python/av_server/migrations/versions/*",
-    "python/av_cli/_version.py",
+    "python/av_core/_version.py",
     "*_version.py",
     "*_pb2.py",
     "*_pb2_grpc.py",
@@ -230,7 +230,7 @@ av_server = ["plans.json", "license_keys.json", "mail_templates/*.txt"]
 av_integrations = ["plugins/store_key.pub"]
 
 [tool.setuptools_scm]
-write_to = "python/av_cli/_version.py"
+write_to = "python/av_core/_version.py"
 fallback_version = "0.0.0.dev0"
 # `driver-v*` tags belong to AV Driver and must never become Aether-Vault's version.
 git_describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*"]

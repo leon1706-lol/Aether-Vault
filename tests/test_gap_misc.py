@@ -11,7 +11,9 @@ import requests
 from click.testing import CliRunner
 
 from test_server import client, db, server_module  # noqa: F401
-from python.av_cli import account_api, accounts_store, cmd_owner, cmd_owner_price, fsutil, owner_key, sweeps
+from python.av_engine import fsutil
+from python.av_engine import accounts_store
+from python.av_cli import account_api, cmd_owner, cmd_owner_price, owner_key, sweeps
 from python.av_cli.main import cli
 
 NOW = datetime(2026, 12, 1)

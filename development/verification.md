@@ -11,7 +11,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 <!-- AV:MATRIX -->
 | Target | Spec | Differential test | Code | Extra layers |
 |---|---|---|---|---|
-| attributes | Attributes | test_formal_differential_attributes.py | python/av_cli/attributes.py | fuzz: avattributes |
+| attributes | Attributes | test_formal_differential_attributes.py | python/av_engine/attributes.py | fuzz: avattributes |
 | audit_chain | AuditChain | test_formal_differential_audit_chain.py | python/av_core/audit_chain.py | boundary + mutation; fuzz: audit_export_verify |
 | authorize | Authorize | test_formal_differential_authorize.py | python/av_server/authz.py | boundary + mutation |
 | budget | Budget | test_formal_differential_budget.py | python/av_server/budget_rules.py | mutation |
@@ -23,19 +23,19 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | freeze_gate | FreezeGate | test_formal_differential_freeze_gate.py | python/av_cli/freeze_gate.py | mutation |
 | gc_mark | GcMark | test_formal_differential_gc_mark.py | python/av_server/gc_mark.py | boundary + mutation |
 | ignore_rules | IgnoreRules | test_formal_differential_ignore_rules.py | python/av_cli/core.py | fuzz: gitignore, avignore |
-| merge | Merge | test_formal_differential_merge.py | python/av_cli/merge.py | boundary + mutation |
-| merge_base | MergeBase | test_formal_differential_merge_base.py | python/av_cli/merge.py | mutation |
+| merge | Merge | test_formal_differential_merge.py | python/av_engine/merge.py | boundary + mutation |
+| merge_base | MergeBase | test_formal_differential_merge_base.py | python/av_engine/merge.py | mutation |
 | path_safe | PathSafe | test_formal_differential_path_safe.py | python/av_core/relpath.py | boundary + mutation; fuzz: rel_path, tree_validate |
-| pointer | Pointer | test_formal_differential_pointer.py | python/av_cli/pointer.py | fuzz: pointer |
+| pointer | Pointer | test_formal_differential_pointer.py | python/av_engine/pointer.py | fuzz: pointer |
 | policy_gate | PolicyGate | test_formal_differential_policy_gate.py | python/av_cli/policy_gate.py | boundary + mutation |
 | rate_limit | RateLimit | test_formal_differential_rate_limit.py | python/av_server/rate_limit.py | boundary + mutation |
 | plans | Plans | test_formal_differential_plans.py | python/av_server/plan_rules.py | property + boundary |
 | ref_names | RefNames | test_formal_differential_ref_names.py | python/av_core/refnames.py | boundary + mutation; fuzz: ref_name |
-| rev_parse | RevParse | test_formal_differential_rev_parse.py | python/av_cli/revparse.py | boundary + mutation; fuzz: rev_parse |
+| rev_parse | RevParse | test_formal_differential_rev_parse.py | python/av_engine/revparse.py | boundary + mutation; fuzz: rev_parse |
 | review_gate | ReviewGate | test_formal_differential_review_gate.py | python/av_cli/review_gate.py | mutation |
-| semdiff | Semdiff | test_formal_differential_semdiff.py | python/av_cli/semdiff.py | |
+| semdiff | Semdiff | test_formal_differential_semdiff.py | python/av_engine/semdiff.py | |
 | signing_canonical | SigningCanonical | test_formal_differential_signing_canonical.py | python/av_core/signing.py | boundary + mutation |
-| stage_workers | StageWorkers | test_formal_differential_stage_workers.py | python/av_cli/stage_math.py | |
+| stage_workers | StageWorkers | test_formal_differential_stage_workers.py | python/av_engine/stage_math.py | |
 | update_check | UpdateCheck | test_formal_differential_update_check.py | python/av_cli/update_check.py | |
 | driver_read_plan | DriverReadPlan | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/readplan.py | mutation |
 | driver_snapshot | DriverSnapshot | test_formal_differential_driver.py | python/av_sdk/storage.py (cover_problem) | mutation |

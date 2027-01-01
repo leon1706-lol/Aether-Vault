@@ -168,7 +168,7 @@ def add(paths: tuple, threads: int | None) -> None:
         elif path_obj.is_dir():
             files_to_process.extend(iter_working_files(path_obj, repo_root=repo_root))
 
-    from . import attributes
+    from av_engine import attributes
 
     attr_rules = attributes.load_attributes(repo_root)
 
@@ -303,7 +303,7 @@ def file(make_avignore: bool, make_avattributes: bool) -> None:
     Each kind of generated file is its own flag, so more can be added later without
     restructuring this command.
     """
-    from .attributes import ATTRIBUTES_TEMPLATE
+    from av_engine.attributes import ATTRIBUTES_TEMPLATE
 
     repo_root = ensure_repo()
     json_mode = current_output_mode() == "json"

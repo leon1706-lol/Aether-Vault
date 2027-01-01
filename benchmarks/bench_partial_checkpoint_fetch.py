@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from av_cli.index import Index  # noqa: E402
+from av_engine.index import Index  # noqa: E402
 
 from benchmarks import fixtures  # noqa: E402
 from benchmarks.tool_runner import (  # noqa: E402

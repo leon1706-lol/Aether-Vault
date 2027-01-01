@@ -7,7 +7,8 @@ import pytest
 from click.testing import CliRunner
 
 from av_cli import client as client_mod
-from av_cli import core, merge, sync
+from av_engine import merge
+from av_cli import core, sync
 from av_cli.main import cli
 from av_sdk import storage
 

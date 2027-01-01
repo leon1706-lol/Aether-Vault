@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from .fsutil import USER_CONFIG_DIR, atomic_write_json
+from av_engine.fsutil import USER_CONFIG_DIR, atomic_write_json
 
 SETTINGS_PATH = USER_CONFIG_DIR / "desktop.json"
 HEALTH_URL = "http://localhost:8000/api/health"

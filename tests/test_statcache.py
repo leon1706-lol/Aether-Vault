@@ -6,7 +6,8 @@ import shutil
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import core, fswatch, statcache
+from python.av_engine import fswatch
+from python.av_cli import core, statcache
 from python.av_cli.main import cli
 
 

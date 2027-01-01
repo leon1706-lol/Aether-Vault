@@ -7,7 +7,7 @@ kills it, or a written reason it changes nothing (an equivalent mutant). It samp
 It mutates a temporary copy of the checkout, never the real files: a killed run cannot leave a changed module behind. The copy holds the
 tracked and untracked (not ignored) files plus the compiled C++ module.
 
-    python scripts/mutation_check.py --out development/mutation-report.json [--max-per-file 40] [--only python/av_cli/merge.py]
+    python scripts/mutation_check.py --out development/mutation-report.json [--max-per-file 40] [--only python/av_engine/merge.py]
 """
 
 from __future__ import annotations
@@ -29,19 +29,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 TARGETS: dict[str, tuple[str, ...]] = {
-    "python/av_cli/merge.py": ("tests/test_merge.py", "tests/test_properties_merge.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_merge.py", "tests/test_formal_differential_merge_base.py"),
+    "python/av_engine/merge.py": ("tests/test_merge.py", "tests/test_properties_merge.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_merge.py", "tests/test_formal_differential_merge_base.py"),
     "python/av_cli/policy_gate.py": ("tests/test_boundaries_gates.py", "tests/test_policy_pack.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_policy_gate.py"),
     "python/av_cli/freeze_gate.py": ("tests/test_boundaries_gates.py", "tests/test_freeze.py", "tests/test_formal_differential_freeze_gate.py"),
     "python/av_cli/review_gate.py": ("tests/test_boundaries_gates.py", "tests/test_review.py", "tests/test_formal_differential_review_gate.py"),
     "python/av_server/budget_rules.py": ("tests/test_boundaries_gates.py", "tests/test_plan_budget.py", "tests/test_formal_differential_budget.py"),
     "python/av_server/authz.py": ("tests/test_authz_refnames.py", "tests/test_properties_core.py", "tests/test_scopes.py", "tests/test_tenancy_coverage.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_authorize.py"),
     "python/av_core/refnames.py": ("tests/test_authz_refnames.py", "tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_ref_names.py"),
-    "python/av_cli/revparse.py": ("tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_rev_parse.py"),
+    "python/av_engine/revparse.py": ("tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_rev_parse.py"),
     "python/av_server/rate_limit.py": ("tests/test_rate_limit.py", "tests/test_boundaries_server.py", "tests/test_formal_differential_rate_limit.py"),
     "python/av_server/gc_mark.py": ("tests/test_gc_mark.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_gc_mark.py"),
     "python/av_core/relpath.py": ("tests/test_audit_paths.py", "tests/test_audit_commit_integrity.py", "tests/test_formal_differential_path_safe.py"),
-    "python/av_cli/pathsafe.py": ("tests/test_audit_paths.py",),
-    "python/av_cli/casobj.py": ("tests/test_audit_cas.py", "tests/test_casobj.py"),
+    "python/av_engine/pathsafe.py": ("tests/test_audit_paths.py",),
+    "python/av_engine/casobj.py": ("tests/test_audit_cas.py", "tests/test_casobj.py"),
     "python/av_core/canonical.py": ("tests/test_audit_cas.py", "tests/test_casobj.py", "tests/test_formal_differential_cas_object.py"),
     "python/av_cli/sandbox/ids.py": ("tests/test_audit_sandbox.py",),
     "python/av_cli/sandbox/replay_policy.py": ("tests/test_audit_sandbox.py",),
@@ -146,7 +146,7 @@ def sample(found: list[Site], limit: int, seed: int) -> list[Site]:
 
 
 #: Git-ignored files a test run still needs.
-BUILT_FILES = ("python/aether_core*.pyd", "python/aether_core*.so", "python/av_cli/_version.py")
+BUILT_FILES = ("python/aether_core*.pyd", "python/aether_core*.so", "python/av_core/_version.py")
 
 
 def snapshot_files(root: Path) -> list[str]:

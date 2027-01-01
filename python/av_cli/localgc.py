@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 from . import objstore
-from .fsutil import RepoLock
+from av_engine.fsutil import RepoLock
 from .integrity import stored_objects
 
 _ID = re.compile(rb"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")

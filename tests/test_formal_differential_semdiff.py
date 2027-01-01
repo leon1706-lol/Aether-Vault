@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from av_cli.formal import load_cases
-from av_cli.semdiff import diff_trees
+from av_engine.semdiff import diff_trees
 
 
 def _tree(obj):

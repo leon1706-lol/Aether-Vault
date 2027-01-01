@@ -40,7 +40,7 @@ def show_data(repo_root, rev: str) -> dict:
     """The payload of `av show`; also what `Repo.show()` returns."""
     from . import refs as _refs
     from .handoff import _commit_parent, load_commit
-    from .semdiff import diff_trees, human_summary
+    from av_engine.semdiff import diff_trees, human_summary
 
     tag = None
     try:
@@ -117,7 +117,7 @@ def revert(rev: str, message: str | None, no_commit: bool, mainline: int | None)
     """Undo one commit by recording a NEW commit that inverts its changes (history is kept)."""
     from . import refs as _refs
     from .handoff import load_commit
-    from .merge import three_way_tree_merge
+    from av_engine.merge import three_way_tree_merge
 
     repo_root = ensure_repo()
     _refuse_frozen(repo_root)
