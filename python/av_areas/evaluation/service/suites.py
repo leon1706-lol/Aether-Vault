@@ -100,7 +100,8 @@ def run_adapter(request: contracts.RunAdapter, context) -> dict:
         raise AVError("validation", f"Unknown adapter: {name}")
     payload = Path(request.input_file).read_text(encoding="utf-8") if request.input_file else "{}"
     try:
-        proc = subprocess.run(adapter["command"], input=payload, capture_output=True, text=True, timeout=300)
+        # the registered adapter's own argument list, no shell; `request` is the typed request, not a web request
+        proc = subprocess.run(adapter["command"], input=payload, capture_output=True, text=True, timeout=300)  # nosemgrep: python.django.security.injection.command.subprocess-injection.subprocess-injection
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise AVError("validation", f"Adapter '{name}' failed to run: {exc}") from None
     if proc.returncode != 0:
