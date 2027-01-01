@@ -7,6 +7,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import cmd_diff, main
+from python.av_cli.deprecated import deprecated_alias
 from python.av_cli.main import cli
 from python.av_engine.sci import formats
 
@@ -161,7 +162,7 @@ def test_deprecated_alias_prints_a_notice_outside_json_mode(monkeypatch):
     def old():
         click.echo("ran")
 
-    alias = main._deprecated_alias(old, "av new")
+    alias = deprecated_alias(old, "av new")
     result = CliRunner().invoke(alias, [])
     assert "ran" in result.output and "Deprecated: `av old` moves to `av new`" in result.output
     assert json is not None

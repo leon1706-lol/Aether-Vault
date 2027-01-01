@@ -16,12 +16,14 @@ from test_server_scim import H, scoped_users  # noqa: F401
 from python.av_engine import accounts_store  # noqa: F401
 from python.av_engine import sysres as cli_sysres  # noqa: F401
 from python.av_engine import daemon_common  # noqa: F401
-from python.av_cli import account_api, cmd_owner  # noqa: F401
+from python.av_areas.accounts.command import owner as cmd_owner  # noqa: F401
+from python.av_engine import account_api  # noqa: F401
 from python.av_cli.main import cli
 from python.av_server import (access, accounts, alerts, backends, collab, edition, netguard, own_storage,
                               plan_state, public_pages, sso_oidc, sysres, trials, usage)
 from _engine_patch import patch_engine  # noqa: E402
 from av_engine import remote
+from av_areas.accounts.service import owner as owner_service
 
 
 class Result:
@@ -81,13 +83,13 @@ def test_owner_key_must_be_given_in_json_mode(home, monkeypatch):
 def test_owner_login_on_a_new_computer_and_a_refused_reset(home, monkeypatch):
     answers = iter([(401, {"detail": {"error": "device_code_required"}}), (200, {"access_token": "a"})])
     sent = []
-    monkeypatch.setattr(cmd_owner, "_post", lambda url, path, body, command: sent.append(body) or next(answers))
+    monkeypatch.setattr(owner_service, "_post", lambda url, path, body: sent.append(body) or next(answers))
     monkeypatch.setattr(account_api, "store_sign_in", lambda url, answer: ("boss", {}))
     monkeypatch.setenv("AV_OWNER_KEY", "k" * 24)
     monkeypatch.setenv("AV_OWNER_CODE", "123456")
     av("owner", "login", "--email", "a@example.org", "--url", URL)
     assert sent[1]["code"] == "123456"
-    monkeypatch.setattr(cmd_owner, "_post", lambda *a: (429, {"detail": "too_many"}))
+    monkeypatch.setattr(owner_service, "_post", lambda *a: (429, {"detail": "too_many"}))
     av("owner", "reset-key", "--email", "a@example.org", "--url", URL, code=15)
 
 

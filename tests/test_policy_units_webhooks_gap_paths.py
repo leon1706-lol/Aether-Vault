@@ -159,10 +159,10 @@ def test_webhook_commands_report_registry_state(repo, monkeypatch):
 
 
 def test_tenant_update_validates_and_prints(repo, monkeypatch):
-    from python.av_cli import admin_http
+    from av_engine import remote
 
     assert "Give --name" in av("tenant", "update", "acme").output
     assert "--settings must be a JSON object" in av("tenant", "update", "acme", "--settings", "{bad").output
-    monkeypatch.setattr(admin_http, "call", lambda *a, **k: {"slug": "acme"})
+    monkeypatch.setattr(remote, "administer", lambda *a, **k: {"slug": "acme"})
     assert "Updated acme." in av("tenant", "update", "acme", "--name", "Acme").output
     assert json.loads(av("--output", "json", "tenant", "update", "acme", "--name", "A").output)["data"]["slug"] == "acme"

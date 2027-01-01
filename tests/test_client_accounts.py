@@ -16,7 +16,7 @@ from test_server import AV_TEST_DATABASE_URL, AV_TEST_REDIS_URL, client, db  # n
 from test_accounts import PASSWORD, sql  # noqa: F401
 from python.av_engine import fsutil  # noqa: E402,F401
 from python.av_engine import accounts_store
-from python.av_cli import account_api  # noqa: F401
+from python.av_engine import account_api  # noqa: F401
 from python.av_cli.main import cli  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

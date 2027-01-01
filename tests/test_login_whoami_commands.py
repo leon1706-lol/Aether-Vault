@@ -7,7 +7,9 @@ import requests
 from click.testing import CliRunner
 
 from python.av_engine import session_store
-from python.av_cli import cmd_login
+from av_areas.accounts.service import session
+from av_core import operations
+from av_engine import sso
 from python.av_cli.main import cli
 
 
@@ -40,7 +42,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(session_store, "save_session", lambda **kw: saved.update(kw))
     monkeypatch.setattr(session_store, "load_session", lambda: saved or None)
     monkeypatch.setattr(session_store, "clear_session", lambda: saved.clear())
-    monkeypatch.setattr(cmd_login.time, "sleep", lambda s: None)
+    monkeypatch.setattr(sso.time, "sleep", lambda s: None)
     import webbrowser
 
     monkeypatch.setattr(webbrowser, "open", lambda url: (_ for _ in ()).throw(RuntimeError()))
@@ -70,7 +72,7 @@ def test_login_resolves_provider(env):
     assert "Available: a, b" in run("login").output
     serve({("GET", "/api/sso-providers"): R(200, {"providers": []})})
     assert run("login").exit_code == 15
-    assert cmd_login._resolve_url(None) == "http://localhost:8000"
+    assert session._url(None, operations.Context()) == "http://localhost:8000"
 
 
 def test_login_device_start_failures(env):

@@ -1,7 +1,7 @@
 """av device — this computer's identity as the server would see it."""
 import click
 
-from .device import device_hashes
+from av_engine.device import device_hashes
 from . import output
 
 

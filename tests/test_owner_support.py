@@ -12,7 +12,7 @@ from test_accounts import PASSWORD, api, bearer, deliver, inbox, sql  # noqa: F4
 from test_server import AV_TEST_DATABASE_URL, client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trial_and_jobs import cloud, member  # noqa: F401
 from python.av_engine import fsutil  # noqa: E402
-from python.av_cli import owner_key
+from python.av_areas.accounts.service import owner_key
 from python.av_cli.main import cli  # noqa: E402
 from python.av_server import platform_admin, support  # noqa: E402
 
@@ -396,10 +396,10 @@ def test_owner_init_login_reset_and_support_from_the_command_line(wired, inbox, 
 
 
 def test_a_new_computer_on_the_command_line(wired, cloud, inbox, monkeypatch):  # noqa: F811
-    from python.av_cli import cmd_owner
+    from av_areas.accounts.service import owner as owner_service
 
     av("owner", "init", "--email", "boss@example.org", "--direct", "--key-file", str(wired / "k.txt"))
-    monkeypatch.setattr(cmd_owner, "device_hashes", lambda: {"machine_hash": "e" * 64, "mac_hash": None})
+    monkeypatch.setattr(owner_service, "device_hashes", lambda: {"machine_hash": "e" * 64, "mac_hash": None})
     login = ["owner", "login", "--email", "boss@example.org", "--url", "https://testserver", "--key-file",
              str(wired / "k.txt")]
     assert av(*login, code=21)["error"]["code"] == "login_required"

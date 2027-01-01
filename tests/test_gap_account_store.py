@@ -8,9 +8,12 @@ import requests
 from click.testing import CliRunner
 
 from av_engine import remote
-from python.av_cli import (account_api, accounts_store, admin_http, client, cmd_billing, cmd_login, device, fsutil,
+from python.av_cli import (account_api, accounts_store, admin_http, client, cmd_billing, device, fsutil,
                            owner_key)
 from python.av_cli.main import cli
+from av_areas.accounts.service import license as license_service
+from av_core import operations
+from av_core.errors import AVError
 
 URL = "https://cloud.test"
 HEX = "a" * 64
@@ -123,8 +126,8 @@ def test_device_id_prints_what_it_read(home, monkeypatch):
 
 def test_login_uses_the_account_sign_in(home, monkeypatch, capsys):
     monkeypatch.setattr(requests, "get", lambda *a, **k: (_ for _ in ()).throw(requests.ConnectionError))
-    assert cmd_login._has_accounts(URL) is False
-    monkeypatch.setattr(cmd_login, "_has_accounts", lambda url: True)
+    assert account_api.has_accounts(URL) is False
+    monkeypatch.setattr(account_api, "has_accounts", lambda url: True)
     monkeypatch.setattr(account_api, "device_sign_in", lambda url, **kw: {"access_token": "t"})
     monkeypatch.setattr(account_api, "store_sign_in", lambda url, tokens: ("ann", {"email": "ann@example.org"}))
     assert "Logged in as ann" in av("login", "--url", URL, "--no-browser")
@@ -136,25 +139,22 @@ def test_login_uses_the_account_sign_in(home, monkeypatch, capsys):
 
 def test_license_commands_without_a_server_or_with_a_bad_key(home):
     av("license", "show", code=15)
-    stored = fsutil.USER_CONFIG_DIR / "license.key"
-    from python.av_cli import cmd_license
-
-    stored = cmd_license._stored()
+    stored = license_service._stored()
     stored.parent.mkdir(parents=True, exist_ok=True)
     stored.write_text("AVLIC1.not-a-key", encoding="utf-8")
     assert "not valid" in av("license", "show", code=15)
     assert "License removed" in av("license", "remove", "--server")
-    assert cmd_license._server("license show", "GET", "/x", None, False) is None
-    with pytest.raises(SystemExit):
-        cmd_license._server("license remove", "DELETE", "/x", None, True)
+    nowhere = operations.Context()
+    assert license_service._server(nowhere, "license show", "GET", "/x", None, False) is None
+    with pytest.raises(AVError):
+        license_service._server(nowhere, "license remove", "DELETE", "/x", None, True)
 
 
 def test_license_calls_go_to_the_repository_registry(home, monkeypatch):
-    from python.av_cli import cmd_license
-
-    monkeypatch.setattr(cmd_license, "find_repo_root", lambda: home)
-    monkeypatch.setattr(admin_http, "call", lambda *a, **k: "answered")
-    assert cmd_license._server("license remove", "DELETE", "/x", None, True) == "answered"
+    monkeypatch.setattr(remote, "registry", lambda root: "the registry")
+    monkeypatch.setattr(remote, "administer", lambda *a, **k: "answered")
+    context = operations.Context(extra={"repo": lambda: home})
+    assert license_service._server(context, "license remove", "DELETE", "/x", None, True) == "answered"
 
 
 def test_a_refusal_from_the_registry_keeps_its_meaning(home, monkeypatch, capsys):
@@ -216,23 +216,21 @@ def test_the_owner_tool_answers_are_understood(monkeypatch, tmp_path):
 
 
 def test_the_last_branches_of_license_login_and_key_files(home, monkeypatch, tmp_path):
-    from python.av_cli import cmd_license
-
     accounts_store.add("ann", "server", URL, tokens={"access": "a", "expires_at": 4e9})
     monkeypatch.setattr(account_api, "call", lambda *a, **k: "from the server")
-    assert cmd_license._server("license show", "GET", "/x", None, True) == "from the server"
-    stored = cmd_license._stored()
+    assert license_service._server(operations.Context(), "license show", "GET", "/x", None, True) == "from the server"
+    stored = license_service._stored()
     stored.parent.mkdir(parents=True, exist_ok=True)
     stored.write_text("key", encoding="utf-8")
     called = []
-    monkeypatch.setattr(cmd_license, "_server", lambda *a, **k: called.append(a))
+    monkeypatch.setattr(license_service, "_server", lambda *a, **k: called.append(a[1:]))
     monkeypatch.setattr("av_core.license_check.read", lambda key: {"id": "lic-1"})
     av("license", "remove", "--server")
     assert called[0][1:3] == ("DELETE", "/api/licenses/lic-1")
 
     monkeypatch.setattr(requests, "get",
                         lambda *a, **k: SimpleNamespace(status_code=200, json=lambda: {"enabled": True}))
-    assert cmd_login._has_accounts(URL) is True
+    assert account_api.has_accounts(URL) is True
 
     modes = []
     monkeypatch.setattr(owner_key.sys, "platform", "linux")

@@ -145,3 +145,11 @@ def several(request: contracts.SeveralProjects, context) -> dict:
             return {"stopped": True}
         rows += [_carry_out(request, location, plan) for location, plan in planned]
     return {"projects": rows, "circle": circle, "planned": planned}
+
+
+def diagnostics(repo_root: Path, migration_id: str) -> dict:
+    """What a support bundle shows of one migration, names replaced."""
+    try:
+        return explain.diagnostics(State(repo_root, migration_id))
+    except MigrationError as error:
+        raise AVError("validation", str(error)) from None

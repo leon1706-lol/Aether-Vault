@@ -9,8 +9,10 @@ from click.testing import CliRunner
 from python.av_engine import fsutil
 from python.av_engine import accounts_store
 from python.av_engine import sync
-from python.av_cli import account_api, cmd_account
+from python.av_areas.accounts.command import account as cmd_account
+from python.av_engine import account_api
 from python.av_cli.main import cli
+from av_core.errors import AVError
 
 URL = "http://cloud.test"
 
@@ -67,39 +69,39 @@ def signed_in(name="ann", url=URL):
     (401, "invalid_credentials", 12, "invalid credentials"),
     (403, {"error": "scope_denied"}, 20, "scope denied"),
 ])
-def test_every_refusal_has_its_exit_code_and_words(monkeypatch, capsys, status, detail, code, words):
+def test_every_refusal_has_its_exit_code_and_words(monkeypatch, status, detail, code, words):
     monkeypatch.setattr(requests, "request", lambda *a, **k: Answer(status, {"detail": detail}))
-    with pytest.raises(SystemExit) as stopped:
+    with pytest.raises(AVError) as stopped:
         account_api.call(URL, "GET", "/x")
-    assert stopped.value.code == code
-    assert words in "".join(capsys.readouterr())
+    assert stopped.value.exit_code == code
+    assert words in stopped.value.message
 
 
-def test_an_unreachable_or_garbled_server(monkeypatch, capsys):
+def test_an_unreachable_or_garbled_server(monkeypatch):
     def down(*a, **k):
         raise requests.ConnectionError("down")
 
     monkeypatch.setattr(requests, "request", down)
-    with pytest.raises(SystemExit) as stopped:
+    with pytest.raises(AVError) as stopped:
         account_api.call(URL, "GET", "/x")
-    assert stopped.value.code == 13
+    assert stopped.value.exit_code == 13
     monkeypatch.setattr(requests, "request", lambda *a, **k: Answer(200, broken=True))
     assert account_api.call(URL, "GET", "/x") == {}
 
 
 def test_account_token_needs_a_signed_in_server_account(home, monkeypatch):
     accounts_store.add("local", "private")
-    with pytest.raises(SystemExit):
+    with pytest.raises(AVError):
         account_api.account_token("local")
     signed_in()
     monkeypatch.setattr(accounts_store, "credential_for", lambda url, name: accounts_store.LOCKED)
-    with pytest.raises(SystemExit) as locked:
+    with pytest.raises(AVError) as locked:
         account_api.account_token("ann")
-    assert locked.value.code == 24
+    assert locked.value.exit_code == 24
     monkeypatch.setattr(accounts_store, "credential_for", lambda url, name: None)
-    with pytest.raises(SystemExit) as out:
+    with pytest.raises(AVError) as out:
         account_api.account_token("ann")
-    assert out.value.code == 12
+    assert out.value.exit_code == 12
 
 
 def test_the_browser_sign_in_waits_until_it_is_confirmed(monkeypatch, capsys):
@@ -108,7 +110,6 @@ def test_the_browser_sign_in_waits_until_it_is_confirmed(monkeypatch, capsys):
     device = {"user_code": "ABCD", "verification_uri": URL + "/device", "device_code": "d", "interval": 0}
     monkeypatch.setattr(account_api, "call", lambda *a, **k: device)
     monkeypatch.setattr(account_api.time, "sleep", lambda s: None)
-    monkeypatch.setattr(account_api, "current_output_mode", lambda: "text")  # an earlier test may leave json on
     monkeypatch.setattr(webbrowser, "open", lambda url: (_ for _ in ()).throw(RuntimeError("no browser")))
     answers = iter([requests.ConnectionError("blip"), Answer(400, {"detail": {"error": "authorization_pending"}}),
                     Answer(200, {"access_token": "t"})])
@@ -123,9 +124,9 @@ def test_the_browser_sign_in_waits_until_it_is_confirmed(monkeypatch, capsys):
     assert account_api.device_sign_in(URL, open_browser=True)["access_token"] == "t"
     assert "ABCD" in "".join(capsys.readouterr())
     monkeypatch.setattr(requests, "post", lambda *a, **k: Answer(400, {"detail": {"error": "expired_token"}}))
-    with pytest.raises(SystemExit) as stopped:
-        account_api.device_sign_in(URL, open_browser=False)
-    assert stopped.value.code == 21
+    with pytest.raises(AVError) as stopped:
+        account_api.device_sign_in(URL, open_browser=False, announce=None)
+    assert stopped.value.exit_code == 21
 
 
 def test_adding_listing_and_using_accounts(home, monkeypatch):
@@ -161,7 +162,7 @@ def test_cloud_sync_is_turned_on_shown_uploaded_and_off(home, monkeypatch):
     assert "Cloud sync is on" in av("cloud", "on")
     assert json.loads(av("cloud", "on", json_mode=True))["data"]["url"] == URL
     fsutil.atomic_write_json(home / ".av" / "pending_push", [{"commit_hash": "a" * 64, "remote": "cloud"}])
-    monkeypatch.setattr("python.av_cli.cmd_cloud.load_pending_push",
+    monkeypatch.setattr("av_areas.accounts.service.cloud.load_pending_push",
                         lambda root: [{"commit_hash": "a" * 64, "remote": "cloud"}])
     assert "1 commit(s) waiting" in av("cloud", "status")
     assert json.loads(av("cloud", "status", json_mode=True))["data"]["pending"] == 1
@@ -178,7 +179,7 @@ def test_cloud_sync_is_turned_on_shown_uploaded_and_off(home, monkeypatch):
 
 def test_the_trial_commands(home, monkeypatch):
     signed_in()
-    monkeypatch.setattr("python.av_cli.cmd_trial.device_hashes", lambda: {"machine_hash": "a" * 64})
+    monkeypatch.setattr("av_areas.accounts.service.trial.device_hashes", lambda: {"machine_hash": "a" * 64})
     server(monkeypatch, {("POST", "/api/account/trial"): {"ends_at": "2027-01-01T00:00:00"},
                          ("GET", "/api/account/trial"): {"used": False}})
     assert "runs until 2027-01-01" in av("trial", "start")

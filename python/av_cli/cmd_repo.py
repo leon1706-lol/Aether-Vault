@@ -16,7 +16,7 @@ from av_engine.repo import load_config, resolve_remote, save_config
 
 from . import __version__
 from . import main as _root
-from .cmd_auth import _generate_and_apply_token
+from av_areas.accounts.command.auth import _generate_and_apply_token
 from .core import _init_repo_structure, emit_json, fail, require_main
 
 

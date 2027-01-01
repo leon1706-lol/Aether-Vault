@@ -1,5 +1,193 @@
 {
  "modules": {
+  "av_areas.accounts.area": {
+   "_asks": "excluded:tested",
+   "_changes": "excluded:tested",
+   "_command": "excluded:tested",
+   "_here": "excluded:tested",
+   "_reads": "excluded:tested",
+   "_server": "excluded:tested"
+  },
+  "av_areas.accounts.rules": {
+   "euro_cents": "excluded:tested",
+   "masked_token": "excluded:tested"
+  },
+  "av_areas.accounts.service.billing": {
+   "_call": "excluded:tested",
+   "cancel": "excluded:io",
+   "paid_service": "excluded:io",
+   "portal": "excluded:io",
+   "program": "excluded:io",
+   "referral": "excluded:io",
+   "status": "excluded:io",
+   "storage_limit": "excluded:io",
+   "upgrade": "excluded:io",
+   "users": "excluded:io"
+  },
+  "av_areas.accounts.service.cloud": {
+   "_entry": "excluded:tested",
+   "_pending": "excluded:tested",
+   "off": "excluded:tested",
+   "on": "excluded:io",
+   "status": "excluded:tested",
+   "upload": "excluded:tested"
+  },
+  "av_areas.accounts.service.directory": {
+   "_admin": "excluded:io",
+   "_client": "excluded:tested",
+   "_tenant": "excluded:io",
+   "create_role": "excluded:io",
+   "create_scim_token": "excluded:io",
+   "create_tenant": "excluded:io",
+   "create_token": "excluded:io",
+   "create_user": "excluded:io",
+   "delete_user": "excluded:io",
+   "grant_role": "excluded:io",
+   "list_bindings": "excluded:io",
+   "list_roles": "excluded:tested",
+   "list_tenants": "excluded:io",
+   "list_tokens": "excluded:tested",
+   "list_users": "excluded:tested",
+   "resume_tenant": "excluded:io",
+   "revoke_binding": "excluded:io",
+   "revoke_token": "excluded:io",
+   "scim_status": "excluded:io",
+   "set_entitlements": "excluded:io",
+   "show_entitlements": "excluded:io",
+   "show_role": "excluded:io",
+   "show_tenant": "excluded:io",
+   "show_user": "excluded:io",
+   "suspend_tenant": "excluded:io",
+   "suspend_user": "excluded:io",
+   "update_tenant": "excluded:io"
+  },
+  "av_areas.accounts.service.idp": {
+   "_client": "excluded:tested",
+   "_config": "excluded:io",
+   "_missing": "excluded:tested",
+   "add": "excluded:io",
+   "listing": "excluded:tested",
+   "remove": "excluded:io",
+   "show": "excluded:io",
+   "test": "excluded:io"
+  },
+  "av_areas.accounts.service.license": {
+   "_describe": "excluded:tested",
+   "_server": "excluded:tested",
+   "_stored": "excluded:io",
+   "install": "excluded:io",
+   "remove": "excluded:io",
+   "show": "excluded:tested",
+   "utcnow": "excluded:io"
+  },
+  "av_areas.accounts.service.local": {
+   "_signed_out": "excluded:tested",
+   "add": "excluded:io",
+   "create": "excluded:io",
+   "listing": "excluded:tested",
+   "lock": "excluded:io",
+   "remove": "excluded:io",
+   "set_pin": "excluded:io",
+   "stay_signed_in": "excluded:io",
+   "unlock": "excluded:io",
+   "use": "excluded:io"
+  },
+  "av_areas.accounts.service.owner": {
+   "_admin_call": "excluded:tested",
+   "_error_of": "excluded:tested",
+   "_key_file": "excluded:io",
+   "_post": "excluded:tested",
+   "_refused": "excluded:tested",
+   "_save_ledger": "excluded:tested",
+   "_signing_key": "excluded:io",
+   "grant": "excluded:io",
+   "init": "excluded:io",
+   "issue": "excluded:io",
+   "keygen": "excluded:io",
+   "launch_check": "excluded:io",
+   "ledger": "excluded:tested",
+   "licenses": "excluded:tested",
+   "login": "excluded:io",
+   "owner_dir": "excluded:io",
+   "reset_key": "excluded:io",
+   "revoke_license": "excluded:io",
+   "revoke_role": "excluded:io",
+   "server_url": "excluded:tested",
+   "staff": "excluded:tested",
+   "stored_key": "excluded:tested"
+  },
+  "av_areas.accounts.service.owner_key": {
+   "_only_for_me": "excluded:tested",
+   "default_path": "excluded:tested",
+   "desktop_dir": "excluded:tested",
+   "install_on_server": "excluded:tested",
+   "is_weak": "excluded:tested",
+   "random_key": "excluded:tested",
+   "read": "excluded:tested",
+   "save": "excluded:tested"
+  },
+  "av_areas.accounts.service.prices": {
+   "_block": "excluded:tested",
+   "_cloud_is_live": "excluded:io",
+   "_history": "excluded:tested",
+   "_history_path": "excluded:io",
+   "_local_changes": "excluded:io",
+   "_write_source": "excluded:io",
+   "apply": "excluded:io",
+   "edit_catalog_text": "excluded:tested",
+   "history": "excluded:io",
+   "listing": "excluded:io",
+   "preview": "excluded:io",
+   "server_call": "excluded:tested",
+   "source": "excluded:io",
+   "undo": "excluded:io"
+  },
+  "av_areas.accounts.service.protected": {
+   "_new_token": "excluded:io",
+   "_server": "excluded:tested",
+   "add_user": "excluded:io",
+   "clear": "excluded:tested",
+   "doctor": "excluded:io",
+   "expiry_of": "excluded:tested",
+   "list_users": "excluded:tested",
+   "read_users": "excluded:tested",
+   "remove_user": "excluded:io",
+   "rotate": "excluded:io",
+   "scopes_of": "excluded:tested",
+   "set_token": "excluded:io",
+   "state": "excluded:tested",
+   "token_of": "excluded:tested",
+   "write_users": "excluded:tested"
+  },
+  "av_areas.accounts.service.session": {
+   "_account_login": "excluded:io",
+   "_only_provider": "excluded:tested",
+   "_repo": "excluded:tested",
+   "_url": "excluded:tested",
+   "login": "excluded:io",
+   "logout": "excluded:tested",
+   "whoami": "excluded:io"
+  },
+  "av_areas.accounts.service.support": {
+   "_answer": "excluded:io",
+   "_call": "excluded:tested",
+   "_optional": "excluded:io",
+   "attachment": "excluded:io",
+   "bundle": "excluded:io",
+   "close": "excluded:io",
+   "create_ticket": "excluded:io",
+   "grant": "excluded:io",
+   "grant_status": "excluded:tested",
+   "list_tickets": "excluded:tested",
+   "redact": "excluded:tested",
+   "reply": "excluded:io",
+   "revoke": "excluded:tested",
+   "show_ticket": "excluded:io"
+  },
+  "av_areas.accounts.service.trial": {
+   "start": "excluded:io",
+   "status": "excluded:io"
+  },
   "av_areas.agents.area": {
    "_asks": "excluded:tested",
    "_changes": "excluded:tested",
@@ -486,6 +674,7 @@
   },
   "av_areas.integrations.service.migrations": {
    "_carry_out": "excluded:io",
+   "diagnostics": "excluded:io",
    "make": "excluded:io",
    "options": "excluded:io",
    "pending": "excluded:io",
@@ -901,12 +1090,6 @@
    "log_signer_problem": "excluded:io",
    "trusted_keys": "excluded:io"
   },
-  "av_cli.account_api": {
-   "account_token": "excluded:tested",
-   "call": "excluded:tested",
-   "device_sign_in": "excluded:tested",
-   "store_sign_in": "excluded:tested"
-  },
   "av_cli.admin_http": {
    "call": "excluded:io"
   },
@@ -1005,14 +1188,8 @@
    "decode_frame": "spec:DaemonProtocol",
    "encode_frame": "spec:DaemonProtocol"
   },
-  "av_cli.device": {
-   "_hashed": "excluded:tested",
-   "_linux_machine_id": "excluded:tested",
-   "_mac_machine_id": "excluded:tested",
-   "_windows_machine_id": "excluded:tested",
-   "device_hashes": "excluded:tested",
-   "mac_address": "excluded:tested",
-   "machine_id": "excluded:tested"
+  "av_cli.deprecated": {
+   "deprecated_alias": "excluded:io"
   },
   "av_cli.docker_runtime": {
    "_docker": "excluded:io",
@@ -1111,16 +1288,14 @@
   "av_cli.main": {
    "__getattr__": "excluded:tested",
    "_area_loader": "excluded:io",
-   "_deprecated_alias": "excluded:io",
    "_find_source_root": "excluded:io",
    "_get_aether_core": "excluded:tested",
-   "_load_accounts": "excluded:tested",
    "_load_ask": "excluded:tested",
-   "_load_auth": "excluded:io",
    "_load_backend": "excluded:io",
    "_load_capabilities": "excluded:io",
    "_load_collab": "excluded:tested",
    "_load_daemon": "excluded:io",
+   "_load_device": "excluded:io",
    "_load_devtools": "excluded:io",
    "_load_diff": "excluded:io",
    "_load_docs": "excluded:io",
@@ -1129,28 +1304,19 @@
    "_load_fs": "excluded:io",
    "_load_fsck": "excluded:io",
    "_load_history": "excluded:io",
-   "_load_idp": "excluded:io",
    "_load_integrations": "excluded:io",
-   "_load_licenses": "excluded:tested",
-   "_load_login": "excluded:io",
    "_load_machine": "excluded:io",
    "_load_maintenance": "excluded:io",
    "_load_quiet": "excluded:io",
    "_load_remote": "excluded:io",
    "_load_repo": "excluded:io",
    "_load_rev": "excluded:io",
-   "_load_role": "excluded:io",
-   "_load_scim": "excluded:io",
    "_load_shell": "excluded:io",
    "_load_staging": "excluded:io",
    "_load_storage": "excluded:tested",
-   "_load_support": "excluded:io",
    "_load_sync": "excluded:io",
    "_load_tag": "excluded:io",
-   "_load_tenant": "excluded:io",
-   "_load_token": "excluded:io",
    "_load_upgrade": "excluded:io",
-   "_load_user": "excluded:io",
    "_load_watch": "excluded:io",
    "cli": "excluded:io",
    "run": "excluded:tested"
@@ -1162,16 +1328,6 @@
   },
   "av_cli.output": {
    "finish": "excluded:io"
-  },
-  "av_cli.owner_key": {
-   "_only_for_me": "excluded:tested",
-   "default_path": "excluded:tested",
-   "desktop_dir": "excluded:tested",
-   "install_on_server": "excluded:tested",
-   "is_weak": "excluded:tested",
-   "random_key": "excluded:tested",
-   "read": "excluded:tested",
-   "save": "excluded:tested"
   },
   "av_cli.quiet": {
    "_full_screen": "excluded:io",
@@ -1289,6 +1445,15 @@
   "av_core.jobs": {
    "parse_mount": "excluded:tested"
   },
+  "av_core.license_check": {
+   "_b64": "excluded:tested",
+   "_unb64": "excluded:tested",
+   "build_payload": "excluded:tested",
+   "public_keys": "excluded:tested",
+   "read": "excluded:tested",
+   "sign": "excluded:tested",
+   "verify": "excluded:tested"
+  },
   "av_core.netaddress": {
    "is_public": "excluded:tested"
   },
@@ -1300,6 +1465,41 @@
   "av_core.outputmode": {
    "current_output_mode": "excluded:tested",
    "set_output_mode": "excluded:tested"
+  },
+  "av_core.passwords": {
+   "_derive": "excluded:tested",
+   "check_policy": "excluded:tested",
+   "hash_async": "excluded:tested",
+   "hash_password": "excluded:tested",
+   "new_totp_secret": "excluded:tested",
+   "totp_code": "excluded:tested",
+   "verify_async": "excluded:tested",
+   "verify_password": "excluded:tested",
+   "verify_totp": "excluded:tested"
+  },
+  "av_core.price_rules": {
+   "_entry": "excluded:tested",
+   "adjust": "excluded:tested",
+   "apply_to": "excluded:tested",
+   "below_cost": "excluded:tested",
+   "parse_by": "excluded:tested",
+   "parse_value": "excluded:tested",
+   "rounded": "excluded:tested",
+   "set_values": "excluded:tested",
+   "split_target": "excluded:tested"
+  },
+  "av_core.pricing": {
+   "_count": "excluded:tested",
+   "features_of": "excluded:tested",
+   "included_storage_gb": "excluded:tested",
+   "invoice_lines": "excluded:tested",
+   "is_paid": "excluded:tested",
+   "load_catalog": "excluded:io",
+   "plan_of": "excluded:tested",
+   "round_half_up": "excluded:tested",
+   "set_overrides": "excluded:tested",
+   "shipped_catalog": "excluded:tested",
+   "with_vat": "excluded:tested"
   },
   "av_core.refnames": {
    "ref_name_problem": "spec:RefNames",
@@ -2594,6 +2794,19 @@
    "run": "excluded:io",
    "tune_machine": "excluded:io"
   },
+  "av_engine.account_api": {
+   "_json_of": "excluded:tested",
+   "_open": "excluded:io",
+   "account_token": "excluded:tested",
+   "call": "excluded:tested",
+   "device_sign_in": "excluded:tested",
+   "end_session": "excluded:io",
+   "has_accounts": "excluded:io",
+   "post_open": "excluded:io",
+   "refusal": "excluded:tested",
+   "show_code": "excluded:io",
+   "store_sign_in": "excluded:tested"
+  },
   "av_engine.accounts_store": {
    "_b64": "excluded:tested",
    "_check_pin": "excluded:tested",
@@ -2711,6 +2924,15 @@
    "user_runtime_dir": "excluded:io",
    "windows_pipe_name": "excluded:io",
    "write_launcher_discovery": "excluded:io"
+  },
+  "av_engine.device": {
+   "_hashed": "excluded:tested",
+   "_linux_machine_id": "excluded:tested",
+   "_mac_machine_id": "excluded:tested",
+   "_windows_machine_id": "excluded:tested",
+   "device_hashes": "excluded:tested",
+   "mac_address": "excluded:tested",
+   "machine_id": "excluded:tested"
   },
   "av_engine.editions": {
    "current": "excluded:tested",
@@ -3162,6 +3384,14 @@
    "clear_session": "excluded:tested",
    "load_session": "excluded:io",
    "save_session": "excluded:tested"
+  },
+  "av_engine.sso": {
+   "_unreachable": "excluded:tested",
+   "device_code": "excluded:io",
+   "identity": "excluded:io",
+   "oidc_providers": "excluded:io",
+   "wait_for_token": "excluded:io",
+   "whoami": "excluded:io"
   },
   "av_engine.stage_math": {
    "native_cap": "spec:StageWorkers",
@@ -4416,15 +4646,6 @@
    "evaluate": "excluded:io",
    "launch_check": "excluded:io"
   },
-  "av_core.license_check": {
-   "_b64": "excluded:tested",
-   "_unb64": "excluded:tested",
-   "build_payload": "excluded:tested",
-   "public_keys": "excluded:tested",
-   "read": "excluded:tested",
-   "sign": "excluded:tested",
-   "verify": "excluded:tested"
-  },
   "av_server.licenses": {
    "_require_verified_account": "excluded:tested",
    "_row_out": "excluded:tested",
@@ -4506,17 +4727,6 @@
    "main": "excluded:tested",
    "set_owner": "excluded:tested"
   },
-  "av_core.passwords": {
-   "_derive": "excluded:tested",
-   "check_policy": "excluded:tested",
-   "hash_async": "excluded:tested",
-   "hash_password": "excluded:tested",
-   "new_totp_secret": "excluded:tested",
-   "totp_code": "excluded:tested",
-   "verify_async": "excluded:tested",
-   "verify_password": "excluded:tested",
-   "verify_totp": "excluded:tested"
-  },
   "av_server.plan_rules": {
    "_state_after": "spec:Plans",
    "access_state": "spec:Plans",
@@ -4595,30 +4805,6 @@
    "undo_last": "excluded:tested",
    "undo_route": "excluded:tested",
    "worse_for": "excluded:tested"
-  },
-  "av_core.price_rules": {
-   "_entry": "excluded:tested",
-   "adjust": "excluded:tested",
-   "apply_to": "excluded:tested",
-   "below_cost": "excluded:tested",
-   "parse_by": "excluded:tested",
-   "parse_value": "excluded:tested",
-   "rounded": "excluded:tested",
-   "set_values": "excluded:tested",
-   "split_target": "excluded:tested"
-  },
-  "av_core.pricing": {
-   "_count": "excluded:tested",
-   "features_of": "excluded:tested",
-   "included_storage_gb": "excluded:tested",
-   "invoice_lines": "excluded:tested",
-   "is_paid": "excluded:tested",
-   "load_catalog": "excluded:io",
-   "plan_of": "excluded:tested",
-   "round_half_up": "excluded:tested",
-   "set_overrides": "excluded:tested",
-   "shipped_catalog": "excluded:tested",
-   "with_vat": "excluded:tested"
   },
   "av_server.public_pages": {
    "_content": "excluded:tested",

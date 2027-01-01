@@ -236,85 +236,6 @@ def _load_sync(group: click.Group) -> None:
         group.add_command(cmd)
 
 
-def _deprecated_alias(command: click.Command, replacement: str) -> click.Command:
-    import copy
-    import functools
-
-    alias = copy.copy(command)
-    inner = command.callback
-
-    @functools.wraps(inner)
-    def wrapper(*args, **kwargs):
-        from .core import current_output_mode
-
-        if current_output_mode() != "json":
-            click.echo(f"Deprecated: `av {command.name}` moves to `{replacement}` and is removed in v2.0.0.", err=True)
-        return inner(*args, **kwargs)
-
-    alias.callback = wrapper
-    return alias
-
-
-def _load_auth(group: click.Group) -> None:
-    from .cmd_auth import auth, auth_add_user, auth_list_users, auth_remove_user
-
-    group.add_command(auth)
-    # Deprecated top-level aliases (removal: v2.0.0, development/deprecations.yml). Copies, so
-    # the note shows only for the top-level spelling, never for `av auth add-user`.
-    for original in (auth_add_user, auth_list_users, auth_remove_user):
-        group.add_command(_deprecated_alias(original, f"av auth {original.name}"))
-
-
-def _load_token(group: click.Group) -> None:
-    from .cmd_token import token
-
-    group.add_command(token)
-
-
-def _load_tenant(group: click.Group) -> None:
-    from .cmd_tenant import tenant
-
-    group.add_command(tenant)
-
-
-def _load_user(group: click.Group) -> None:
-    from .cmd_user import user
-
-    group.add_command(user)
-
-
-def _load_role(group: click.Group) -> None:
-    from .cmd_role import role
-
-    group.add_command(role)
-
-
-def _load_login(group: click.Group) -> None:
-    from .cmd_login import login, logout, whoami
-
-    for cmd in (login, logout, whoami):
-        group.add_command(cmd)
-
-
-def _load_idp(group: click.Group) -> None:
-    from .cmd_idp import idp
-
-    group.add_command(idp)
-
-
-def _load_scim(group: click.Group) -> None:
-    from .cmd_scim import scim
-
-    group.add_command(scim)
-
-
-def _load_support(group: click.Group) -> None:
-    from .cmd_support import support, support_bundle
-
-    group.add_command(support_bundle)
-    group.add_command(support)
-
-
 def _load_maintenance(group: click.Group) -> None:
     from .cmd_maintenance import doctor, gc
 
@@ -408,24 +329,10 @@ def _load_machine(group: click.Group) -> None:
     group.add_command(hardware)
 
 
-def _load_accounts(group: click.Group) -> None:
-    from .cmd_account import account
-    from .cmd_billing import billing
-    from .cmd_cloud import cloud
+def _load_device(group: click.Group) -> None:
     from .cmd_device import device
-    from .cmd_trial import trial
 
-    for cmd in (account, billing, cloud, device, trial):
-        group.add_command(cmd)
-
-
-def _load_licenses(group: click.Group) -> None:
-    from . import cmd_owner_price  # noqa: F401 -- adds `av owner price`
-    from .cmd_license import license_
-    from .cmd_owner import owner
-
-    group.add_command(license_)
-    group.add_command(owner)
+    group.add_command(device)
 
 
 def _load_collab(group: click.Group) -> None:
@@ -448,13 +355,11 @@ def _load_storage(group: click.Group) -> None:
     group.add_command(storage)
 
 
-
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("storage",), _load_storage),
     (("ask",), _load_ask),
     (("comment", "alerts", "page"), _load_collab),
-    (("license", "owner"), _load_licenses),
-    (("account", "billing", "cloud", "device", "trial"), _load_accounts),
+    (("device",), _load_device),
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
     (("commit", "branch", "checkout", "switch", "restore", "log", "stash", "list-meta", "push"), _load_history),
@@ -470,15 +375,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("completion", "help"), _load_shell),
     (("tag",), _load_tag),
     (("remote",), _load_remote),
-    (("auth", "add-user", "list-users", "remove-user"), _load_auth),
-    (("token",), _load_token),
-    (("tenant",), _load_tenant),
-    (("user",), _load_user),
-    (("role",), _load_role),
-    (("login", "logout", "whoami"), _load_login),
-    (("idp",), _load_idp),
-    (("scim",), _load_scim),
-    (("support-bundle", "support"), _load_support),
     (("doctor", "gc"), _load_maintenance),
     (("test", "benchmark", "prove"), _load_devtools),
     (("graph", "handoff", "webui", "import-lightning", "import-transformers",

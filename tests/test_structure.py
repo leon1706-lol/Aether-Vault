@@ -21,8 +21,9 @@ LAYERS = {"av_core": 1, "av_engine": 2, "av_integrations.core": 2, "av_areas": 3
 NEW_LAYERS = ("av_core", "av_engine", "av_areas")
 MAX_LINES = 600
 NETWORK = {"requests", "httpx", "urllib.request", "http.client", "aiohttp"}
-#: the web access to the registry itself: its client and the renewal of a stored sign-in
-REGISTRY_ACCESS = {"av_engine.remote", "av_engine.client", "av_engine.client_objects", "av_engine.accounts_store"}
+#: the web access to the registry itself: its client, its account and sign-in routes and the renewal of a stored sign-in
+REGISTRY_ACCESS = {"av_engine.remote", "av_engine.client", "av_engine.client_objects", "av_engine.accounts_store",
+                   "av_engine.account_api", "av_engine.sso"}
 CLOCK = {("time", "time"), ("time", "monotonic"), ("datetime", "now"), ("datetime", "utcnow"), ("datetime", "today"),
          ("date", "today")}
 

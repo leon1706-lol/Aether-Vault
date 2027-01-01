@@ -169,7 +169,9 @@ def sdk_expected(text: str) -> str:
     """The hand-written SDK page with its method-by-edition table refreshed from the SDK itself."""
     from av_sdk import repo as sdk
 
-    names = sorted(n for n, v in vars(sdk.Repo).items() if not n.startswith("_") and (callable(v) or isinstance(v, classmethod)))
+    # an area's method is a descriptor until it is first used, so it is named by the registry
+    names = sorted(n for n, v in vars(sdk.Repo).items()
+                   if not n.startswith("_") and (callable(v) or isinstance(v, classmethod) or n in sdk.SDK_METHODS))
     rows = "".join(f"| `{n}` | {'—' if n in sdk.MAIN_METHODS else 'yes'} | yes |\n" for n in names)
     start, end = text.index(SDK_MARKS[0]) + len(SDK_MARKS[0]), text.index(SDK_MARKS[1])
     return text[:start] + "| Method | AV Lite | AV Main |\n|---|---|---|\n" + rows + text[end:]

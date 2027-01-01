@@ -14,10 +14,16 @@ from test_server import client, db, server_module  # noqa: F401
 from python.av_engine import fsutil
 from python.av_engine import accounts_store
 from python.av_areas.runs.service import sweeps
-from python.av_cli import account_api, cmd_owner, cmd_owner_price, owner_key
+from python.av_areas.accounts.command import owner as cmd_owner
+from python.av_areas.accounts.command import price as cmd_owner_price
+from python.av_areas.accounts.service import owner_key
+from python.av_engine import account_api
 from python.av_cli.main import cli
 from _engine_patch import patch_engine  # noqa: E402
 from av_engine import remote
+from av_areas.accounts.service import owner as owner_service
+from av_areas.accounts.service import prices
+from av_core.errors import AVError
 
 NOW = datetime(2026, 12, 1)
 URL = "http://cloud.test"
@@ -80,9 +86,9 @@ def test_keys_addresses_and_prompts(home, monkeypatch):
     monkeypatch.setattr(cmd_owner.click, "prompt", lambda *a, **k: "12345678")
     assert cmd_owner._new_key(True, "owner init") == "12345678"
     assert cmd_owner._ask("AV_NOT_SET", "Code") == "12345678"
-    assert cmd_owner._url(None) == "http://localhost:8000"
+    assert owner_service.server_url(None) == "http://localhost:8000"
     accounts_store.add("boss", "server", URL, tokens={"access": "a"})
-    assert cmd_owner._url(None) == URL
+    assert owner_service.server_url(None) == URL
 
 
 def test_an_owner_route_that_cannot_be_used(home, monkeypatch):
@@ -90,13 +96,13 @@ def test_an_owner_route_that_cannot_be_used(home, monkeypatch):
         raise requests.ConnectionError
 
     monkeypatch.setattr(requests, "post", down)
-    with pytest.raises(SystemExit) as stopped:
-        cmd_owner._post(URL, "/x", {}, "owner login")
-    assert stopped.value.code == 13
+    with pytest.raises(AVError) as stopped:
+        owner_service._post(URL, "/x", {})
+    assert stopped.value.exit_code == 13
     monkeypatch.setattr(requests, "post", lambda *a, **k: SimpleNamespace(status_code=404, json=lambda: {}))
-    with pytest.raises(SystemExit) as stopped:
-        cmd_owner._post(URL, "/x", {}, "owner login")
-    assert stopped.value.code == 15
+    with pytest.raises(AVError) as stopped:
+        owner_service._post(URL, "/x", {})
+    assert stopped.value.exit_code == 15
 
 
 def test_login_needs_a_key_and_sends_the_two_step_code(home, monkeypatch):
@@ -106,15 +112,15 @@ def test_login_needs_a_key_and_sends_the_two_step_code(home, monkeypatch):
     sent = []
     monkeypatch.setenv("AV_OWNER_KEY", "k" * 24)
     monkeypatch.setenv("AV_TOTP", "123456")
-    monkeypatch.setattr(cmd_owner, "_post", lambda url, path, body, command: sent.append(body) or (401, {}))
+    monkeypatch.setattr(owner_service, "_post", lambda url, path, body: sent.append(body) or (401, {}))
     av("owner", "login", "--email", "a@example.org", "--url", URL, code=12)
     assert sent[0]["totp"] == "123456"
 
 
 def test_reset_waits_for_the_button_in_the_mail(home, monkeypatch):
     answers = iter([(200, {"reset_id": "r"}), (401, {"detail": {"error": "approval_required"}}), (200, {})])
-    monkeypatch.setattr(cmd_owner, "_post", lambda *a: next(answers))
-    monkeypatch.setattr(cmd_owner.time, "sleep", lambda s: None)
+    monkeypatch.setattr(owner_service, "_post", lambda *a: next(answers))
+    monkeypatch.setattr(owner_service.time, "sleep", lambda s: None)
     monkeypatch.setattr(owner_key, "save", lambda path, email, key: Path("key.txt"))
     av("owner", "reset-key", "--email", "a@example.org", "--url", URL, "--wait-approval")
 
@@ -129,14 +135,14 @@ def test_granting_and_removing_a_role(home, monkeypatch):
 def test_price_changes_on_the_server_are_shown_and_confirmed(home, monkeypatch):
     accounts_store.add("boss", "server", URL, tokens={"access": "a", "expires_at": 4e9})
     monkeypatch.setattr(account_api, "call", lambda *a, **k: {"ok": 1})
-    assert cmd_owner_price._server("owner price list", "GET", "/x") == {"ok": 1}
+    assert prices.server_call("owner price list", "GET", "/x") == {"ok": 1}
     lines = cmd_owner_price._describe({"changes": [], "warnings": [], "currency": "EUR", "affected_customers": 2,
                                        "monthly_difference_cents": 500})
     assert "Paying customers affected: 2" in lines[0]
     change = {"changes": [{"key": "plan:pro", "old": {"base": 800}, "new": {"base": 900}}], "warnings": [],
               "currency": "EUR"}
-    monkeypatch.setattr(cmd_owner_price, "_source", lambda server: None)
-    monkeypatch.setattr(cmd_owner_price, "_server", lambda *a, **k: change)
+    monkeypatch.setattr(prices, "source", lambda context, server: None)
+    monkeypatch.setattr(prices, "server_call", lambda *a, **k: change)
     monkeypatch.setattr(cmd_owner_price, "current_output_mode", lambda: "text")
     monkeypatch.setattr(cmd_owner_price.sys, "stdin", SimpleNamespace(isatty=lambda: True))
 
@@ -145,7 +151,7 @@ def test_price_changes_on_the_server_are_shown_and_confirmed(home, monkeypatch):
 
     monkeypatch.setattr(cmd_owner_price.click, "confirm", no)
     with pytest.raises(click.Abort):
-        cmd_owner_price._apply("owner price set", True, {}, None, False, False)
+        cmd_owner_price._apply("owner price set", True, {}, False, False)
 
 
 # --- other client corners --------------------------------------------------------------------------

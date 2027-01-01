@@ -7,8 +7,9 @@ import pytest
 from click.testing import CliRunner
 
 from benchmarks.tool_runner import BenchmarkResult, Row
-from python.av_cli import cmd_devtools, cmd_support, main
+from python.av_cli import cmd_devtools, main
 from python.av_cli.main import cli
+from av_areas.accounts.service import support as support_service
 
 
 def av(*args):
@@ -126,7 +127,7 @@ def test_support_bundle_survives_failing_probes(tmp_path, monkeypatch):
         raise FileNotFoundError("docker")
 
     monkeypatch.setattr(subprocess, "run", missing)
-    assert cmd_support._run_best_effort(["docker"]) == "(unavailable: docker)"
+    assert support_service._optional(["docker"]) == "(unavailable: docker)"
     monkeypatch.undo()
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
@@ -153,7 +154,7 @@ def test_support_bundle_refuses_to_write_a_raw_token(tmp_path, monkeypatch):
     cfg = json.loads(cfg_path.read_text())
     cfg["remote_api_token"] = "SECRET-TOKEN-VALUE"
     cfg_path.write_text(json.dumps(cfg))
-    monkeypatch.setattr(cmd_support, "_redact", lambda value: value)
+    monkeypatch.setattr(support_service, "redact", lambda value: value)
     result = av("support-bundle", str(tmp_path / "b2"))
     assert result.exit_code != 0 and "raw token" in result.output
     assert not (tmp_path / "b2" / "bundle.json").exists()
