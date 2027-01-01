@@ -11,7 +11,8 @@ import click
 
 from av_engine.commitpath import resolve_run_id
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 def _repro_file(repo_root, run_id: str):
@@ -39,8 +40,7 @@ def repro_capture(run_id: str | None, command: str | None, outputs: tuple) -> No
         _repro_file(repo_root, run_id).write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8", newline="\n")
     data = {"run_id": run_id, "path": str(_repro_file(repo_root, run_id)), "torch": "torch" in state,
             "numpy": "numpy_random" in state, "recipe": state.get("recipe")}
-    if current_output_mode() == "json":
-        emit_json(None, "repro capture", data=data)
+    if output.finish("repro capture", data):
         return
     click.secho(f"Captured numerics state for {run_id} -> {data['path']}", fg="green")
 
@@ -192,7 +192,6 @@ def repro_check(run_id: str, command: str | None, rtol: float, atol: float, metr
                          outputs=outputs, timeout=timeout)
     except ReproError as error:
         fail(None, "validation", str(error), data=error.data)
-    if current_output_mode() == "json":
-        emit_json(None, "repro check", data=data)
+    if output.finish("repro check", data):
         return
     click.secho(f"Run {run_id} reproduces ({len(data['metrics'])} metric(s), {len(data['outputs'])} output file(s)).", fg="green")

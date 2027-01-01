@@ -10,8 +10,9 @@ import json
 import click
 
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import current_output_mode, ensure_repo, fail
 from . import online
+from . import output
 
 
 def _request(client, method: str, path: str, json_body=None, params=None):
@@ -50,8 +51,7 @@ def add(url: str, secret: str, project_id: str | None, kinds: tuple) -> None:
     if resp.status_code != 200:
         fail(None, "validation", f"registry rejected webhook ({resp.status_code})")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "webhooks add", data=body)
+    if output.finish("webhooks add", body):
         return
     scope = project_id or "all projects"
     click.secho(f"Webhook {body['id'][:8]} added → {url} [{scope}]", fg="green")
@@ -64,8 +64,7 @@ def list_webhooks() -> None:
     client = online.registry(repo_root)
     resp = _request(client, "GET", "/api/webhooks")
     rows = resp.json().get("webhooks", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "webhooks list", data={"webhooks": rows})
+    if output.finish("webhooks list", {"webhooks": rows}):
         return
     if not rows:
         click.secho("No webhooks configured.", fg="yellow")
@@ -90,8 +89,7 @@ def remove(webhook_id: str) -> None:
     resp = _request(client, "DELETE", f"/api/webhooks/{webhook_id}")
     if resp.status_code == 404:
         fail(None, "validation", f"No such webhook: {webhook_id}")
-    if current_output_mode() == "json":
-        emit_json(None, "webhooks remove", data={"deleted": webhook_id})
+    if output.finish("webhooks remove", {"deleted": webhook_id}):
         return
     click.secho(f"Webhook {webhook_id[:8]} deleted.", fg="green")
 
@@ -105,8 +103,7 @@ def test(webhook_id: str) -> None:
     resp = _request(client, "POST", f"/api/webhooks/{webhook_id}/test")
     if resp.status_code == 404:
         fail(None, "validation", f"No such webhook: {webhook_id}")
-    if current_output_mode() == "json":
-        emit_json(None, "webhooks test", data={"delivered": True})
+    if output.finish("webhooks test", {"delivered": True}):
         return
     click.secho("Signed ping delivered (check your receiver logs).", fg="green")
 
@@ -120,8 +117,7 @@ def enable(webhook_id: str) -> None:
     resp = _request(client, "POST", f"/api/webhooks/{webhook_id}/enable")
     if resp.status_code == 404:
         fail(None, "validation", f"No such webhook: {webhook_id}")
-    if current_output_mode() == "json":
-        emit_json(None, "webhooks enable", data={"enabled": webhook_id})
+    if output.finish("webhooks enable", {"enabled": webhook_id}):
         return
     click.secho(f"Webhook {webhook_id[:8]} re-enabled.", fg="green")
 
@@ -142,8 +138,7 @@ def show(webhook_id: str) -> None:
                                params={"webhook_id": row["id"], "limit": 5})
     recent = deliveries_resp.json().get("deliveries", []) if deliveries_resp.status_code == 200 else []
 
-    if current_output_mode() == "json":
-        emit_json(None, "webhooks show", data={"webhook": row, "recent_deliveries": recent})
+    if output.finish("webhooks show", {"webhook": row, "recent_deliveries": recent}):
         return
 
     state = "active" if row.get("active") else "inactive"
@@ -191,8 +186,7 @@ def deliveries(webhook_id: str | None, status: str | None, event_kind: str | Non
     resp = _request(client, "GET", "/api/admin/webhook-deliveries", params=params)
     body = resp.json() if resp.status_code == 200 else {}
     rows = body.get("deliveries", [])
-    if current_output_mode() == "json":
-        emit_json(None, "webhooks deliveries", data=body)
+    if output.finish("webhooks deliveries", body):
         return
     if not rows:
         click.secho("No matching deliveries.", fg="yellow")
@@ -217,8 +211,7 @@ def purge(status: str, webhook_id: str | None, yes: bool) -> None:
     params = {"status": status, **({"webhook_id": webhook_id} if webhook_id else {})}
     resp = _request(online.registry(repo_root), "DELETE", "/api/admin/webhook-deliveries", params=params)
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "webhooks purge", data=body)
+    if output.finish("webhooks purge", body):
         return
     click.secho(f"Deleted {body['deleted']} {status} delivery row(s).", fg="green")
 
@@ -234,7 +227,6 @@ def replay(delivery_id: int) -> None:
         fail(None, "validation", f"No such delivery: {delivery_id}")
     if resp.status_code == 409:
         fail(None, "validation", resp.json().get("detail", "delivery cannot be replayed"))
-    if current_output_mode() == "json":
-        emit_json(None, "webhooks replay", data=resp.json())
+    if output.finish("webhooks replay", resp.json()):
         return
     click.secho(f"Delivery {delivery_id} re-queued for immediate retry.", fg="green")

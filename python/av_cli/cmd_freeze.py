@@ -13,6 +13,7 @@ from av_engine.repo import load_config
 
 from .core import current_output_mode, emit_json, ensure_repo, fail
 from . import online
+from . import output
 
 
 def project_frozen(repo_root) -> tuple[bool, str | None]:
@@ -61,8 +62,7 @@ def freeze_status() -> None:
     """Show whether this project is frozen."""
     repo_root = ensure_repo()
     frozen, reason = project_frozen(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "freeze status", data={"frozen": frozen, "reason": reason})
+    if output.finish("freeze status", {"frozen": frozen, "reason": reason}):
         return
     if frozen:
         click.secho(f"FROZEN — {reason or 'no reason given'}", fg="red", bold=True)
@@ -109,8 +109,7 @@ def freeze_on(reason: str | None) -> None:
     """Freeze the project: only reads and rollback remain permitted."""
     repo_root = ensure_repo()
     body = _set_freeze(repo_root, True, reason)
-    if current_output_mode() == "json":
-        emit_json(None, "freeze on", data=body)
+    if output.finish("freeze on", body):
         return
     click.secho(f"Project frozen{f' ({reason})' if reason else ''}.", fg="red", bold=True)
 
@@ -120,8 +119,7 @@ def freeze_off() -> None:
     """Unfreeze the project."""
     repo_root = ensure_repo()
     body = _set_freeze(repo_root, False, None)
-    if current_output_mode() == "json":
-        emit_json(None, "freeze off", data=body)
+    if output.finish("freeze off", body):
         return
     click.secho("Project unfrozen.", fg="green")
 

@@ -25,6 +25,7 @@ from .core import (
     fail,
 )
 from . import online
+from . import output
 
 # Curated pins: the packages that dominate training reproducibility in practice.
 _CURATED = ["torch", "torchvision", "lightning", "pytorch_lightning", "transformers",
@@ -375,11 +376,10 @@ def snapshot(full: bool) -> None:
     atomic_write_text(out, json.dumps(snap, indent=2, sort_keys=True))
     sid = _store_snapshot_object(repo_root, snap)
     linked = _link_run_state(repo_root, sid)
-    if current_output_mode() == "json":
-        emit_json(None, "env snapshot", data={"path": str(out), "id": sid,
+    if output.finish("env snapshot", {"path": str(out), "id": sid,
                                               "pins": snap["pins"],
                                               "full": bool(snap.get("freeze")),
-                                              "linked_to_active_run": linked})
+                                              "linked_to_active_run": linked}):
         return
     click.secho(f"Snapshot written ({len(snap['pins'])} curated pins"
                 f"{', full freeze' if snap.get('freeze') else ''}).", fg="green")

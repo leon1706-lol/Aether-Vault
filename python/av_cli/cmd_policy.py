@@ -81,6 +81,7 @@ def _latest_metrics_for_ref(repo_root, ref_name: str | None) -> dict | None:
 from .policy_gate import OPS as _OPS  # noqa: E402,F401  (kept importable from here)
 from .policy_gate import evaluate
 from . import online
+from . import output
 
 
 @click.group()
@@ -138,8 +139,7 @@ def policy_set(branch: str, metric: str | None, op: str | None, baseline_ref: st
 
     pol[branch] = entry
     save_policies(repo_root, pol)
-    if current_output_mode() == "json":
-        emit_json(None, "policy set", data={"branch": branch, "policy": entry})
+    if output.finish("policy set", {"branch": branch, "policy": entry}):
         return
     click.secho(f"Policy armed for '{branch}': {entry}", fg="green")
 
@@ -148,8 +148,7 @@ def policy_set(branch: str, metric: str | None, op: str | None, baseline_ref: st
 def policy_list():
     repo_root = ensure_repo()
     pol = load_policies(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "policy list", data={"policies": pol})
+    if output.finish("policy list", {"policies": pol}):
         return
     if not pol:
         click.secho("No policies armed.", fg="yellow")
@@ -284,9 +283,8 @@ def promote(ctx, candidate: str | None, into_branch: str, force: bool, dry_run: 
         # Exits 0 for BOTH decisions (a script branches on data.decision, not the exit
         # code) -- dry-run never fails just because the real promotion would have.
         decision = "allow" if allowed else "deny"
-        if current_output_mode() == "json":
-            emit_json(None, "promote", data={"dry_run": True, "decision": decision,
-                                             "rule": deciding_rule, "reason": reason})
+        if output.finish("promote", {"dry_run": True, "decision": decision,
+                                             "rule": deciding_rule, "reason": reason}):
             return
         color = "green" if allowed else "red"
         click.secho(f"[DRY RUN] {decision.upper()}: {reason}"
@@ -421,9 +419,8 @@ def pack_publish(file: str, sign: bool) -> None:
         fail(None, "validation", f"Registry rejected the policy pack: {resp.text[:200]}")
     body = resp.json()
 
-    if current_output_mode() == "json":
-        emit_json(None, "policy pack publish", data={**body, "object_id": object_id,
-                                                      "prev_id": prev_id, "signed": sign and "signature" in doc})
+    if output.finish("policy pack publish", {**body, "object_id": object_id,
+                                                      "prev_id": prev_id, "signed": sign and "signature" in doc}):
         return
     click.secho(f"Policy pack {body['id']} published (prev: {(prev_id or '-')[:8]})"
                + (", signed" if sign and "signature" in doc else ""), fg="green")
@@ -464,8 +461,7 @@ def pack_show(pack_id: str) -> None:
     if doc is None:
         client.download_object(row["object_id"], casobj.object_path(repo_root, row["object_id"]))
         doc = casobj.read_object(repo_root, row["object_id"])
-    if current_output_mode() == "json":
-        emit_json(None, "policy pack show", data={**row, "document": doc})
+    if output.finish("policy pack show", {**row, "document": doc}):
         return
     click.secho(f"Policy pack {row['id']}", bold=True)
     click.echo(f"  prev: {row.get('prev_id') or '-'}")
@@ -487,8 +483,7 @@ def pack_log(project_id: str | None, limit: int) -> None:
                               params={"project_id": project_id or cfg.get("project_id"),
                                       "limit": limit})
     rows = resp.json().get("policy_packs", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "policy pack log", data={"policy_packs": rows})
+    if output.finish("policy pack log", {"policy_packs": rows}):
         return
     if not rows:
         click.secho("No policy packs published yet.", fg="yellow")

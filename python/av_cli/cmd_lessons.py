@@ -11,8 +11,9 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "lessons are server-authoritative."
 
@@ -42,8 +43,7 @@ def lessons_update(file: str) -> None:
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the lessons update: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "lessons update", data={**body, "object_id": object_id})
+    if output.finish("lessons update", {**body, "object_id": object_id}):
         return
     click.secho(f"Lessons updated ({body['id'][:8]}).", fg="green")
 
@@ -60,8 +60,7 @@ def lessons_show(project_id: str | None) -> None:
     resp = client.session.get(f"{client.server_url}/api/lessons/latest",
                               params={"project_id": project_id or cfg.get("project_id")})
     if resp.status_code != 200:
-        if current_output_mode() == "json":
-            emit_json(None, "lessons show", data=None)
+        if output.finish("lessons show", None):
             return
         click.secho("No lessons published for this project yet.", fg="yellow")
         return
@@ -70,8 +69,7 @@ def lessons_show(project_id: str | None) -> None:
     if doc is None and client.download_object(row["object_id"],
                                               casobj.object_path(repo_root, row["object_id"])):
         doc = casobj.read_object(repo_root, row["object_id"])
-    if current_output_mode() == "json":
-        emit_json(None, "lessons show", data={**row, "document": doc})
+    if output.finish("lessons show", {**row, "document": doc}):
         return
     click.echo(json.dumps(doc, indent=2))
 
@@ -88,8 +86,7 @@ def lessons_search(query: str, project_id: str | None, limit: int) -> None:
     resp = client.session.get(f"{client.server_url}/api/lessons",
                               params={"project_id": project_id or cfg.get("project_id"), "q": query, "limit": limit})
     rows = resp.json().get("lessons", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "lessons search", data={"lessons": rows})
+    if output.finish("lessons search", {"lessons": rows}):
         return
     if not rows:
         click.secho("No lessons version mentions that.", fg="yellow")

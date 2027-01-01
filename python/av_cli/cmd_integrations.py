@@ -14,6 +14,7 @@ from av_engine.repo import load_config, resolve_remote
 
 from . import main as _root
 from .core import emit_json, ensure_repo, fail
+from . import output
 
 
 @click.command()
@@ -127,8 +128,7 @@ def _publish_avh(repo_root: Path, avh_path: Path) -> None:
         fail(None, "validation",
              f"Failed to link the .avh to run {run_id}: HTTP {resp.status_code} {resp.text[:200]}")
 
-    if current_output_mode() == "json":
-        emit_json(None, "handoff publish", data={"run_id": run_id, "avh_object_id": avh_hash})
+    if output.finish("handoff publish", {"run_id": run_id, "avh_object_id": avh_hash}):
         return
     click.secho(f"Published: run {run_id[:8]}… now points at .avh object {avh_hash[:16]}…", fg="green")
 
@@ -139,8 +139,7 @@ def handoff_init() -> None:
     repo_root = ensure_repo()
     from av_engine.handoff import init_handoff_dir
     vault_dir = init_handoff_dir(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "handoff init", data={"vault_dir": str(vault_dir.relative_to(repo_root))})
+    if output.finish("handoff init", {"vault_dir": str(vault_dir.relative_to(repo_root))}):
         return
     click.secho(f"{vault_dir.relative_to(repo_root)}/ initialized.", fg="green")
 

@@ -15,6 +15,7 @@ from av_engine.repo import find_repo_root
 
 from . import admin_http
 from .core import EditionGroup, current_output_mode, emit_json, ensure_repo, fail
+from . import output
 
 PIP_COMMAND = 'pip install "aether-vault-lite[driver]"'
 
@@ -60,9 +61,7 @@ def _guard(call):
 
 
 def _show(data, command: str, lines) -> None:
-    if current_output_mode() == "json":
-        emit_json(None, command, data=data)
-    else:
+    if not output.finish(command, data):
         for line in lines:
             click.echo(line)
 
@@ -267,19 +266,11 @@ def driver_cache() -> None:
     """The verified object cache."""
 
 
-def _size_text(count: int) -> str:
-    for unit in ("B", "KB", "MB", "GB", "TB"):
-        if count < 1024 or unit == "TB":
-            return f"{count:.0f} {unit}" if unit == "B" else f"{count:.1f} {unit}"
-        count /= 1024
-    return str(count)  # pragma: no cover - the loop always returns
-
-
 @driver_cache.command("status")
 def cache_status() -> None:
     """Size, entries, pins, grants and damaged entries."""
     data = _guard(lambda: require_driver().cache_stats())
-    _show(data, "driver cache status", [f"{data['objects']} objects, {_size_text(data['bytes'])} of {_size_text(data['budget'])}",
+    _show(data, "driver cache status", [f"{data['objects']} objects, {output.size_text(data['bytes'])} of {output.size_text(data['budget'])}",
                                         f"{data['pins']} pinned, {data['grants']} grants, {data['leases']} open, {data['quarantined']} damaged set aside",
                                         f"{data.get('mount_indexes', 0)} mount indexes",
                                         f"Verification: {data['verify']}"])
@@ -300,7 +291,7 @@ def cache_clear_command(yes: bool) -> None:
     if not yes and current_output_mode() != "json" and not click.confirm("Delete the cached objects?", default=False):
         raise click.Abort()
     data = _guard(api.cache_clear)
-    _show(data, "driver cache clear", [f"Dropped {data['dropped']} objects, freed {_size_text(data['freed_bytes'])}."])
+    _show(data, "driver cache clear", [f"Dropped {data['dropped']} objects, freed {output.size_text(data['freed_bytes'])}."])
 
 
 @driver_cache.command("verify")
@@ -348,8 +339,8 @@ def cache_quota_command(scope: str, size: str | None) -> None:
     remove = size is not None and size.lower() == "none"
     amount = None if size is None or remove else _bytes(size)
     data = _guard(lambda: require_driver().cache_quota(scope, amount, remove))
-    cap = "no cap" if data["quota_bytes"] is None else _size_text(data["quota_bytes"])
-    _show(data, "driver cache quota", [f"{scope}: holds {_size_text(data['used_bytes'])}, cap: {cap}."])
+    cap = "no cap" if data["quota_bytes"] is None else output.size_text(data["quota_bytes"])
+    _show(data, "driver cache quota", [f"{scope}: holds {output.size_text(data['used_bytes'])}, cap: {cap}."])
 
 
 @driver_cache.command("priority")
@@ -1013,9 +1004,7 @@ def job_run(bundle, command, repo, at, require_signed, signer) -> None:
     resolved = (lambda: remote_spec(source, None)) if "://" in source else None
     data = _with_repository(source, lambda repository, _: api.job_run(bundle, list(command), repository, at, require_signed, signer,
                                                                      repo, resolved))
-    if current_output_mode() == "json":
-        emit_json(None, "driver job run", data=data)
-    else:
+    if not output.finish("driver job run", data):
         click.echo(f"Job {data['job']} ended with exit code {data['exit_code']}. Receipt: {data['receipt']}", err=True)
     if data["exit_code"]:
         raise SystemExit(data["exit_code"])

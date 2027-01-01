@@ -12,6 +12,8 @@ One architecture for every feature, one client and output layer, and a garbage c
   client and sign-ins left the command-line package; `core.py` keeps the command frame, and old import paths still work.
 - **One way to talk to the registry.** Commands build their client, check that the registry answers and turn a refusal
   into an exit code through `av_engine.remote`.
+- **One way to answer.** Commands print their JSON envelope through `output.finish`, and sizes read the same everywhere
+  (1 KB = 1024 bytes), also in `av stats` and `av migrate`.
 
 ### Fixed
 - **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,

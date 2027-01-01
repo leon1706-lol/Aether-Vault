@@ -3,14 +3,14 @@ from pathlib import Path
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 def _emit(table: dict, command: str, fmt: str, out_path: str | None) -> None:
     from .runtable import render
 
-    if current_output_mode() == "json":
-        emit_json(None, command, data=table)
+    if output.finish(command, table):
         return
     text = render(table, fmt)
     if out_path:

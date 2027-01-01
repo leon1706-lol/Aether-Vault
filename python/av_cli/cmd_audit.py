@@ -11,6 +11,7 @@ import click
 
 from .core import current_output_mode, emit_json, ensure_repo, fail
 from . import online
+from . import output
 
 
 @click.group()
@@ -89,14 +90,13 @@ def list_entries(action: str | None, action_prefix: str | None, project_id: str 
         fail(None, "unreachable_queued", "Registry unreachable — audit trail not readable.")
 
     entries = body.get("entries", [])
-    if current_output_mode() == "json":
-        emit_json(None, "audit list", data={
+    if output.finish("audit list", {
             "entries": entries,
             "total": body.get("total", len(entries)),
             "limit": limit, "offset": offset,
             "next_offset": (offset + limit) if offset + limit < body.get("total", 0) else None,
             "next_cursor": body.get("next_cursor"),
-        })
+        }):
         return
 
     if not entries:
@@ -146,17 +146,14 @@ def export_entries(action: str | None, action_prefix: str | None, project_id: st
     if out_path:
         with open(out_path, "wb") as f:
             f.write(resp.content)
-        if current_output_mode() == "json":
-            emit_json(None, "audit export", data={"bytes": len(resp.content), "path": out_path, "format": fmt})
-        else:
+        if not output.finish("audit export", {"bytes": len(resp.content), "path": out_path, "format": fmt}):
             click.secho(f"Wrote {len(resp.content)} byte(s) to {out_path}", fg="green")
         return
 
-    if current_output_mode() == "json":
-        emit_json(None, "audit export", data={
+    if output.finish("audit export", {
             "bytes": len(resp.content), "format": fmt,
             "content": resp.content.decode("utf-8", errors="replace"),
-        })
+        }):
         return
     click.echo(resp.content.decode("utf-8", errors="replace"), nl=False)
 
@@ -280,8 +277,7 @@ def anchor_chain(anchors_path: str) -> None:
              "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     with open(anchors_path, "a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(entry, sort_keys=True) + "\n")
-    if current_output_mode() == "json":
-        emit_json(None, "audit anchor", data=entry)
+    if output.finish("audit anchor", entry):
         return
     click.secho(f"[OK] Anchored audit row {entry['id']} in {anchors_path}.", fg="green")
 
@@ -361,9 +357,8 @@ def prune_entries(before_days: int | None, yes: bool, dry_run: bool) -> None:
     body = resp.json()
     deleted = body.get("deleted", 0)
     would_delete = body.get("would_delete")
-    if current_output_mode() == "json":
-        emit_json(None, "audit prune", data={"deleted": deleted, "would_delete": would_delete,
-                                             "dry_run": dry_run, "before_days": before_days})
+    if output.finish("audit prune", {"deleted": deleted, "would_delete": would_delete,
+                                             "dry_run": dry_run, "before_days": before_days}):
         return
     if dry_run:
         click.secho(f"Would delete {would_delete} audit entry(ies) — nothing was changed.", fg="cyan")

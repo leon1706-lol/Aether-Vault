@@ -28,6 +28,7 @@ from .core import (  # noqa: E402
     ensure_repo,
     fail,
 )
+from . import output
 
 
 def _ordered_map(fn, items: list, workers: int):
@@ -292,8 +293,7 @@ def rm(paths: tuple, cached: bool, force: bool) -> None:
     except worktree.WorktreeError as exc:
         fail(None, "validation", exc.message, command="rm", data=exc.data)
 
-    if current_output_mode() == "json":
-        emit_json(None, "rm", data={"removed": selected, "count": len(selected), "cached": cached})
+    if output.finish("rm", {"removed": selected, "count": len(selected), "cached": cached}):
         return
     click.secho(f"Removed {len(selected)} file(s) from tracking; commit to record it.", fg="green")
 
@@ -411,11 +411,7 @@ def status() -> None:
         from av_engine import mergeflow
 
         merging = mergeflow.in_progress(repo_root)
-    if current_output_mode() == "json":
-        emit_json(
-            None,
-            "status",
-            data={
+    if output.finish("status", {
                 "branch": branch,
                 "staged": sorted(staged),
                 "modified": sorted(modified),
@@ -424,8 +420,7 @@ def status() -> None:
                 "removed": sorted(idx.removed),
                 "queued": len(load_pending_push(repo_root)),
                 **({"merging": merging} if merging else {}),
-            },
-        )
+            }):
         return
 
     staged, modified, deleted, untracked = map(sorted, (staged, modified, deleted, untracked))

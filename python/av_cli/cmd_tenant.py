@@ -7,8 +7,9 @@ import json
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 
 @click.group()
@@ -34,8 +35,7 @@ def tenant_create(slug: str, name: str) -> None:
         fail(None, "validation", f"Tenant creation failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="tenant create")
     result = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "tenant create", data=result)
+    if output.finish("tenant create", result):
         return
     verb = "Created" if result["status"] == "created" else "Already exists"
     click.secho(f"{verb}: {slug} ({result['id']})", fg="green")
@@ -50,8 +50,7 @@ def tenant_show(tenant_ref: str | None) -> None:
     repo_root = ensure_repo()
     path = f"/api/tenants/{tenant_ref}" if tenant_ref else "/api/tenants/me"
     result = call(repo_root, "tenant show", "GET", path, missing=f"No such tenant '{tenant_ref}'.")
-    if current_output_mode() == "json":
-        emit_json(None, "tenant show", data=result)
+    if output.finish("tenant show", result):
         return
     click.echo(f"  {result['id']}  {result['slug']}  {result['name']}  [{result['status']}]")
 
@@ -63,8 +62,7 @@ def tenant_list(status: str | None) -> None:
     from .admin_http import call
 
     result = call(ensure_repo(), "tenant list", "GET", "/api/tenants", params={"status": status} if status else None)
-    if current_output_mode() == "json":
-        emit_json(None, "tenant list", data=result)
+    if output.finish("tenant list", result):
         return
     for t in result["tenants"]:
         click.echo(f"  {t['id']}  {t['slug']:<20} {t['name']}  [{t['status']}]")
@@ -90,8 +88,7 @@ def tenant_update(tenant_ref: str, name: str | None, settings_json: str | None) 
         fail(None, "validation", "Give --name and/or --settings.", command="tenant update")
     result = call(ensure_repo(), "tenant update", "PATCH", f"/api/tenants/{tenant_ref}", json_body=body,
                   missing=f"No such tenant '{tenant_ref}'.")
-    if current_output_mode() == "json":
-        emit_json(None, "tenant update", data=result)
+    if output.finish("tenant update", result):
         return
     click.secho(f"Updated {result['slug']}.", fg="green")
 
@@ -104,8 +101,7 @@ def tenant_suspend(tenant_ref: str) -> None:
 
     result = call(ensure_repo(), "tenant suspend", "POST", f"/api/tenants/{tenant_ref}/suspend",
                   missing=f"No such tenant '{tenant_ref}'.")
-    if current_output_mode() == "json":
-        emit_json(None, "tenant suspend", data=result)
+    if output.finish("tenant suspend", result):
         return
     click.secho(f"Tenant '{result['slug']}' suspended.", fg="green")
 
@@ -118,8 +114,7 @@ def tenant_resume(tenant_ref: str) -> None:
 
     result = call(ensure_repo(), "tenant resume", "POST", f"/api/tenants/{tenant_ref}/resume",
                   missing=f"No such tenant '{tenant_ref}'.")
-    if current_output_mode() == "json":
-        emit_json(None, "tenant resume", data=result)
+    if output.finish("tenant resume", result):
         return
     click.secho(f"Tenant '{result['slug']}' active.", fg="green")
 
@@ -137,8 +132,7 @@ def entitlements_show(tenant_ref: str) -> None:
 
     result = call(ensure_repo(), "tenant entitlements show", "GET", f"/api/tenants/{tenant_ref}/entitlements",
                   missing=f"No such tenant '{tenant_ref}'.")
-    if current_output_mode() == "json":
-        emit_json(None, "tenant entitlements show", data=result)
+    if output.finish("tenant entitlements show", result):
         return
     record = result["entitlements"]
     if record is None:
@@ -165,7 +159,6 @@ def entitlements_set(tenant_ref: str, plan: str | None, seats: int | None, featu
                                                if v is not None}
     result = call(ensure_repo(), "tenant entitlements set", "PUT", f"/api/tenants/{tenant_ref}/entitlements",
                   json_body=body, missing=f"No such tenant '{tenant_ref}'.")
-    if current_output_mode() == "json":
-        emit_json(None, "tenant entitlements set", data=result)
+    if output.finish("tenant entitlements set", result):
         return
     click.secho(f"Updated entitlements of {result['slug']}.", fg="green")

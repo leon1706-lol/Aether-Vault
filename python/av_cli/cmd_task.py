@@ -3,8 +3,9 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "tasks are server-authoritative."
 
@@ -29,8 +30,7 @@ def task_propose(title: str, description: str | None, difficulty: str | None) ->
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the task: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "task propose", data=body)
+    if output.finish("task propose", body):
         return
     click.secho(f"Task '{title}' proposed ({body['id'][:8]}).", fg="green")
 
@@ -48,8 +48,7 @@ def task_list(project_id: str | None, status_filter: str | None) -> None:
         params["status"] = status_filter
     resp = client.session.get(f"{client.server_url}/api/tasks", params=params)
     rows = resp.json().get("tasks", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "task list", data={"tasks": rows})
+    if output.finish("task list", {"tasks": rows}):
         return
     for r in rows:
         click.echo(f"  [{r['status']:>8}] {r['id'][:8]}  {r['title']}"
@@ -70,8 +69,7 @@ def _set_status(task_id: str, status: str) -> dict:
 @click.argument("task_id")
 def task_accept(task_id: str) -> None:
     body = _set_status(task_id, "accepted")
-    if current_output_mode() == "json":
-        emit_json(None, "task accept", data=body)
+    if output.finish("task accept", body):
         return
     click.secho(f"Task {task_id} accepted.", fg="green")
 
@@ -80,7 +78,6 @@ def task_accept(task_id: str) -> None:
 @click.argument("task_id")
 def task_reject(task_id: str) -> None:
     body = _set_status(task_id, "rejected")
-    if current_output_mode() == "json":
-        emit_json(None, "task reject", data=body)
+    if output.finish("task reject", body):
         return
     click.secho(f"Task {task_id} rejected.", fg="yellow")

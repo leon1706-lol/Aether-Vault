@@ -6,7 +6,8 @@ from pathlib import Path
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 @click.group()
@@ -29,8 +30,7 @@ def units_convert(value: float, src: str, dst: str) -> None:
     except formats.SciError as error:
         fail(None, "validation", str(error))
     data = {"value": value, "from": src, "to": dst, "result": result, "dimensionality": dimension}
-    if current_output_mode() == "json":
-        emit_json(None, "units convert", data=data)
+    if output.finish("units convert", data):
         return
     click.echo(f"{value:g} {src} = {result:.10g} {dst}")
 
@@ -76,8 +76,7 @@ def units_check(expected: tuple, metrics_file: str | None, ref: str | None) -> N
     data = {"source": source, "rows": rows, "ok": not bad}
     if bad:
         fail(None, "validation", "; ".join(f"{r['key']}: {r['status']}" for r in bad), data=data)
-    if current_output_mode() == "json":
-        emit_json(None, "units check", data=data)
+    if output.finish("units check", data):
         return
     for r in rows:
         note = f" -> {r['converted']:.6g} {r['expected']}" if r["status"] == "converted" else ""

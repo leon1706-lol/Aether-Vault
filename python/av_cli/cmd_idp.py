@@ -10,8 +10,9 @@ from pathlib import Path
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 
 @click.group()
@@ -98,8 +99,7 @@ def idp_add(name, kind, issuer, client_id, client_secret, idp_metadata_url, idp_
              command="idp add")
 
     result = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "idp add", data=result)
+    if output.finish("idp add", result):
         return
     click.secho(f"Created SSO provider '{name}' ({result['id']}, kind={kind}).", fg="green")
 
@@ -118,8 +118,7 @@ def idp_list() -> None:
              command="idp list")
 
     providers = resp.json().get("providers", [])
-    if current_output_mode() == "json":
-        emit_json(None, "idp list", data={"providers": providers})
+    if output.finish("idp list", {"providers": providers}):
         return
     if not providers:
         click.secho("No SSO providers configured for your tenant.", fg="yellow")
@@ -146,8 +145,7 @@ def idp_show(provider_id: str) -> None:
              command="idp show")
 
     result = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "idp show", data=result)
+    if output.finish("idp show", result):
         return
     click.echo(json_module_dumps(result))
 
@@ -173,8 +171,7 @@ def idp_test(provider_id: str) -> None:
              command="idp test")
 
     result = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "idp test", data=result)
+    if output.finish("idp test", result):
         return
     if result.get("ok"):
         click.secho(f"OK — provider '{provider_id}' is reachable.", fg="green")
@@ -199,7 +196,6 @@ def idp_remove(provider_id: str) -> None:
         fail(None, "validation", f"Remove failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="idp remove")
 
-    if current_output_mode() == "json":
-        emit_json(None, "idp remove", data={"id": provider_id, "removed": True})
+    if output.finish("idp remove", {"id": provider_id, "removed": True}):
         return
     click.secho(f"Removed SSO provider '{provider_id}'.", fg="green")

@@ -8,8 +8,9 @@ DB-backed way to arrive at the same scopes list, not a parallel permission syste
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 
 @click.group()
@@ -30,8 +31,7 @@ def role_list() -> None:
         fail(None, "validation", f"List failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="role list")
     roles = resp.json().get("roles", [])
-    if current_output_mode() == "json":
-        emit_json(None, "role list", data={"roles": roles})
+    if output.finish("role list", {"roles": roles}):
         return
     for r in roles:
         kind = "builtin" if r["builtin"] else "custom"
@@ -62,8 +62,7 @@ def role_grant(subject_type: str, subject_id: str, role_id: str, project_id: str
         fail(None, "validation", f"Grant failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="role grant")
     result = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "role grant", data=result)
+    if output.finish("role grant", result):
         return
     click.secho(f"Granted '{role_id}' to {subject_type} '{subject_id}'.", fg="green")
 
@@ -83,8 +82,7 @@ def role_bindings(subject_id: str | None) -> None:
         fail(None, "validation", f"List failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="role bindings")
     bindings = resp.json().get("bindings", [])
-    if current_output_mode() == "json":
-        emit_json(None, "role bindings", data={"bindings": bindings})
+    if output.finish("role bindings", {"bindings": bindings}):
         return
     for b in bindings:
         scope_suffix = f" (project {b['scope_id']})" if b["scope_type"] == "project" else ""
@@ -106,8 +104,7 @@ def role_revoke(binding_id: str) -> None:
     if resp.status_code != 200:
         fail(None, "validation", f"Revoke failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="role revoke")
-    if current_output_mode() == "json":
-        emit_json(None, "role revoke", data={"id": binding_id, "revoked": True})
+    if output.finish("role revoke", {"id": binding_id, "revoked": True}):
         return
     click.secho(f"Binding '{binding_id}' revoked.", fg="green")
 
@@ -119,8 +116,7 @@ def role_show(role_ref: str) -> None:
     from .admin_http import call
 
     result = call(ensure_repo(), "role show", "GET", f"/api/roles/{role_ref}", missing=f"No such role '{role_ref}'.")
-    if current_output_mode() == "json":
-        emit_json(None, "role show", data=result)
+    if output.finish("role show", result):
         return
     kind = "builtin" if result["builtin"] else "custom"
     click.echo(f"  {result['name']} [{kind}]: {', '.join(result['permissions'])}")
@@ -138,7 +134,6 @@ def role_create(name: str, scopes: tuple, description: str | None) -> None:
     if description:
         body["description"] = description
     result = call(ensure_repo(), "role create", "POST", "/api/roles", json_body=body)
-    if current_output_mode() == "json":
-        emit_json(None, "role create", data=result)
+    if output.finish("role create", result):
         return
     click.secho(f"Role '{name}' {result['status']} ({result['id']}).", fg="green")

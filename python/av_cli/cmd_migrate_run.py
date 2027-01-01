@@ -12,7 +12,8 @@ import click
 
 from av_engine.repo import find_repo_root
 
-from .core import current_output_mode, emit_json, fail
+from .core import current_output_mode, fail
+from . import output
 
 
 def _json() -> bool:
@@ -23,13 +24,6 @@ def _at_terminal() -> bool:
     from . import ui
 
     return ui.can_ask()
-
-
-def _done(command: str, data: dict, text: str) -> None:
-    if _json():
-        emit_json(None, f"migrate {command}", data=data)
-    else:
-        click.echo(text)
 
 
 def _call(command: str, work):
@@ -126,18 +120,11 @@ def _options(found: dict[str, Any]) -> dict[str, Any]:
     return _call("plan", lambda: plans.options(**chosen))
 
 
-def _size(number: int) -> str:
-    for unit, step in (("GB", 1e9), ("MB", 1e6), ("KB", 1e3)):
-        if number >= step:
-            return f"{number / step:.1f} {unit}"
-    return f"{number} bytes"
-
-
 def _describe(plan: dict) -> str:
     source = plan["source"]
     low, high = plan.get("estimate", {}).get("seconds", [0, 0])
     lines = [f"Plan {plan['id']}: {source['platform']} at {source['location']}",
-             f"  {plan['revisions']} revisions, {plan['files']} files, {_size(plan['bytes'])} to copy",
+             f"  {plan['revisions']} revisions, {plan['files']} files, {output.size_text(plan['bytes'])} to copy",
              f"  about {low} to {high} seconds; the source is only read"]
     if plan["refs"]:
         lines.append("  branches and tags: " + ", ".join(plan["refs"][:12]) + (" ..." if len(plan["refs"]) > 12 else ""))
@@ -150,7 +137,7 @@ def _describe(plan: dict) -> str:
         lines.append(f"  needs: {'; '.join(advice.get('needs', []))}")
         lines.append(f"  downtime: {advice.get('downtime', 'none')}")
         if advice["network_bytes"]:
-            lines.append(f"  about {advice['requests']} requests and {_size(advice['network_bytes'])} of traffic")
+            lines.append(f"  about {advice['requests']} requests and {output.size_text(advice['network_bytes'])} of traffic")
         lines += [f"  {c['confidence']}: {c['what']} ({c['why']})" for c in advice["confidence"]]
         if advice["not_taken"]:
             lines.append("  not taken over: " + ", ".join(advice["not_taken"]))
@@ -162,7 +149,7 @@ def _describe(plan: dict) -> str:
 def _summary(report: dict, root: Path) -> str:
     counts = ", ".join(f"{number} {name}" for name, number in report["counts"].items() if number)
     lines = [f"{report['id']}: {report['state']} ({counts or 'no files'})",
-             f"  {report['commits']} commits, {_size(report['bytes'])} copied, into {root}"]
+             f"  {report['commits']} commits, {output.size_text(report['bytes'])} copied, into {root}"]
     lines += [f"  {ref}  (from {name})" for name, ref in sorted(report["refs"].items())]
     lines += [f"  {o['state']}: {o['path']} ({o['reason']})" for o in report["open"][:20]]
     heads = [ref.split("/", 2)[2] for ref in sorted(report["refs"].values()) if ref.startswith("refs/heads/")]
@@ -222,8 +209,7 @@ def _execute(command: str, root: Path, migration_id: str, *, on_secret: str | No
         branches = [move for move in report["waiting"] if move[1].startswith("refs/heads/")]
         chosen = next((m for m in branches if m[1] == "refs/heads/main"), (branches or report["waiting"])[0])
         mounting(lambda: api.mount(preview, str(root), repo=str(root), ref=chosen[2], mode="read-only"))
-        _done(command, {**report, "preview": preview},
-              f"{chosen[1]} as it would be is mounted read-only at {preview}. No branch or tag has moved.\n"
+        output.finish(f"migrate {command}", {**report, "preview": preview}, f"{chosen[1]} as it would be is mounted read-only at {preview}. No branch or tag has moved.\n"
               f"  `av fs unmount {preview}` closes it; `av migrate resume {migration_id}` finishes, "
               f"`av migrate cancel {migration_id}` drops it.")
         return
@@ -244,7 +230,7 @@ def _execute(command: str, root: Path, migration_id: str, *, on_secret: str | No
         with Repo(root) as repository:
             report = {**report, "push": _call(command, repository.push)}
         text += "\n  sent to the registry" if not report["push"].get("still_queued") else "\n  queued for `av push`"
-    _done(command, report, text)
+    output.finish(f"migrate {command}", report, text)
 
 
 def _solve(command: str, root: Path, plan: dict, location: str, name: str) -> dict:
@@ -279,7 +265,7 @@ def _start(command: str, location: str, name: str, chosen: dict[str, Any], found
                 "tree": explain.tree(plan), "graph": explain.graph(plan), "dependencies": explain.dependencies(plan),
                 "conflicts": explain.conflicts(root, plan),
                 "impact": explain.impact(root)})
-        _done(command, shown, _describe(plan) + f"\n  into {root}")
+        output.finish(f"migrate {command}", shown, _describe(plan) + f"\n  into {root}")
         return
     if not found["yes"]:
         if _json() or not _at_terminal():
@@ -354,7 +340,7 @@ def _several(locations: tuple[str, ...], chosen: dict[str, Any], found: dict[str
     if open_ones:
         fail(None, "migration_incomplete", f"{len(open_ones)} of {len(rows)} did not finish:\n" + "\n".join(lines),
              command=command, data={"projects": rows, "circle": [str(p) for p in circle]})
-    _done("guided", {"projects": rows, "circle": [str(p) for p in circle]}, "\n".join(([shown] if found["dry_run"] else []) + lines))
+    output.finish("migrate guided", {"projects": rows, "circle": [str(p) for p in circle]}, "\n".join(([shown] if found["dry_run"] else []) + lines))
 
 
 @click.command("guided", hidden=True)
@@ -399,7 +385,7 @@ def from_source(name: str, location: str, package_file: str | None, encrypt: boo
     if "files" not in made:
         fail(None, "migration_incomplete", f"{len(made['secrets'])} secrets found; no package was written. Give "
              "--on-secret exclude|redact|import", command="migrate from", data=made)
-    _done("from", made, f"{', '.join(made['files'])}: {made['revisions']} revisions, {made['contents']} files,"
+    output.finish("migrate from", made, f"{', '.join(made['files'])}: {made['revisions']} revisions, {made['contents']} files,"
                         f" signed with {made['signed_with']}" + (", encrypted" if made["encrypted"] else ""))
 
 
@@ -412,7 +398,7 @@ def sources() -> None:
              "about": (cls.__doc__ or "").split("\n")[0].strip()} for name, cls in sorted(adapters.SOURCES.items())]
     rows += [{"name": name, "levels": [], "about": "installed plugin"}
              for name in _call("sources", adapters.installed_sources)]
-    _done("sources", {"sources": rows}, "\n".join(f"{r['name']:<14} {r['about']}" for r in rows))
+    output.finish("migrate sources", {"sources": rows}, "\n".join(f"{r['name']:<14} {r['about']}" for r in rows))
 
 
 @click.command("discover")
@@ -433,7 +419,7 @@ def discover_local(path: str) -> None:
                              "details": dict(found.details)})
     text = "\n".join(f"{r['source']:<14} {r['path']}" for r in rows) or "No other tool's data found; " \
         "`av migrate PATH` takes a plain folder too."
-    _done("discover", {"found": rows}, text)
+    output.finish("migrate discover", {"found": rows}, text)
 
 
 @click.command("scan")
@@ -444,9 +430,9 @@ def scan_computer(folders: tuple[str, ...], only: bool) -> None:
     from av_integrations.migration import scan
 
     rows = _call("scan", lambda: scan.scan([Path(f).resolve() for f in folders], usual=not only))
-    lines = [f"{_size(r['bytes']):>10}{'+' if r['at_least'] else ' '} {r['source']:<13}{'in AV ' if r['in_av'] else ''}"
+    lines = [f"{output.size_text(r['bytes']):>10}{'+' if r['at_least'] else ' '} {r['source']:<13}{'in AV ' if r['in_av'] else ''}"
              f"{r['path']}\n{'':>26}{r['command']}" for r in rows]
-    _done("scan", {"found": rows}, "\n".join(lines) or "Nothing found. `av migrate scan FOLDER` looks in your own folders.")
+    output.finish("migrate scan", {"found": rows}, "\n".join(lines) or "Nothing found. `av migrate scan FOLDER` looks in your own folders.")
 
 
 @click.command("suggest")
@@ -481,7 +467,7 @@ def suggest_setup(migration_id: str, into: str | None, apply_it: bool, yes: bool
         text = f"{len(found.changes)} file(s) changed in commit {data['commit'][:12]}; `av revert` undoes it."
     elif patch:
         text += f"\n\nWritten to {root / suggest.PATCH}. `--apply` makes the changes."
-    _done("suggest", data, text)
+    output.finish("migrate suggest", data, text)
 
 
 @click.command("inspect")
@@ -508,11 +494,11 @@ def inspect_source(location: str, name: str, connection: str) -> None:
     seen = _call("inspect", look)
     data = seen.to_json()
     text = [f"{seen.platform} at {seen.location}",
-            f"  {seen.revisions} revisions, {seen.files} files, {_size(seen.bytes)}, {seen.runs} runs"]
+            f"  {seen.revisions} revisions, {seen.files} files, {output.size_text(seen.bytes)}, {seen.runs} runs"]
     if seen.refs:
         text.append("  " + ", ".join(seen.refs[:20]))
     text += [f"  note: {w.message} {w.item}".rstrip() for w in seen.warnings[:30]]
-    _done("inspect", data, "\n".join(text))
+    output.finish("migrate inspect", data, "\n".join(text))
 
 
 class _PlanGroup(click.Group):
@@ -543,7 +529,7 @@ def plan_make(location: str, name: str, out: str | None, **found: Any) -> None:
     if out:
         _call("plan", lambda: Path(out).write_text(json.dumps(plan, indent=1, sort_keys=True) + "\n",
                                                    encoding="utf-8"))
-    _done("plan", plan, _describe(plan) + (f"\n  written to {out}" if out else ""))
+    output.finish("migrate plan", plan, _describe(plan) + (f"\n  written to {out}" if out else ""))
 
 
 def _read_plan(command: str, what: str, into: str | None) -> dict:
@@ -594,7 +580,7 @@ def plan_show(what: str, into: str | None, views: tuple[str, ...]) -> None:
             found[view] = _call("plan show", lambda: explain.impact(here))
             text += [f"{f['file']}: line {', '.join(map(str, f['lines']))}" for f in found[view]] or [
                 "no file here names an old tool"]
-    _done("plan show", {**plan, **found}, "\n".join(text))
+    output.finish("migrate plan show", {**plan, **found}, "\n".join(text))
 
 
 @plan_group.command("validate")
@@ -602,7 +588,7 @@ def plan_show(what: str, into: str | None, views: tuple[str, ...]) -> None:
 def plan_validate(file: str) -> None:
     """Check that a plan file is complete and was not edited."""
     plan = _read_plan("plan validate", file, None)
-    _done("plan validate", {"valid": True, "id": plan["id"]}, f"{plan['id']} is valid")
+    output.finish("migrate plan validate", {"valid": True, "id": plan["id"]}, f"{plan['id']} is valid")
 
 
 def _unfinished(command: str, root: Path) -> str:
@@ -627,7 +613,7 @@ def run_plan(what: str | None, **found: Any) -> None:
         plan = _read_plan("run", what, None)
         root = _target(found["into"], plan["source"]["location"])
         if found["dry_run"]:
-            _done("run", {"plan": plan, "into": str(root)}, _describe(plan) + f"\n  into {root}")
+            output.finish("migrate run", {"plan": plan, "into": str(root)}, _describe(plan) + f"\n  into {root}")
             return
         if not found["yes"]:
             if _json() or not _at_terminal():
@@ -643,7 +629,7 @@ def run_plan(what: str | None, **found: Any) -> None:
         migration_id = what or _unfinished("run", root)
         if found["dry_run"]:
             plan = _read_plan("run", migration_id, str(root))
-            _done("run", {"plan": plan, "into": str(root)}, _describe(plan))
+            output.finish("migrate run", {"plan": plan, "into": str(root)}, _describe(plan))
             return
     _execute("run", root, migration_id, **{k: found[k] for k in
              ("on_secret", "accept_failed", "workers", "rate", "push_after", "show_progress", "if_source_changed",
@@ -685,7 +671,7 @@ def hydrate(path: str, into: str | None) -> None:
         fail(None, "migration_incomplete", f"{len(result['problems'])} not fetched; {first['item']}: {first['reason']}",
              command="migrate hydrate", data=result)
     text = "\n".join(result["fetched"]) or "Nothing to fetch in the working tree; `av checkout` the branch first."
-    _done("hydrate", result, text)
+    output.finish("migrate hydrate", result, text)
 
 
 @click.command("status")
@@ -700,7 +686,7 @@ def status(migration_id: str | None, into: str | None) -> None:
     if migration_id and not rows:
         fail(None, "validation", f"no migration {migration_id} here", command="migrate status")
     text = "\n".join(f"{m['id']}  {m['state']:<11} {m['source']['platform']} {m['source']['location']}" for m in rows)
-    _done("status", {"migrations": rows}, text or "No migration here yet.")
+    output.finish("migrate status", {"migrations": rows}, text or "No migration here yet.")
 
 
 def _round_text(entry: dict) -> str:
@@ -722,13 +708,12 @@ def history(migration_id: str | None, into: str | None) -> None:
     root = _repo("history", into)
     if migration_id:
         rounds = _call("history", lambda: State(root, migration_id).get("rounds", []))
-        _done("history", {"migration": migration_id, "rounds": rounds},
-              "\n".join(map(_round_text, rounds)) or "No sync yet; `av migrate sync` does one.")
+        output.finish("migrate history", {"migration": migration_id, "rounds": rounds}, "\n".join(map(_round_text, rounds)) or "No sync yet; `av migrate sync` does one.")
         return
     rows = _call("history", lambda: engine.history(root))
-    text = "\n".join(f"{m['id']}  {m['state']:<11} {m['revisions']} revisions, {_size(m['bytes'])}  "
+    text = "\n".join(f"{m['id']}  {m['state']:<11} {m['revisions']} revisions, {output.size_text(m['bytes'])}  "
                      f"{m['source']['location']}" for m in rows)
-    _done("history", {"migrations": rows}, text or "No migration here yet.")
+    output.finish("migrate history", {"migrations": rows}, text or "No migration here yet.")
 
 
 @click.command("sync")
@@ -749,7 +734,7 @@ def sync(migration_id: str, two_way: bool, conflicts: str, on_secret: str | None
     while True:
         result = _call("sync", lambda: syncing.sync(root, migration_id, two_way=two_way, policy=conflicts,
                                                      on_secret=on_secret or ""))
-        _done("sync", result, _round_text(result))
+        output.finish("migrate sync", result, _round_text(result))
         if not watch:
             return
         time.sleep(watch * 60)
@@ -773,7 +758,7 @@ def cutover(migration_id: str, on_secret: str | None, into: str | None) -> None:
     lines += [f"Next: {step}" for step in result["next"] if result["final"]]
     if not result["final"]:
         fail(None, "migration_incomplete", "\n".join(lines), command="migrate cutover", data=result)
-    _done("cutover", result, "\n".join(lines))
+    output.finish("migrate cutover", result, "\n".join(lines))
 
 
 @click.command("pause")
@@ -784,7 +769,7 @@ def pause(migration_id: str, into: str | None) -> None:
     from av_integrations.migration import engine
 
     _call("pause", lambda: engine.pause(_repo("pause", into), migration_id))
-    _done("pause", {"id": migration_id}, f"{migration_id} will pause.")
+    output.finish("migrate pause", {"id": migration_id}, f"{migration_id} will pause.")
 
 
 @click.command("cancel")
@@ -795,7 +780,7 @@ def cancel(migration_id: str, into: str | None) -> None:
     from av_integrations.migration import engine
 
     _call("cancel", lambda: engine.cancel(_repo("cancel", into), migration_id))
-    _done("cancel", {"id": migration_id}, f"{migration_id} was removed; `av gc --local` frees the space.")
+    output.finish("migrate cancel", {"id": migration_id}, f"{migration_id} was removed; `av gc --local` frees the space.")
 
 
 @click.command("rollback")
@@ -811,7 +796,7 @@ def rollback(migration_id: str, yes: bool, into: str | None) -> None:
                     or not click.confirm(f"Remove the commits of {migration_id} from {root}?", default=False)):
         fail(None, "validation", "confirm with --yes", command="migrate rollback")
     report = _call("rollback", lambda: engine.rollback(root, migration_id))
-    _done("rollback", report, f"{migration_id} was rolled back; `av gc --local` frees the space.")
+    output.finish("migrate rollback", report, f"{migration_id} was rolled back; `av gc --local` frees the space.")
 
 
 @click.command("report")
@@ -829,7 +814,7 @@ def report_command(migration_id: str, form: str, path: str | None, side_by_side:
     root = _repo("report", into)
     if path:
         history = _call("report", lambda: explain.why(State(root, migration_id), path))
-        _done("report", {"path": path, "history": history}, "\n".join(
+        output.finish("migrate report", {"path": path, "history": history}, "\n".join(
             f"{h['revision'][:12]}: {h['state']} - {h['reason']} (transferred {'yes' if h['transferred'] else 'no'}, "
             f"verified {'yes' if h['verified'] else 'no'})" for h in history))
         return
@@ -839,10 +824,10 @@ def report_command(migration_id: str, form: str, path: str | None, side_by_side:
                  for name in ("files", "revisions", "refs", "bytes")]
         lines += [f"renamed: {name} -> {ref}" for name, ref in sides["renamed"].items()]
         lines += [f"not copied: {name}" for name in sides["not_copied"][:200]]
-        _done("report", sides, "\n".join(lines))
+        output.finish("migrate report", sides, "\n".join(lines))
         return
     built = _call("report", lambda: reports.build(State(root, migration_id)))
     if _json() or form == "json":
-        _done("report", built, json.dumps(built, indent=1, sort_keys=True))
+        output.finish("migrate report", built, json.dumps(built, indent=1, sort_keys=True))
     else:
         click.echo(reports.html(built) if form == "html" else reports.markdown(built), nl=False)

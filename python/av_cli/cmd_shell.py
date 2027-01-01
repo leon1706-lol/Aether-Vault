@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import click
 
-from .core import current_output_mode, emit_json, fail
+from .core import fail
+from . import output
 
 
 # Asks click's own bash completion machinery (the same `_AV_COMPLETE` protocol) for the candidates.
@@ -35,8 +36,7 @@ def completion(shell: str) -> None:
 
         root = click.get_current_context().find_root().command
         script = get_completion_class(shell)(root, {}, "av", "_AV_COMPLETE").source()
-    if current_output_mode() == "json":
-        emit_json(None, "completion", data={"shell": shell, "script": script})
+    if output.finish("completion", {"shell": shell, "script": script}):
         return
     click.echo(script)
 
@@ -61,7 +61,6 @@ def help_cmd(command: tuple) -> None:
         node_ctx = click.Context(sub, info_name=name, parent=node_ctx)
         node = sub
     text = node_ctx.get_help()
-    if current_output_mode() == "json":
-        emit_json(None, "help", data={"command": " ".join(command), "help": text})
+    if output.finish("help", {"command": " ".join(command), "help": text}):
         return
     click.echo(text)

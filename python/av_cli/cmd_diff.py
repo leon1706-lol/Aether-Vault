@@ -8,7 +8,8 @@ import click
 
 from av_engine.objects import read_committed_to_temp
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 def _content_diff(repo_root, path: str, old_entry: dict, new_entry: dict, temp: Path, *, rtol: float, atol: float,
@@ -168,8 +169,7 @@ def diff(refs: tuple, base_ref: str | None, staged: bool, working: bool, content
         if content:
             sd["content"] = ct
 
-    if current_output_mode() == "json":
-        emit_json(None, "diff", data=sd)
+    if output.finish("diff", sd):
         return
 
     if local:

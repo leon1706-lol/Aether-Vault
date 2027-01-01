@@ -17,8 +17,9 @@ from av_core.errors import EXIT_VALIDATION
 from av_engine.fsutil import atomic_write_json
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import current_output_mode, ensure_repo, fail
 from . import online
+from . import output
 
 
 class _NullProgressBar:
@@ -236,8 +237,7 @@ def export(out_dir: str, project_id: str | None, resume: bool, sign_key: str | N
     summary = {"signed": bool(signature), "dir": str(out_path), "commits": len(manifest["commits"]),
                "refs": len(manifest["refs"]), "tags": len(manifest["tags"]), "runs": len(manifest["runs"]),
                "objects_ok": ok, "objects_failed": failed, "objects_resumed": skipped}
-    if current_output_mode() == "json":
-        emit_json(None, "registry export", data=summary)
+    if output.finish("registry export", summary):
         return
     click.secho(f"Exported to {out_path}: "
                 f"{summary['commits']} commits, {summary['refs']} refs, "
@@ -378,8 +378,7 @@ def restore(archive_dir: str, resume: bool, allow_unsigned: bool, trusted_key: s
     summary = {"objects_uploaded": ok, "objects_duplicate": dup, "objects_resumed": obj_resumed,
                "commits": c_ok, "commits_duplicate": c_dup, "commits_resumed": commit_resumed,
                "refs": r_ok, "tags": t_ok, "failed": failed}
-    if current_output_mode() == "json":
-        emit_json(None, "registry restore", data=summary)
+    if output.finish("registry restore", summary):
         return
     if failed:
         click.secho(f"Restore INCOMPLETE: {summary}", fg="red")
@@ -402,11 +401,10 @@ def keygen() -> None:
     except FileExistsError:
         fail(None, "validation",
              "Signing keys already exist in .av/keys/ — delete them first to rotate.")
-    if current_output_mode() == "json":
-        emit_json(None, "registry keygen", data={"configured": True,
+    if output.finish("registry keygen", {"configured": True,
                                                  "algo": "ed25519",
                                                  "private_key": str(priv),
-                                                 "public_key": str(pub)})
+                                                 "public_key": str(pub)}):
         return
     click.secho("ed25519 signing keypair generated.", fg="green")
     click.secho(f"  private: {priv} (0600)", fg="cyan")
@@ -429,8 +427,7 @@ def keys_list() -> None:
 
     repo_root = ensure_repo()
     entries = list_keys(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "registry keys list", data={"keys": entries})
+    if output.finish("registry keys list", {"keys": entries}):
         return
     if not entries:
         click.secho("No signing keys — run `av registry keygen` first.", fg="yellow")
@@ -451,8 +448,7 @@ def keys_fingerprint() -> None:
     if not pub_path.exists():
         fail(None, "validation", "No signing key — run `av registry keygen` first.")
     fp = fingerprint(pub_path.read_bytes())
-    if current_output_mode() == "json":
-        emit_json(None, "registry keys fingerprint", data={"fingerprint": fp})
+    if output.finish("registry keys fingerprint", {"fingerprint": fp}):
         return
     click.echo(fp)
 
@@ -480,11 +476,10 @@ def keys_rotate(yes: bool) -> None:
     except FileNotFoundError as exc:
         fail(None, "validation", str(exc))
     new_fp = fingerprint(pub.read_bytes())
-    if current_output_mode() == "json":
-        emit_json(None, "registry keys rotate", data={
+    if output.finish("registry keys rotate", {
             "archived_fingerprint": old_fp, "new_fingerprint": new_fp,
             "private_key": str(priv), "public_key": str(pub),
-        })
+        }):
         return
     click.secho(f"Rotated: {old_fp or '(none)'} → {new_fp}", fg="green")
     click.secho("Old commits still verify (their signature embeds the old public key); "
@@ -516,13 +511,10 @@ def export_signature(commit_hash: str, out_path: str | None) -> None:
     if out_path:
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(rendered + "\n")
-        if current_output_mode() == "json":
-            emit_json(None, "registry export-signature", data={**blob, "path": out_path})
-        else:
+        if not output.finish("registry export-signature", {**blob, "path": out_path}):
             click.secho(f"Wrote signature record to {out_path}", fg="green")
         return
-    if current_output_mode() == "json":
-        emit_json(None, "registry export-signature", data=blob)
+    if output.finish("registry export-signature", blob):
         return
     click.echo(rendered)
 
@@ -544,10 +536,9 @@ def attest(commit_hash: str) -> None:
     sig = hmac_mod.new(key.encode(), commit_hash.encode(), hashlib.sha256).hexdigest()
     tag = f"attest:{sig[:16]}"
     result = invoke_mergeless_attest_tag(repo_root, [tag])
-    if current_output_mode() == "json":
-        emit_json(None, "registry attest", data={"commit": commit_hash,
+    if output.finish("registry attest", {"commit": commit_hash,
                                                  "signature": sig,
-                                                 "applied_via_new_commit": result})
+                                                 "applied_via_new_commit": result}):
         return
     click.secho(f"Attestation signature {sig[:16]}… recorded via metadata commit.", fg="green")
 
@@ -597,8 +588,7 @@ def verify(commit_hash: str, signature_file: str | None) -> None:
             fail(None, "validation", str(exc))
         data = {"verified": ok, "reason": reason, "scheme": "ed25519-detached",
                "detached_fingerprint": detached.get("fingerprint")}
-        if current_output_mode() == "json":
-            emit_json(None, "registry verify", data=data)
+        if output.finish("registry verify", data):
             return
         if ok:
             click.secho(f"VERIFIED (detached record, {detached.get('fingerprint')})", fg="green")
@@ -625,8 +615,7 @@ def verify(commit_hash: str, signature_file: str | None) -> None:
             data["signed_by"] = "importer"
             note = (f"Imported from {data['imported_from']}; signed by whoever imported it, "
                     f"not by the original author {commit.get('author', '')}.")
-        if current_output_mode() == "json":
-            emit_json(None, "registry verify", data=data)
+        if output.finish("registry verify", data):
             return
         if ok:
             click.secho(f"VERIFIED ({'this repo key' if matches_local_key else 'embedded key'})", fg="green")
@@ -641,10 +630,9 @@ def verify(commit_hash: str, signature_file: str | None) -> None:
     cfg = load_config(repo_root)
     key = cfg.get("attest_key")
     if not key:
-        if current_output_mode() == "json":
-            emit_json(None, "registry verify", data={"verified": False,
+        if output.finish("registry verify", {"verified": False,
                                                      "reason": "unsigned",
-                                                     "scheme": None})
+                                                     "scheme": None}):
             return
         click.secho("UNSIGNED — no commit signature and no attestation key here.", fg="yellow")
         return
@@ -652,10 +640,9 @@ def verify(commit_hash: str, signature_file: str | None) -> None:
                             hashlib.sha256).hexdigest()
     tags = commit.get("tags") or []
     match = any(t == f"attest:{expected[:16]}" for t in tags)
-    if current_output_mode() == "json":
-        emit_json(None, "registry verify", data={"verified": match,
+    if output.finish("registry verify", {"verified": match,
                                                  "scheme": "hmac-attest",
-                                                 "signature_prefix": expected[:16]})
+                                                 "signature_prefix": expected[:16]}):
         return
     click.secho("VERIFIED" if match else "NO MATCHING ATTESTATION",
                 fg="green" if match else "red")

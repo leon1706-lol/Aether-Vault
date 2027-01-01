@@ -7,8 +7,9 @@ hand rather than through an IdP.
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 
 @click.group()
@@ -41,8 +42,7 @@ def user_create(username: str, email: str | None, display_name: str | None) -> N
         fail(None, "validation", f"User creation failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="user create")
     result = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "user create", data=result)
+    if output.finish("user create", result):
         return
     verb = "Created" if result["status"] == "created" else "Already exists"
     click.secho(f"{verb}: {username} ({result['id']})", fg="green")
@@ -61,8 +61,7 @@ def user_list() -> None:
         fail(None, "validation", f"List failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="user list")
     users = resp.json().get("users", [])
-    if current_output_mode() == "json":
-        emit_json(None, "user list", data={"users": users})
+    if output.finish("user list", {"users": users}):
         return
     if not users:
         click.secho("No users on this tenant.", fg="yellow")
@@ -88,8 +87,7 @@ def user_suspend(user_id: str) -> None:
     if resp.status_code != 200:
         fail(None, "validation", f"Suspend failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="user suspend")
-    if current_output_mode() == "json":
-        emit_json(None, "user suspend", data={"id": user_id, "suspended": True})
+    if output.finish("user suspend", {"id": user_id, "suspended": True}):
         return
     click.secho(f"User '{user_id}' suspended — all sessions/tokens revoked.", fg="green")
 
@@ -101,8 +99,7 @@ def user_show(user_id: str) -> None:
     from .admin_http import call
 
     result = call(ensure_repo(), "user show", "GET", f"/api/users/{user_id}", missing=f"No such user '{user_id}'.")
-    if current_output_mode() == "json":
-        emit_json(None, "user show", data=result)
+    if output.finish("user show", result):
         return
     for key, value in result.items():
         click.echo(f"  {key}: {value}")
@@ -115,7 +112,6 @@ def user_delete(user_id: str) -> None:
     from .admin_http import call
 
     result = call(ensure_repo(), "user delete", "DELETE", f"/api/users/{user_id}", missing=f"No such user '{user_id}'.")
-    if current_output_mode() == "json":
-        emit_json(None, "user delete", data=result)
+    if output.finish("user delete", result):
         return
     click.secho(f"User '{user_id}' deleted.", fg="green")

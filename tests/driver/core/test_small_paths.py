@@ -6,6 +6,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
+from av_core import outputmode
 from av_cli import cmd_quiet, quiet
 from av_driver.rules import capability, coalesce, lifecycle
 from av_sdk import fabric
@@ -24,7 +25,7 @@ def test_a_run_of_events_is_the_steps_one_after_another():
 def test_quiet_status_says_why_until_when_and_for_which_programs(monkeypatch, capsys):
     monkeypatch.setattr(quiet, "status", lambda: {"active": True, "mode": "on", "reasons": ["a game"], "until": 1000,
                                                   "programs": ["game.exe"]})
-    monkeypatch.setattr(cmd_quiet, "current_output_mode", lambda: "text")
+    monkeypatch.setattr(outputmode, "current_output_mode", lambda: "text")
     cmd_quiet._show("quiet status")
     text = capsys.readouterr().out
     assert "because of a game" in text and "until " in text and "your programs: game.exe" in text

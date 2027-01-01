@@ -6,7 +6,8 @@ import click
 
 from av_engine.repo import find_repo_root
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 def _load(command: str, what: str) -> dict:
@@ -39,8 +40,7 @@ def certificate_show(what):
     from av_integrations.migration import certificate as made
 
     document = _load("show", what)
-    if current_output_mode() == "json":
-        emit_json(None, "migrate certificate show", data=document)
+    if output.finish("migrate certificate show", document):
         return
     body = document["body"]
     click.echo(f"{body.get('result')}  signed by {body.get('signer', {}).get('name')} "
@@ -76,9 +76,7 @@ def certificate_verify(what, key, in_repo, with_source):
                     *([] if data["source"]["source_unchanged"] else ["the source changed since the migration"])]
     if problems or held:
         fail(None, "integrity_failed", "; ".join(problems or held), command="migrate certificate verify", data=data)
-    if current_output_mode() == "json":
-        emit_json(None, "migrate certificate verify", data=data)
-    else:
+    if not output.finish("migrate certificate verify", data):
         click.echo(f"Unchanged and signed by {document['body']['signer']['fingerprint']}: {data['result']}"
                    + ("; this repository holds everything it lists" if in_repo else ""))
 
@@ -117,7 +115,5 @@ def certificate_export(what, target, hide_names, as_page, overwrite):
         fail(None, "validation", f"{target} exists; use --overwrite", command="migrate certificate export")
     text = made.page(document) if as_page else _json.dumps(document, indent=1, sort_keys=True) + "\n"
     target.write_text(text, encoding="utf-8")
-    if current_output_mode() == "json":
-        emit_json(None, "migrate certificate export", data={"written": str(target), "names_hidden": hide_names})
-    else:
+    if not output.finish("migrate certificate export", {"written": str(target), "names_hidden": hide_names}):
         click.echo(f"Written: {target}")

@@ -16,6 +16,7 @@ from av_engine.repo import load_config
 
 from .core import current_output_mode, emit_json, ensure_repo, fail
 from . import online
+from . import output
 
 _DRIVER_NAMES = ("local", "docker", "kubernetes", "slurm")
 
@@ -134,9 +135,8 @@ def sandbox_status(job_id: str, driver: str) -> None:
     repo_root = ensure_repo()
     status = get_driver(driver, repo_root).status(validate_job_id(job_id))
     _report_status(repo_root, job_id, status.state, status.exit_code)
-    if current_output_mode() == "json":
-        emit_json(None, "sandbox status", data={"job_id": job_id, "state": status.state,
-                                                 "exit_code": status.exit_code, "message": status.message})
+    if output.finish("sandbox status", {"job_id": job_id, "state": status.state,
+                                                 "exit_code": status.exit_code, "message": status.message}):
         return
     click.echo(f"{job_id}: {status.state}" + (f" (exit {status.exit_code})" if status.exit_code is not None else ""))
 
@@ -152,8 +152,7 @@ def sandbox_cancel(job_id: str, driver: str) -> None:
     cancelled = get_driver(driver, repo_root).cancel(validate_job_id(job_id))
     if cancelled:
         _report_status(repo_root, job_id, "cancelled", None)
-    if current_output_mode() == "json":
-        emit_json(None, "sandbox cancel", data={"job_id": job_id, "cancelled": cancelled})
+    if output.finish("sandbox cancel", {"job_id": job_id, "cancelled": cancelled}):
         return
     click.secho(f"Job {job_id}: {'cancelled' if cancelled else 'nothing to cancel (not running)'}",
                fg="yellow" if cancelled else "green")
@@ -167,11 +166,10 @@ def sandbox_logs(job_id: str, driver: str) -> None:
     from .sandbox.ids import validate_job_id
 
     repo_root = ensure_repo()
-    output = get_driver(driver, repo_root).logs(validate_job_id(job_id))
-    if current_output_mode() == "json":
-        emit_json(None, "sandbox logs", data={"job_id": job_id, "output": output})
+    logs = get_driver(driver, repo_root).logs(validate_job_id(job_id))
+    if output.finish("sandbox logs", {"job_id": job_id, "output": logs}):
         return
-    click.echo(output)
+    click.echo(logs)
 
 
 @click.command("replay-actions")
@@ -242,9 +240,8 @@ def replay_actions(target: str, execute: bool, driver_name: str | None, assume_y
             results.append({"index": i, "action": action["action"], "state": status.state,
                             "exit_code": status.exit_code})
 
-    if current_output_mode() == "json":
-        emit_json(None, "replay-actions", data={"log_id": row["id"], "actions": actions,
-                                                 "executed": results})
+    if output.finish("replay-actions", {"log_id": row["id"], "actions": actions,
+                                                 "executed": results}):
         return
     click.secho(f"Action log {row['id']} ({len(actions)} action(s)):", bold=True)
     for a in actions:
@@ -275,8 +272,7 @@ def sandbox_queue(project_id: str | None, state_filter: str | None) -> None:
         params["state"] = state_filter
     resp = client.session.get(f"{client.server_url}/api/sandbox/jobs", params=params)
     rows = resp.json().get("jobs", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "sandbox queue", data={"jobs": rows})
+    if output.finish("sandbox queue", {"jobs": rows}):
         return
     for r in rows:
         click.echo(f"  [{r['state']:>9}] {r['id'][:8]} ({r['driver']})")

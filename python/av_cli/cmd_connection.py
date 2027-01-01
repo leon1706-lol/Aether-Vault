@@ -9,6 +9,7 @@ from pathlib import Path
 import click
 
 from .core import current_output_mode, emit_json, fail
+from . import output
 
 
 def _public(name: str, record: dict) -> dict:
@@ -76,9 +77,7 @@ def connection_add(name, kind, url, reference, secret_stdin, no_secret, options,
                                              allow_private=allow_private, replace=replace)
 
     shown = _public(name, _guard(store))
-    if current_output_mode() == "json":
-        emit_json(None, "connection", shown)
-    else:
+    if not output.finish("connection", shown):
         click.echo(f"Saved connection '{name}' ({kind}); secret: {shown['secret']}")
 
 
@@ -104,9 +103,7 @@ def connection_show(name: str) -> None:
     from av_engine import accounts_store
 
     row = _public(name, _guard(lambda: accounts_store.connection(name)))
-    if current_output_mode() == "json":
-        emit_json(None, "connection", row)
-    else:
+    if not output.finish("connection", row):
         for key, value in row.items():
             click.echo(f"{key}: {value}")
 
@@ -135,9 +132,7 @@ def connection_test(name: str) -> None:
         return result
 
     result = _guard(probe)
-    if current_output_mode() == "json":
-        emit_json(None, "connection", result)
-    else:
+    if not output.finish("connection", result):
         answered = {True: f"answers (HTTP {result.get('status')})", None: "not an http address, nothing asked"}[result["reachable"]]
         click.echo(f"{name}: secret {'readable' if result['has_secret'] else 'none'}; address {answered}")
 
@@ -166,8 +161,7 @@ def connection_import(wanted, only_list) -> None:
         taken.append(name)
     rows = [{"name": name, "kind": login.kind, "title": login.title, "added": name in taken,
              "already": name in known} for name, login in found.items()]
-    if current_output_mode() == "json":
-        emit_json(None, "connection", {"logins": rows})
+    if output.finish("connection", {"logins": rows}):
         return
     if not rows:
         click.echo("No sign-in of a supported tool was found on this PC.")
@@ -185,7 +179,5 @@ def connection_remove(name: str) -> None:
     from av_engine import accounts_store
 
     _guard(lambda: accounts_store.remove_connection(name))
-    if current_output_mode() == "json":
-        emit_json(None, "connection", {"removed": name})
-    else:
+    if not output.finish("connection", {"removed": name}):
         click.echo(f"Removed connection '{name}'")

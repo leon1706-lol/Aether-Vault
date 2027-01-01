@@ -5,21 +5,12 @@ from __future__ import annotations
 import shutil
 import tempfile
 from pathlib import Path
+from . import output
 
 MODEL_EXTS = (".safetensors", ".pt", ".pth", ".ckpt", ".bin", ".onnx", ".gguf", ".npz", ".h5", ".hdf5")
 DATA_EXTS = (".parquet", ".feather", ".arrow", ".csv", ".npy", ".npz", ".h5", ".hdf5", ".nc", ".cgns", ".fits",
              ".vtk", ".vtu", ".vtp", ".safetensors")
 UNIT_SUFFIX = "__unit"
-
-
-def _human(n: int) -> str:
-    if n < 1024:
-        return f"{n:.0f} B"
-    for unit in ("KB", "MB"):
-        n /= 1024
-        if n < 1024:
-            return f"{n:.1f} {unit}"
-    return f"{n / 1024:.1f} GB"
 
 
 def _inspect_file(repo_root: Path, rel: str, entry: dict, temp: Path) -> dict | None:
@@ -83,7 +74,7 @@ def build_card(repo_root: Path, kind: str, commit: dict, *, inspect: bool = True
             lines.append(f"| {key} | {value}{f' {unit}' if unit else ''} |")
 
     total = sum((tree[p].get("size") or 0) for p in tree)
-    lines += ["", "## Files", "", f"{len(tree)} file(s), {_human(total)} in this commit"
+    lines += ["", "## Files", "", f"{len(tree)} file(s), {output.size_text(total)} in this commit"
               + (f"; showing the first {len(shown)} {'model' if kind == 'model' else 'data'} files." if len(files) > len(shown) else "."),
               "", "| file | size | contents |", "|---|---|---|"]
     for rel in shown:
@@ -97,7 +88,7 @@ def build_card(repo_root: Path, kind: str, commit: dict, *, inspect: bool = True
         else:
             rows = f"{info['rows']:,} rows, " if info.get("rows") is not None else ""
             content = f"{info['format']}: {rows}{info['arrays']} column(s)/array(s), {info['elements']:,} values"
-        lines.append(f"| `{rel}` | {_human(tree[rel].get('size') or 0)} | {content} |")
+        lines.append(f"| `{rel}` | {output.size_text(tree[rel].get('size') or 0)} | {content} |")
 
     if snapshot:
         lines += ["", "## Environment", "", f"- Python {snapshot[1].get('python', '?')} on {snapshot[1].get('platform', '?')}"]

@@ -5,8 +5,9 @@ from pathlib import Path
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 
 @click.group()
@@ -38,9 +39,7 @@ def compliance_export(out_path: str) -> None:
         fail(None, code, f"Export failed: HTTP {resp.status_code} {resp.text[:200]}", command="compliance export")
     result = _checked("compliance export", resp.content, None)
     Path(out_path).write_bytes(resp.content)
-    if current_output_mode() == "json":
-        emit_json(None, "compliance export", data={**result, "file": out_path})
-    else:
+    if not output.finish("compliance export", {**result, "file": out_path}):
         click.echo(f"Wrote {out_path} ({result['audit_entries']} audit entries, checked).")
 
 
@@ -50,9 +49,7 @@ def compliance_export(out_path: str) -> None:
 def compliance_verify(pack: str, public_key: str | None) -> None:
     """Check a pack without any server."""
     result = _checked("compliance verify", Path(pack).read_bytes(), public_key)
-    if current_output_mode() == "json":
-        emit_json(None, "compliance verify", data=result)
-    else:
+    if not output.finish("compliance verify", result):
         click.echo(f"Intact: {result['audit_entries']} audit entries, made {result['generated_at'][:16]}.")
         if not result["key_checked"]:
             click.echo(f"Signed with {result['public_key']} - compare it with the registry's key (--public-key).")

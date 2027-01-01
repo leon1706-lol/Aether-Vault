@@ -8,7 +8,8 @@ import click
 
 from av_engine.treecommit import commit_scoped_paths
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 def _science(call):
@@ -36,8 +37,7 @@ def aero_isa(altitude: float, unit: str, geopotential: bool, delta_t: float) -> 
 
     metres = altitude * (domain.FT if unit == "ft" else 1.0)
     data = _science(lambda: domain.isa(metres, geopotential=geopotential, delta_t=delta_t))
-    if current_output_mode() == "json":
-        emit_json(None, "aero isa", data=data)
+    if output.finish("aero isa", data):
         return
     click.echo(f"altitude        {altitude:g} {unit}{' (geopotential)' if geopotential else ''}")
     for label, key, fmt in (("temperature", "temperature_k", "{:.3f} K"), ("pressure", "pressure_pa", "{:.2f} Pa"),
@@ -83,8 +83,7 @@ def aero_nondim(velocity: str, length: str, altitude: str | None, rho: str | Non
         return domain.nondim(velocity=v, length=ell, rho=fluid[0], mu=fluid[1], temperature=fluid[2], mean_free_path=free_path)
 
     data = _science(run)
-    if current_output_mode() == "json":
-        emit_json(None, "aero nondim", data=data)
+    if output.finish("aero nondim", data):
         return
     click.echo(f"Reynolds  {data['reynolds']:.6g}\nMach      {data['mach']:.6g}\nq         {data['dynamic_pressure_pa']:.6g} Pa")
     if "knudsen" in data:
@@ -141,8 +140,7 @@ def aero_sim(case: str, solver: str, converged_below: float, commit_it: bool, ex
         tags = tuple(t for t in (f"sim:{chosen}", extra_tag) if t)
         summary["committed"] = commit_scoped_paths(repo_root, rels, f"simulation case {path.name} ({chosen})", tags=tags,
                                                    metrics=metrics, result_sink=lambda _result: None)
-    if current_output_mode() == "json":
-        emit_json(None, "aero sim", data=summary)
+    if output.finish("aero sim", summary):
         return
     click.secho(f"{path.name}: {chosen}, {len(summary.get('residuals') or {})} residual field(s), "
                 f"{'converged' if summary['converged'] else 'not converged'} (<= {converged_below:g})", bold=True)

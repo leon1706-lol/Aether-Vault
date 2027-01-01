@@ -12,8 +12,9 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "plans are server-authoritative."
 
@@ -49,8 +50,7 @@ def plan_validate(file: str) -> None:
     except json.JSONDecodeError as exc:
         fail(None, "validation", f"{file} is not valid JSON: {exc}")
     problems = _validate_plan_doc(doc)
-    if current_output_mode() == "json":
-        emit_json(None, "plan validate", data={"valid": not problems, "problems": problems})
+    if output.finish("plan validate", {"valid": not problems, "problems": problems}):
         return
     if problems:
         click.secho("Issues:", fg="yellow")
@@ -79,8 +79,7 @@ def plan_create(file: str) -> None:
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the plan: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "plan create", data={**body, "object_id": object_id})
+    if output.finish("plan create", {**body, "object_id": object_id}):
         return
     click.secho(f"Plan {body['id']} created.", fg="green")
 
@@ -100,8 +99,7 @@ def plan_show(plan_id: str) -> None:
     if doc is None and client.download_object(row["object_id"],
                                               casobj.object_path(repo_root, row["object_id"])):
         doc = casobj.read_object(repo_root, row["object_id"])
-    if current_output_mode() == "json":
-        emit_json(None, "plan show", data={**row, "document": doc})
+    if output.finish("plan show", {**row, "document": doc}):
         return
     click.secho(f"Plan {row['id']}", bold=True)
     click.echo(json.dumps(doc, indent=2))
@@ -117,7 +115,6 @@ def plan_attach(plan_id: str, run_id: str) -> None:
                                json={"plan_id": plan_id})
     if resp.status_code != 200:
         fail(None, "validation", f"Could not attach plan: {resp.text[:200]}")
-    if current_output_mode() == "json":
-        emit_json(None, "plan attach", data=resp.json())
+    if output.finish("plan attach", resp.json()):
         return
     click.secho(f"Plan {plan_id} attached to run {run_id}.", fg="green")

@@ -7,8 +7,9 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "the blackboard is server-authoritative."
 
@@ -38,8 +39,7 @@ def blackboard_post(claim: str, evidence_refs: tuple) -> None:
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the claim: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "blackboard post", data=body)
+    if output.finish("blackboard post", body):
         return
     click.secho(f"Claim {body['id'][:8]} posted.", fg="green")
 
@@ -56,8 +56,7 @@ def blackboard_list(status: str | None, project_id: str | None) -> None:
         params["status"] = status
     resp = client.session.get(f"{client.server_url}/api/blackboard", params=params)
     rows = resp.json().get("entries", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "blackboard list", data={"entries": rows})
+    if output.finish("blackboard list", {"entries": rows}):
         return
     for r in rows:
         click.echo(f"  [{r['status']:>8}] {r['id'][:8]}: {r['claim']} "
@@ -72,7 +71,6 @@ def blackboard_resolve(entry_id: str) -> None:
     resp = client.session.post(f"{client.server_url}/api/blackboard/{entry_id}/resolve")
     if resp.status_code != 200:
         fail(None, "validation", f"Could not resolve {entry_id}: {resp.text[:200]}")
-    if current_output_mode() == "json":
-        emit_json(None, "blackboard resolve", data=resp.json())
+    if output.finish("blackboard resolve", resp.json()):
         return
     click.secho(f"Claim {entry_id} resolved.", fg="green")

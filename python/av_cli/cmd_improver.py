@@ -17,8 +17,9 @@ from av_engine.fsutil import atomic_write_text
 from av_engine.repo import load_config
 from av_engine.staging import hash_file_safe
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "improver versioning needs the registry (no offline queue for this artifact type yet)."
 
@@ -152,13 +153,12 @@ def improver_register(code_paths, prompt_paths, tool_schema_paths, parent_id, po
     improver_id = body.get("id", new_id)
     _set_current(repo_root, improver_id)
 
-    if current_output_mode() == "json":
-        emit_json(None, "improver register", data={
+    if output.finish("improver register", {
             "id": improver_id, "manifest_object_id": manifest_id, "parent_id": parent_id,
             "code_files": len(manifest["code"]), "prompt_files": len(manifest["prompts"]),
             "tool_schema_files": len(manifest["tool_schemas"]),
             "signed": "signature" in manifest,
-        })
+        }):
         return
     click.secho(f"Improver version {improver_id} registered "
                f"({len(manifest['code'])} code, {len(manifest['prompts'])} prompt, "
@@ -180,8 +180,7 @@ def improver_current():
     """Show the locally active improver version id, if any."""
     repo_root = ensure_repo()
     cur = current_improver_id(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "improver current", data={"id": cur})
+    if output.finish("improver current", {"id": cur}):
         return
     click.echo(cur or "(none — run `av improver init` or `av improver use ID`)")
 
@@ -193,8 +192,7 @@ def improver_use(improver_id: str):
     registry — use `av improver show ID` first if you want to confirm it exists)."""
     repo_root = ensure_repo()
     _set_current(repo_root, improver_id)
-    if current_output_mode() == "json":
-        emit_json(None, "improver use", data={"id": improver_id})
+    if output.finish("improver use", {"id": improver_id}):
         return
     click.secho(f"Active improver version set to {improver_id}", fg="green")
 
@@ -211,8 +209,7 @@ def improver_list(project_id: str | None, limit: int):
                               params={"project_id": project_id or cfg.get("project_id"),
                                       "limit": limit})
     rows = resp.json().get("improvers", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "improver list", data={"improvers": rows})
+    if output.finish("improver list", {"improvers": rows}):
         return
     if not rows:
         click.secho("No improver versions registered yet.", fg="yellow")
@@ -241,8 +238,7 @@ def improver_show(improver_id: str):
         client.download_object(row["manifest_object_id"],
                                casobj.object_path(repo_root, row["manifest_object_id"]))
         manifest = casobj.read_object(repo_root, row["manifest_object_id"])
-    if current_output_mode() == "json":
-        emit_json(None, "improver show", data={**row, "manifest": manifest})
+    if output.finish("improver show", {**row, "manifest": manifest}):
         return
     click.secho(f"Improver {row['id']}", bold=True)
     click.echo(f"  parent: {row.get('parent_id') or '-'}")
@@ -266,8 +262,7 @@ def improver_lineage(improver_id: str, depth: int):
     if resp.status_code != 200:
         fail(None, "validation", f"Unknown improver version: {improver_id}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "improver lineage", data=body)
+    if output.finish("improver lineage", body):
         return
     for node in body.get("lineage", []):
         click.echo(f"  {node['id'][:8]}  {node.get('created_at', '')}")
@@ -325,9 +320,8 @@ def improver_propose(diff_file: str, rationale: str, risk: str, improver_id: str
     body = resp.json()
     cs_id = body.get("id", cs_id)
 
-    if current_output_mode() == "json":
-        emit_json(None, "improver propose", data={"id": cs_id, "improver_id": improver_id,
-                                                   "risk": risk, "object_id": object_id})
+    if output.finish("improver propose", {"id": cs_id, "improver_id": improver_id,
+                                                   "risk": risk, "object_id": object_id}):
         return
     click.secho(f"Change set {cs_id} proposed against improver "
                f"{(improver_id or '(none)')[:8]} (risk: {risk}).", fg="green")
@@ -353,8 +347,7 @@ def improver_review(change_set_id: str, decision: str | None):
         fail(None, "validation", "Pass exactly one of --approve or --reject.")
     repo_root = ensure_repo()
     result = _transition(repo_root, change_set_id, decision)
-    if current_output_mode() == "json":
-        emit_json(None, "improver review", data=result)
+    if output.finish("improver review", result):
         return
     click.secho(f"Change set {change_set_id} -> {decision}", fg="green" if decision == "approved" else "yellow")
 
@@ -401,10 +394,9 @@ def improver_apply(change_set_id: str):
         atomic_write_text(_improver_dir(repo_root) / "last_good", previous)
     _set_current(repo_root, new_improver_id)
 
-    if current_output_mode() == "json":
-        emit_json(None, "improver apply", data={"change_set_id": change_set_id,
+    if output.finish("improver apply", {"change_set_id": change_set_id,
                                                  "new_improver_id": new_improver_id,
-                                                 "previous_improver_id": previous})
+                                                 "previous_improver_id": previous}):
         return
     click.secho(f"Change set {change_set_id} applied -> improver {new_improver_id}", fg="green")
 
@@ -463,8 +455,7 @@ def improver_policy_set(branch: str, require_canaries: bool | None, require_sign
              "Provide --require-canaries and/or --require-signature and/or --require-review.")
     pol[branch] = entry
     save_improver_policies(repo_root, pol)
-    if current_output_mode() == "json":
-        emit_json(None, "improver policy set", data={"branch": branch, "policy": entry})
+    if output.finish("improver policy set", {"branch": branch, "policy": entry}):
         return
     click.secho(f"Improver policy armed for '{branch}': {entry}", fg="green")
 
@@ -473,8 +464,7 @@ def improver_policy_set(branch: str, require_canaries: bool | None, require_sign
 def improver_policy_list() -> None:
     repo_root = ensure_repo()
     pol = load_improver_policies(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "improver policy list", data={"policies": pol})
+    if output.finish("improver policy list", {"policies": pol}):
         return
     if not pol:
         click.secho("No improver policies armed.", fg="yellow")
@@ -595,9 +585,8 @@ def improver_promote(candidate: str | None, into_branch: str, force: bool, dry_r
 
     if dry_run:
         decision = "allow" if allowed else "deny"
-        if current_output_mode() == "json":
-            emit_json(None, "improver promote", data={"dry_run": True, "decision": decision,
-                                                       "rule": deciding_rule, "reason": reason})
+        if output.finish("improver promote", {"dry_run": True, "decision": decision,
+                                                       "rule": deciding_rule, "reason": reason}):
             return
         click.secho(f"[DRY RUN] {decision.upper()}: {reason}", fg="green" if allowed else "red")
         return
@@ -607,20 +596,17 @@ def improver_promote(candidate: str | None, into_branch: str, force: bool, dry_r
     freeze_guard(repo_root)
 
     if not allowed:
-        if current_output_mode() == "json":
-            emit_json(None, "improver promote", data={"allowed": False, "reason": reason,
-                                                       "rule": deciding_rule})
-        else:
+        if not output.finish("improver promote", {"allowed": False, "reason": reason,
+                                                       "rule": deciding_rule}):
             click.secho(f"DENIED: {reason}", fg="red", err=True)
         # require_review denies with 19 (review_required), not 16 (policy_denied) -- a
         # distinct remediation ("get it reviewed") from a metrics/signature failure.
         raise SystemExit(EXIT_REVIEW_REQUIRED if deciding_rule == "require_review" else EXIT_POLICY_DENIED)
 
     atomic_write_text(_promoted_path(repo_root, into_branch), candidate)
-    if current_output_mode() == "json":
-        emit_json(None, "improver promote", data={"allowed": True, "reason": reason,
+    if output.finish("improver promote", {"allowed": True, "reason": reason,
                                                    "rule": deciding_rule, "into": into_branch,
-                                                   "candidate": candidate})
+                                                   "candidate": candidate}):
         return
     click.secho(f"Improver {candidate} promoted into '{into_branch}': {reason}", fg="green")
 
@@ -639,7 +625,6 @@ def improver_rollback(target_id: str | None):
              "No rollback target: pass --to ID, or apply a change set first "
              "(that's what records `.av/improver/last_good`).")
     _set_current(repo_root, target_id)
-    if current_output_mode() == "json":
-        emit_json(None, "improver rollback", data={"active_improver_id": target_id})
+    if output.finish("improver rollback", {"active_improver_id": target_id}):
         return
     click.secho(f"Rolled back — active improver version is now {target_id}", fg="green")

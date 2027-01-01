@@ -7,18 +7,12 @@ from urllib.parse import quote
 import click
 
 from . import admin_http
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import current_output_mode, ensure_repo, fail
+from . import output
 
 
 def _call(command: str, method: str, path: str, missing: str = "Not found.", **request):
     return admin_http.call(ensure_repo(), f"migrate org {command}", method, path, missing=missing, **request)
-
-
-def _done(command: str, data: dict, text: str) -> None:
-    if current_output_mode() == "json":
-        emit_json(None, f"migrate org {command}", data=data)
-    else:
-        click.echo(text)
 
 
 def _json_file(command: str, path: str | None) -> dict:
@@ -78,15 +72,14 @@ def connection_share(name: str, parallel: int | None, workers: int | None, rate:
     if secret:
         body["secret"] = secret
     data = _call("connection share", "POST", "/api/migration/connections", json_body=body)
-    _done("connection share", data, f"Shared '{name}'. Only a worker that holds a job gets its secret.")
+    output.finish("migrate org connection share", data, f"Shared '{name}'. Only a worker that holds a job gets its secret.")
 
 
 @connection.command("list")
 def connection_list() -> None:
     """The registry's connections, without secrets."""
     rows = _call("connection list", "GET", "/api/migration/connections")
-    _done("connection list", {"connections": rows},
-          "\n".join(f"{r['name']:<20} {r['kind']:<12} {r['url']}" for r in rows) or "No shared connections.")
+    output.finish("migrate org connection list", {"connections": rows}, "\n".join(f"{r['name']:<20} {r['kind']:<12} {r['url']}" for r in rows) or "No shared connections.")
 
 
 @connection.command("remove")
@@ -94,7 +87,7 @@ def connection_list() -> None:
 def connection_remove(name: str) -> None:
     """Delete a shared connection."""
     data = _call("connection remove", "DELETE", f"/api/migration/connections/{name}", missing="No such connection.")
-    _done("connection remove", data, f"Removed '{name}'.")
+    output.finish("migrate org connection remove", data, f"Removed '{name}'.")
 
 
 @org.command("discover")
@@ -122,7 +115,7 @@ def discover_command(address: str, connection_name: str | None) -> None:
     total = sum(r["bytes"] or 0 for r in rows)
     lines = [f"{r['kind']:<10} {r['name']:<40} {r['source']}" for r in rows]
     lines.append(f"{len(rows)} found" + (f", {total / 1e9:.2f} GB where the size is known." if total else "."))
-    _done("discover", {"found": rows, "bytes": total}, "\n".join(lines))
+    output.finish("migrate org discover", {"found": rows, "bytes": total}, "\n".join(lines))
 
 
 @org.group()
@@ -140,7 +133,7 @@ def batch_create(name: str, window: str | None, parallel: int | None) -> None:
     if parallel:
         body["max_parallel"] = parallel
     data = _call("batch create", "POST", "/api/migration/batches", json_body=body)
-    _done("batch create", data, f"Batch {data['id']}.")
+    output.finish("migrate org batch create", data, f"Batch {data['id']}.")
 
 
 @batch.command("list")
@@ -149,7 +142,7 @@ def batch_list() -> None:
     rows = _call("batch list", "GET", "/api/migration/batches")
     lines = [f"{r['id']}  {r['name']:<20} {r['window_start'] or 'any'}-{r['window_end'] or 'time'}  "
              + ", ".join(f"{n} {state}" for state, n in r["jobs"].items()) for r in rows]
-    _done("batch list", {"batches": rows}, "\n".join(lines) or "No batches.")
+    output.finish("migrate org batch list", {"batches": rows}, "\n".join(lines) or "No batches.")
 
 
 @batch.command("show")
@@ -162,7 +155,7 @@ def batch_show(batch_id: str) -> None:
     jobs = _call("batch show", "GET", f"/api/migration/jobs?batch={quote(batch_id)}")
     lines = [f"{found['name']}: {found['window_start'] or 'any'}-{found['window_end'] or 'time'}, "
              f"{found['max_parallel']} at once", *(_job_line(j) for j in jobs)]
-    _done("batch show", {**found, "jobs": jobs}, "\n".join(lines))
+    output.finish("migrate org batch show", {**found, "jobs": jobs}, "\n".join(lines))
 
 
 @org.command("schedule")
@@ -176,7 +169,7 @@ def schedule(batch_id: str, window: str | None, parallel: int | None) -> None:
         body["max_parallel"] = parallel
     data = _call("schedule", "POST", f"/api/migration/batches/{batch_id}/schedule", missing="No such batch.",
                  json_body=body)
-    _done("schedule", data, f"Batch {batch_id}: {window or 'any time'}.")
+    output.finish("migrate org schedule", data, f"Batch {batch_id}: {window or 'any time'}.")
 
 
 @org.group()
@@ -199,7 +192,7 @@ def job_add(batch_id, source, target, connection_name, plan_file, repeat) -> Non
     if repeat:
         body["repeat_minutes"] = repeat
     data = _call("job add", "POST", "/api/migration/jobs", missing="No such batch.", json_body=body)
-    _done("job add", data, f"{data['id']} waits for approval (plan {data['plan_hash'][:12]}).")
+    output.finish("migrate org job add", data, f"{data['id']} waits for approval (plan {data['plan_hash'][:12]}).")
 
 
 @job.command("list")
@@ -209,7 +202,7 @@ def job_list(batch_id: str | None, state: str | None) -> None:
     """Jobs, oldest first."""
     params = {k: v for k, v in (("batch", batch_id), ("state", state)) if v}
     rows = _call("job list", "GET", "/api/migration/jobs", params=params or None)
-    _done("job list", {"jobs": rows}, "\n".join(map(_job_line, rows)) or "No jobs.")
+    output.finish("migrate org job list", {"jobs": rows}, "\n".join(map(_job_line, rows)) or "No jobs.")
 
 
 @job.command("show")
@@ -219,7 +212,7 @@ def job_show(job_id: str) -> None:
     data = _call("job show", "GET", f"/api/migration/jobs/{job_id}", missing="No such job.")
     lines = [_job_line(data), f"plan {data['plan_hash']}: " + _json.dumps(data["plan"], sort_keys=True)]
     lines += [f"  {e['ts'][:19]} {e['kind']:<14} {e['who']}" for e in data["events"]]
-    _done("job show", data, "\n".join(lines))
+    output.finish("migrate org job show", data, "\n".join(lines))
 
 
 @org.command("approve")
@@ -237,13 +230,13 @@ def approve(job_id: str, plan_hash: str | None, yes: bool) -> None:
         click.confirm("Approve this plan?", abort=True)
     data = _call("approve", "POST", f"/api/migration/jobs/{job_id}/approve", missing="No such job.",
                  json_body={"plan_hash": plan_hash or found["plan_hash"]})
-    _done("approve", data, f"{job_id} approved.")
+    output.finish("migrate org approve", data, f"{job_id} approved.")
 
 
 def _move(command: str, help_text: str):
     def run(job_id: str) -> None:
         data = _call(command, "POST", f"/api/migration/jobs/{job_id}/{command}", missing="No such job.")
-        _done(command, data, f"{job_id}: {data['state']}.")
+        output.finish(f"migrate org {command}", data, f"{job_id}: {data['state']}.")
 
     run.__doc__ = help_text
     org.command(command)(click.argument("job_id")(run))
@@ -261,7 +254,7 @@ def assign(job_id: str, owner: str) -> None:
     """Give a job to OWNER."""
     data = _call("assign", "POST", f"/api/migration/jobs/{job_id}/change", missing="No such job.",
                  json_body={"owner": owner})
-    _done("assign", data, f"{job_id} belongs to {data['owner']}.")
+    output.finish("migrate org assign", data, f"{job_id} belongs to {data['owner']}.")
 
 
 @org.command("report")
@@ -269,8 +262,7 @@ def assign(job_id: str, owner: str) -> None:
 def report(job_id: str) -> None:
     """What a job's last run reported."""
     data = _call("report", "GET", f"/api/migration/jobs/{job_id}", missing="No such job.")
-    _done("report", {"job": job_id, "state": data["state"], "report": data["report"]},
-          _json.dumps(data["report"], indent=2, sort_keys=True) if data["report"] else f"{job_id}: no report yet.")
+    output.finish("migrate org report", {"job": job_id, "state": data["state"], "report": data["report"]}, _json.dumps(data["report"], indent=2, sort_keys=True) if data["report"] else f"{job_id}: no report yet.")
 
 
 @org.command("summary")
@@ -288,7 +280,7 @@ def summary(batch_id: str) -> None:
              f"Still in the old system: {data['remaining_external']} referenced files"]
     if data["unsupported_metadata"]:
         lines.append(f"Not carried over: {', '.join(data['unsupported_metadata'])}")
-    _done("summary", data, "\n".join(lines))
+    output.finish("migrate org summary", data, "\n".join(lines))
 
 
 @org.command("certificates")
@@ -299,8 +291,7 @@ def certificates(certificate_id: str | None, target: Path | None) -> None:
     """The certificates of this organisation's migrations, or one of them."""
     if not certificate_id:
         rows = _call("certificates", "GET", "/api/migration/certificates")
-        _done("certificates", {"certificates": rows},
-              "\n".join(f"{r['id'][:12]}  {r['result']:<24} {r['project']:<20} {r['job']}" for r in rows)
+        output.finish("migrate org certificates", {"certificates": rows}, "\n".join(f"{r['id'][:12]}  {r['result']:<24} {r['project']:<20} {r['job']}" for r in rows)
               or "No certificates.")
         return
     found = next((r["id"] for r in _call("certificates", "GET", "/api/migration/certificates")
@@ -310,7 +301,7 @@ def certificates(certificate_id: str | None, target: Path | None) -> None:
         if target.exists():
             fail(None, "validation", f"{target} already exists.", command="migrate org certificates")
         target.write_text(_json.dumps(data["certificate"], indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    _done("certificates", data, f"{data['result']}: signed by {data['signer']}"
+    output.finish("migrate org certificates", data, f"{data['result']}: signed by {data['signer']}"
           + (f"; written to {target}" if target else ""))
 
 
@@ -329,7 +320,7 @@ def dry_run() -> None:
         lines += [f"    refused: {reason}" for reason in row["refusals"]]
     lines.append(f"{len(data['jobs'])} jobs, {data['bytes']} bytes known, {data['size_unknown']} of unknown size, "
                  f"at most {data['seconds']} s where estimated, {data['users']} users, {data['refused']} refused.")
-    _done("dry-run", data, "\n".join(lines))
+    output.finish("migrate org dry-run", data, "\n".join(lines))
 
 
 @org.group()
@@ -345,14 +336,14 @@ def users_map(source: str, foreign_user: str, username: str) -> None:
     """SOURCE's user FOREIGN_USER is the AV user USERNAME."""
     data = _call("users map", "POST", "/api/migration/identities",
                  json_body={"source": source, "foreign_user": foreign_user, "username": username})
-    _done("users map", data, f"{source}:{foreign_user} is {username}.")
+    output.finish("migrate org users map", data, f"{source}:{foreign_user} is {username}.")
 
 
 @users.command("list")
 def users_list() -> None:
     """The confirmed matches."""
     rows = _call("users list", "GET", "/api/migration/identities")
-    _done("users list", {"users": rows}, "\n".join(
+    output.finish("migrate org users list", {"users": rows}, "\n".join(
         f"{r['source']}:{r['foreign_user']} -> {r['username']}  (by {r['confirmed_by']})" for r in rows)
         or "No users are matched.")
 
@@ -372,7 +363,7 @@ def permissions_show(job_id: str) -> None:
     lines += [f"  {s['user']:<24} had {s['had'] or '?':<12} -> {s['role'] or 'nothing':<10} "
               f"{s['av_user'] or 'no AV user mapped'}" + ("  (unclear: smallest right)" if s["unclear"] else "")
               for s in data["suggestions"]]
-    _done("permissions show", data, "\n".join(lines))
+    output.finish("migrate org permissions show", data, "\n".join(lines))
 
 
 @permissions.command("apply")
@@ -389,7 +380,7 @@ def permissions_apply(job_id: str, only: str | None, yes: bool) -> None:
                  missing="No such job.", json_body={"only": only} if only else {})
     lines = [f"granted {g['role']} to {g['av_user']}" for g in data["granted"]]
     lines += [f"skipped {s['user']}: {s['why']}" for s in data["skipped"]]
-    _done("permissions apply", data, "\n".join(lines) or "Nothing to grant.")
+    output.finish("migrate org permissions apply", data, "\n".join(lines) or "Nothing to grant.")
 
 
 @click.command("worker")
@@ -429,8 +420,6 @@ def worker_command(server: str, work: str | None, worker_name: str | None, once:
              command="migrate worker")
     except requests.RequestException:
         fail(None, "unreachable_queued", "Registry unreachable.", command="migrate worker")
-    if current_output_mode() == "json":
-        emit_json(None, "migrate worker", data={"worker": name, "jobs": done})
-    else:
+    if not output.finish("migrate worker", {"worker": name, "jobs": done}):
         click.echo(f"{done} job(s) done.")
 

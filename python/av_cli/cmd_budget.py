@@ -6,8 +6,9 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "budgets are server-authoritative."
 
@@ -40,8 +41,7 @@ def budget_set(scope_ref: str, scope: str, compute_seconds_limit: float | None,
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the budget: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "budget set", data=body)
+    if output.finish("budget set", body):
         return
     click.secho(f"Budget {body['id']} armed for {scope} '{scope_ref}'.", fg="green")
 
@@ -55,8 +55,7 @@ def budget_show(budget_id: str) -> None:
     if resp.status_code != 200:
         fail(None, "validation", f"Unknown budget: {budget_id}")
     row = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "budget show", data=row)
+    if output.finish("budget show", row):
         return
     click.secho(f"Budget {row['id']} ({row['scope']}: {row['scope_ref']})", bold=True)
     for dim, used_key, limit_key in (("compute (s)", "compute_seconds_used", "compute_seconds_limit"),
@@ -78,8 +77,7 @@ def budget_attach(budget_id: str, run_id: str) -> None:
                                json={"budget_id": budget_id})
     if resp.status_code != 200:
         fail(None, "validation", f"Could not attach budget: {resp.text[:200]}")
-    if current_output_mode() == "json":
-        emit_json(None, "budget attach", data=resp.json())
+    if output.finish("budget attach", resp.json()):
         return
     click.secho(f"Budget {budget_id} attached to run {run_id}.", fg="green")
 
@@ -111,8 +109,7 @@ def budget_consume(budget_id: str, compute_seconds: float, storage_bytes: int, s
              "(the spend above was still recorded)."
              + (f" Stopped runs: {', '.join(body['stopped_runs'])}." if body.get("stopped_runs") else ""),
              data=body)
-    if current_output_mode() == "json":
-        emit_json(None, "budget consume", data=body)
+    if output.finish("budget consume", body):
         return
     click.secho(f"Recorded. compute={body['compute_seconds_used']} "
                f"storage={body['storage_bytes_used']} steps={body['steps_used']}", fg="green")

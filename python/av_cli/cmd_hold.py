@@ -1,7 +1,8 @@
 """av hold — legal hold on the registry: nothing may delete a held project's data until the hold is released."""
 import click
 
-from .cmd_trash import _call, _done, _project_id
+from .cmd_trash import _call, _project_id
+from . import output
 
 
 def _line(row: dict) -> str:
@@ -21,7 +22,7 @@ def hold_set(project: str, reason: str) -> None:
     """Hold PROJECT (name or id)."""
     project_id = _project_id("hold set", project)
     data = _call("hold set", "POST", f"/api/holds/{project_id}", json_body={"reason": reason})
-    _done("hold set", data, f"Held: nothing can delete the data of '{project}' until the hold is released.")
+    output.finish("hold set", data, f"Held: nothing can delete the data of '{project}' until the hold is released.")
 
 
 @hold.command(name="list")
@@ -29,7 +30,7 @@ def hold_set(project: str, reason: str) -> None:
 def hold_list(released: bool) -> None:
     """The holds of this workspace."""
     rows = _call("hold list", "GET", "/api/holds", params={"released": "true"} if released else None)
-    _done("hold list", {"holds": rows}, "\n".join(map(_line, rows)) or "No project is held.")
+    output.finish("hold list", {"holds": rows}, "\n".join(map(_line, rows)) or "No project is held.")
 
 
 @hold.command(name="show")
@@ -37,7 +38,7 @@ def hold_list(released: bool) -> None:
 def hold_show(project: str) -> None:
     """The hold history of PROJECT."""
     data = _call("hold show", "GET", f"/api/holds/{_project_id('hold show', project)}")
-    _done("hold show", data, "\n".join(map(_line, data["history"])) or f"'{project}' was never held.")
+    output.finish("hold show", data, "\n".join(map(_line, data["history"])) or f"'{project}' was never held.")
 
 
 @hold.command(name="release")
@@ -48,4 +49,4 @@ def hold_release(project: str, reason: str) -> None:
     project_id = _project_id("hold release", project)
     data = _call("hold release", "POST", f"/api/holds/{project_id}/release", json_body={"reason": reason},
                  missing=f"'{project}' is not held.")
-    _done("hold release", data, f"Released: the data of '{project}' can be deleted again.")
+    output.finish("hold release", data, f"Released: the data of '{project}' can be deleted again.")

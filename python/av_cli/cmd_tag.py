@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import click
 
-from .core import configured_remote, current_output_mode, emit_json, ensure_repo, fail, load_config
+from .core import configured_remote, ensure_repo, fail, load_config
+from . import output
 
 
 class _TagGroup(click.Group):
@@ -67,8 +68,7 @@ def tag_create(name: str, rev: str, message: str | None, force: bool) -> None:
         data = create_tag(repo_root, name, rev, message, force)
     except TagProtected as exc:
         fail(None, "policy_denied", exc.message, command="tag")
-    if current_output_mode() == "json":
-        emit_json(None, "tag", data=data)
+    if output.finish("tag", data):
         return
     verb = "Moved" if data["moved"] else "Tagged"
     # Without a remote the tag still waits in the queue, to go out with the first push; that is nothing to report.
@@ -83,8 +83,7 @@ def tag_list(pattern: str) -> None:
     from av_engine.tags_sync import list_tags
 
     rows = list_tags(ensure_repo(), pattern)
-    if current_output_mode() == "json":
-        emit_json(None, "tag list", data={"tags": rows})
+    if output.finish("tag list", {"tags": rows}):
         return
     for row in rows:
         click.echo(f"{row['name']}\t{row['target'][:7]}" + (f"\t{row['message']}" if row["message"] else ""))
@@ -97,8 +96,7 @@ def tag_delete(name: str) -> None:
     from av_engine.tags_sync import delete_tag
 
     data = delete_tag(ensure_repo(), name)
-    if current_output_mode() == "json":
-        emit_json(None, "tag delete", data=data)
+    if output.finish("tag delete", data):
         return
     click.secho(f"Deleted tag {name} (was {data['target'][:7]})", fg="green")
 
@@ -120,8 +118,7 @@ def tag_show(name: str) -> None:
             "tagger": (body or {}).get("tagger"), "time": (body or {}).get("time"),
             "message": (body or {}).get("message"), "signature": _signature_status(body),
             "commit": {"message": commit.get("message"), "author": commit.get("author"), "timestamp": commit.get("timestamp")}}
-    if current_output_mode() == "json":
-        emit_json(None, "tag show", data=data)
+    if output.finish("tag show", data):
         return
     click.secho(f"tag {name}", fg="yellow")
     if body:

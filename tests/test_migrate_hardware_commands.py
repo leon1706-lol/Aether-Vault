@@ -41,7 +41,7 @@ def test_migrate_export_rendering_and_errors(toplevel, monkeypatch):
     monkeypatch.setattr(machine, "export_transfer", export)
     out = av("migrate", "export", "--dest", str(toplevel / "drive"), "--only", "models", "--no-claude", "--include-secrets", "--allow-dirty", "--registry-backup")
     text = out.output
-    assert out.exit_code == 0 and "copied 12 files, 3.00 GB to /d/av-transfer (exFAT)" in text
+    assert out.exit_code == 0 and "copied 12 files, 3.0 GB to /d/av-transfer (exFAT)" in text
     assert text.index("models") < text.index("data") and "copy by hand (secrets): .env" in text
     assert "warning: big file" in text and "registry: backup ok" in text and "progress line" in text
     assert seen["only"] == ("models",) and seen["include_claude"] is False and seen["include_secrets"] and seen["registry_backup"]

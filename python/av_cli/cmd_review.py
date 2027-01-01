@@ -8,8 +8,9 @@ scope. `av improver promote`'s `require_review` gate checks
 """
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "reviews are server-authoritative."
 
@@ -36,8 +37,7 @@ def _submit(target_type: str, target_id: str, decision: str, comment: str | None
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the review: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "review", data=body)
+    if output.finish("review", body):
         return
     click.secho(f"Review recorded: {decision} ({body['id'][:8]})",
                fg="green" if decision == "approve" else "yellow")
@@ -72,8 +72,7 @@ def review_list(target_type: str | None, target_id: str | None) -> None:
         params["target_id"] = target_id
     resp = client.session.get(f"{client.server_url}/api/reviews", params=params)
     rows = resp.json().get("reviews", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "review list", data={"reviews": rows})
+    if output.finish("review list", {"reviews": rows}):
         return
     for r in rows:
         click.echo(f"  [{r['decision']:>7}] {r['target_type']}:{r['target_id'][:8]} "
@@ -103,8 +102,7 @@ def critique_add(target_id: str, objection: str, target_type: str) -> None:
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Could not raise critique: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "critique add", data=body)
+    if output.finish("critique add", body):
         return
     click.secho(f"Critique {body['id'][:8]} raised on {target_type}:{target_id}.", fg="yellow")
 
@@ -125,8 +123,7 @@ def critique_list(target_type: str | None, target_id: str | None, status: str | 
         params["status"] = status
     resp = client.session.get(f"{client.server_url}/api/critiques", params=params)
     rows = resp.json().get("critiques", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "critique list", data={"critiques": rows})
+    if output.finish("critique list", {"critiques": rows}):
         return
     for r in rows:
         click.echo(f"  [{r['status']:>8}] {r['id'][:8]} ({r['target_type']}:{r['target_id'][:8]}): {r['objection']}")
@@ -151,8 +148,7 @@ def _finalize_critique(critique_id: str, action: str, resolution: str | None) ->
 @click.option("--resolution", default=None, help="How the objection was addressed.")
 def critique_resolve(critique_id: str, resolution: str | None) -> None:
     body = _finalize_critique(critique_id, "resolve", resolution)
-    if current_output_mode() == "json":
-        emit_json(None, "critique resolve", data=body)
+    if output.finish("critique resolve", body):
         return
     click.secho(f"Critique {critique_id} resolved.", fg="green")
 
@@ -164,7 +160,6 @@ def critique_waive(critique_id: str, resolution: str) -> None:
     """Waiving (unlike resolving) means the objection STANDS but is deliberately
     overridden — requires the `review` scope, always audited."""
     body = _finalize_critique(critique_id, "waive", resolution)
-    if current_output_mode() == "json":
-        emit_json(None, "critique waive", data=body)
+    if output.finish("critique waive", body):
         return
     click.secho(f"Critique {critique_id} waived: {resolution}", fg="yellow")

@@ -8,8 +8,9 @@ import click
 from av_engine import accounts_store, fsutil
 
 from . import account_api
-from .core import current_output_mode, emit_json, fail, find_repo_root
+from .core import fail, find_repo_root
 from .device import device_hashes
+from . import output
 
 
 def _stored() -> Path:
@@ -69,8 +70,7 @@ def install(key: str, local_only: bool, use_server: bool) -> None:
         body = {"key": key, **{name: value for name, value in hashes.items() if value}}
         redeemed = _server("license install", "POST", "/api/licenses/redeem", body, use_server)
     result = {**_describe(found), "redeemed": redeemed is not None}
-    if current_output_mode() == "json":
-        emit_json(None, "license install", data=result)
+    if output.finish("license install", result):
         return
     click.secho(f"License for {result['firm']}: {result['plan']}, {result['users']} user(s), until {result['ends'][:10]}."
                 + ("" if redeemed is not None else " Stored on this computer only."), fg="green")
@@ -92,8 +92,7 @@ def show() -> None:
     now = utcnow()
     state = "expired" if now >= found["ends_at"] else "not_yet_valid" if now < found["starts_at"] else "valid"
     result = {**_describe(found), "state": state}
-    if current_output_mode() == "json":
-        emit_json(None, "license show", data=result)
+    if output.finish("license show", result):
         return
     click.echo(f"{result['firm']}: {result['plan']}, {result['users']} user(s), {state}, until {result['ends'][:10]}")
 
@@ -115,8 +114,7 @@ def remove(use_server: bool) -> None:
     if use_server and license_id:
         _server("license remove", "DELETE", f"/api/licenses/{license_id}", None, True)
     path.unlink()
-    if current_output_mode() == "json":
-        emit_json(None, "license remove", data={"removed": license_id})
+    if output.finish("license remove", {"removed": license_id}):
         return
     click.secho("License removed.", fg="green")
 

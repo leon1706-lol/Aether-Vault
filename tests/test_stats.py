@@ -5,9 +5,9 @@ import sys
 import pytest
 from click.testing import CliRunner
 
+from av_cli.output import size_text
 from python.av_engine import hints
 from python.av_cli import savings
-from python.av_cli.cmd_stats import _size
 from python.av_cli.main import cli
 
 
@@ -36,7 +36,7 @@ def test_savings_are_measured_from_the_commits(home, monkeypatch):
     text = run(cli, ["stats", "--savings"]).output
     assert "saved" in text and "distinct data" in text
     assert "saved" not in run(cli, ["stats"]).output
-    assert _size(10) == "10 B" and _size(2500) == "2.5 KB" and _size(3 * 10**12) == "3.0 TB"
+    assert size_text(10) == "10 B" and size_text(2560) == "2.5 KB" and size_text(3 * 1024**4) == "3.0 TB"
 
 
 def test_the_tip_is_rare_and_only_for_people(home, monkeypatch, capsys):

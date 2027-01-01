@@ -8,7 +8,8 @@ from av_engine import remotes as _remotes
 from av_engine.pending import load_pending_push
 from av_engine.repo import resolve_remote
 
-from .core import current_output_mode, emit_json, ensure_repo, fail, load_config, save_config
+from .core import current_output_mode, ensure_repo, fail, load_config, save_config
+from . import output
 
 
 def _apply(command: str, change):
@@ -43,8 +44,7 @@ def remote_list() -> None:
     """List remotes (origin first)."""
     cfg = load_config(ensure_repo())
     rows = _rows(cfg)
-    if current_output_mode() == "json":
-        emit_json(None, "remote list", data={"remotes": rows})
+    if output.finish("remote list", {"remotes": rows}):
         return
     for row in rows:
         click.echo(f"{row['name']}\t{row['url']}")
@@ -56,8 +56,7 @@ def remote_list() -> None:
 def remote_add(name: str, url: str) -> None:
     """Add a remote NAME at URL."""
     cfg = _apply("remote add", lambda c: _remotes.add_remote(c, name, url))
-    if current_output_mode() == "json":
-        emit_json(None, "remote add", data={"added": name, "url": _remotes.get_remote(cfg, name)["url"]})
+    if output.finish("remote add", {"added": name, "url": _remotes.get_remote(cfg, name)["url"]}):
         return
     click.secho(f"Added remote '{name}'", fg="green")
 
@@ -67,8 +66,7 @@ def remote_add(name: str, url: str) -> None:
 def remote_remove(name: str) -> None:
     """Remove remote NAME (origin cannot be removed)."""
     _apply("remote remove", lambda c: _remotes.remove_remote(c, name))
-    if current_output_mode() == "json":
-        emit_json(None, "remote remove", data={"removed": name})
+    if output.finish("remote remove", {"removed": name}):
         return
     click.secho(f"Removed remote '{name}'", fg="green")
 
@@ -79,8 +77,7 @@ def remote_remove(name: str) -> None:
 def remote_rename(old: str, new: str) -> None:
     """Rename remote OLD to NEW."""
     _apply("remote rename", lambda c: _remotes.rename_remote(c, old, new))
-    if current_output_mode() == "json":
-        emit_json(None, "remote rename", data={"renamed": old, "to": new})
+    if output.finish("remote rename", {"renamed": old, "to": new}):
         return
     click.secho(f"Renamed remote '{old}' to '{new}'", fg="green")
 
@@ -95,8 +92,7 @@ def remote_set_url(name: str, url: str, allow_insecure_auth: bool) -> None:
     cfg = _apply("remote set-url", lambda c: _remotes.set_url(c, name, url, allow_insecure_auth))
     if allow_insecure_auth and current_output_mode() != "json":
         click.secho("Anyone on the network between you and this remote can read the token.", fg="yellow")
-    if current_output_mode() == "json":
-        emit_json(None, "remote set-url", data={"name": name, "url": _remotes.get_remote(cfg, name)["url"]})
+    if output.finish("remote set-url", {"name": name, "url": _remotes.get_remote(cfg, name)["url"]}):
         return
     click.secho(f"Remote '{name}' now points at {_remotes.get_remote(cfg, name)['url']}", fg="green")
 
@@ -117,7 +113,6 @@ def remote_show(name: str) -> None:
     reachable = VaultClient(url, token).server_available()
     pending = [e for e in load_pending_push(repo_root) if (e.get("remote") or "origin") == name]
     data = {**info, "default": name == _remotes.ORIGIN, "reachable": reachable, "pending_push": len(pending)}
-    if current_output_mode() == "json":
-        emit_json(None, "remote show", data=data)
+    if output.finish("remote show", data):
         return
     click.echo(f"* remote {name}\n  URL: {info['url']}\n  reachable: {'yes' if reachable else 'no'}\n  pending push: {len(pending)}")

@@ -11,6 +11,7 @@ from pathlib import Path
 import click
 
 from .core import current_output_mode, emit_json, fail
+from . import output
 
 HEADER = "AV-SEALED-1"
 ENV_KEY = "AV_SECRETS_KEY"
@@ -35,9 +36,7 @@ def _fernet():
 
 
 def _emit(command: str, data: dict, message: str) -> None:
-    if current_output_mode() == "json":
-        emit_json(None, command, data=data)
-    else:
+    if not output.finish(command, data):
         click.secho(message, fg="green")
 
 

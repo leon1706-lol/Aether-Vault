@@ -16,6 +16,7 @@ from . import account_api, owner_key
 from .cmd_license import utcnow
 from .core import current_output_mode, emit_json, fail
 from .device import device_hashes
+from . import output
 
 _PLANS = ("pro", "team", "enterprise", "enterprise_plus")
 
@@ -35,13 +36,6 @@ def ledger() -> dict:
 
 def _save_ledger(data: dict) -> None:
     fsutil.atomic_write_json(owner_dir() / "licenses.json", data)
-
-
-def _done(command: str, data: dict, text: str) -> None:
-    if current_output_mode() == "json":
-        emit_json(None, command, data=data)
-    else:
-        click.secho(text, fg="green")
 
 
 def _signing_key(command: str):
@@ -82,9 +76,8 @@ def license_keygen() -> None:
     public = private.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
     keys = {**license_check.public_keys(), key_id: public}
     license_check.KEYS_PATH.write_bytes((json.dumps(keys, indent=2, sort_keys=True) + "\n").encode())
-    _done("owner license-keygen", {"key_id": key_id, "private_key": str(path)},
-          f"Signing key {key_id} created.\nBack up {path} now: without it no new license can be made.\n"
-          f"Commit {license_check.KEYS_PATH.name} so that others accept the keys you sign.")
+    output.finish("owner license-keygen", {"key_id": key_id, "private_key": str(path)}, f"Signing key {key_id} created.\nBack up {path} now: without it no new license can be made.\n"
+          f"Commit {license_check.KEYS_PATH.name} so that others accept the keys you sign.", fg="green")
 
 
 @owner.group(name="license")
@@ -117,16 +110,14 @@ def issue(firm: str, plan: str, users: int, days: int, device: str | None, trial
     data[payload["id"]] = {"firm": firm, "plan": plan, "users": users, "ends": payload["end"], "trial": trial,
                            "revoked": False}
     _save_ledger(data)
-    _done("owner license issue", {"license_id": payload["id"], "key": key, "ends": payload["end"]},
-          f"{payload['id']} until {payload['end'][:10]}:\n{key}")
+    output.finish("owner license issue", {"license_id": payload["id"], "key": key, "ends": payload["end"]}, f"{payload['id']} until {payload['end'][:10]}:\n{key}", fg="green")
 
 
 @license_.command(name="list")
 def list_cmd() -> None:
     """Every license issued from this computer."""
     rows = [{"license_id": key, **value} for key, value in sorted(ledger().items(), key=lambda kv: kv[1]["ends"])]
-    if current_output_mode() == "json":
-        emit_json(None, "owner license list", data={"licenses": rows})
+    if output.finish("owner license list", {"licenses": rows}):
         return
     for row in rows:
         click.echo(f"{row['license_id']}  {row['firm']}  {row['plan']}  until {row['ends'][:10]}"
@@ -153,8 +144,7 @@ def revoke(license_id: str) -> None:
     if license_id not in data and server is None:
         fail(None, "validation", "No such license here; sign in to the server to revoke it there.",
              command="owner license revoke")
-    _done("owner license revoke", {"license_id": license_id, "server": server is not None},
-          f"Revoked {license_id}" + (" on the server too." if server else " in your list only."))
+    output.finish("owner license revoke", {"license_id": license_id, "server": server is not None}, f"Revoked {license_id}" + (" on the server too." if server else " in your list only."), fg="green")
 
 
 # ---------------------------------------------------------------------------
@@ -231,8 +221,7 @@ def init(email: str, own_key: bool, container: str, direct: bool, key_file: Path
     key = _new_key(own_key, "owner init")
     owner_key.install_on_server(email, key, None if direct else container, device_hashes())
     path = owner_key.save(key_file or owner_key.default_path(), email, key)
-    _done("owner init", {"key_file": str(path)},
-          f"You are the admin. The key is in {path}\nMove it into a password manager and delete the file.")
+    output.finish("owner init", {"key_file": str(path)}, f"You are the admin. The key is in {path}\nMove it into a password manager and delete the file.", fg="green")
 
 
 @owner.command(name="login")
@@ -262,10 +251,9 @@ def login(email: str, url: str | None, key_file: Path | None) -> None:
         fail(None, "auth_failed", _error_of(answer).replace("_", " "), command="owner login",
              data={"reason": _error_of(answer)})
     name, _ = account_api.store_sign_in(url, answer)
-    _done("owner login", {"account": name, "url": url,
-                          "two_step_setup_required": answer.get("two_step_setup_required", False)},
-          f"Signed in as admin on {url}."
-          + ("\nSet up two-step codes on your account page." if answer.get("two_step_setup_required") else ""))
+    output.finish("owner login", {"account": name, "url": url,
+                          "two_step_setup_required": answer.get("two_step_setup_required", False)}, f"Signed in as admin on {url}."
+          + ("\nSet up two-step codes on your account page." if answer.get("two_step_setup_required") else ""), fg="green")
 
 
 @owner.command(name="reset-key")
@@ -303,7 +291,7 @@ def reset_key(email, url, own_key, local_only, wait_approval, container, direct,
             fail(None, "auth_failed", _error_of(answer).replace("_", " "), command=command,
                  data={"reason": _error_of(answer)})
     path = owner_key.save(key_file or owner_key.default_path(), email, key)
-    _done(command, {"key_file": str(path)}, f"New admin key written to {path}")
+    output.finish(command, {"key_file": str(path)}, f"New admin key written to {path}", fg="green")
 
 
 def _admin_call(command: str, method: str, path: str, body: dict | None = None):
@@ -317,7 +305,7 @@ def _admin_call(command: str, method: str, path: str, body: dict | None = None):
 def grant(email: str, role: str) -> None:
     """Make another verified account an admin or developer."""
     data = _admin_call("owner grant", "POST", "/api/platform/staff", {"email": email, "role": role})
-    _done("owner grant", data, f"Granted {role}.")
+    output.finish("owner grant", data, f"Granted {role}.", fg="green")
 
 
 @owner.command(name="revoke")
@@ -325,7 +313,7 @@ def grant(email: str, role: str) -> None:
 def revoke_role(email: str) -> None:
     """Take an account's platform role away."""
     data = _admin_call("owner revoke", "POST", "/api/platform/staff/revoke", {"email": email})
-    _done("owner revoke", data, "Role removed.")
+    output.finish("owner revoke", data, "Role removed.", fg="green")
 
 
 def _legal_gaps() -> list[str]:
@@ -365,8 +353,7 @@ def launch_check(legal_reviewed: bool, vat_reviewed: bool, license_key_backed_up
 def staff() -> None:
     """Every admin and developer."""
     rows = _admin_call("owner list", "GET", "/api/platform/staff")
-    if current_output_mode() == "json":
-        emit_json(None, "owner list", data={"staff": rows})
+    if output.finish("owner list", {"staff": rows}):
         return
     for row in rows:
         click.echo(f"{row['role']:<10} {row['email']}" + ("" if row["two_step"] else "  (no two-step codes)"))

@@ -12,7 +12,8 @@ import click
 
 from av_engine.objects import read_committed_to_temp
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 def _science(call):
@@ -102,8 +103,7 @@ def math_lean(directory: str | None, build: bool | None, diff_ref: str | None, t
     broken = result["build"]["status"] in ("failed", "timeout")
     if broken:
         fail(None, "validation", f"lean build {result['build']['status']}: {result['build'].get('tail', result['build'].get('detail', ''))[-300:]}", data=result)
-    if current_output_mode() == "json":
-        emit_json(None, "math lean", data=result)
+    if output.finish("math lean", result):
         return
     t = inv["totals"]
     click.secho(f"{root.name}: {t['files']} file(s), {t['theorems']} theorem(s), {t['defs']} def(s), {t['axioms']} axiom(s), "
@@ -181,8 +181,7 @@ def math_sympy(expr_a: str | None, expr_b: str | None, symbols: str | None, assu
         if results[0]["method"] == "error":
             fail(None, "validation", results[0]["error"])    # one explicit pair that cannot be checked is a usage error
         summary = {**results[0], "pairs": 1}
-    if current_output_mode() == "json":
-        emit_json(None, "math sympy", data=summary)
+    if output.finish("math sympy", summary):
         return
     for row in results:
         verdict = {True: "equivalent", False: "different", None: "unknown"}[row["equivalent"]]

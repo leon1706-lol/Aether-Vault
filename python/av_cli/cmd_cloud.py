@@ -4,7 +4,8 @@ import click
 from av_engine import remotes, sync
 
 from . import account_api
-from .core import current_output_mode, emit_json, ensure_repo, fail, load_config, load_pending_push, remove_pending_push, save_config
+from .core import ensure_repo, fail, load_config, load_pending_push, remove_pending_push, save_config
+from . import output
 
 CLOUD = "cloud"
 
@@ -40,8 +41,7 @@ def on(account_name: str) -> None:
         cfg = remotes.add_remote(cfg, CLOUD, entry["url"])
     cfg["remotes"][CLOUD].update(account=name, sync=True)
     save_config(repo_root, cfg)
-    if current_output_mode() == "json":
-        emit_json(None, "cloud on", data={"account": name, "url": entry["url"]})
+    if output.finish("cloud on", {"account": name, "url": entry["url"]}):
         return
     click.secho(f"Cloud sync is on ({entry['url']}). `av cloud sync` uploads the history now.", fg="green")
 
@@ -55,8 +55,7 @@ def off() -> None:
         cfg["remotes"][CLOUD]["sync"] = False
         save_config(repo_root, cfg)
     remove_pending_push(repo_root, {e["commit_hash"] for e in load_pending_push(repo_root)}, CLOUD)
-    if current_output_mode() == "json":
-        emit_json(None, "cloud off", data={"sync": False})
+    if output.finish("cloud off", {"sync": False}):
         return
     click.secho("Cloud sync is off. The cloud copy is kept.", fg="green")
 
@@ -68,8 +67,7 @@ def status() -> None:
     entry = _entry(load_config(repo_root))
     data = {"sync": bool(entry.get("sync")), "url": entry.get("url"), "account": entry.get("account"),
             "pending": _pending(repo_root)}
-    if current_output_mode() == "json":
-        emit_json(None, "cloud status", data=data)
+    if output.finish("cloud status", data):
         return
     click.echo(f"Cloud sync: {'on' if data['sync'] else 'off'}" + (f" ({data['url']}, {data['account']})" if data["url"] else ""))
     if data["pending"]:
@@ -85,7 +83,6 @@ def sync_cmd() -> None:
     data = sync.push_queued(repo_root, remote=CLOUD)
     if data["reachable"] is False:
         fail(None, "unreachable_queued", "The cloud is not reachable; the commits stay queued.", command="cloud sync")
-    if current_output_mode() == "json":
-        emit_json(None, "cloud sync", data=data)
+    if output.finish("cloud sync", data):
         return
     click.secho(f"Uploaded {data['drained']} commit(s); {data['still_queued']} still waiting.", fg="green")

@@ -9,8 +9,9 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 
 @click.group()
@@ -30,8 +31,7 @@ def scheduler_queue(project_id: str | None) -> None:
     resp = client.session.get(f"{client.server_url}/api/scheduler/queue",
                               params={"project_id": project_id or cfg.get("project_id")})
     rows = resp.json().get("queue", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "scheduler queue", data={"queue": rows})
+    if output.finish("scheduler queue", {"queue": rows}):
         return
     if not rows:
         click.secho("Nothing currently running.", fg="yellow")

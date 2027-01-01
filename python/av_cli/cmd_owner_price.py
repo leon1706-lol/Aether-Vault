@@ -15,8 +15,9 @@ from av_engine import fsutil
 from av_server import price_rules, pricing
 
 from . import account_api, docs_sync
-from .cmd_owner import _done, owner
-from .core import current_output_mode, emit_json, fail
+from .cmd_owner import owner
+from .core import current_output_mode, fail
+from . import output
 
 CATALOG = Path("python") / "av_server" / "plans.json"
 _FIELD_OPTIONS = ("base", "per_user", "included_users", "max_users", "storage_gb", "storage_per_user_gb", "overage",
@@ -127,12 +128,12 @@ def _apply(command: str, server: bool, request: dict, local, yes: bool, dry_run:
         result = {"changes": changes, "currency": catalog["currency"],
                   "warnings": price_rules.below_cost(price_rules.apply_to(catalog, changes))}
     if not result["changes"]:
-        _done(command, {"changes": [], "applied": False}, "Nothing to change.")
+        output.finish(command, {"changes": [], "applied": False}, "Nothing to change.", fg="green")
         return
     if current_output_mode() != "json":
         click.echo("\n".join(_describe(result)))
     if dry_run:
-        _done(command, {**result, "applied": False}, "Dry run: nothing changed.")
+        output.finish(command, {**result, "applied": False}, "Dry run: nothing changed.", fg="green")
         return
     if not yes:
         if current_output_mode() == "json" or not sys.stdin.isatty():
@@ -140,13 +141,11 @@ def _apply(command: str, server: bool, request: dict, local, yes: bool, dry_run:
         click.confirm("Change these prices?", abort=True)
     if root is None:
         done = _server(command, "POST", "/api/platform/prices", request)
-        _done(command, {**result, **done, "applied": True},
-              f"Changed. Existing customers pay a higher price from {done['effective_at'][:10]}.")
+        output.finish(command, {**result, **done, "applied": True}, f"Changed. Existing customers pay a higher price from {done['effective_at'][:10]}.", fg="green")
         return
     refreshed = _write_source(root, result["changes"])
     fsutil.atomic_write_json(_history_path(), _history() + [result["changes"]])
-    _done(command, {**result, "applied": True, "file": CATALOG.as_posix(), "docs_refreshed": len(refreshed)},
-          f"Changed {CATALOG.as_posix()} and the docs. Commit the change to publish it.")
+    output.finish(command, {**result, "applied": True, "file": CATALOG.as_posix(), "docs_refreshed": len(refreshed)}, f"Changed {CATALOG.as_posix()} and the docs. Commit the change to publish it.", fg="green")
 
 
 def _common(function):
@@ -170,8 +169,7 @@ def price_list(server: bool) -> None:
     data = {key: catalog[key] for key in ("currency", "plans", "discounts", "services")}
     if root is None:
         data["not_accepted"] = catalog["not_accepted"]
-    if current_output_mode() == "json":
-        emit_json(None, "owner price list", data=data)
+    if output.finish("owner price list", data):
         return
     money = data["currency"]
     for name, plan in data["plans"].items():
@@ -227,8 +225,7 @@ def price_history(server: bool) -> None:
         entries = _server("owner price history", "GET", "/api/platform/prices/history")
     else:
         entries = [change for batch in reversed(_history()) for change in batch]
-    if current_output_mode() == "json":
-        emit_json(None, "owner price history", data={"changes": entries})
+    if output.finish("owner price history", {"changes": entries}):
         return
     for entry in entries:
         click.echo(f"{entry.get('created_at', '')[:10]} {entry['key']} {entry['old']} -> {entry['new']}"
@@ -252,4 +249,4 @@ def price_undo(server: bool) -> None:
         changes = [{"key": c["key"], "old": c["new"], "new": c["old"]} for c in history[-1]]
         _write_source(root, changes)
         fsutil.atomic_write_json(_history_path(), history[:-1])
-    _done(command, {"changes": changes}, "Taken back.")
+    output.finish(command, {"changes": changes}, "Taken back.", fg="green")

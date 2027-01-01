@@ -7,14 +7,8 @@ import click
 from av_engine import accounts_store
 
 from . import account_api
-from .core import current_output_mode, emit_json, fail, find_repo_root, load_config, save_config
-
-
-def _done(command: str, data: dict, text: str) -> None:
-    if current_output_mode() == "json":
-        emit_json(None, command, data=data)
-    else:
-        click.secho(text, fg="green")
+from .core import current_output_mode, fail, find_repo_root, load_config, save_config
+from . import output
 
 
 def _secret(env: str, prompt: str, confirm: bool = False) -> str:
@@ -36,8 +30,7 @@ def account() -> None:
 def list_cmd() -> None:
     """Show every account and which one is active."""
     rows = accounts_store.describe()
-    if current_output_mode() == "json":
-        emit_json(None, "account list", data={"accounts": rows})
+    if output.finish("account list", {"accounts": rows}):
         return
     if not rows:
         click.echo("No accounts yet: `av account create NAME` (this computer only) or `av account add --url URL`.")
@@ -51,7 +44,7 @@ def list_cmd() -> None:
 def create(name: str) -> None:
     """A private account that lives only on this computer (no server, no email)."""
     accounts_store.add(name, "private")
-    _done("account create", {"name": name}, f"Account '{name}' created. Set a PIN with `av account pin {name}`.")
+    output.finish("account create", {"name": name}, f"Account '{name}' created. Set a PIN with `av account pin {name}`.", fg="green")
 
 
 @account.command(name="add")
@@ -76,7 +69,7 @@ def add(name: str, url: str, login_name: str, use_token: bool, no_browser: bool)
     else:
         tokens = account_api.device_sign_in(url, open_browser=not no_browser, command="account add")
         name, _ = account_api.store_sign_in(url, tokens, name)
-    _done("account add", {"name": name, "url": url}, f"Signed in as '{name}' on {url}.")
+    output.finish("account add", {"name": name, "url": url}, f"Signed in as '{name}' on {url}.", fg="green")
 
 
 @account.command(name="use")
@@ -94,7 +87,7 @@ def use(name: str, here: bool) -> None:
         save_config(repo_root, cfg)
     else:
         accounts_store.use(name)
-    _done("account use", {"name": name, "here": here}, f"Using '{name}'{' in this repository' if here else ''}.")
+    output.finish("account use", {"name": name, "here": here}, f"Using '{name}'{' in this repository' if here else ''}.", fg="green")
 
 
 @account.command(name="remove")
@@ -116,7 +109,7 @@ def remove(name: str) -> None:
             pass  # offline: the session ends on its own
     accounts_store.remove(name)
     _forget_driver_rights()
-    _done("account remove", {"name": name}, f"Removed '{name}'.")
+    output.finish("account remove", {"name": name}, f"Removed '{name}'.", fg="green")
 
 
 @account.command(name="lock")
@@ -125,7 +118,7 @@ def lock(name: str) -> None:
     """Block online access until the PIN is entered. Commits keep saving locally."""
     name = accounts_store.lock(name)
     _forget_driver_rights()
-    _done("account lock", {"name": name}, f"'{name}' is locked.")
+    output.finish("account lock", {"name": name}, f"'{name}' is locked.", fg="green")
 
 
 def _forget_driver_rights() -> None:
@@ -139,7 +132,7 @@ def _forget_driver_rights() -> None:
 def unlock(name: str) -> None:
     """Unlock with the PIN (AV_PIN or a prompt). With "always ask" this lasts 15 minutes."""
     name = accounts_store.unlock(name, _secret("AV_PIN", "PIN"))
-    _done("account unlock", {"name": name}, f"'{name}' is unlocked.")
+    output.finish("account unlock", {"name": name}, f"'{name}' is unlocked.", fg="green")
 
 
 @account.command(name="pin")
@@ -150,7 +143,7 @@ def pin(name: str) -> None:
     name, entry = accounts_store.get(data, name)
     old = _secret("AV_OLD_PIN", "Current PIN") if entry.get("pin") else None
     accounts_store.set_pin(name, _secret("AV_PIN", "New PIN", confirm=True), old)
-    _done("account pin", {"name": name}, f"PIN set for '{name}'. It guards against casual use, not against someone who copies your files.")
+    output.finish("account pin", {"name": name}, f"PIN set for '{name}'. It guards against casual use, not against someone who copies your files.", fg="green")
 
 
 @account.command(name="stay-signed-in")
@@ -160,5 +153,4 @@ def stay_signed_in(state: str, name: str) -> None:
     """"on": stay signed in on this computer. "off": always ask for the PIN. Needs a PIN."""
     name, _ = accounts_store.get(accounts_store.load(), name)
     accounts_store.set_stay_signed_in(name, state == "on", _secret("AV_PIN", "PIN"))
-    _done("account stay-signed-in", {"name": name, "stay_signed_in": state == "on"},
-          f"'{name}' {'stays signed in' if state == 'on' else 'will ask for the PIN'}.")
+    output.finish("account stay-signed-in", {"name": name, "stay_signed_in": state == "on"}, f"'{name}' {'stays signed in' if state == 'on' else 'will ask for the PIN'}.", fg="green")

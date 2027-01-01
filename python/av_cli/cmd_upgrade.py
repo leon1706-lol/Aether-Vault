@@ -5,7 +5,8 @@ from av_engine import editions, repoformat
 from av_engine.repo import load_config
 
 from .cmd_edition import install_main, store_setting
-from .core import current_output_mode, emit_json, ensure_repo, save_config
+from .core import ensure_repo, save_config
+from . import output
 
 
 def report(repo_root) -> dict:
@@ -31,8 +32,7 @@ def upgrade() -> None:
 def upgrade_check() -> None:
     """Report the edition, the repository format and which of its data needs AV Main. Changes nothing."""
     data = report(ensure_repo())
-    if current_output_mode() == "json":
-        emit_json(None, "upgrade check", data=data)
+    if output.finish("upgrade check", data):
         return
     click.echo(f"Edition: AV {data['edition'].capitalize()} (AV Main {'installed' if data['main_installed'] else 'not installed'})")
     click.echo(f"Repository format: {data['format']} ({'writable' if data['writable'] else data['problem']})")
@@ -59,8 +59,7 @@ def upgrade_apply(yes: bool) -> None:
         config["format"] = repoformat.REPO_FORMAT
         save_config(repo_root, config)
         changes.append("recorded the repository format")
-    if current_output_mode() == "json":
-        emit_json(None, "upgrade apply", data={"changes": changes, "conversion_needed": False})
+    if output.finish("upgrade apply", {"changes": changes, "conversion_needed": False}):
         return
     for change in changes:
         click.echo(f"- {change}")

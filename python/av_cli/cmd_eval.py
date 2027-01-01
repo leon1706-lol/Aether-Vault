@@ -10,8 +10,9 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "the eval registry is server-authoritative."
 
@@ -47,8 +48,7 @@ def eval_register(name: str, file: str, blind: bool) -> None:
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the eval suite: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "eval register", data={**body, "object_id": object_id, "blind": blind})
+    if output.finish("eval register", {**body, "object_id": object_id, "blind": blind}):
         return
     click.secho(f"Eval suite '{name}' registered ({body['id'][:8]})"
                + (", blind" if blind else ""), fg="green")
@@ -63,8 +63,7 @@ def eval_list(project_id: str | None) -> None:
     resp = client.session.get(f"{client.server_url}/api/eval/suites",
                               params={"project_id": project_id or cfg.get("project_id")})
     rows = resp.json().get("suites", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "eval list", data={"suites": rows})
+    if output.finish("eval list", {"suites": rows}):
         return
     for r in rows:
         flags = " ".join(f for f, v in (("frozen", r["frozen"]), ("blind", r["blind"])) if v)
@@ -80,8 +79,7 @@ def eval_show(suite_id: str) -> None:
     if resp.status_code != 200:
         fail(None, "validation", f"Unknown eval suite: {suite_id}")
     row = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "eval show", data=row)
+    if output.finish("eval show", row):
         return
     click.secho(f"Eval suite {row['id']}: {row.get('name') or '-'}", bold=True)
     click.echo(f"  frozen: {row['frozen']}   blind: {row['blind']}")
@@ -98,8 +96,7 @@ def eval_freeze(suite_id: str) -> None:
         fail(None, "scope_denied", "Token lacks the 'eval:write' scope required to freeze a suite.")
     if resp.status_code != 200:
         fail(None, "validation", f"Could not freeze {suite_id}: {resp.text[:200]}")
-    if current_output_mode() == "json":
-        emit_json(None, "eval freeze", data=resp.json())
+    if output.finish("eval freeze", resp.json()):
         return
     click.secho(f"Eval suite {suite_id} frozen.", fg="green")
 
@@ -124,8 +121,7 @@ def eval_score(suite_id: str, run_id: str | None, metrics_raw: tuple) -> None:
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the score: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "eval score", data=body)
+    if output.finish("eval score", body):
         return
     click.secho(f"Score recorded ({body['id']})"
                + (" — hidden until revealed" if not body.get("revealed") else ""), fg="green")
@@ -146,8 +142,7 @@ def eval_results(suite_id: str | None, run_id: str | None, project_id: str | Non
         params["run_id"] = run_id
     resp = client.session.get(f"{client.server_url}/api/eval/results", params=params)
     rows = resp.json().get("eval_results", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "eval results", data={"eval_results": rows})
+    if output.finish("eval results", {"eval_results": rows}):
         return
     for r in rows:
         shown = r["score"] if r["revealed"] else "(hidden)"
@@ -164,8 +159,7 @@ def eval_reveal(result_id: int) -> None:
         fail(None, "scope_denied", "Token lacks the 'scorer' scope required to reveal a result.")
     if resp.status_code != 200:
         fail(None, "validation", f"Could not reveal result {result_id}: {resp.text[:200]}")
-    if current_output_mode() == "json":
-        emit_json(None, "eval reveal", data=resp.json())
+    if output.finish("eval reveal", resp.json()):
         return
     click.secho(f"Result #{result_id} revealed: {resp.json()['score']}", fg="green")
 
@@ -191,8 +185,7 @@ def adapter_add(name: str, command_str: str) -> None:
     })
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the adapter: {resp.text[:200]}")
-    if current_output_mode() == "json":
-        emit_json(None, "eval adapter add", data=resp.json())
+    if output.finish("eval adapter add", resp.json()):
         return
     click.secho(f"Adapter '{name}' registered.", fg="green")
 
@@ -206,8 +199,7 @@ def adapter_list(project_id: str | None) -> None:
     resp = client.session.get(f"{client.server_url}/api/eval/adapters",
                               params={"project_id": project_id or cfg.get("project_id")})
     rows = resp.json().get("adapters", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "eval adapter list", data={"adapters": rows})
+    if output.finish("eval adapter list", {"adapters": rows}):
         return
     for r in rows:
         click.echo(f"  {r['name']}: {' '.join(r['command'])}")
@@ -247,7 +239,6 @@ def adapter_run(name: str, input_file: str | None, project_id: str | None) -> No
     except json.JSONDecodeError:
         fail(None, "validation", f"Adapter '{name}' did not print valid JSON on stdout.")
 
-    if current_output_mode() == "json":
-        emit_json(None, "eval adapter run", data={"name": name, "result": result})
+    if output.finish("eval adapter run", {"name": name, "result": result}):
         return
     click.echo(json.dumps(result, indent=2))

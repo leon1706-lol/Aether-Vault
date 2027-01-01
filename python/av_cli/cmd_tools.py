@@ -10,8 +10,9 @@ import click
 from av_core.errors import EXIT_VALIDATION
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 
 @click.group()
@@ -31,8 +32,7 @@ def manifest_show(improver_id: str) -> None:
 
     repo_root = ensure_repo()
     manifest = load_manifest(repo_root, improver_id)
-    if current_output_mode() == "json":
-        emit_json(None, "tools manifest show", data=manifest)
+    if output.finish("tools manifest show", manifest):
         return
     click.echo(json.dumps(manifest, indent=2))
 
@@ -81,9 +81,8 @@ def manifest_set(improver_id: str, writable_paths: tuple, network: str | None,
             fail(None, "validation", f"Registry rejected the manifest: {resp.text[:200]}")
         published_id = resp.json().get("id")
 
-    if current_output_mode() == "json":
-        emit_json(None, "tools manifest set", data={"improver_id": improver_id,
-                                                     "manifest": manifest, "published_id": published_id})
+    if output.finish("tools manifest set", {"improver_id": improver_id,
+                                                     "manifest": manifest, "published_id": published_id}):
         return
     click.secho(f"Manifest for {improver_id} saved." + (f" Published ({published_id[:8]})." if published_id else ""),
                fg="green")
@@ -107,8 +106,7 @@ def manifest_verify(improver_id: str, command: tuple, mounts_raw: tuple, network
     spec = JobSpec(job_id="verify-only", command=list(command),
                    mounts=[_parse_mount(m) for m in mounts_raw], network=network, gpu=gpu)
     ok, reason = verify_spec_against_manifest(spec, manifest)
-    if current_output_mode() == "json":
-        emit_json(None, "tools manifest verify", data={"allowed": ok, "reason": reason})
+    if output.finish("tools manifest verify", {"allowed": ok, "reason": reason}):
         return
     click.secho(f"{'ALLOWED' if ok else 'DENIED'}: {reason}", fg="green" if ok else "red")
     if not ok:

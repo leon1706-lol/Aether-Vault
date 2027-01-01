@@ -11,7 +11,8 @@ import click
 from av_engine.repo import load_config
 
 from . import admin_http
-from .core import current_output_mode, emit_json, ensure_repo, fail, resolve_remote
+from .core import current_output_mode, ensure_repo, fail, resolve_remote
+from . import output
 
 _KINDS = ("failed_run", "metric_change", "budget", "storage", "weekly_report", "migration_approval",
           "migration_finished", "migration_failed", "sync_conflict")
@@ -19,13 +20,6 @@ _KINDS = ("failed_run", "metric_change", "budget", "storage", "weekly_report", "
 
 def _call(command: str, method: str, path: str, body: dict | None = None, missing: str = "Not found."):
     return admin_http.call(ensure_repo(), command, method, path, json_body=body, missing=missing)
-
-
-def _done(command: str, data: dict, text: str) -> None:
-    if current_output_mode() == "json":
-        emit_json(None, command, data=data)
-    else:
-        click.echo(text)
 
 
 # -- comments ----------------------------------------------------------------
@@ -43,7 +37,7 @@ def comment_add(target: str, body: str, kind: str) -> None:
     """Say something about TARGET (a commit hash, run id or promotion event id). @name mentions a user."""
     data = _call("comment add", "POST", "/api/comments", {"target_kind": kind, "target_id": target, "body": body},
                  missing="Nothing to comment on there (is it pushed?).")
-    _done("comment add", data, f"Comment {data['id']} added.")
+    output.finish("comment add", data, f"Comment {data['id']} added.")
 
 
 @comment.command(name="list")
@@ -54,7 +48,7 @@ def comment_list(target: str | None, resolved: bool) -> None:
     query = {"include_resolved": "true"} if resolved else {}
     query.update({"target_id": target} if target else {"project_id": load_config(ensure_repo())["project_id"]})
     rows = _call("comment list", "GET", f"/api/comments?{urlencode(query)}")
-    _done("comment list", {"comments": rows}, "\n".join(
+    output.finish("comment list", {"comments": rows}, "\n".join(
         f"{r['id']}  {r['target_kind']} {r['target_id'][:10]}  {r['author']}: {r['body']}"
         + ("  (resolved)" if r["resolved"] else "") for r in rows) or "No comments.")
 
@@ -64,7 +58,7 @@ def comment_list(target: str | None, resolved: bool) -> None:
 def comment_resolve(comment_id: str) -> None:
     """Mark a comment as dealt with."""
     data = _call("comment resolve", "POST", f"/api/comments/{comment_id}/resolve", {}, missing="No such comment.")
-    _done("comment resolve", data, "Resolved.")
+    output.finish("comment resolve", data, "Resolved.")
 
 
 @comment.command(name="feed")
@@ -79,7 +73,7 @@ def comment_feed(limit: int) -> None:
         text = f"{detail.get('author')}: {detail.get('body')}" if row["kind"] == "comment" else \
             detail.get("message") or detail.get("ref") or detail.get("action") or ""
         lines.append(f"{row['ts'][:16]}  {row['kind']:<10} {text}")
-    _done("comment feed", {"activity": rows}, "\n".join(lines) or "Nothing yet.")
+    output.finish("comment feed", {"activity": rows}, "\n".join(lines) or "Nothing yet.")
 
 
 # -- alerts ------------------------------------------------------------------
@@ -112,14 +106,14 @@ def alerts_add(kind, channel, target, metric, percent, direction, all_projects) 
     if not all_projects and kind != "storage":
         body["project_id"] = load_config(ensure_repo())["project_id"]
     data = _call("alerts add", "POST", "/api/alerts", body)
-    _done("alerts add", data, f"Alert {data['id']} added.")
+    output.finish("alerts add", data, f"Alert {data['id']} added.")
 
 
 @alerts.command(name="list")
 def alerts_list() -> None:
     """Every rule of this workspace."""
     rows = _call("alerts list", "GET", "/api/alerts")
-    _done("alerts list", {"alerts": rows}, "\n".join(
+    output.finish("alerts list", {"alerts": rows}, "\n".join(
         f"{r['id']}  {r['kind']:<14} {r['target']}  {_json.dumps(r['config']) if r['config'] else ''}".rstrip()
         for r in rows) or "No alerts.")
 
@@ -129,7 +123,7 @@ def alerts_list() -> None:
 def alerts_remove(alert_id: str) -> None:
     """Delete a rule."""
     data = _call("alerts remove", "DELETE", f"/api/alerts/{alert_id}", missing="No such alert.")
-    _done("alerts remove", data, "Removed.")
+    output.finish("alerts remove", data, "Removed.")
 
 
 @alerts.command(name="test")
@@ -137,7 +131,7 @@ def alerts_remove(alert_id: str) -> None:
 def alerts_test(alert_id: str) -> None:
     """Send a test message through a rule."""
     data = _call("alerts test", "POST", f"/api/alerts/{alert_id}/test", {}, missing="No such alert.")
-    _done("alerts test", data, "Queued; it arrives within a minute.")
+    output.finish("alerts test", data, "Queued; it arrives within a minute.")
 
 
 # -- company rules -----------------------------------------------------------
@@ -151,7 +145,7 @@ def company() -> None:
 def company_show() -> None:
     """The rules in force."""
     data = _call("policy company show", "GET", "/api/org-rules")
-    _done("policy company show", data, _json.dumps(data["rules"], indent=2) if data["rules"] else "No company rules.")
+    output.finish("policy company show", data, _json.dumps(data["rules"], indent=2) if data["rules"] else "No company rules.")
 
 
 @company.command(name="set")
@@ -195,7 +189,7 @@ def company_set(require_review, require_canaries, require_signature, checks, bra
     if migration_file:
         rules["migration"] = _rules_file("policy company set", migration_file)
     data = _call("policy company set", "PUT", "/api/org-rules", {"rules": rules})
-    _done("policy company set", data, "Company rules saved. Projects can add to them, not loosen them.")
+    output.finish("policy company set", data, "Company rules saved. Projects can add to them, not loosen them.")
 
 
 def _rules_file(command: str, path: str) -> dict:
@@ -220,14 +214,14 @@ def company_test(rules_file: str, plan_file: str, source: str, target: str) -> N
     data = _call(command, "POST", "/api/org-rules/test",
                  {"rules": {"migration": _rules_file(command, rules_file)}, "plan": _rules_file(command, plan_file),
                   "source": source, "target": target})
-    _done(command, data, "\n".join(data["refusals"]) or "These rules allow the plan.")
+    output.finish(command, data, "\n".join(data["refusals"]) or "These rules allow the plan.")
 
 
 @company.command(name="clear")
 def company_clear() -> None:
     """Remove the company rules."""
     data = _call("policy company clear", "DELETE", "/api/org-rules")
-    _done("policy company clear", data, "Company rules removed.")
+    output.finish("policy company clear", data, "Company rules removed.")
 
 
 # -- public model page -------------------------------------------------------
@@ -250,15 +244,14 @@ def page_publish(yes: bool) -> None:
     data = _call("page publish", "POST", "/api/public-pages", {"project_id": project},
                  missing="Push the project first.")
     base = resolve_remote(ensure_repo())[0]
-    _done("page publish", {**data, "url": base + data["path"]},
-          f"Public: {base}{data['path']}\nBadge: {base}{data['path']}/badge.svg")
+    output.finish("page publish", {**data, "url": base + data["path"]}, f"Public: {base}{data['path']}\nBadge: {base}{data['path']}/badge.svg")
 
 
 @page.command(name="list")
 def page_list() -> None:
     """This workspace's public pages."""
     rows = _call("page list", "GET", "/api/public-pages")
-    _done("page list", {"pages": rows}, "\n".join(
+    output.finish("page list", {"pages": rows}, "\n".join(
         f"{r['project_id']}  {r['path']}  {'published' if r['published'] else 'withdrawn'}  reports: {r['reports']}"
         for r in rows) or "No public pages.")
 
@@ -268,4 +261,4 @@ def page_withdraw() -> None:
     """Take the current project's page offline."""
     project = load_config(ensure_repo())["project_id"]
     data = _call("page withdraw", "DELETE", f"/api/public-pages/{project}", missing="This project has no public page.")
-    _done("page withdraw", data, "Withdrawn.")
+    output.finish("page withdraw", data, "Withdrawn.")

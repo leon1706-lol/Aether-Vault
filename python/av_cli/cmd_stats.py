@@ -3,15 +3,8 @@ from __future__ import annotations
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo
-
-
-def _size(n: int) -> str:
-    for unit in ("B", "KB", "MB", "GB"):
-        if n < 1000:
-            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
-        n /= 1000
-    return f"{n:.1f} TB"
+from .core import ensure_repo
+from . import output
 
 
 @click.command(name="stats")
@@ -25,17 +18,14 @@ def stats_command(savings: bool, hints: str | None) -> None:
 
     if hints:
         tips.set_enabled(hints == "on")
-        if current_output_mode() == "json":
-            emit_json(None, "stats", data={"hints": hints})
-        else:
+        if not output.finish("stats", {"hints": hints}):
             click.echo(f"Upgrade tips are {hints}.")
         return
     data = measure(ensure_repo())
-    if current_output_mode() == "json":
-        emit_json(None, "stats", data=data)
+    if output.finish("stats", data):
         return
     click.echo(f"{data['commits']} commits, {data['file_versions']} file versions, "
-               f"{_size(data['stored_bytes'])} of distinct data.")
+               f"{output.size_text(data['stored_bytes'])} of distinct data.")
     if savings:
-        click.echo(f"Full copies would take {_size(data['full_copy_bytes'])}: "
-                   f"saved {_size(data['saved_bytes'])} ({data['saved_percent']}%).")
+        click.echo(f"Full copies would take {output.size_text(data['full_copy_bytes'])}: "
+                   f"saved {output.size_text(data['saved_bytes'])} ({data['saved_percent']}%).")

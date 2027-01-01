@@ -12,7 +12,8 @@ import click
 
 from av_engine.commitpath import resolve_run_id
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 def _memory_path(repo_root):
@@ -45,8 +46,7 @@ def note(note: str, agent: str | None) -> None:
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
 
-    if current_output_mode() == "json":
-        emit_json(None, "context note", data={"appended": True, "entry": entry})
+    if output.finish("context note", {"appended": True, "entry": entry}):
         return
     click.secho(f"Noted ({len(entry['note'])} chars). Memory now carries the note forward.", fg="green")
 
@@ -78,9 +78,8 @@ def search(query: str, run_id_filter: str | None, since_ts: str | None, case_sen
 
     matches = [n for n in notes if _matches(n)]
 
-    if current_output_mode() == "json":
-        emit_json(None, "context search", data={"query": query, "matches": matches,
-                                                 "count": len(matches)})
+    if output.finish("context search", {"query": query, "matches": matches,
+                                                 "count": len(matches)}):
         return
     if not matches:
         click.secho(f"No notes match {query!r}.", fg="yellow")
@@ -99,8 +98,7 @@ def show() -> None:
 
     repo_root = ensure_repo()
     notes = _context_notes(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "context show", data={"notes": notes})
+    if output.finish("context show", {"notes": notes}):
         return
     if not notes:
         click.secho("No notes yet — `av context note \"...\"` starts the memory.", fg="yellow")
@@ -122,8 +120,7 @@ def validate() -> None:
         fail(None, "validation", "handoff.avh not found — run `av handoff` first.")
     doc = json.loads(avh_path.read_text(encoding="utf-8"))
     problems = validate_handoff(upgrade_handoff(doc))
-    if current_output_mode() == "json":
-        emit_json(None, "context validate", data={"valid": not problems, "problems": problems})
+    if output.finish("context validate", {"valid": not problems, "problems": problems}):
         return
     if problems:
         for p in problems:
@@ -184,8 +181,7 @@ def diff(against_path: str | None) -> None:
     replay_changed = bool(previous and previous.get("replay") != current.get("replay"))
     result["replay_changed"] = replay_changed
 
-    if current_output_mode() == "json":
-        emit_json(None, "context diff", data=result)
+    if output.finish("context diff", result):
         return
 
     click.secho(f"context diff vs {result['against']}:", bold=True)
@@ -245,15 +241,13 @@ def export(fmt: str, out: str | None) -> None:
     if out:
         pathlib.Path(out).write_text(rendered + ("\n" if not rendered.endswith("\n") else ""),
                                      encoding="utf-8")
-        if current_output_mode() == "json":
-            emit_json(None, "context export", data={"written": out, "format": fmt})
+        if output.finish("context export", {"written": out, "format": fmt}):
             return
         click.secho(f"Wrote {out}", fg="green")
         return
     # `--format` is this command's own content-type flag, independent of the global
     # `--output json` envelope flag -- still wrap in the standard envelope either way.
-    if current_output_mode() == "json":
-        emit_json(None, "context export", data={"format": fmt, "document": rendered})
+    if output.finish("context export", {"format": fmt, "document": rendered}):
         return
     click.echo(rendered)
 

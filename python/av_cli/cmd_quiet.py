@@ -3,7 +3,8 @@ import click
 
 from . import quiet as quiet_mode
 from . import quiet_rules
-from .core import current_output_mode, emit_json, fail
+from .core import fail
+from . import output
 
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 
@@ -17,8 +18,7 @@ def _seconds(text: str) -> int:
 
 def _show(command: str) -> None:
     data = quiet_mode.status()
-    if current_output_mode() == "json":
-        emit_json(None, command, data=data)
+    if output.finish(command, data):
         return
     click.echo(f"Quiet mode: {'active' if data['active'] else 'not active'} (setting: {data['mode']})")
     for reason in data["reasons"]:

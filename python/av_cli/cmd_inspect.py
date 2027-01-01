@@ -10,7 +10,8 @@ import click
 
 from av_engine.objects import read_committed_to_temp
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 def resolve_target(target: str) -> tuple[str, str | None, str | None]:
@@ -79,8 +80,7 @@ def inspect_cmd(target: str, stats: bool, show_units: bool, pattern: str | None,
     finally:
         if temp:
             shutil.rmtree(temp, ignore_errors=True)
-    if current_output_mode() == "json":
-        emit_json(None, "inspect", data=data)
+    if output.finish("inspect", data):
         return
     click.secho(f"{target}  [{data['format']}, {data['size_bytes']:,} bytes, {data['arrays_total']} arrays, "
                 f"{data['elements']:,} elements]", bold=True)

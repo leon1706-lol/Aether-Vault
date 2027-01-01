@@ -6,15 +6,12 @@ from pathlib import Path
 
 import click
 
-from .core import EditionGroup, current_output_mode, emit_json, ensure_repo, fail
+from .core import EditionGroup, current_output_mode, ensure_repo, fail
+from . import output
 
 
 def _json() -> bool:
     return current_output_mode() == "json"
-
-
-def _human(size: float) -> str:
-    return f"{size / (1 << 30):.2f} GB"
 
 
 def _git_toplevel() -> Path:
@@ -64,14 +61,13 @@ def migrate_export(dest, include_secrets, no_claude, only, allow_dirty, registry
             log=lambda line: click.echo(line, err=True) if not _json() else None)
     except machine.TransferError as error:
         fail(None, "validation", str(error))
-    if _json():
-        emit_json(None, "migrate export", data=result)
+    if output.finish("migrate export", result):
         return
     verb = "would copy" if result["dry_run"] else "copied"
-    click.echo(f"{verb} {result['files']} files, {_human(result['bytes'])} to {result['dest']}"
+    click.echo(f"{verb} {result['files']} files, {output.size_text(result['bytes'])} to {result['dest']}"
                + (f" ({result['filesystem']})" if result["filesystem"] else ""))
     for name, row in sorted(result["by_folder"].items(), key=lambda item: -item[1]["bytes"]):
-        click.echo(f"  {name:<30}{row['files']:>8} files {_human(row['bytes']):>12}")
+        click.echo(f"  {name:<30}{row['files']:>8} files {output.size_text(row['bytes']):>12}")
     for name in result["secrets_skipped"]:
         click.echo(f"copy by hand (secrets): {name}")
     for warning in result["warnings"]:
@@ -95,8 +91,7 @@ def migrate_import(source, repo, home, yes, dry_run) -> None:
                                          home=Path(home) if home else None, yes=yes, dry_run=dry_run)
     except machine.TransferError as error:
         fail(None, "validation", str(error))
-    if _json():
-        emit_json(None, "migrate import", data=result)
+    if output.finish("migrate import", result):
         return
     if result["dry_run"]:
         click.echo(f"would write {result['targets']} files ({len(result['conflicts'])} differ from the transfer's)")
@@ -120,8 +115,7 @@ def _verify_references(migration_id: str, repo: str | None) -> None:
         first = result["missing"][0]
         fail(None, "integrity_failed", f"{len(result['missing'])} of {result['total']} referenced files cannot be had; "
              f"the first is {first['path']} ({first['why']})", command="migrate verify", data=result)
-    if _json():
-        emit_json(None, "migrate verify", data=result)
+    if output.finish("migrate verify", result):
         return
     click.echo(f"all {result['total']} referenced files are still at the old place" if result["total"]
                else "nothing is only referenced")
@@ -141,8 +135,7 @@ def _verify_migration(migration_id: str, repo: str | None, against_source: bool)
         why = (f"{len(result['problems'])} of {result['total']} files differ" if result["problems"]
                else "the source gives another plan today")
         fail(None, "integrity_failed", why, command="migrate verify", data=result)
-    if _json():
-        emit_json(None, "migrate verify", data=result)
+    if output.finish("migrate verify", result):
         return
     click.echo(f"{result['checked']} of {result['total']} files are as at the source ({result['how']})")
 
@@ -176,8 +169,7 @@ def migrate_verify(migration_id, against_source, references, manifest, repo, hom
         fail(None, "validation",
              f"{len(result['missing'])} missing, {len(result['different'])} different of {result['checked']} files (first: {first})",
              data=result)
-    if _json():
-        emit_json(None, "migrate verify", data=result)
+    if output.finish("migrate verify", result):
         return
     click.echo(f"{result['checked']} files checked: all identical")
 
@@ -194,8 +186,7 @@ def hardware_show() -> None:
 
     facts = machine.detect_hardware()
     data = {**facts, "class": machine.hardware_class(facts), "hints": machine.hardware_hints(facts)}
-    if _json():
-        emit_json(None, "hardware show", data=data)
+    if output.finish("hardware show", data):
         return
     click.echo(machine.render_hardware(facts))
 
@@ -219,8 +210,7 @@ def hardware_verify(quick, cpu_only, save) -> None:
     if failed:
         fail(None, "validation", f"{len(failed)} check(s) failed: " + "; ".join(f"{c['name']}: {c['detail']}" for c in failed),
              data={"checks": checks, "report": report})
-    if _json():
-        emit_json(None, "hardware verify", data={"checks": checks, "ok": True, "report": report})
+    if output.finish("hardware verify", {"checks": checks, "ok": True, "report": report}):
         return
     for check in checks:
         color = {"ok": "green", "skip": "yellow"}.get(check["status"], "red")
@@ -242,8 +232,7 @@ def hardware_profile(name) -> None:
     active = perfprofile.active_profile_name()
     data = {"active": active, "values": perfprofile.PROFILES[active], "profiles": list(perfprofile.PROFILE_NAMES),
             "config": path, "set": bool(name)}
-    if _json():
-        emit_json(None, "hardware profile", data=data)
+    if output.finish("hardware profile", data):
         return
     click.echo(f"profile: {active}  ({path})" + ("  [saved]" if name else ""))
     for key, value in perfprofile.PROFILES[active].items():

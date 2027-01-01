@@ -7,8 +7,9 @@ not a replacement.
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 
 @click.group()
@@ -58,8 +59,7 @@ def token_create(name: str, scopes: tuple[str, ...], expires_in_days: int | None
              command="token create")
 
     result = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "token create", data=result)
+    if output.finish("token create", result):
         return
     click.secho(f"Token created: {result['token']}", fg="green")
     click.secho("Save this — it won't be shown again.", fg="yellow")
@@ -82,8 +82,7 @@ def token_list() -> None:
              command="token list")
 
     tokens = resp.json().get("tokens", [])
-    if current_output_mode() == "json":
-        emit_json(None, "token list", data={"tokens": tokens})
+    if output.finish("token list", {"tokens": tokens}):
         return
     if not tokens:
         click.secho("No tokens on this registry for your tenant.", fg="yellow")
@@ -114,7 +113,6 @@ def token_revoke(token_id: str) -> None:
         fail(None, "validation", f"Revoke failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="token revoke")
 
-    if current_output_mode() == "json":
-        emit_json(None, "token revoke", data={"id": token_id, "revoked": True})
+    if output.finish("token revoke", {"id": token_id, "revoked": True}):
         return
     click.secho(f"Token '{token_id}' revoked.", fg="green")

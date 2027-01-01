@@ -8,7 +8,8 @@ import click
 
 from av_engine import editions, fsutil
 
-from .core import current_output_mode, emit_json, fail
+from .core import current_output_mode, fail
+from . import output
 
 LABELS = {"lite": "Lite", "main": "Main"}
 
@@ -81,8 +82,7 @@ def edition(setting: str | None, yes: bool) -> None:
         store_setting(setting)
     info = editions.describe()
     data = {**info, "packages": package_versions(), "low_memory_hint": low_memory_hint()}
-    if current_output_mode() == "json":
-        emit_json(None, "edition", data=data)
+    if output.finish("edition", data):
         return
     click.echo(f"Aether Vault Edition: {LABELS[info['edition']]}")
     click.echo(f"Selected by: {info['source']}")

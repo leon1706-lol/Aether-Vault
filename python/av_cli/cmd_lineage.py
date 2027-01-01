@@ -5,8 +5,9 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "the causal graph is server-authoritative."
 
@@ -35,8 +36,7 @@ def lineage_link(cause_type: str, cause_ref: str, effect_metric: str, effect_del
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the causal link: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "lineage link", data=body)
+    if output.finish("lineage link", body):
         return
     click.secho(f"Causal link {body['id']} recorded: {cause_ref[:8]} -> {effect_metric}"
                + (f" ({effect_delta:+g})" if effect_delta is not None else ""), fg="green")
@@ -54,8 +54,7 @@ def lineage_show(cause_ref: str | None, project_id: str | None) -> None:
         params["cause_ref"] = cause_ref
     resp = client.session.get(f"{client.server_url}/api/causal-links", params=params)
     rows = resp.json().get("causal_links", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "lineage show", data={"causal_links": rows})
+    if output.finish("lineage show", {"causal_links": rows}):
         return
     for r in rows:
         verified_mark = "✓" if r["verified"] else " "
@@ -86,8 +85,7 @@ def search_runs(metric: str, direction: str, min_delta: float, project_id: str |
     if resp.status_code != 200:
         fail(None, "validation", f"Search failed: {resp.text[:200]}")
     matches = resp.json().get("matches", [])
-    if current_output_mode() == "json":
-        emit_json(None, "search runs", data={"matches": matches})
+    if output.finish("search runs", {"matches": matches}):
         return
     if not matches:
         click.secho("No matching runs.", fg="yellow")

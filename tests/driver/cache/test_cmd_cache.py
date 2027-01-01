@@ -128,9 +128,9 @@ def test_without_the_package_the_cache_commands_exit_28(monkeypatch):
 
 
 def test_sizes_are_shown_in_plain_units():
-    from av_cli.cmd_driver import _size_text
+    from av_cli.output import size_text
 
-    assert _size_text(512) == "512 B" and _size_text(2048) == "2.0 KB" and _size_text(5 * 1024**3) == "5.0 GB" and "TB" in _size_text(5 * 1024**4)
+    assert size_text(512) == "512 B" and size_text(2048) == "2.0 KB" and size_text(5 * 1024**3) == "5.0 GB" and "TB" in size_text(5 * 1024**4)
 
 
 @pytest.fixture

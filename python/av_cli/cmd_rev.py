@@ -14,6 +14,7 @@ from av_engine.status import compute_status
 
 from .core import _collect_dirty_paths, _materialize_tree, current_output_mode, emit_json, ensure_repo, fail
 from . import online
+from . import output
 
 
 def _commit_of(repo_root, rev: str) -> tuple[str, dict]:
@@ -75,8 +76,7 @@ def show(rev: str, stat: bool, name_only: bool) -> None:
     An annotated tag shows its tag object first."""
     repo_root = ensure_repo()
     data = show_data(repo_root, rev)
-    if current_output_mode() == "json":
-        emit_json(None, "show", data=data)
+    if output.finish("show", data):
         return
     if name_only:
         for kind in ("added", "changed", "removed"):
@@ -191,8 +191,7 @@ def reset(rev: str, mode: str, yes: bool) -> None:
     repo_root = ensure_repo()
     _refuse_frozen(repo_root)
     branch, old, new_hash = move_branch_to(repo_root, rev, mode, yes)
-    if current_output_mode() == "json":
-        emit_json(None, "reset", data={"branch": branch, "from": old, "to": new_hash, "mode": mode})
+    if output.finish("reset", {"branch": branch, "from": old, "to": new_hash, "mode": mode}):
         return
     click.secho(f"{branch}: {(old or '')[:7] or '(empty)'} -> {new_hash[:7]} ({mode})", fg="green")
 
@@ -247,8 +246,7 @@ def reflog(ref: str, limit: int) -> None:
     repo_root = ensure_repo()
     name = ref if ref == "HEAD" or ref.startswith("refs/") else f"refs/heads/{ref}"
     entries = _refs.read_reflog(repo_root, name, limit)
-    if current_output_mode() == "json":
-        emit_json(None, "reflog", data={"ref": name, "entries": entries})
+    if output.finish("reflog", {"ref": name, "entries": entries}):
         return
     if not entries:
         click.secho("No reflog entries.", fg="yellow")
@@ -281,8 +279,7 @@ def ls_files(staged_only: bool, modified_only: bool, deleted_only: bool, others_
     else:
         files = list(idx.get_all_entries())
     files = sorted(files)
-    if current_output_mode() == "json":
-        emit_json(None, "ls-files", data={"files": files})
+    if output.finish("ls-files", {"files": files}):
         return
     for p in files:
         click.echo(p)
@@ -323,8 +320,7 @@ def ls_tree(rev: str, path: str, recursive: bool) -> None:
                 rows.append({"path": top, "type": "tree", "size": None, "hash": None})
             continue
         rows.append({"path": p, "type": e.get("type"), "size": e.get("size"), "hash": e.get("hash")})
-    if current_output_mode() == "json":
-        emit_json(None, "ls-tree", data={"commit": commit_hash, "files": rows})
+    if output.finish("ls-tree", {"commit": commit_hash, "files": rows}):
         return
     for r in rows:
         size = "-" if r["size"] is None else r["size"]

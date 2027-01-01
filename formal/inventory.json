@@ -72,7 +72,6 @@
    "verify_manifest": "excluded:tested"
   },
   "av_cli.cards": {
-   "_human": "excluded:presentation",
    "_inspect_file": "excluded:io",
    "build_card": "excluded:io"
   },
@@ -418,6 +417,10 @@
    "call": "excluded:io",
    "registry": "excluded:io",
    "require": "excluded:io"
+  },
+  "av_cli.output": {
+   "finish": "excluded:io",
+   "size_text": "excluded:tested"
   },
   "av_cli.owner_key": {
    "_only_for_me": "excluded:tested",

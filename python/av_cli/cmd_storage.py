@@ -6,18 +6,12 @@ import os
 import click
 
 from . import admin_http
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import current_output_mode, ensure_repo, fail
+from . import output
 
 
 def _call(command: str, method: str, path: str, body: dict | None = None, missing: str = "No bucket is connected."):
     return admin_http.call(ensure_repo(), command, method, path, json_body=body, missing=missing)
-
-
-def _done(command: str, data: dict, text: str) -> None:
-    if current_output_mode() == "json":
-        emit_json(None, command, data=data)
-    else:
-        click.echo(text)
 
 
 def _secret(command: str, variable: str, label: str) -> str:
@@ -55,14 +49,14 @@ def storage_connect(kind, bucket, region, endpoint_url, container, prefix) -> No
     config["prefix"] = prefix
     data = _call(command, "POST", "/api/storage/connect",
                  {"kind": kind, "config": {k: v for k, v in config.items() if v}})
-    _done(command, data, f"Connected. New uploads go to the {kind} bucket; move older files with `av storage migrate`.")
+    output.finish(command, data, f"Connected. New uploads go to the {kind} bucket; move older files with `av storage migrate`.")
 
 
 @storage.command(name="test")
 def storage_test() -> None:
     """Check the connected bucket again."""
     data = _call("storage test", "POST", "/api/storage/test", {})
-    _done("storage test", data, "The bucket works.")
+    output.finish("storage test", data, "The bucket works.")
 
 
 @storage.command(name="status")
@@ -71,7 +65,7 @@ def storage_status() -> None:
     data = _call("storage status", "GET", "/api/storage")
     backend = data["backend"]
     where = f"{backend['kind']} {backend.get('bucket') or backend.get('container')}" if backend else "none"
-    _done("storage status", data, f"Bucket: {where}\nFiles: {data['objects']} "
+    output.finish("storage status", data, f"Bucket: {where}\nFiles: {data['objects']} "
           f"({data['on_disk']} on the registry's disk, {data['in_buckets']} in buckets)")
 
 
@@ -94,7 +88,7 @@ def storage_migrate(target: str, keep_old: bool, batch: int) -> None:
     if failed:
         fail(None, "validation", f"{len(failed)} file(s) could not be moved, first: {failed[0]['reason']}",
              command="storage migrate", data={"moved": moved, "failed": failed})
-    _done("storage migrate", {"moved": moved, "failed": []}, f"Done: {moved} moved.")
+    output.finish("storage migrate", {"moved": moved, "failed": []}, f"Done: {moved} moved.")
 
 
 @storage.command(name="cold")
@@ -105,7 +99,7 @@ def storage_cold(days: int | None, off: bool) -> None:
     if (days is None) == (not off):
         fail(None, "validation", "Give --after DAYS or --off.", command="storage cold")
     data = _call("storage cold", "POST", "/api/storage/cold", {"after_days": None if off else days})
-    _done("storage cold", data, "Cold storage is off." if off else
+    output.finish("storage cold", data, "Cold storage is off." if off else
           f"Files no tip or tag needs go cold after {days} days. Fetching one then takes some hours.")
 
 
@@ -113,6 +107,5 @@ def storage_cold(days: int | None, off: bool) -> None:
 def storage_disconnect() -> None:
     """Send new uploads to the registry's disk again; files in the bucket stay readable."""
     data = _call("storage disconnect", "POST", "/api/storage/disconnect", {})
-    _done("storage disconnect", data,
-          f"Disconnected. {data['in_buckets']} file(s) are still in the bucket "
+    output.finish("storage disconnect", data, f"Disconnected. {data['in_buckets']} file(s) are still in the bucket "
           "(`av storage migrate --to local` brings them back).")

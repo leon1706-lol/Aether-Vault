@@ -26,6 +26,7 @@ from av_engine.staging import get_file_meta_safe, hash_file_safe, stage_one_file
 from av_engine.status import compute_status
 
 from .core import RepoLock, compression_option, emit_json, ensure_repo, fail
+from . import output
 
 
 @click.command()
@@ -150,8 +151,7 @@ def branch(name: str | None, target: str | None, on_server: bool, delete: bool, 
             tip = worktree.delete_branch(repo_root, name, force=force)
         except worktree.WorktreeError as exc:
             fail(None, "validation", exc.message, command="branch")
-        if current_output_mode() == "json":
-            emit_json(None, "branch", data={"deleted": name, "was": tip})
+        if output.finish("branch", {"deleted": name, "was": tip}):
             return
         click.secho(f"Deleted branch '{name}'" + (f" (was {tip[:7]})" if tip else ""), fg="green")
         return
@@ -190,8 +190,7 @@ def _delete_remote_branch(repo_root, action: str | None, name: str | None, on_se
     project_id = load_config(repo_root)["project_id"]
     data = admin_http.call(repo_root, "branch", "DELETE", f"/api/projects/{project_id}/branches/{name}",
                            missing=f"No branch '{name}' on the registry.")
-    if current_output_mode() == "json":
-        emit_json(None, "branch", data={"deleted": name, "trash_id": data["id"], "purge_at": data["purge_at"]})
+    if output.finish("branch", {"deleted": name, "trash_id": data["id"], "purge_at": data["purge_at"]}):
         return
     click.echo(f"In the trash until {data['purge_at'][:10]}: `av trash restore {data['id']}` brings it back.")
 
@@ -245,8 +244,7 @@ def _switch_new(name: str, start: str | None, force: bool, command: str) -> None
                       "created": True}
     except worktree.WorktreeError as exc:
         _refused_switch(exc, command)
-    if current_output_mode() == "json":
-        emit_json(None, command, data=result)
+    if output.finish(command, result):
         return
     click.secho(f"Switched to a new branch '{name}'", fg="green")
 
@@ -277,8 +275,7 @@ def _switch_to(target: str, force: bool, command: str) -> None:
         result = _checkout(repo_root, target, force)
     except worktree.WorktreeError as exc:
         _refused_switch(exc, command)
-    if current_output_mode() == "json":
-        emit_json(None, command, data=result)
+    if output.finish(command, result):
         return
     click.secho(f"{'Checked out' if command == 'checkout' else 'Switched to'} '{target}'", fg="green")
 
@@ -308,8 +305,7 @@ def restore(source: str, force: bool, paths: tuple) -> None:
     except worktree.WorktreeError as exc:
         fail(None, "validation", exc.message, command="restore", data=exc.data)
 
-    if current_output_mode() == "json":
-        emit_json(None, "restore", data=result)
+    if output.finish("restore", result):
         return
     click.secho(f"Restored {result['count']} file(s) from {result['source'][:7]}", fg="green")
 
@@ -789,10 +785,9 @@ def list_meta() -> None:
     repo_root = ensure_repo()
     reg = load_registry(repo_root)
 
-    if current_output_mode() == "json":
-        emit_json(None, "list-meta", data={
+    if output.finish("list-meta", {
             "tags": sorted(reg["tags"]), "metrics": sorted(reg["metrics"]),
-        })
+        }):
         return
 
     click.secho("\n─── Registered Metadata ───", bold=True)
@@ -838,8 +833,7 @@ def push(remote_name: str | None, all_tags: bool, remote_arg: str | None) -> Non
     remote = data["remote"]
     if remote_name is None and _cloud_sync_on(repo_root):
         data["cloud"] = sync.push_queued(repo_root, remote="cloud", flush=flush_pending_push)
-    if current_output_mode() == "json":
-        emit_json(None, "push", data=data)
+    if output.finish("push", data):
         return
     if data["reachable"] is None:
         click.secho("Nothing pending — all commits are synced.", fg="green")

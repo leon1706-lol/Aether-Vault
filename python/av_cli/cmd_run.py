@@ -13,8 +13,9 @@ from av_engine.envsnapshot import load_env_snapshot
 from av_engine.fsutil import atomic_write_text
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 
 def _state_path(repo_root):
@@ -95,9 +96,8 @@ def start(name: str | None, parent_run_id: str | None, kind: str, improver_id: s
              **({"env_snapshot_id": env_snapshot_id} if env_snapshot_id else {})}
     _state_path(repo_root).write_text(json.dumps(state), encoding="utf-8")
 
-    if current_output_mode() == "json":
-        emit_json(None, "run start", data={"run_id": run_id, "name": name, "kind": kind,
-                                           "registered_server_side": registered})
+    if output.finish("run start", {"run_id": run_id, "name": name, "kind": kind,
+                                           "registered_server_side": registered}):
         return
     where = "server + local" if registered else "LOCAL ONLY (will register on first push)"
     kind_suffix = f" [{kind}]" if kind != "train" else ""
@@ -159,11 +159,10 @@ def finish(metrics_raw: tuple, as_failed: bool) -> None:
 
     actions_published = _publish_actions(repo_root, client, run_id)
     path.unlink(missing_ok=True)
-    if current_output_mode() == "json":
-        emit_json(None, "run finish", data={"run_id": run_id, "status": status, "action_log_object": actions_published,
+    if output.finish("run finish", {"run_id": run_id, "status": status, "action_log_object": actions_published,
                                             "metrics_summary": summary,
                                             "delivered_to_registry": delivered,
-                                            "handoff_written": handoff_written})
+                                            "handoff_written": handoff_written}):
         return
     click.secho(f"Run {run_id} → {status}{' (registry updated)' if delivered else ' (local only)'}",
                 fg="green" if not as_failed else "yellow")
@@ -192,8 +191,7 @@ def list_runs(project_id: str | None, status_filter: str | None, kind_filter: st
         rows = resp.json().get("runs", []) if resp.status_code == 200 else []
     except Exception:
         rows = []
-    if current_output_mode() == "json":
-        emit_json(None, "run list", data={"runs": rows})
+    if output.finish("run list", {"runs": rows}):
         return
     if not rows:
         click.secho("No runs on the registry yet.", fg="yellow")
@@ -217,8 +215,7 @@ def show(run_id: str) -> None:
         fail(None, "validation", "Registry unreachable or run unknown.")
     if resp.status_code != 200 or not isinstance(body, dict) or "id" not in body:
         fail(None, "validation", f"Run {run_id} not found on the registry (HTTP {resp.status_code}).")
-    if current_output_mode() == "json":
-        emit_json(None, "run show", data=body)
+    if output.finish("run show", body):
         return
     kind_suffix = f" ({body.get('kind')})" if body.get("kind", "train") != "train" else ""
     click.secho(f"Run {body['id']} [{body['status']}]{kind_suffix} {body.get('name') or ''}", bold=True)
@@ -286,8 +283,7 @@ def run_integrity_check(run_id: str, suite_id: str) -> None:
                                json={"signals": signals})
     reported = resp.status_code == 200
 
-    if current_output_mode() == "json":
-        emit_json(None, "run integrity-check", data={**signals, "reported": reported})
+    if output.finish("run integrity-check", {**signals, "reported": reported}):
         return
     if flagged:
         click.secho(f"⚠ train/eval gap flagged on: {', '.join(flagged)}", fg="yellow", bold=True)
@@ -313,8 +309,7 @@ def run_stop(run_id: str, reason: str | None) -> None:
     if resp.status_code != 200:
         fail(None, "validation", f"Could not stop run {run_id}: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "run stop", data=body)
+    if output.finish("run stop", body):
         return
     click.secho(f"Run {run_id} stopped" + (f" ({reason})" if reason else "") + ".", fg="yellow")
 
@@ -373,8 +368,7 @@ def branch_policy_set(branch_if: str | None, merge_if: str | None, abandon_if: s
     if abandon_if:
         pol["abandon_if"] = _parse_rule(abandon_if)
     atomic_write_text(_branch_policy_path(repo_root), json.dumps(pol, indent=2, sort_keys=True))
-    if current_output_mode() == "json":
-        emit_json(None, "run branch-policy set", data=pol)
+    if output.finish("run branch-policy set", pol):
         return
     click.secho(f"Branch policy armed: {pol}", fg="green")
 
@@ -383,8 +377,7 @@ def branch_policy_set(branch_if: str | None, merge_if: str | None, abandon_if: s
 def branch_policy_show() -> None:
     repo_root = ensure_repo()
     pol = _load_branch_policy(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "run branch-policy show", data=pol)
+    if output.finish("run branch-policy show", pol):
         return
     click.echo(json.dumps(pol, indent=2) if pol else "No branch policy armed.")
 
@@ -416,10 +409,8 @@ def branch_policy_check(run_id: str) -> None:
             matched.append(action.replace("_if", ""))
 
     recommendation = matched[0] if matched else "continue"
-    if current_output_mode() == "json":
-        emit_json(None, "run branch-policy check",
-                 data={"run_id": run_id, "recommendation": recommendation,
-                       "matched_rules": matched, "metrics": metrics})
+    if output.finish("run branch-policy check", {"run_id": run_id, "recommendation": recommendation,
+                       "matched_rules": matched, "metrics": metrics}):
         return
     click.secho(f"Recommendation: {recommendation.upper()}",
                fg="red" if recommendation == "abandon" else "green")
@@ -497,10 +488,8 @@ def run_auto_stop_check(run_id: str, metric_name: str, minimize: bool, patience:
                                         json={"reason": reason})
         stopped = stop_resp.status_code == 200
 
-    if current_output_mode() == "json":
-        emit_json(None, "run auto-stop-check",
-                 data={"run_id": run_id, "metric": metric_name, "points_seen": len(values),
-                       "triggered": reason, "stopped": stopped})
+    if output.finish("run auto-stop-check", {"run_id": run_id, "metric": metric_name, "points_seen": len(values),
+                       "triggered": reason, "stopped": stopped}):
         return
     if reason:
         click.secho(f"⚠ auto-stop condition met: {reason}" + (" (stopped)" if stopped else ""),

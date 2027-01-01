@@ -15,7 +15,8 @@ import click
 
 from av_engine.fsutil import module_command
 
-from .core import _init_repo_structure, current_output_mode, emit_json, fail
+from .core import _init_repo_structure, current_output_mode, fail
+from . import output
 
 _AGENT = "lfs.customtransfer.aether-vault"
 _PREVIOUS = "av.bridge.previousagent"
@@ -149,9 +150,7 @@ _SETUP = {"git-lfs": _setup_git_lfs, "dvc": _setup_dvc, "mlflow": _setup_mlflow}
 def bridge_setup(tool: str, repo: str | None, yes: bool) -> None:
     """Store the files of TOOL in AV."""
     target, changes, told = _SETUP[tool](repo, yes)
-    if current_output_mode() == "json":
-        emit_json(None, "bridge", {"tool": tool, "repo": str(target), "changes": changes})
-    else:
+    if not output.finish("bridge", {"tool": tool, "repo": str(target), "changes": changes}):
         click.echo(told)
 
 
@@ -170,9 +169,7 @@ def bridge_serve() -> None:
     except OSError as error:
         fail(None, "validation", f"port {saved['port']} cannot be used ({error}); is `av bridge serve` already running?",
              command="bridge")
-    if current_output_mode() == "json":
-        emit_json(None, "bridge", {"serving": f"http://127.0.0.1:{saved['port']}", "repo": saved["repo"]})
-    else:
+    if not output.finish("bridge", {"serving": f"http://127.0.0.1:{saved['port']}", "repo": saved["repo"]}):
         click.echo(f"Serving DVC on 127.0.0.1:{saved['port']}, storing in {saved['repo']}. Stop with Ctrl+C.")
     try:
         server.serve_forever()
@@ -197,9 +194,7 @@ def bridge_status() -> None:
             dvc = {"active": True, "repo": json.loads(_dvc_state(folder).read_text(encoding="utf-8"))["repo"]}
             break
     result = {"git-lfs": lfs, "dvc": dvc}
-    if current_output_mode() == "json":
-        emit_json(None, "bridge", result)
-    else:
+    if not output.finish("bridge", result):
         for name, found in result.items():
             click.echo(f"{name}: stores in {found['repo']}" if found["active"] else f"{name}: not bridged")
 
@@ -225,9 +220,7 @@ def bridge_remove(tool: str) -> None:
                  check=False)
             state.unlink()
     note = "Experiments keep their address; give new ones another." if tool == "mlflow" else ""
-    if current_output_mode() == "json":
-        emit_json(None, "bridge", {"removed": tool})
-    else:
+    if not output.finish("bridge", {"removed": tool}):
         click.echo(f"Removed the {tool} bridge. Files already stored stay in AV. {note}".strip())
 
 

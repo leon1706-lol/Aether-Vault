@@ -12,7 +12,8 @@ from pathlib import Path
 import click
 
 from .core import resolve_remote
-from .core import current_output_mode, emit_json, ensure_repo, fail, iter_working_files, load_config
+from .core import current_output_mode, ensure_repo, fail, iter_working_files, load_config
+from . import output
 
 _SENSITIVE_KEY_RE = re.compile(r"(token|password|secret|key)", re.IGNORECASE)
 
@@ -120,8 +121,7 @@ def support_bundle(output_dir: str | None, migration_id: str | None) -> None:
             "aborted before writing. This is a bug in _redact(); please report it."
         )
 
-    if current_output_mode() == "json":
-        emit_json(None, "support-bundle", data={"output_dir": str(out), "files": ["bundle.json"]})
+    if output.finish("support-bundle", {"output_dir": str(out), "files": ["bundle.json"]}):
         return
     click.secho(f"[OK] Support bundle written to {out}/bundle.json", fg="green")
     click.echo("  Every token/password/secret-shaped config value has been redacted.")
@@ -142,9 +142,7 @@ def _support_call(command: str, method: str, path: str, body: dict | None = None
 
 
 def _support_done(command: str, data, text: str) -> None:
-    if current_output_mode() == "json":
-        emit_json(None, command, data=data)
-    else:
+    if not output.finish(command, data):
         click.echo(text)
 
 

@@ -11,7 +11,8 @@ import click
 
 from av_engine import session_store, transport
 
-from .core import current_output_mode, emit_json, fail, find_repo_root, load_config, resolve_remote
+from .core import current_output_mode, fail, find_repo_root, load_config, resolve_remote
+from . import output
 
 
 def _resolve_url(url_opt: str | None) -> str:
@@ -39,8 +40,7 @@ def _account_login(url: str, *, open_browser: bool) -> None:
 
     tokens = account_api.device_sign_in(url, open_browser=open_browser)
     name, me = account_api.store_sign_in(url, tokens)
-    if current_output_mode() == "json":
-        emit_json(None, "login", data={"url": url, "username": me.get("email") or me.get("username"), "account": name})
+    if output.finish("login", {"url": url, "username": me.get("email") or me.get("username"), "account": name}):
         return
     click.secho(f"Logged in as {name} on {url}.", fg="green")
 
@@ -145,8 +145,7 @@ def login(provider_id: str | None, url_opt: str | None, no_browser: bool) -> Non
         expires_at=time.time() + 8 * 3600,
     )
 
-    if current_output_mode() == "json":
-        emit_json(ctx, "login", data={"url": url, "username": who.get("username")})
+    if output.finish("login", {"url": url, "username": who.get("username")}):
         return
     click.secho(f"Logged in as {who.get('username', '(unknown)')} on {url}.", fg="green")
 
@@ -163,9 +162,7 @@ def logout() -> None:
     from .cmd_driver import forget_cached_rights
 
     forget_cached_rights()
-    ctx = click.get_current_context(silent=True)
-    if current_output_mode() == "json":
-        emit_json(ctx, "logout", data={"logged_out": True})
+    if output.finish("logout", {"logged_out": True}):
         return
     click.secho("Logged out.", fg="green")
 
@@ -194,8 +191,7 @@ def whoami() -> None:
         fail(ctx, "validation", f"whoami failed: HTTP {resp.status_code} {resp.text[:200]}", command="whoami")
 
     result = resp.json()
-    if current_output_mode() == "json":
-        emit_json(ctx, "whoami", data=result)
+    if output.finish("whoami", result):
         return
     click.echo(f"  registry:    {url}")
     click.echo(f"  username:    {result['username']}")

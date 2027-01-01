@@ -1,13 +1,12 @@
 """av backend — start, stop and inspect the local registry backend, and control whether the desktop app starts it itself."""
 import click
 
-from .core import current_output_mode, emit_json, fail
+from .core import current_output_mode, fail
+from . import output
 
 
 def _report(command: str, data: dict, text: str, fg: str = "green") -> None:
-    if current_output_mode() == "json":
-        emit_json(None, command, data=data)
-    else:
+    if not output.finish(command, data):
         click.secho(text, fg=fg)
 
 
@@ -107,8 +106,7 @@ def backend_logs(service: str | None, tail: int) -> None:
     result = engine.logs(service or "all", tail)
     if not result["ok"]:
         fail(None, "validation", result["message"], command="backend logs", data=result)
-    if current_output_mode() == "json":
-        emit_json(None, "backend logs", data=result)
+    if output.finish("backend logs", result):
         return
     for name, text in result["logs"].items():
         click.secho(f"--- {name}", fg="cyan")

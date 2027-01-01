@@ -13,6 +13,7 @@ from av_engine.repo import load_config, save_config
 
 from . import main as _root
 from .core import EditionGroup, emit_json, ensure_repo, fail
+from . import output
 
 
 @click.group(cls=EditionGroup)
@@ -81,8 +82,7 @@ def auth_set_token(token: str | None) -> None:
     this command IS the recovery path."""
     repo_root = ensure_repo()
     token = _generate_and_apply_token(repo_root, token)
-    if current_output_mode() == "json":
-        emit_json(None, "auth set-token", data={"token": token})
+    if output.finish("auth set-token", {"token": token}):
         return
     click.secho(f"Token set: {token}", fg="green")
     click.secho("Save this — it won't be shown again. Share it with teammates who need access.", fg="yellow")
@@ -102,8 +102,7 @@ def auth_clear() -> None:
     save_config(repo_root, cfg)
 
     _restart_server_for_token_change(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "auth clear", data={"cleared": True})
+    if output.finish("auth clear", {"cleared": True}):
         return
     click.secho("Token cleared — this registry is now Anonymous (no token required).", fg="green")
 
@@ -307,9 +306,8 @@ def auth_add_user(name: str, token: str | None, expires_in_days: int | None,
     compose_file, _ = docker_runtime.resolve_compose_file(_root._find_source_root())
     users = _read_auth_users(compose_file)
     if name in users:
-        if current_output_mode() == "json":
-            emit_json(None, "auth add-user", data={"name": name, "added": False,
-                                                     "reason": "already_exists"})
+        if output.finish("auth add-user", {"name": name, "added": False,
+                                                     "reason": "already_exists"}):
             return
         click.secho(
             f"User '{name}' already exists — revoke with `av auth remove-user {name}` "
@@ -335,10 +333,9 @@ def auth_add_user(name: str, token: str | None, expires_in_days: int | None,
     users[name] = value
     _write_auth_users(compose_file, users)
     _restart_server_for_token_change(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "auth add-user", data={"name": name, "added": True, "token": token,
+    if output.finish("auth add-user", {"name": name, "added": True, "token": token,
                                                 "expires_at": expires_at,
-                                                "scopes": scope_list})
+                                                "scopes": scope_list}):
         return
     click.secho(f"User '{name}' added. Token: {token}", fg="green")
     if expires_at:
@@ -358,12 +355,11 @@ def auth_list_users() -> None:
 
     compose_file, _ = docker_runtime.resolve_compose_file(_root._find_source_root())
     users = _read_auth_users(compose_file)
-    if current_output_mode() == "json":
-        emit_json(None, "auth list-users", data={
+    if output.finish("auth list-users", {
             "users": [{"name": n, "masked_token": f"{'*' * max(len(_user_token(v)) - 4, 0)}{_user_token(v)[-4:]}",
                       "expires_at": _user_expiry(v), "scopes": _user_scopes(v)}
                       for n, v in sorted(users.items())],
-        })
+        }):
         return
     if not users:
         click.secho("No per-user tokens configured (the owner shared secret may still apply).", fg="yellow")
@@ -387,16 +383,14 @@ def auth_remove_user(name: str) -> None:
     compose_file, _ = docker_runtime.resolve_compose_file(_root._find_source_root())
     users = _read_auth_users(compose_file)
     if name not in users:
-        if current_output_mode() == "json":
-            emit_json(None, "auth remove-user", data={"name": name, "removed": False,
-                                                        "reason": "not_found"})
+        if output.finish("auth remove-user", {"name": name, "removed": False,
+                                                        "reason": "not_found"}):
             return
         click.secho(f"No such user '{name}'.", fg="yellow")
         return
     del users[name]
     _write_auth_users(compose_file, users)
     _restart_server_for_token_change(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "auth remove-user", data={"name": name, "removed": True})
+    if output.finish("auth remove-user", {"name": name, "removed": True}):
         return
     click.secho(f"User '{name}' revoked.", fg="green")

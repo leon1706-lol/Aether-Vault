@@ -11,6 +11,7 @@ import click
 from av_engine.fsutil import module_command
 
 from .core import current_output_mode, emit_json, ensure_repo  # noqa: E402
+from . import output
 
 
 @click.group()
@@ -164,8 +165,7 @@ def daemon_status() -> None:
     cli_version = _cli_version()
     status = daemon_client.read_status(repo_root, cli_version)
 
-    if current_output_mode() == "json":
-        emit_json(None, "daemon", data={"running": status is not None, **(status or {})})
+    if output.finish("daemon", {"running": status is not None, **(status or {})}):
         return
 
     if not status:

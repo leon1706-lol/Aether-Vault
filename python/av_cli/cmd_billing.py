@@ -4,7 +4,8 @@ from decimal import Decimal, InvalidOperation
 import click
 
 from . import account_api
-from .core import EditionGroup, current_output_mode, emit_json, fail
+from .core import EditionGroup, current_output_mode, fail
+from . import output
 
 _PLANS = ("pro", "team", "enterprise")
 
@@ -12,13 +13,6 @@ _PLANS = ("pro", "team", "enterprise")
 def _call(command: str, account_name, method: str, route: str, body: dict | None = None) -> dict:
     _, entry, token = account_api.account_token(account_name, command)
     return account_api.call(entry["url"], method, f"/api/billing/{route}", token=token, json_body=body, command=command)
-
-
-def _done(command: str, data: dict, text: str) -> None:
-    if current_output_mode() == "json":
-        emit_json(None, command, data=data)
-    else:
-        click.secho(text, fg="green")
 
 
 def _money(cents: int, currency: str) -> str:
@@ -49,8 +43,7 @@ def billing() -> None:
 def status(account_name: str) -> None:
     """Plan, users, storage and the monthly price."""
     data = _call("billing status", account_name, "GET", "status")
-    if current_output_mode() == "json":
-        emit_json(None, "billing status", data=data)
+    if output.finish("billing status", data):
         return
     click.echo(f"Plan: {data['plan'] or 'unrestricted (self-hosted)'}" + (f" ({data['access']})" if data["access"] else ""))
     sub = data["subscription"]
@@ -80,8 +73,8 @@ def upgrade(plan, users, country, company, vat_id, private, accept_withdrawal, c
     current = _call("billing upgrade", account_name, "GET", "status")
     if current["subscription"]:
         data = _call("billing upgrade", account_name, "POST", "plan", {"plan": plan, "users": users})
-        _done("billing upgrade", data, f"Plan {data['plan']} with {data['users']} user(s), "
-              + ("from the next renewal." if data["when"] == "period_end" else "starting now."))
+        output.finish("billing upgrade", data, f"Plan {data['plan']} with {data['users']} user(s), "
+              + ("from the next renewal." if data["when"] == "period_end" else "starting now."), fg="green")
         return
     if bool(company) == private or not country:
         fail(None, "validation", "Say who is buying: --company NAME or --private, and --country XX.",
@@ -97,7 +90,7 @@ def upgrade(plan, users, country, company, vat_id, private, accept_withdrawal, c
     price = (f"{_money(data['gross_cents'], data['currency'])} a month including VAT" if data["gross_cents"] is not None
              else f"{_money(data['net_cents'], data['currency'])} a month plus VAT")
     _open(data["url"], no_browser)
-    _done("billing upgrade", data, f"{price}. Pay here:\n  {data['url']}\nThe plan changes once the payment is confirmed.")
+    output.finish("billing upgrade", data, f"{price}. Pay here:\n  {data['url']}\nThe plan changes once the payment is confirmed.", fg="green")
 
 
 @billing.command(name="users")
@@ -111,8 +104,8 @@ def users(count, max_users, yes, account_name) -> None:
     if max_users is not None:
         body["max_users"] = max_users
     data = _call("billing users", account_name, "POST", "users", body)
-    _done("billing users", data, f"{data['users']} user(s), "
-          + ("from the next renewal." if data["when"] == "period_end" else "effective now."))
+    output.finish("billing users", data, f"{data['users']} user(s), "
+          + ("from the next renewal." if data["when"] == "period_end" else "effective now."), fg="green")
 
 
 @billing.command(name="portal")
@@ -122,7 +115,7 @@ def portal(no_browser, account_name) -> None:
     """Invoices and payment method at the provider."""
     data = _call("billing portal", account_name, "POST", "portal", {})
     _open(data["url"], no_browser)
-    _done("billing portal", data, data["url"])
+    output.finish("billing portal", data, data["url"], fg="green")
 
 
 @billing.command(name="cancel")
@@ -135,7 +128,7 @@ def cancel(yes, account_name) -> None:
             fail(None, "validation", "Pass --yes to cancel.", command="billing cancel")
         click.confirm("Cancel the subscription at the end of the paid month?", abort=True)
     data = _call("billing cancel", account_name, "POST", "cancel", {})
-    _done("billing cancel", data, "Cancelled; it runs until " + (data["ends_at"] or "the end of the paid month")[:10] + ".")
+    output.finish("billing cancel", data, "Cancelled; it runs until " + (data["ends_at"] or "the end of the paid month")[:10] + ".", fg="green")
 
 
 @billing.command(name="storage-limit")
@@ -155,8 +148,8 @@ def storage_limit(amount, account_name) -> None:
         cents = int(value)
     data = _call("billing storage-limit", account_name, "POST", "storage-limit", {"cents": cents})
     set_to = data["storage_cap_cents"]
-    _done("billing storage-limit", data, "Extra storage is off." if set_to is None
-          else f"Extra storage up to {_money(set_to, 'EUR')} a month.")
+    output.finish("billing storage-limit", data, "Extra storage is off." if set_to is None
+          else f"Extra storage up to {_money(set_to, 'EUR')} a month.", fg="green")
 
 
 @billing.command(name="referral")
@@ -164,9 +157,9 @@ def storage_limit(amount, account_name) -> None:
 def referral(account_name) -> None:
     """Your code: a friend's first paid month earns you both one free month."""
     data = _call("billing referral", account_name, "GET", "referral")
-    _done("billing referral", data, f"Your code: {data['code']}  ({data['paid']} paid, {data['waiting']} free "
+    output.finish("billing referral", data, f"Your code: {data['code']}  ({data['paid']} paid, {data['waiting']} free "
           f"month(s) waiting, at most {data['per_year']} a year)\nThey buy with: av billing upgrade PLAN --referral "
-          f"{data['code']}")
+          f"{data['code']}", fg="green")
 
 
 @billing.command(name="program")
@@ -176,8 +169,8 @@ def referral(account_name) -> None:
 def program(name, note, account_name) -> None:
     """Apply for the academic (50% off Team) or startup (50% off Enterprise) discount."""
     data = _call("billing program", account_name, "POST", "programs", {"program": name, "note": note})
-    _done("billing program", data, f"Granted: {data['percent']}% off." if data["granted"]
-          else f"Sent for review; see `av support ticket show {data['ticket']}`.")
+    output.finish("billing program", data, f"Granted: {data['percent']}% off." if data["granted"]
+          else f"Sent for review; see `av support ticket show {data['ticket']}`.", fg="green")
 
 
 @billing.command(name="service")
@@ -188,4 +181,4 @@ def paid_service(name, note, account_name) -> None:
     """Ask for a migration, onboarding or workshop; it is invoiced separately."""
     data = _call("billing service", account_name, "POST", "services", {"service": name, "note": note})
     price = "included in your plan" if data["net_cents"] == 0 else _money(data["net_cents"], "EUR") + " plus VAT"
-    _done("billing service", data, f"Request sent ({price}); see `av support ticket show {data['ticket']}`.")
+    output.finish("billing service", data, f"Request sent ({price}); see `av support ticket show {data['ticket']}`.", fg="green")

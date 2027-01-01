@@ -7,8 +7,9 @@ import click
 
 from av_engine.repo import load_config
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "strategy memory is server-authoritative."
 
@@ -41,8 +42,7 @@ def strategy_add(technique: str, outcome: str, hyperparameters: str | None, data
     if resp.status_code not in (200, 201):
         fail(None, "validation", f"Registry rejected the strategy entry: {resp.text[:200]}")
     body = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "strategy add", data=body)
+    if output.finish("strategy add", body):
         return
     click.secho(f"Strategy entry {body['id'][:8]} recorded ({outcome}: {technique}).", fg="green")
 
@@ -66,8 +66,7 @@ def strategy_search(technique: str | None, outcome: str | None, query: str | Non
         params["q"] = query
     resp = client.session.get(f"{client.server_url}/api/strategy", params=params)
     rows = resp.json().get("entries", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "strategy search", data={"entries": rows})
+    if output.finish("strategy search", {"entries": rows}):
         return
     for r in rows:
         click.echo(f"  [{r['outcome']:>12}] {r['technique']} ({len(r['run_ids'])} run(s))")
@@ -89,8 +88,7 @@ def strategy_show(entry_id: str, project_id: str | None) -> None:
     match = next((r for r in rows if r["id"] == entry_id), None)
     if not match:
         fail(None, "validation", f"Unknown strategy entry: {entry_id}")
-    if current_output_mode() == "json":
-        emit_json(None, "strategy show", data=match)
+    if output.finish("strategy show", match):
         return
     click.secho(f"{match['technique']} — {match['outcome']}", bold=True)
     click.echo(json.dumps(match, indent=2))

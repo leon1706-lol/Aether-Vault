@@ -7,7 +7,8 @@ from pathlib import Path
 
 import click
 
-from .core import current_output_mode, emit_json, fail
+from .core import current_output_mode, fail
+from . import output
 
 
 def _guard(action):
@@ -28,9 +29,7 @@ def _guard(action):
 
 
 def _show(data, text) -> None:
-    if current_output_mode() == "json":
-        emit_json(None, "plugin", data)
-    else:
+    if not output.finish("plugin", data):
         text()
 
 

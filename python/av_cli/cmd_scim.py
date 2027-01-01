@@ -6,8 +6,9 @@ rather than inventing a second token system.
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
 from . import online
+from . import output
 
 
 @click.group()
@@ -29,8 +30,7 @@ def scim_status() -> None:
 
     mounted = resp.status_code in (200, 401, 403)
     result = {"mounted": mounted, "status_code": resp.status_code}
-    if current_output_mode() == "json":
-        emit_json(None, "scim status", data=result)
+    if output.finish("scim status", result):
         return
     if mounted:
         click.secho("SCIM (/scim/v2) is mounted on this registry.", fg="green")
@@ -69,8 +69,7 @@ def scim_token_create(name: str, expires_in_days: int | None) -> None:
              command="scim token create")
 
     result = resp.json()
-    if current_output_mode() == "json":
-        emit_json(None, "scim token create", data=result)
+    if output.finish("scim token create", result):
         return
     click.secho(f"SCIM token created: {result['token']}", fg="green")
     click.secho("Save this — it won't be shown again. Configure it as your IdP's SCIM "
@@ -98,7 +97,6 @@ def scim_token_revoke(token_id: str) -> None:
         fail(None, "validation", f"Revoke failed: HTTP {resp.status_code} {resp.text[:200]}",
              command="scim token revoke")
 
-    if current_output_mode() == "json":
-        emit_json(None, "scim token revoke", data={"id": token_id, "revoked": True})
+    if output.finish("scim token revoke", {"id": token_id, "revoked": True}):
         return
     click.secho(f"SCIM token '{token_id}' revoked.", fg="green")

@@ -4,7 +4,8 @@ import click
 from av_engine import editions, repoformat
 from av_engine.repo import find_repo_root, load_config
 
-from .core import configured_remote, current_output_mode, emit_json
+from .core import configured_remote
+from . import output
 
 
 def driver_status_text() -> str:
@@ -85,8 +86,7 @@ def capabilities() -> None:
     repo_root = find_repo_root()
     data = {"edition": editions.current(), "software": software_layer(), "repository": repository_layer(repo_root),
             "remote": remote_layer(repo_root), "account": account_layer()}
-    if current_output_mode() == "json":
-        emit_json(None, "capabilities", data=data)
+    if output.finish("capabilities", data):
         return
     click.echo(f"Aether Vault Edition: {data['edition'].capitalize()}\n")
     for row in data["software"]:

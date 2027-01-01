@@ -14,6 +14,7 @@ from av_engine.repo import load_config
 
 from .core import current_output_mode, emit_json, ensure_repo, fail
 from . import online
+from . import output
 
 _WHY = "canary results are server-authoritative."
 
@@ -64,9 +65,8 @@ def canary_register(name: str, file: str) -> None:
     reg[name] = object_id
     _save_registry(repo_root, reg)
 
-    if current_output_mode() == "json":
-        emit_json(None, "canary register", data={"name": name, "object_id": object_id,
-                                                  "checks": len(suite["checks"])})
+    if output.finish("canary register", {"name": name, "object_id": object_id,
+                                                  "checks": len(suite["checks"])}):
         return
     click.secho(f"Canary suite '{name}' registered ({len(suite['checks'])} checks).", fg="green")
 
@@ -76,8 +76,7 @@ def canary_list() -> None:
     """List locally registered canary suites."""
     repo_root = ensure_repo()
     reg = _load_registry(repo_root)
-    if current_output_mode() == "json":
-        emit_json(None, "canary list", data={"suites": reg})
+    if output.finish("canary list", {"suites": reg}):
         return
     if not reg:
         click.secho("No canary suites registered — `av canary register NAME FILE`.", fg="yellow")
@@ -171,8 +170,7 @@ def canary_status(improver_id: str | None, project_id: str | None) -> None:
                               params={"project_id": project_id or cfg.get("project_id"),
                                       "improver_id": improver_id, "limit": 1})
     rows = resp.json().get("canary_results", []) if resp.status_code == 200 else []
-    if current_output_mode() == "json":
-        emit_json(None, "canary status", data={"latest": rows[0] if rows else None})
+    if output.finish("canary status", {"latest": rows[0] if rows else None}):
         return
     if not rows:
         click.secho(f"No canary results recorded for improver {improver_id[:8]}.", fg="yellow")

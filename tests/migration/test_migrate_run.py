@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+from av_cli import output
 import pytest
 from click.testing import CliRunner
 
@@ -217,7 +218,7 @@ def test_progress_lines(capsys, monkeypatch):
     monkeypatch.setattr(cmd_migrate_run.sys, "stderr", type("E", (), {
         "isatty": staticmethod(lambda: True), "write": lambda self, t: None, "flush": lambda self: None})())
     cmd_migrate_run._progress(False)(0, 0, "")
-    assert cmd_migrate_run._size(5) == "5 bytes" and cmd_migrate_run._size(2_000_000) == "2.0 MB"
+    assert output.size_text(5) == "5 B" and output.size_text(2 * 1024 ** 2) == "2.0 MB"
 
 
 def test_from_python(project):

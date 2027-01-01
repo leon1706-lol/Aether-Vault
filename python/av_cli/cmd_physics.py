@@ -6,7 +6,8 @@ from pathlib import Path
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 def _science(call):
@@ -66,8 +67,7 @@ def physics_validate(pred: str, ref: str, fields: str | None, rtol: float, atol:
     bad = [r["field"] for r in report["fields"] if r.get("same_shape") is False or (strict and not r.get("allclose"))]
     if bad:
         fail(None, "validation", f"{'shape mismatch' if not strict else 'outside tolerance'}: {', '.join(bad)}", data=report)
-    if current_output_mode() == "json":
-        emit_json(None, "physics validate", data=report)
+    if output.finish("physics validate", report):
         return
     for row in report["fields"]:
         values = "  ".join(f"{n} {row[n]:.4g}" for n in norms if row.get(n) is not None)
@@ -97,8 +97,7 @@ def physics_check(arrays_file: str, spec_path: str, record: bool, report_path: s
     if not report["ok"]:
         names = ", ".join(r["name"] for r in report["checks"] if not r["ok"])
         fail(None, "validation", f"{report['failed']} of {len(report['checks'])} check(s) failed: {names}", data=report)
-    if current_output_mode() == "json":
-        emit_json(None, "physics check", data=report)
+    if output.finish("physics check", report):
         return
     for row in report["checks"]:
         click.echo(f"  {'ok  ' if row['ok'] else 'FAIL'} {row['name']}: {row.get('detail') or row.get('error')}")
@@ -120,8 +119,7 @@ def physics_uq(samples: str, truth: str, fields: str | None, level: float, recor
     if record:
         report["committed"] = _record("uq", report, metrics, report_path)
     report["metrics"] = metrics
-    if current_output_mode() == "json":
-        emit_json(None, "physics uq", data=report)
+    if output.finish("physics uq", report):
         return
     for row in report["fields"]:
         click.echo(f"  {row['field']:<20} coverage {row['coverage']:.3f} (target {level})  width {row['mean_width']:.4g}  crps {row['crps']:.4g}")

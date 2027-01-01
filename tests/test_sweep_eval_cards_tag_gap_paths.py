@@ -4,6 +4,7 @@ import subprocess
 import sys
 import types
 
+from av_cli import output
 import pytest
 from click.testing import CliRunner
 
@@ -171,11 +172,11 @@ def test_cards_render_run_parents_unreadable_files_and_environment(repo, monkeyp
     assert "uncommitted changes" in model and "| loss | 1 nats |" in model
     data, _ = cards.build_card(repo, "data", commit)
     assert "10 rows, 2 column(s)/array(s), 20 values" in data
-    assert cards._human(5 * 1024 ** 4).endswith("GB") and sys is not None
+    assert output.size_text(5 * 1024 ** 4).endswith("TB") and sys is not None
 
 
 def test_inspecting_an_unreadable_file_returns_its_error(repo, tmp_path):
     out = cards._inspect_file(repo, "d.csv", {"hash": "0" * 64, "size": 1}, tmp_path / "t")
     assert "error" in out
     assert cards._inspect_file(repo, "x.txt", {}, tmp_path / "t") is None
-    assert [cards._human(n) for n in (5, 2048, 3 * 1024 ** 2, 5 * 1024 ** 4)] == ["5 B", "2.0 KB", "3.0 MB", "5120.0 GB"]
+    assert [output.size_text(n) for n in (5, 2048, 3 * 1024 ** 2, 5 * 1024 ** 4)] == ["5 B", "2.0 KB", "3.0 MB", "5.0 TB"]

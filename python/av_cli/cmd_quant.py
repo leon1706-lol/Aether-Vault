@@ -6,7 +6,8 @@ from pathlib import Path
 
 import click
 
-from .core import current_output_mode, emit_json, ensure_repo, fail
+from .core import ensure_repo, fail
+from . import output
 
 
 def _science(call):
@@ -80,8 +81,7 @@ def quant_metrics(file: str, returns_col: str | None, date_col: str | None, freq
     if record:
         report["committed"] = _record("metrics", report, recorded, report_path or "quant/metrics-report.json")
     report["recorded_metrics"] = recorded
-    if current_output_mode() == "json":
-        emit_json(None, "quant metrics", data=report)
+    if output.finish("quant metrics", report):
         return
     for key, value in metrics.items():
         click.echo(f"  {key:<24} {_fmt(value)}")
@@ -116,8 +116,7 @@ def quant_leakage(features: str, labels: str, time_col: str, feature_time_col: s
         if report["suspicious_features"]:
             problems.append("feature(s) too correlated with the label: " + ", ".join(s["feature"] for s in report["suspicious_features"]))
         fail(None, "validation", "; ".join(problems), data=report)
-    if current_output_mode() == "json":
-        emit_json(None, "quant leakage", data=report)
+    if output.finish("quant leakage", report):
         return
     click.secho(f"No look-ahead found in {report['rows_matched']} matched row(s).", fg="green")
     if report["overlapping_label_windows"]:
@@ -159,8 +158,7 @@ def quant_cv(times: str, time_col: str, label_time_col: str | None, n_splits: in
     elif out_path:
         Path(out_path).parent.mkdir(parents=True, exist_ok=True)
         Path(out_path).write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8", newline="\n")
-    if current_output_mode() == "json":
-        emit_json(None, "quant cv", data=manifest)
+    if output.finish("quant cv", manifest):
         return
     click.secho(f"{manifest['method']}: {len(manifest['folds'])} fold(s) over {manifest['n_samples']} samples  "
                 f"sha256 {manifest['sha256'][:16]}", bold=True)
@@ -244,8 +242,7 @@ def quant_dsr(sweep_id: str | None, sharpe_key: str, sharpes_file: str | None, s
     if record:
         result["committed"] = _record("dsr", result, recorded, report_path or "quant/dsr-report.json")
     result["recorded_metrics"] = recorded
-    if current_output_mode() == "json":
-        emit_json(None, "quant dsr", data=result)
+    if output.finish("quant dsr", result):
         return
     if "dsr" in result:
         d = result["dsr"]
@@ -273,8 +270,7 @@ def quant_backtest(directory: str, equity_file: str | None, equity_col: str, tra
     result = _science(lambda: domain.run_backtest(ensure_repo(), Path(directory).resolve(), equity_file=equity_file,
                                                   trades_file=trades_file, config_file=config_file, data_ref=data_ref,
                                                   name=name, freq=freq, rf=rf, equity_col=equity_col))
-    if current_output_mode() == "json":
-        emit_json(None, "quant backtest", data=result)
+    if output.finish("quant backtest", result):
         return
     click.secho(f"Backtest {result['name']} recorded as run {result['run_id'][:8]}"
                 + (f", commit {result['committed'][:7]}" if result["committed"] else " (nothing changed)"), fg="green")
