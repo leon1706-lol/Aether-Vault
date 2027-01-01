@@ -759,3 +759,14 @@ def open_source(url: str, allow_private: bool = False, env: Mapping[str, str] | 
 def fingerprint(url: str) -> str:
     """A stable folder name for what is cached of one source."""
     return hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+
+
+def answers(url: str, timeout: float = 10) -> int:
+    """The HTTP status of `url`, asked without a sign-in and without following anywhere: only whether something answers.
+    The address must have passed `check_endpoint`."""
+    import requests
+
+    try:
+        return requests.get(url, timeout=timeout, allow_redirects=False, stream=True).status_code
+    except requests.RequestException as exc:
+        raise SourceError("unavailable", f"no answer from {url} ({type(exc).__name__})") from exc

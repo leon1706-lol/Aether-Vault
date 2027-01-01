@@ -126,7 +126,7 @@ def test_the_text_output(monkeypatch):
 def test_a_secret_can_be_typed_at_a_terminal(monkeypatch):
     import click
 
-    from python.av_cli import cmd_connection
+    from python.av_areas.integrations.command import connection as cmd_connection
 
     monkeypatch.setattr(cmd_connection, "_at_terminal", lambda: True)
     monkeypatch.setattr(click, "prompt", lambda *a, **k: SECRET)
@@ -136,6 +136,6 @@ def test_a_secret_can_be_typed_at_a_terminal(monkeypatch):
 
 
 def test_whether_there_is_a_terminal():
-    from python.av_cli import cmd_connection
+    from python.av_areas.integrations.command import connection as cmd_connection
 
     assert cmd_connection._at_terminal() in (True, False)

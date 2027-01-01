@@ -8,7 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models import DBWebhookDelivery
 from fastapi import Depends, Response
 from ..services.settings import _installed_version
-from .. import access, metrics, migration_routes, pricing
+from av_areas.integrations.server.routes import migration as migration_routes
+from .. import access, metrics, pricing
 from ..redis_cache import cache
 from sqlalchemy import func, select
 from ..database import get_session

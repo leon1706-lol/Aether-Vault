@@ -1,5 +1,5 @@
 /-!
-# `av_server.migration_rules.window_open`: a window over midnight is exactly the rest of the day
+# `av_integrations.rules.organisation.window_open`: a window over midnight is exactly the rest of the day
 -/
 
 namespace AetherVaultFormal.MigrationWindow

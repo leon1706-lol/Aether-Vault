@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 import pytest
 from test_server import client, db, protected_token, tenancy_enforced, two_tenants  # noqa: F401
 
-from python.av_server import migration_routes
+from python.av_areas.integrations.server.routes import migration as migration_routes
 from python.av_server import server as server_module
 
 NOW = datetime(2026, 1, 5, 12, 0, 0)

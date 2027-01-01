@@ -113,10 +113,10 @@ def test_worker_resolution():
         cmd_devtools.resolve_test_workers("many")
     with pytest.raises(Exception, match="1 or more"):
         cmd_devtools.resolve_test_workers("0")
-    from python.av_cli import machine
+    from python.av_engine import machine
 
     assert cmd_devtools.resolve_test_workers("auto") >= 1
-    import python.av_cli.machine as m
+    import python.av_engine.machine as m
 
     m_cpu, m_ram = m.cpu_facts, m.total_ram_gb
     m.cpu_facts, m.total_ram_gb = (lambda: {"physical": 8}), (lambda: 16)

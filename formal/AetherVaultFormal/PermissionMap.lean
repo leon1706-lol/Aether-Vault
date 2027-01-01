@@ -1,4 +1,4 @@
-/-! Old access rights to AV roles: models `av_server.migration_rules.suggest_role`. A suggestion never grants more
+/-! Old access rights to AV roles: models `av_integrations.rules.organisation.suggest_role`. A suggestion never grants more
 than the source did, and never something the admin applying it could not grant. -/
 
 namespace AetherVaultFormal.PermissionMap

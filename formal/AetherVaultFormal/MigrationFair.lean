@@ -1,4 +1,4 @@
-/-! Which waiting job a worker takes: models `av_server.migration_rules.turn_key`. Projects take turns; inside a
+/-! Which waiting job a worker takes: models `av_integrations.rules.organisation.turn_key`. Projects take turns; inside a
 project small jobs go first, but a job that has waited too long is only preceded by older ones. -/
 
 namespace AetherVaultFormal.MigrationFair

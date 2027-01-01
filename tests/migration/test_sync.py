@@ -440,7 +440,7 @@ def test_the_hub_address_and_token_come_from_the_source():
 
 def test_watching_repeats_until_stopped_and_an_open_cutover_fails(pair, monkeypatch):
     old, new, identifier = pair
-    from av_cli import cmd_migrate_run
+    from av_areas.integrations.command import migrate_run as cmd_migrate_run
 
     rounds = []
 

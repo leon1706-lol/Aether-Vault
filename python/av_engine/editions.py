@@ -16,9 +16,9 @@ CONFIG_KEY = "edition"
 
 # Top-level commands of AV Lite. Everything not listed needs AV Main.
 _LITE = frozenset("""
-    account add auth billing branch bridge capabilities checkout clone cloud commit completion config connection daemon diff doctor driver
+    account add auth billing branch capabilities checkout clone cloud commit completion config daemon diff doctor driver
     edition fetch file fsck fs gc hardware help import-lightning import-mlflow import-pytorch import-transformers init list-meta log
-    login logout ls-files ls-tree merge migrate plugin pull push quiet reflog
+    login logout ls-files ls-tree merge pull push quiet reflog
     remote reset restore revert rm show stash status switch tag trial unstage update upgrade whoami
 """.split())
 
@@ -27,7 +27,7 @@ _MAIN = frozenset("""
     add-user alerts ask backend benchmark comment device docs graph
     handoff idp license list-users owner page prove remove-user role
     scim storage support support-bundle tenant test token user watch
-    webhooks webui
+    webui
 """.split())
 
 #: The hand-kept names are those of commands not yet in an area; the areas declare the rest.

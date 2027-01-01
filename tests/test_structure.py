@@ -81,6 +81,8 @@ def allowed(module: str, own: str, target: str, other: str) -> bool:
         return True
     if own.startswith("av_areas.") and len(parts) > 2 and FRAME_PARTS.get(parts[2]) == other:
         return True
+    if own == "av_areas.integrations" and other == "av_integrations":  # the area is the surface of that package
+        return True
     if not (other.startswith("av_areas.") and layer_of(own) == 3):
         return False
     wanted = target.split(".")[2:]
@@ -166,6 +168,11 @@ def test_an_area_may_use_a_frame_only_in_its_part_for_that_frame():
         assert violations(ROOT / inside, f"from {frame} import x\n") == {}
         assert "imports" in violations(ROOT / "python/av_areas/a/service/x.py", f"from {frame} import x\n")
     assert violations(ROOT / "python/av_areas/a/service/x.py", "from av_areas.b.service import x\n") == {}
+
+
+def test_only_the_integrations_area_may_use_the_integrations_package():
+    assert violations(ROOT / "python/av_areas/integrations/service/x.py", "from av_integrations import adapters\n") == {}
+    assert "imports" in violations(ROOT / "python/av_areas/a/service/x.py", "from av_integrations import adapters\n")
 
 
 def test_areas_are_separate_packages_and_aliases_do_not_count():

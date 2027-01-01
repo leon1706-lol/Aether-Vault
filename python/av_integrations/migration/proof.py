@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-import av_cli
+from av_core._version import version as av_version
 from av_plugin_sdk import __version__ as sdk_version
 
 from . import certificate, verifier
@@ -59,7 +59,7 @@ def certify(repo_root: Path, state: State, *, signer: str, fallback: verifier.Re
         "target": {"commits": len(mapping), "refs": {m["ref"]: m["new"] for m in state.get("moves", [])}},
         "plan_hash": plan["hash"],
         "options": {**plan["options"], "on_secret": state.get("on_secret", "stop")}, "approvals": [signer],
-        "versions": {"av": vars(av_cli)["__version__"], "adapter": plan["adapter"]["version"], "sdk": sdk_version},
+        "versions": {"av": av_version, "adapter": plan["adapter"]["version"], "sdk": sdk_version},
         "times": {"finished": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")},
         "conversions": {"secrets blanked": sum(i["state"] == "converted" for i in items)},
         "hash_methods": ["sha256"], "checked_how": result["how"], "open": open_points, "exceptions": exceptions,

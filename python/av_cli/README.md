@@ -17,8 +17,7 @@ objects, so code written for 1.16 keeps working.
   before importing `click` at all, falls back to `main.py:run`.
 - `core.py` - the command frame: the root group, the JSON envelope, `fail` and the exit codes; it re-exports the
   engine functions that commands and older code read from it.
-- `machine.py`/`cmd_machine.py` (V1.8.0) - `av migrate` (git bundle + untracked files + user home + Claude
-  memory, sha256 manifest, FAT32 guard) and `av hardware`.
+- `cmd_machine.py` - `av hardware` (the probes are `av_engine/hardware.py`).
 - Shared readers live in `av_engine/sci/`; the commands of experiment runs and of the research heads live in the
   areas `av_areas/runs/` and `av_areas/research/`; evaluation, canaries, policies, reviews and budgets in
   `av_areas/evaluation/` (each area has a README).
@@ -34,9 +33,10 @@ objects, so code written for 1.16 keeps working.
   (V1.5.0, `av daemon` start/stop/status/restart).
 - agent-facing groups - `cmd_diff.py`, `cmd_run.py`, `cmd_env.py`
   (snapshot/replay incl. the top-level `av replay` alias),
-  `cmd_watch.py`, `cmd_webhooks.py`, `cmd_support.py` (redacted diagnostics bundle).
+  `cmd_watch.py`, `cmd_support.py` (redacted diagnostics bundle).
 - Governance - `audit`, `compliance`, `hold`, `project`, `trash`, `admin backup`, `secrets`, `registry` and `verify`
   live in `av_areas/governance/`.
+- `av migrate`, `av connection`, `av bridge`, `av plugin` and `av webhooks` live in `av_areas/integrations/`.
 - RSI control plane - the improver, task, plan, strategy, lessons, blackboard, critique, context, tools, freeze and
   incident commands live in `av_areas/agents/`; `sandbox`, `replay-actions` and `scheduler` in `av_areas/sandbox/`.
 - Enterprise groups - `cmd_tenant.py`/`cmd_user.py`/`cmd_role.py`/`cmd_token.py`

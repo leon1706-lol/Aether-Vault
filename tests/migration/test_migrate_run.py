@@ -9,7 +9,7 @@ from av_cli import output
 import pytest
 from click.testing import CliRunner
 
-from av_cli import cmd_migrate_run
+from av_areas.integrations.command import migrate_run as cmd_migrate_run
 from av_cli.main import cli
 from av_integrations import adapters
 from av_integrations.migration import engine, state
@@ -191,10 +191,8 @@ def test_approving_a_plan_file_at_a_terminal(project, fake, monkeypatch, tmp_pat
 
 
 def test_push_after(project, monkeypatch):
-    from av_sdk import Repo
-
     answers = iter([{"still_queued": []}, {"still_queued": ["x"]}])
-    monkeypatch.setattr(Repo, "push", lambda self: next(answers))
+    monkeypatch.setattr("av_engine.sync.push_queued", lambda *a, **k: next(answers))
     assert "sent to the registry" in av("migrate", "project", "--yes", "--push")
     (project / "b.py").write_text("y = 2\n")
     assert "queued for `av push`" in av("migrate", "project", "--yes", "--push")

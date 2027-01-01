@@ -358,12 +358,6 @@ def _load_watch(group: click.Group) -> None:
     group.add_command(watch)
 
 
-def _load_webhooks(group: click.Group) -> None:
-    from .cmd_webhooks import webhooks
-
-    group.add_command(webhooks)
-
-
 def _load_backend(group: click.Group) -> None:
     from .cmd_backend import backend
 
@@ -409,40 +403,9 @@ def _load_remote(group: click.Group) -> None:
 
 
 def _load_machine(group: click.Group) -> None:
-    from . import cmd_migrate_run as moving
-    from .cmd_certificate import certificate
-    from .cmd_machine import hardware, migrate
-    from .cmd_migrate_org import org, worker_command
-    from .cmd_migrate_out import migrate_to
+    from .cmd_machine import hardware
 
-    migrate.add_command(org)
-    migrate.add_command(certificate)
-    migrate.add_command(migrate_to)
-    migrate.add_command(worker_command)
-    for command in (moving.guided, moving.from_source, moving.sources, moving.discover_local, moving.scan_computer, moving.suggest_setup, moving.inspect_source,
-                    moving.plan_group, moving.run_plan, moving.resume, moving.status, moving.history, moving.pause, moving.sync, moving.cutover,
-                    moving.cancel, moving.rollback, moving.report_command, moving.hydrate):
-        migrate.add_command(command)
-    group.add_command(migrate)
     group.add_command(hardware)
-
-
-def _load_plugin(group: click.Group) -> None:
-    from .cmd_plugin import plugin
-
-    group.add_command(plugin)
-
-
-def _load_bridge(group: click.Group) -> None:
-    from .cmd_bridge import bridge
-
-    group.add_command(bridge)
-
-
-def _load_connection(group: click.Group) -> None:
-    from .cmd_connection import connection
-
-    group.add_command(connection)
 
 
 def _load_accounts(group: click.Group) -> None:
@@ -522,12 +485,8 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
       "import-mlflow", "import-pytorch"), _load_integrations),
     (("diff",), _load_diff),
     (("watch",), _load_watch),
-    (("webhooks",), _load_webhooks),
     (("daemon",), _load_daemon),
-    (("migrate", "hardware"), _load_machine),
-    (("connection",), _load_connection),
-    (("plugin",), _load_plugin),
-    (("bridge",), _load_bridge),
+    (("hardware",), _load_machine),
     (("docs",), _load_docs),
     (("backend",), _load_backend),
 ]

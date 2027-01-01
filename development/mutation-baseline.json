@@ -11,7 +11,7 @@
       "tried": 5,
       "survivors": []
     },
-    "python/av_server/migration_rules.py": {
+    "python/av_integrations/rules/organisation.py": {
       "tried": 27,
       "survivors": []
     },

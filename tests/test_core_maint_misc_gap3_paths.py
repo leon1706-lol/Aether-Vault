@@ -11,7 +11,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_doctor_flows import Remote, av, make_artifact, messages, repo, report  # noqa: E402,F401,F811
 
-from python.av_cli import cmd_devtools, cmd_maintenance, machine  # noqa: E402
+from python.av_engine import machine  # noqa: E402
+from python.av_cli import cmd_devtools, cmd_maintenance  # noqa: E402
 from python.av_cli import main as main_module  # noqa: E402
 
 

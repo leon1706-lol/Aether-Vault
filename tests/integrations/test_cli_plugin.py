@@ -90,7 +90,7 @@ def test_a_wheel_file_and_the_questions(shop, tmp_path, monkeypatch):
     path = wheel(tmp_path, manifest(id="my-own", publisher="Someone"))
     assert "not listed" in av("install", str(path), "--yes", code=31)
     assert "add --yes" in av("install", str(path), "--allow-unlisted", code=15)
-    from python.av_cli import cmd_plugin
+    from python.av_areas.integrations.command import plugin as cmd_plugin
 
     monkeypatch.setattr(cmd_plugin, "_at_terminal", lambda: True)
     monkeypatch.setattr(cmd_plugin.click, "confirm", lambda *a, **k: False)

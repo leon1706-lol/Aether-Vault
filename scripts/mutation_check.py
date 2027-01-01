@@ -57,7 +57,7 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_server/billing/service.py": ("tests/test_boundaries_money.py", "tests/test_billing.py", "tests/test_gap_billing.py"),
     "python/av_server/accounts.py": ("tests/test_boundaries_money.py", "tests/test_accounts.py", "tests/test_gap_accounts_server.py"),
     "python/av_engine/ignore.py": ("tests/test_ignore_rules.py", "tests/test_formal_differential_ignore_rules.py"),
-    "python/av_server/migration_rules.py": ("tests/test_formal_differential_migration_center.py",),
+    "python/av_integrations/rules/organisation.py": ("tests/test_formal_differential_migration_center.py",),
     "python/av_server/holds_rules.py": ("tests/test_formal_differential_legal_hold.py",),
     "python/av_server/workload_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
     "python/av_sdk/storage.py": ("tests/test_formal_differential_driver.py", "tests/driver/core/test_storage_contract.py"),

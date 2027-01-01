@@ -17,16 +17,16 @@ __all__ = ["freeze_guard", "run"]
 
 
 def run(operation: Operation, request: object, root: Path | None = None, *,
-        before_refusal: Callable[[AVError], None] | None = None, **hooks: Any) -> Any:
+        before_refusal: Callable[[AVError], None] | None = None, command: str | None = None, **hooks: Any) -> Any:
     """Runs `operation` for the person at this terminal. A refusal ends the command with its exit code under the
-    command's own name, after `before_refusal` had a chance to print what led to it."""
+    command's own name, or `command`, after `before_refusal` had a chance to print what led to it."""
     context = operations.Context(caller="cli", root=root, edition=editions.current(), extra=hooks)
     try:
         return operations.run(operation, request, context)
     except AVError as refusal:
         if before_refusal:
             before_refusal(refusal)
-        fail(None, refusal.code, refusal.message, data=refusal.data or None)
+        fail(None, refusal.code, refusal.message, command=command, data=refusal.data or None)
 
 
 def freeze_guard(repo_root: Path) -> None:

@@ -30,7 +30,7 @@ from av_areas.evaluation.server import service as _services_evaluation
 from av_areas.sandbox.server import routes as _routes_sandbox
 from av_areas.research.server import routes as _routes_research
 from av_areas.governance.server.routes import audit as _routes_audit_log
-from .routes import webhooks as _routes_webhooks
+from av_areas.integrations.server.routes import webhooks as _routes_webhooks
 from .routes import tenants as _routes_tenants
 from .routes import users as _routes_users
 from .routes import sso_providers as _routes_sso_providers

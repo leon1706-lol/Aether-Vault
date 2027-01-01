@@ -34,12 +34,13 @@ def no_real_registry(monkeypatch):
     for root in ("av_cli", "python.av_cli"):
         # The commands bind the name at import, so all are imported before the first patch: one imported after it would
         # keep the patched function for the rest of the run.
-        modules = [importlib.import_module(f"{root}.{name}") for name in ("core", "cmd_repo", "cmd_sync", "cmd_bridge")]
+        modules = [importlib.import_module(f"{root}.{name}") for name in ("core", "cmd_repo", "cmd_sync")]
 
         def isolated(repo_root, extra_config=None, real=modules[0]._init_repo_structure):
             real(repo_root, {**(extra_config or {}), "remote_url": "http://127.0.0.1:9"})
 
-        for module in modules:
+        # services call it through the engine's module
+        for module in [*modules, importlib.import_module("av_engine.repo")]:
             monkeypatch.setattr(module, "_init_repo_structure", isolated)
 
 

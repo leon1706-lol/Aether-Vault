@@ -13,7 +13,7 @@ from typing import Any
 
 from av_engine import casobj
 from av_core import sealing
-from av_cli import machine
+from av_engine import machine
 from av_engine import staging
 from av_plugin_sdk.errors import Damaged
 from av_plugin_sdk.types import FileItem, RunRecord

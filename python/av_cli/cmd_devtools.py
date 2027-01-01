@@ -452,7 +452,7 @@ def resolve_test_workers(value: str | None) -> int:
 
         value = perfprofile.profile_value("test_workers", 1)
     if str(value).strip().lower() == "auto":
-        from . import machine
+        from av_engine import machine
 
         cores = machine.cpu_facts()["physical"]
         ram = machine.total_ram_gb()

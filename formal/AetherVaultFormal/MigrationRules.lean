@@ -1,4 +1,4 @@
-/-! Company rules for migrations: models `av_server.migration_rules.region_allowed`, `verify_meets` and
+/-! Company rules for migrations: models `av_integrations.rules.organisation.region_allowed`, `verify_meets` and
 `within`. What a rule needs to know and does not, it refuses. -/
 
 namespace AetherVaultFormal.MigrationRules

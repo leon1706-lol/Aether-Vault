@@ -10,7 +10,8 @@ from sqlalchemy import select
 
 from .audit import audit as _audit
 from .callers import caller as _caller
-from . import authz, migration_policy, plan_state
+from av_integrations.rules import company as migration_policy
+from . import authz, plan_state
 from .database import get_session
 from .models import DBCommit, DBOrgRules, DEFAULT_TENANT_ID, utcnow_naive
 

@@ -9,7 +9,8 @@ import pytest
 from click.testing import CliRunner
 
 from av_engine import perfprofile
-from av_cli import core, machine
+from av_engine import machine
+from av_cli import core
 from av_engine.fsutil import long_path
 from av_cli.main import cli
 

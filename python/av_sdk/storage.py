@@ -231,9 +231,9 @@ def verify_document(document: Mapping[str, object]) -> tuple[bool, str]:
 
 def hardware_facts() -> dict[str, Any]:
     """What `av hardware show` reports: system, processor, memory, graphics card, tools."""
-    from av_cli import machine
+    from av_engine import hardware
 
-    return dict(machine.detect_hardware())
+    return dict(hardware.detect_hardware())
 
 
 def available_memory_mb() -> float | None:

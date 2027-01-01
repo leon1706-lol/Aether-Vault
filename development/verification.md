@@ -118,12 +118,12 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | plugin_trust | PluginTrust | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary + mutation |
 | store_index | StoreIndex | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary + mutation |
 | plugin_compat | PluginCompat | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary + mutation |
-| migration_lease | MigrationLease | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
-| migration_approval | MigrationApproval | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
-| migration_window | MigrationWindow | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
-| permission_map | PermissionMap | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
-| migration_fair | MigrationFair | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
-| migration_rules | MigrationRules | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | boundary + mutation |
+| migration_lease | MigrationLease | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | - |
+| migration_approval | MigrationApproval | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | - |
+| migration_window | MigrationWindow | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | - |
+| permission_map | PermissionMap | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | - |
+| migration_fair | MigrationFair | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | - |
+| migration_rules | MigrationRules | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | boundary + mutation |
 | legal_hold | LegalHold | test_formal_differential_legal_hold.py | python/av_server/holds_rules.py | - |
 | migration_manifest | MigrationManifest | test_formal_differential_migration_certificate.py | python/av_integrations/rules/manifest.py | boundary + mutation |
 | migration_certificate | MigrationCertificate | test_formal_differential_migration_certificate.py | packaging/aether-vault-plugin-sdk/av_plugin_sdk/certificate.py | - |

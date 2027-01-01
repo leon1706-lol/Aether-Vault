@@ -68,7 +68,7 @@ and close what it lists first: it must show no open pull request from Dependabot
 | Desktop app | `desktop/` (Tauri 2 shell around the static-exported `webui/`; updater key in git-ignored `desktop/.updater.key`) |
 | Website + wiki | `website/` templates, rendered by `scripts/build_site.py` (https://leon1706-lol.github.io/Aether-Vault/); `scripts/build_wiki.py` generates the GitHub wiki; both run from CI |
 | Examples | `examples/` (tiny real inputs per research head, rebuilt by `examples/make_examples.py`, golden-tested) |
-| Migration and integrations | `python/av_integrations/` (engine `migration/`, sources `adapters/`, `bridges/`, Plugin Store client `plugins/`, rules `rules/` with Lean specs); commands `cmd_migrate_*.py`, `cmd_bridge.py`, `cmd_connection.py`, `cmd_plugin.py`; server `migration_routes.py`, `holds.py`; docs `docs/integrations/` |
+| Migration and integrations | `python/av_integrations/` (engine `migration/`, sources `adapters/`, `bridges/`, Plugin Store client `plugins/`, rules `rules/` with Lean specs); commands, services and server routes in the area `python/av_areas/integrations/` (with webhooks); server `holds.py`; docs `docs/integrations/` |
 | Plugin SDK and Store | `packaging/aether-vault-plugin-sdk/` (Apache-2.0, standard library only), `store/`, `scripts/build_store.py`, `integrations/` (CI, Grafana, Prometheus) |
 | Framework plugins | `python/av_plugins/` (training, notebook and pipeline plugins) — seam is `_shared.commit_scoped()`/`push_pending()`, never `commit_staged` directly; new plugin follows `python/av_plugins/README.md`'s recipe |
 

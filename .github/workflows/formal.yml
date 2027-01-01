@@ -26,7 +26,7 @@ on:
       - "python/av_areas/research/service/physics.py"
       - "python/av_core/freeze_gate.py"
       - "python/av_engine/handoff.py"
-      - "python/av_cli/machine.py"
+      - "python/av_engine/machine.py"
       - "python/av_engine/merge.py"
       - "python/av_engine/pointer.py"
       - "python/av_areas/evaluation/rules.py"

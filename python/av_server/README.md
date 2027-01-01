@@ -60,3 +60,4 @@ writable `AV_DATA_DIR`.
 
 `holds.py` and `trash.py` are the checks every deletion path runs (a held project, a trashed one, what is due for purging);
 their routes, like the audit trail's and the evidence pack's, are in `av_areas/governance/server/`.
+Migrations and webhooks (routes and tables) are in `av_areas/integrations/server/`.

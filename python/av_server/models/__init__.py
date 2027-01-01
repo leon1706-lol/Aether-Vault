@@ -1,7 +1,7 @@
 """The registry's tables. One declarative `Base`; one file per topic."""
 from av_server.tablebase import Base, DEFAULT_TENANT_ID, utcnow_naive, _new_uuid
 from .repository import DBCommit, DBObject, DBRef, DBTree
-from .activity import DBAuditLog, DBEvent, DBRun, DBRunCommit, DBWebhook, DBWebhookDelivery
+from .activity import DBAuditLog, DBEvent, DBRun, DBRunCommit
 from av_areas.agents.server.tables import (DBBlackboardEntry, DBChangeSet, DBCritique, DBImproverVersion,
                                            DBLessons, DBPlan, DBProjectFreeze, DBStrategyEntry, DBTask,
                                            DBToolManifest)
@@ -13,7 +13,7 @@ from av_areas.sandbox.server.tables import DBActionLog, DBSandboxJob
 from .identity import DBApiToken, DBGroup, DBGroupMember, DBProject, DBRole, DBRoleBinding, DBSession, DBSsoProvider, DBTenant, DBUser, DBUserIdentity
 from .accounts import DBAccount, DBAccountIdentity, DBBillingEvent, DBDevice, DBDiscountSlot, DBEmailOutbox, DBEmailToken, DBJobRun, DBOwnerKey, DBOwnerKeyReset, DBPriceBook, DBPriceChange, DBPriceConsent, DBReferral, DBSpentRefreshToken, DBTrial
 from .workspace import DBAlertRule, DBComment, DBDiscount, DBFabricAuthority, DBFabricMember, DBLicense, DBMention, DBObjectLocation, DBOrgRules, DBPublicPage, DBStorageBackend, DBSubscription, DBSupportGrant, DBSupportMessage, DBSupportTicket, DBTenantUsage, DBUsageDaily, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadProfile, DBWorkloadToken, DBWorkspaceInvite
-from .migration import DBMigrationBatch, DBMigrationCertificate, DBMigrationConnection, DBMigrationEvent, DBMigrationIdentity, DBMigrationJob
+from av_areas.integrations.server.tables import DBWebhook, DBWebhookDelivery, DBMigrationBatch, DBMigrationCertificate, DBMigrationConnection, DBMigrationEvent, DBMigrationIdentity, DBMigrationJob
 
 #: Readable only with `app.bypass_rls` set (see migrations 0020-0021).
 PLATFORM_TABLES = (

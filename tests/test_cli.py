@@ -1088,7 +1088,8 @@ def test_test_command_workers_and_lowmem_conflict(repo):
 def test_resolve_test_workers(monkeypatch):
     import click
     from python.av_engine import perfprofile
-    from python.av_cli import cmd_devtools, machine
+    from python.av_engine import machine
+    from python.av_cli import cmd_devtools
 
     monkeypatch.setattr(machine, "cpu_facts", lambda *a, **k: {"physical": 16})
     monkeypatch.setattr(machine, "total_ram_gb", lambda: 32.0)

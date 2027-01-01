@@ -393,8 +393,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area integrations:  migrate, connection, bridge, plugin, webhooks, certificates",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "Area python/av_areas/integrations (migrate, connection, bridge, plugin, webhooks, certificates): operations, services, commands, routes, tables; av_cli.machine split into av_engine/hardware.py (inspect) and av_engine/machine.py (transfer) for the 600-line limit; migration push uses av_engine.sync.push_queued; structure rule: this area alone may import av_integrations (tested); tests areas 1865, root 5952, driver 1753, serial 45, database 202+1201+412+403; scratch-repo run of migrate, verify, certificate, export, rollback",
    "places": []
   },
   {

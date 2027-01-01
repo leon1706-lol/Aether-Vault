@@ -1,5 +1,5 @@
 /-!
-# `av_server.migration_rules.may_approve` and `approval_holds`: nobody approves their own job under four eyes,
+# `av_integrations.rules.organisation.may_approve` and `approval_holds`: nobody approves their own job under four eyes,
 and a changed plan has no approval
 -/
 

@@ -12,7 +12,7 @@ from av_areas.research.service import aero
 from av_areas.research.service import maths
 from av_areas.research.service import physics
 from av_areas.research.service import quant
-from av_cli.machine import hardware_class, remap_text
+from av_engine.machine import hardware_class, remap_text
 
 _P = settings(max_examples=120, deadline=None)
 
