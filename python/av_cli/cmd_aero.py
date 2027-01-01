@@ -10,15 +10,7 @@ from av_engine.treecommit import commit_scoped_paths
 
 from .core import ensure_repo, fail
 from . import output
-
-
-def _science(call):
-    from .sci.formats import SciError
-
-    try:
-        return call()
-    except SciError as error:
-        fail(None, "validation", str(error))
+from .science import science
 
 
 @click.group()
@@ -36,7 +28,7 @@ def aero_isa(altitude: float, unit: str, geopotential: bool, delta_t: float) -> 
     from .domains import aero as domain
 
     metres = altitude * (domain.FT if unit == "ft" else 1.0)
-    data = _science(lambda: domain.isa(metres, geopotential=geopotential, delta_t=delta_t))
+    data = science(lambda: domain.isa(metres, geopotential=geopotential, delta_t=delta_t))
     if output.finish("aero isa", data):
         return
     click.echo(f"altitude        {altitude:g} {unit}{' (geopotential)' if geopotential else ''}")
@@ -82,7 +74,7 @@ def aero_nondim(velocity: str, length: str, altitude: str | None, rho: str | Non
         free_path = domain.parse_quantity(mean_free_path, "m", "--mean-free-path") if mean_free_path else None
         return domain.nondim(velocity=v, length=ell, rho=fluid[0], mu=fluid[1], temperature=fluid[2], mean_free_path=free_path)
 
-    data = _science(run)
+    data = science(run)
     if output.finish("aero nondim", data):
         return
     click.echo(f"Reynolds  {data['reynolds']:.6g}\nMach      {data['mach']:.6g}\nq         {data['dynamic_pressure_pa']:.6g} Pa")
@@ -125,7 +117,7 @@ def aero_sim(case: str, solver: str, converged_below: float, commit_it: bool, ex
     if chosen is None:
         fail(None, "validation", f"cannot tell the solver of {case}: expected system/controlDict (OpenFOAM), a SU2 .cfg, "
                                   "a .cgns or .fmu file; pass --solver")
-    summary = _science(lambda: domain.summarise_case(path, chosen, converged_below=converged_below))
+    summary = science(lambda: domain.summarise_case(path, chosen, converged_below=converged_below))
     summary_path = (path / ".av-sim.json") if path.is_dir() else path.with_name(path.name + ".av-sim.json")
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True, default=str), encoding="utf-8", newline="\n")
     summary["summary_file"] = str(summary_path)

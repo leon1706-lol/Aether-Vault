@@ -16,6 +16,7 @@ from av_engine.repo import load_config
 from .core import ensure_repo, fail
 from . import online
 from . import output
+from av_engine.fsutil import read_json
 
 
 def _state_path(repo_root):
@@ -318,13 +319,7 @@ def _branch_policy_path(repo_root):
 
 
 def _load_branch_policy(repo_root) -> dict:
-    path = _branch_policy_path(repo_root)
-    if not path.exists():
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
+    return read_json(_branch_policy_path(repo_root), {})
 
 
 def _parse_rule(rule_str: str) -> dict:

@@ -1,10 +1,9 @@
 """The branch policies of a repository (`.av/policies.json`), written by `av policy` and read by the tag sync."""
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
-from .fsutil import atomic_write_text
+from .fsutil import atomic_write_json, read_json
 
 
 def _policies_path(repo_root: Path) -> Path:
@@ -12,14 +11,8 @@ def _policies_path(repo_root: Path) -> Path:
 
 
 def load_policies(repo_root: Path) -> dict:
-    path = _policies_path(repo_root)
-    if not path.exists():
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
+    return read_json(_policies_path(repo_root), {})
 
 
 def save_policies(repo_root: Path, policies: dict) -> None:
-    atomic_write_text(_policies_path(repo_root), json.dumps(policies, indent=2, sort_keys=True))
+    atomic_write_json(_policies_path(repo_root), policies, sort_keys=True)

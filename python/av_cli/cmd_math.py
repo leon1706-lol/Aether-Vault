@@ -14,17 +14,7 @@ from av_engine.objects import read_committed_to_temp
 
 from .core import ensure_repo, fail
 from . import output
-
-
-def _science(call):
-    from .sci.formats import SciError
-
-    try:
-        return call()
-    except SciError as error:
-        fail(None, "validation", str(error))
-    except OSError as error:
-        fail(None, "validation", str(error))
+from .science import science
 
 
 def _adapter_input() -> dict:
@@ -86,9 +76,9 @@ def math_lean(directory: str | None, build: bool | None, diff_ref: str | None, t
     if not directory:
         fail(None, "validation", "give the Lean project DIRECTORY")
     root = Path(directory).resolve()
-    inv = _science(lambda: maths.inventory(root))
+    inv = science(lambda: maths.inventory(root))
     result = {"directory": str(root), "totals": inv["totals"], "axioms": inv["axioms"], "files": inv["files"]}
-    result["build"] = {"status": "skipped"} if build is False else _science(lambda: maths.lean_build(root, timeout=timeout, required=build is True))
+    result["build"] = {"status": "skipped"} if build is False else science(lambda: maths.lean_build(root, timeout=timeout, required=build is True))
     result["score"] = maths.lean_score(inv, result["build"])
     if diff_ref:
         repo_root = ensure_repo()

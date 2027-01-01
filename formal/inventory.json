@@ -565,6 +565,10 @@
    "parse": "excluded:tested",
    "registry": "excluded:third-party"
   },
+  "av_cli.science": {
+   "record_result": "excluded:tested",
+   "science": "excluded:tested"
+  },
   "av_cli.speedcheck": {
    "_budget_class_for": "excluded:tested",
    "_budget_for": "excluded:tested",
@@ -2097,6 +2101,7 @@
    "long_path": "excluded:io",
    "make_private": "excluded:io",
    "module_command": "excluded:io",
+   "read_json": "excluded:io",
    "read_text_with_retry": "excluded:io",
    "replaying": "excluded:tested"
   },

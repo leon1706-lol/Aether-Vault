@@ -8,23 +8,7 @@ import click
 
 from .core import ensure_repo, fail
 from . import output
-
-
-def _science(call):
-    from .sci.formats import SciError
-
-    try:
-        return call()
-    except SciError as error:
-        fail(None, "validation", str(error))
-    except OSError as error:
-        fail(None, "validation", str(error))
-
-
-def _record(kind: str, report: dict, metrics: dict, report_path: str) -> str | None:
-    from .recording import record_report
-
-    return _science(lambda: record_report(ensure_repo(), report, metrics, report_path, f"quant {kind}", (f"quant:{kind}",)))
+from .science import record_result, science
 
 
 def _fmt(value) -> str:
@@ -75,11 +59,11 @@ def quant_metrics(file: str, returns_col: str | None, date_col: str | None, freq
             out.update(domain.ic_stats(domain.column(cols, signal_col, file), domain.column(cols, label_col, file), groups))
         return out
 
-    metrics = _science(compute)
+    metrics = science(compute)
     recorded = {f"quant.{k}": v for k, v in metrics.items() if v is not None and k != "periods_per_year"}
     report = {"file": file, "freq": freq, "rf": rf, "metrics": metrics}
     if record:
-        report["committed"] = _record("metrics", report, recorded, report_path or "quant/metrics-report.json")
+        report["committed"] = record_result("quant", "metrics", report, recorded, report_path or "quant/metrics-report.json")
     report["recorded_metrics"] = recorded
     if output.finish("quant metrics", report):
         return
@@ -108,7 +92,7 @@ def quant_leakage(features: str, labels: str, time_col: str, feature_time_col: s
                                     feature_time_col=feature_time_col, label_col=label_col, label_time_col=label_time_col,
                                     key_col=key_col, max_corr=max_corr, paths=(features, labels))
 
-    report = _science(compute)
+    report = science(compute)
     if not report["ok"]:
         problems = []
         if report["look_ahead_violations"]:
@@ -149,12 +133,12 @@ def quant_cv(times: str, time_col: str, label_time_col: str | None, n_splits: in
         return domain.split_manifest(stamps, label_times=ends, n_splits=n_splits, purge=purge, embargo=embargo,
                                      walk_forward=walk_forward, train=train, test=test, expanding=expanding)
 
-    manifest = _science(compute)
+    manifest = science(compute)
     if commit_it:
         out_path = out_path or "quant/cv-manifest.json"
         metrics = {"quant.cv.folds": len(manifest["folds"]), "quant.cv.min_train": min(f["train_size"] for f in manifest["folds"]),
                    "quant.cv.removed_total": sum(f["removed"] for f in manifest["folds"])}
-        manifest["committed"] = _record("cv", manifest, metrics, out_path)
+        manifest["committed"] = record_result("quant", "cv", manifest, metrics, out_path)
     elif out_path:
         Path(out_path).parent.mkdir(parents=True, exist_ok=True)
         Path(out_path).write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8", newline="\n")
@@ -232,7 +216,7 @@ def quant_dsr(sweep_id: str | None, sharpe_key: str, sharpes_file: str | None, s
             out["pbo"] = domain.pbo(domain._np().column_stack([cols[c] for c in names]), splits=pbo_splits)
         return out
 
-    result = _science(compute)
+    result = science(compute)
     recorded: dict = {}
     if "dsr" in result:
         recorded.update({"quant.dsr": result["dsr"]["dsr"], "quant.dsr_p_value": result["dsr"]["p_value"],
@@ -240,7 +224,7 @@ def quant_dsr(sweep_id: str | None, sharpe_key: str, sharpes_file: str | None, s
     if "pbo" in result:
         recorded["quant.pbo"] = result["pbo"]["pbo"]
     if record:
-        result["committed"] = _record("dsr", result, recorded, report_path or "quant/dsr-report.json")
+        result["committed"] = record_result("quant", "dsr", result, recorded, report_path or "quant/dsr-report.json")
     result["recorded_metrics"] = recorded
     if output.finish("quant dsr", result):
         return
@@ -267,7 +251,7 @@ def quant_backtest(directory: str, equity_file: str | None, equity_col: str, tra
     """Record a finished backtest as a run: metrics from its equity curve, files committed, data snapshot noted."""
     from .domains import quant as domain
 
-    result = _science(lambda: domain.run_backtest(ensure_repo(), Path(directory).resolve(), equity_file=equity_file,
+    result = science(lambda: domain.run_backtest(ensure_repo(), Path(directory).resolve(), equity_file=equity_file,
                                                   trades_file=trades_file, config_file=config_file, data_ref=data_ref,
                                                   name=name, freq=freq, rf=rf, equity_col=equity_col))
     if output.finish("quant backtest", result):

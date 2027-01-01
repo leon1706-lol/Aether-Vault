@@ -20,6 +20,7 @@ from av_engine.staging import hash_file_safe
 from .core import ensure_repo, fail
 from . import online
 from . import output
+from av_engine.fsutil import atomic_write_json, read_json
 
 _WHY = "improver versioning needs the registry (no offline queue for this artifact type yet)."
 
@@ -56,18 +57,11 @@ def _improver_policy_path(repo_root):
 def load_improver_policies(repo_root) -> dict:
     """{"<branch>": {"require_canaries": bool, "require_signature": bool}} — the improver-
     gate sibling of `cmd_policy.py::load_policies()`, same on-disk conventions."""
-    path = _improver_policy_path(repo_root)
-    if not path.exists():
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
+    return read_json(_improver_policy_path(repo_root), {})
 
 
 def save_improver_policies(repo_root, policies: dict) -> None:
-    atomic_write_text(_improver_policy_path(repo_root),
-                      json.dumps(policies, indent=2, sort_keys=True))
+    atomic_write_json(_improver_policy_path(repo_root), policies, sort_keys=True)
 
 
 def _hash_paths(repo_root, raw_paths: tuple) -> list[dict]:

@@ -9,12 +9,12 @@ from pathlib import Path
 import click
 
 from av_core.errors import EXIT_VALIDATION
-from av_engine.fsutil import atomic_write_text
 from av_engine.repo import load_config
 
 from .core import current_output_mode, emit_json, ensure_repo, fail
 from . import online
 from . import output
+from av_engine.fsutil import atomic_write_json, read_json
 
 _WHY = "canary results are server-authoritative."
 
@@ -24,17 +24,11 @@ def _registry_path(repo_root):
 
 
 def _load_registry(repo_root) -> dict:
-    path = _registry_path(repo_root)
-    if not path.exists():
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
+    return read_json(_registry_path(repo_root), {})
 
 
 def _save_registry(repo_root, reg: dict) -> None:
-    atomic_write_text(_registry_path(repo_root), json.dumps(reg, indent=2, sort_keys=True))
+    atomic_write_json(_registry_path(repo_root), reg, sort_keys=True)
 
 
 @click.group()

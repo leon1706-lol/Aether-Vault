@@ -6,28 +6,9 @@ from pathlib import Path
 
 import click
 
-from .core import ensure_repo, fail
+from .core import fail
 from . import output
-
-
-def _science(call):
-    """Run `call`; a bad input file, spec or missing extra becomes a `validation` failure."""
-    from .sci.formats import SciError
-
-    try:
-        return call()
-    except SciError as error:
-        fail(None, "validation", str(error))
-    except OSError as error:
-        fail(None, "validation", str(error))
-
-
-def _record(kind: str, report: dict, metrics: dict, report_path: str) -> str | None:
-    """Write the report inside the repo and commit it with the metrics (the one commit seam)."""
-    from .recording import record_report
-
-    return _science(lambda: record_report(ensure_repo(), report, metrics, report_path, f"physics {kind}",
-                                          (f"physics:{kind}",)))
+from .science import record_result, science
 
 
 def _fields(raw: str | None) -> list[str] | None:
@@ -58,11 +39,11 @@ def physics_validate(pred: str, ref: str, fields: str | None, rtol: float, atol:
     from .sci import device as sci_device
 
     norms = list(domain.NORMS) if norm == "all" else [norm]
-    report = _science(lambda: domain.validate(pred, ref, fields=_fields(fields), rtol=rtol, atol=atol, norms=norms,
+    report = science(lambda: domain.validate(pred, ref, fields=_fields(fields), rtol=rtol, atol=atol, norms=norms,
                                               mask=mask, device=sci_device.resolve(device)))
     metrics = domain.metrics_from_validate(report)
     if record:
-        report["committed"] = _record("validate", report, metrics, report_path)
+        report["committed"] = record_result("physics", "validate", report, metrics, report_path)
     report["metrics"] = metrics
     bad = [r["field"] for r in report["fields"] if r.get("same_shape") is False or (strict and not r.get("allclose"))]
     if bad:
@@ -89,10 +70,10 @@ def physics_check(arrays_file: str, spec_path: str, record: bool, report_path: s
     def run():
         return domain.run_checks(arrays_file, domain.load_spec(spec_path), Path(spec_path).resolve().parent)
 
-    report = _science(run)
+    report = science(run)
     metrics = domain.metrics_from_checks(report)
     if record:
-        report["committed"] = _record("check", report, metrics, report_path)
+        report["committed"] = record_result("physics", "check", report, metrics, report_path)
     report["metrics"] = metrics
     if not report["ok"]:
         names = ", ".join(r["name"] for r in report["checks"] if not r["ok"])
@@ -114,10 +95,10 @@ def physics_uq(samples: str, truth: str, fields: str | None, level: float, recor
     """Interval coverage, mean width, ensemble CRPS and calibration points for an uncertainty estimate."""
     from .domains import physics as domain
 
-    report = _science(lambda: domain.uq(samples, truth, level=level, fields=_fields(fields)))
+    report = science(lambda: domain.uq(samples, truth, level=level, fields=_fields(fields)))
     metrics = domain.metrics_from_uq(report)
     if record:
-        report["committed"] = _record("uq", report, metrics, report_path)
+        report["committed"] = record_result("physics", "uq", report, metrics, report_path)
     report["metrics"] = metrics
     if output.finish("physics uq", report):
         return

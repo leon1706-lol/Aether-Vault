@@ -271,8 +271,16 @@ class RepoLock:
         self.release()
 
 
-def atomic_write_json(path: Path, data, *, durable: bool = True) -> None:
-    atomic_write_text(path, json.dumps(data, indent=2), durable=durable)
+def read_json(path: Path, default):
+    """The file's JSON, or `default` when it is missing or broken."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def atomic_write_json(path: Path, data, *, durable: bool = True, sort_keys: bool = False) -> None:
+    atomic_write_text(path, json.dumps(data, indent=2, sort_keys=sort_keys), durable=durable)
 
 
 def atomic_write_json_compact(path: Path, data) -> None:

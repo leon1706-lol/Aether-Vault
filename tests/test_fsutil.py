@@ -1,5 +1,6 @@
 import json
 
+from av_engine import fsutil
 import pytest
 
 from python.av_engine.fsutil import atomic_write_json, atomic_write_text
@@ -101,3 +102,13 @@ def test_atomic_write_json_durable_false_threads_through_to_atomic_write_text(tm
     atomic_write_json(path, data, durable=False)
     assert calls == []
     assert json.loads(path.read_text(encoding="utf-8")) == data
+
+
+def test_a_small_json_file_that_is_missing_or_broken_reads_as_the_default(tmp_path):
+    path = tmp_path / "rules.json"
+    assert fsutil.read_json(path, {}) == {}
+    for broken in (b"{", b"\xff\xfe"):
+        path.write_bytes(broken)
+        assert fsutil.read_json(path, []) == []
+    fsutil.atomic_write_json(path, {"b": 1, "a": 2}, sort_keys=True)
+    assert list(fsutil.read_json(path, None)) == ["a", "b"]

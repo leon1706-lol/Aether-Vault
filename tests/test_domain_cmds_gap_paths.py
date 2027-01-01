@@ -29,7 +29,7 @@ def repo(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("science", [cmd_quant._science, cmd_physics._science, cmd_math._science])
+@pytest.mark.parametrize("science", [cmd_quant.science, cmd_physics.science, cmd_math.science])
 def test_filesystem_errors_become_validation_errors(science):
     def broken():
         raise OSError("disk unreadable")
@@ -44,7 +44,7 @@ def test_quant_metrics_recording_message_and_cv_commit_text(repo, monkeypatch):
     out = run("quant", "metrics", data, "--returns-col", "ret", "--record").output
     assert "Recorded as commit" in out
     with monkeypatch.context() as scoped:
-        scoped.setattr(cmd_quant, "_record", lambda *a, **k: None)
+        scoped.setattr(cmd_quant, "record_result", lambda *a, **k: None)
         assert "Recorded (nothing changed)" in run("quant", "metrics", data, "--returns-col", "ret", "--record").output
     times = write_csv(repo / "t.csv", t=[f"2024-01-{i + 1:02d}" for i in range(10)])
     out = run("quant", "cv", "--times", times, "--time-col", "t", "--n-splits", "2", "--commit").output
@@ -72,7 +72,7 @@ def test_physics_validate_text_and_recording(repo, monkeypatch):
     np.savez(ref, u=np.arange(5.0))
     assert "within tol" in run("physics", "validate", "--pred", str(pred), "--ref", str(ref)).output
     assert "Recorded as commit" in run("physics", "validate", "--pred", str(pred), "--ref", str(ref), "--record").output
-    monkeypatch.setattr(cmd_physics, "_record", lambda *a, **k: None)
+    monkeypatch.setattr(cmd_physics, "record_result", lambda *a, **k: None)
     assert "Recorded (nothing changed)" in run("physics", "validate", "--pred", str(pred), "--ref", str(ref), "--record").output
 
 
