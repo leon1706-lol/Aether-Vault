@@ -148,7 +148,7 @@ def _command(name: str, attr: str, module: str, edition: str = "", main_only: tu
 AREA = Area(
     name="accounts",
     edition="lite",
-    needs=("integrations",),  # a support bundle may carry one migration's diagnostics
+    needs=("integrations", "system"),  # support bundle: migration diagnostics and speed check; prices are written into docs
     routes="server.routes:router",
     commands=(
         _command("account", "account", "account"),

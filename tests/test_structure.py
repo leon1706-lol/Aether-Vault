@@ -1,11 +1,8 @@
-"""The architecture of `development/architecture.md` as rules. What breaks a rule today is listed in
-`tests/golden/structure_debt.json`; the list only gets shorter. `AV_UPDATE_GOLDEN=1` rewrites it after a step that
-removed entries, never to admit a new one."""
+"""The architecture of `development/architecture.md` as rules, without exceptions except generated files. Each rule is
+proven by a planted break."""
 from __future__ import annotations
 
 import ast
-import json
-import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -13,7 +10,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = ROOT / "python"
-DEBT = Path(__file__).parent / "golden" / "structure_debt.json"
 
 #: Layer of each package; a module imports only from lower layers, and from its own package.
 LAYERS = {"av_core": 1, "av_engine": 2, "av_areas": 3, "av_integrations": 3,
@@ -43,14 +39,14 @@ def layer_of(package: str) -> int:
     return LAYERS[package if package in LAYERS else package.split(".")[0]]
 
 
-def module_name(path: Path) -> str:
-    parts = list(path.relative_to(PYTHON).with_suffix("").parts)
+def module_name(path: Path, python: Path = PYTHON) -> str:
+    parts = list(path.relative_to(python).with_suffix("").parts)
     return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
 
 
-def imports_of(path: Path, tree: ast.AST) -> set[str]:
+def imports_of(path: Path, tree: ast.AST, python: Path = PYTHON) -> set[str]:
     """Every module `path` imports, at the top or inside a function, relative ones resolved."""
-    package = module_name(path).split(".")
+    package = module_name(path, python).split(".")
     if path.name != "__init__.py":
         package = package[:-1]
     found = set()
@@ -61,7 +57,7 @@ def imports_of(path: Path, tree: ast.AST) -> set[str]:
             base = package[:len(package) - node.level + 1] if node.level else []
             base = ".".join(base + ([node.module] if node.module else []))
             for alias in node.names:
-                inside = PYTHON / Path(*f"{base}.{alias.name}".split("."))
+                inside = python / Path(*f"{base}.{alias.name}".split("."))
                 found.add(f"{base}.{alias.name}" if inside.is_dir() or inside.with_suffix(".py").is_file() else base)
     return found
 
@@ -130,15 +126,8 @@ def current() -> dict[str, list[str]]:
     return {rule: sorted(items) for rule, items in sorted(total.items())}
 
 
-def test_no_new_break_of_the_architecture():
-    now = current()
-    if os.environ.get("AV_UPDATE_GOLDEN"):
-        DEBT.write_bytes((json.dumps(now, indent=1) + "\n").encode("utf-8"))
-    debt = json.loads(DEBT.read_text(encoding="utf-8"))
-    new = {rule: sorted(set(items) - set(debt.get(rule, []))) for rule, items in now.items()}
-    assert not {rule: items for rule, items in new.items() if items}, "breaks the architecture"
-    gone = {rule: sorted(set(items) - set(now.get(rule, []))) for rule, items in debt.items()}
-    assert not {rule: items for rule, items in gone.items() if items}, "fixed: remove from structure_debt.json"
+def test_nothing_breaks_the_architecture():
+    assert current() == {}
 
 
 PLANTED = {
@@ -173,3 +162,102 @@ def test_only_the_integrations_area_may_use_the_integrations_package():
 def test_areas_are_separate_packages():
     assert "imports" in violations(ROOT / "python/av_areas/a/service.py", "from av_areas.b import service\n")
     assert violations(ROOT / "python/av_areas/a/service.py", "from av_core import errors\nfrom . import rules\n") == {}
+
+
+#: What an area folder may hold (A0.2). A name without `.py` is the folder the file grows into.
+AREA_FILES = {"__init__.py", "README.md", "area.py", "contracts.py", "rules.py", "rules", "service.py", "service", "adapters",
+              "command.py", "command", "sdk.py", "sdk", "server"}
+AREA_NEEDS = ("__init__.py", "README.md", "area.py")
+
+
+def declared_needs(declaration: str) -> tuple[str, ...]:
+    """The `needs` of an `area.py`, read without importing it."""
+    for node in ast.walk(ast.parse(declaration)):
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "Area":
+            for keyword in node.keywords:
+                if keyword.arg == "needs":
+                    return tuple(ast.literal_eval(keyword.value))
+    return ()
+
+
+def uses_areas(root: Path, area: Path) -> set[str]:
+    """The other areas whose modules the area imports."""
+    found = set()
+    for path in area.rglob("*.py"):
+        for target in imports_of(path, ast.parse(path.read_text(encoding="utf-8")), root / "python"):
+            parts = target.split(".")
+            if parts[0] == "av_areas" and len(parts) > 1 and parts[1] not in (area.name, "registry"):
+                found.add(parts[1])
+    return found
+
+
+def circle(needs: dict[str, tuple[str, ...]]) -> list[str]:
+    """One circle in `needs`, empty when there is none."""
+    seen: set[str] = set()
+
+    def walk(name: str, path: list[str]) -> list[str]:
+        if name in path:
+            return path[path.index(name):] + [name]
+        if name in seen:
+            return []
+        seen.add(name)
+        for other in needs.get(name, ()):
+            if found := walk(other, [*path, name]):
+                return found
+        return []
+
+    for name in sorted(needs):
+        if found := walk(name, []):
+            return found
+    return []
+
+
+def area_problems(root: Path) -> list[str]:
+    """What is wrong with the areas as folders: their files, that they are complete, and what they may need."""
+    found, needs = [], {}
+    areas = sorted(p for p in (root / "python" / "av_areas").iterdir() if p.is_dir() and p.name != "__pycache__")
+    for area in areas:
+        entries = {p.name for p in area.iterdir() if p.name != "__pycache__"}
+        found += [f"{area.name}: {name} is not a file an area has" for name in sorted(entries - AREA_FILES)]
+        found += [f"{area.name}: {name} is missing" for name in AREA_NEEDS if name not in entries]
+        if not list((root / "tests" / "areas" / area.name).glob("test_*.py")):
+            found.append(f"{area.name}: tests/areas/{area.name}/ has no test")
+        if "area.py" in entries:
+            needs[area.name] = declared_needs((area / "area.py").read_text(encoding="utf-8"))
+            for other in sorted(uses_areas(root, area) - set(needs[area.name])):
+                found.append(f"{area.name}: uses {other} without naming it in needs")
+    if around := circle(needs):
+        found.append(f"areas need each other in a circle: {' -> '.join(around)}")
+    return found
+
+
+def test_the_areas_are_whole_and_need_what_they_use():
+    assert area_problems(ROOT) == []
+
+
+def _planted(root: Path, name: str, needs: tuple[str, ...] = (), service: str = "") -> Path:
+    area = root / "python" / "av_areas" / name
+    area.mkdir(parents=True)
+    (area / "__init__.py").write_text("")
+    (area / "README.md").write_text("# x\n")
+    (area / "area.py").write_text(f"AREA = Area(name={name!r}, edition='lite', needs={needs!r})\n")
+    (area / "service.py").write_text(service)
+    (root / "tests" / "areas" / name).mkdir(parents=True)
+    (root / "tests" / "areas" / name / "test_x.py").write_text("")
+    return area
+
+
+def test_each_area_rule_finds_a_planted_break(tmp_path):
+    one = _planted(tmp_path, "one", service="from av_areas.two import service\n")
+    two = _planted(tmp_path, "two")
+    assert area_problems(tmp_path) == ["one: uses two without naming it in needs"]
+    (one / "area.py").write_text("AREA = Area(name='one', edition='lite', needs=('two',))\n")
+    assert area_problems(tmp_path) == []
+    (two / "area.py").write_text("AREA = Area(name='two', edition='lite', needs=('one',))\n")
+    assert area_problems(tmp_path) == ["areas need each other in a circle: one -> two -> one"]
+    (two / "area.py").write_text("AREA = Area(name='two', edition='lite')\n")
+    (two / "helpers.py").write_text("")
+    (two / "README.md").unlink()
+    (tmp_path / "tests" / "areas" / "two" / "test_x.py").unlink()
+    assert area_problems(tmp_path) == ["two: helpers.py is not a file an area has", "two: README.md is missing",
+                                       "two: tests/areas/two/ has no test"]

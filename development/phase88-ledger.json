@@ -447,8 +447,8 @@
    "wp": "WP5",
    "source": "plan",
    "text": "tests/test_structure.py with all rules of A0.6, without exceptions except generated files; each rule is proven by a planted violation.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/test_structure.py: every A0.6 rule with a planted break, no debt list; areas whole (files, README, tests), needs name what is used, no circles. accounts now names system, sandbox names runs; system tests moved to tests/areas/system, vault operation tests added.",
    "places": []
   },
   {
