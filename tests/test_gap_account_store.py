@@ -119,7 +119,7 @@ def test_the_machine_identity_on_each_system(tmp_path, monkeypatch):
 
 
 def test_device_id_prints_what_it_read(home, monkeypatch):
-    monkeypatch.setattr("python.av_cli.cmd_device.device_hashes", lambda: {"machine_hash": HEX, "mac_hash": None})
+    monkeypatch.setattr("python.av_areas.system.service.device.device_hashes", lambda: {"machine_hash": HEX, "mac_hash": None})
     out = av("device", "id")
     assert HEX in out and "could not be read" in out
 

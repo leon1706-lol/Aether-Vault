@@ -78,7 +78,8 @@ def test_doctor_relinks_a_stale_pointer_whose_object_only_the_remote_has(repo):
 
 
 def _quiet_environment(monkeypatch):
-    from python.av_cli import cmd_edition, launcher_check
+    from python.av_areas.system.service import edition as cmd_edition
+    from python.av_cli import launcher_check
 
     # An editable checkout can carry two packages installed at different commits.
     monkeypatch.setattr(cmd_edition, "package_versions", lambda: {"aether-vault-lite": "1.0.0", "aether-vault": "1.0.0"})

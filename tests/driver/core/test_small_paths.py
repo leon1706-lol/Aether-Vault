@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 from av_core import outputmode
 from av_engine import quiet
-from av_cli import cmd_quiet
+from av_areas.system.command import quiet as cmd_quiet
 from av_driver.rules import capability, coalesce, lifecycle
 from av_sdk import fabric
 

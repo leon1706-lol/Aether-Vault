@@ -75,7 +75,7 @@ def test_a_reachable_registry_contributes_its_driver_block(monkeypatch, tmp_path
 
 
 def test_inside_a_repository_with_a_remote_the_layers_come_together(monkeypatch, tmp_path):
-    from av_cli import cmd_capabilities
+    from av_areas.system.service import capabilities as cmd_capabilities
 
     run("enable")
     monkeypatch.setattr(cmd_driver, "find_repo_root", lambda: tmp_path)
@@ -109,7 +109,7 @@ def test_the_ipc_schema_accepts_real_frames_and_refuses_broken_ones():
 def test_av_capabilities_gets_a_driver_row(monkeypatch):
     import importlib.util
 
-    from av_cli import cmd_capabilities
+    from av_areas.system.service import capabilities as cmd_capabilities
 
     assert "Not installed" in cmd_capabilities.driver_status_text() or "Installed" in cmd_capabilities.driver_status_text()
     run("enable")

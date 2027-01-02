@@ -9,7 +9,8 @@ from pathlib import Path
 
 import click
 
-from av_cli import docs_sync, frame, output
+from av_areas.system.service import docs_sync
+from av_cli import frame, output
 from av_cli.core import current_output_mode, fail
 from av_core import pricing
 

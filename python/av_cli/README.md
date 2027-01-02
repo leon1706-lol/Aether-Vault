@@ -17,7 +17,8 @@ objects, so code written for 1.16 keeps working.
   before importing `click` at all, falls back to `main.py:run`.
 - `core.py` - the command frame: the root group, the JSON envelope, `fail` and the exit codes; it re-exports the
   engine functions that commands and older code read from it.
-- `cmd_machine.py` - `av hardware` (the probes are `av_engine/hardware.py`).
+- This computer and the installed software - `hardware`, `edition`, `upgrade`, `capabilities`, `quiet`, `device`,
+  `storage`, `docs`, `completion` and `help` live in `av_areas/system/`; `cmd_machine.py` keeps the 1.16 name.
 - Shared readers live in `av_engine/sci/`; the commands of experiment runs and of the research heads live in the
   areas `av_areas/runs/` and `av_areas/research/`; evaluation, canaries, policies, reviews and budgets in
   `av_areas/evaluation/` (each area has a README).

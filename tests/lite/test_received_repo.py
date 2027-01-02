@@ -38,7 +38,7 @@ def test_a_sound_record_is_replayed_and_damage_ends_the_journal(repo):
 
 
 def test_installing_main_ignores_modules_in_the_current_folder(repo, av, monkeypatch):
-    from python.av_cli import cmd_edition
+    from python.av_areas.system.service import edition as cmd_edition
 
     seen = []
 

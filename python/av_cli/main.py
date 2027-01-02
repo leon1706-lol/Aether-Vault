@@ -187,40 +187,16 @@ def _load_history(group: click.Group) -> None:
         group.add_command(cmd)
 
 
-def _load_edition(group: click.Group) -> None:
-    from .cmd_edition import edition
-
-    group.add_command(edition)
-
-
-def _load_capabilities(group: click.Group) -> None:
-    from .cmd_capabilities import capabilities
-
-    group.add_command(capabilities)
-
-
 def _load_driver(group: click.Group) -> None:
     from .cmd_driver import driver
 
     group.add_command(driver)
 
 
-def _load_quiet(group: click.Group) -> None:
-    from .cmd_quiet import quiet
-
-    group.add_command(quiet)
-
-
 def _load_fs(group: click.Group) -> None:
     from .cmd_fs import fs
 
     group.add_command(fs)
-
-
-def _load_upgrade(group: click.Group) -> None:
-    from .cmd_upgrade import upgrade
-
-    group.add_command(upgrade)
 
 
 def _load_fsck(group: click.Group) -> None:
@@ -291,24 +267,11 @@ def _load_daemon(group: click.Group) -> None:
     group.add_command(daemon)
 
 
-def _load_docs(group: click.Group) -> None:
-    from .cmd_docs import docs
-
-    group.add_command(docs)
-
-
 def _load_rev(group: click.Group) -> None:
     from . import cmd_rev
 
     for command in (cmd_rev.show, cmd_rev.revert, cmd_rev.reset, cmd_rev.reflog, cmd_rev.ls_files, cmd_rev.ls_tree):
         group.add_command(command)
-
-
-def _load_shell(group: click.Group) -> None:
-    from .cmd_shell import completion, help_cmd
-
-    group.add_command(completion)
-    group.add_command(help_cmd)
 
 
 def _load_tag(group: click.Group) -> None:
@@ -321,18 +284,6 @@ def _load_remote(group: click.Group) -> None:
     from .cmd_remote import remote
 
     group.add_command(remote)
-
-
-def _load_machine(group: click.Group) -> None:
-    from .cmd_machine import hardware
-
-    group.add_command(hardware)
-
-
-def _load_device(group: click.Group) -> None:
-    from .cmd_device import device
-
-    group.add_command(device)
 
 
 def _load_collab(group: click.Group) -> None:
@@ -349,30 +300,17 @@ def _load_ask(group: click.Group) -> None:
     group.add_command(ask_command)
 
 
-def _load_storage(group: click.Group) -> None:
-    from .cmd_storage import storage
-
-    group.add_command(storage)
-
-
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
-    (("storage",), _load_storage),
     (("ask",), _load_ask),
     (("comment", "alerts", "page"), _load_collab),
-    (("device",), _load_device),
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
     (("commit", "branch", "checkout", "switch", "restore", "log", "stash", "list-meta", "push"), _load_history),
-    (("edition",), _load_edition),
-    (("capabilities",), _load_capabilities),
     (("driver",), _load_driver),
     (("fs",), _load_fs),
-    (("quiet",), _load_quiet),
-    (("upgrade",), _load_upgrade),
     (("fsck",), _load_fsck),
     (("clone", "pull", "merge", "fetch"), _load_sync),
     (("show", "revert", "reset", "reflog", "ls-files", "ls-tree"), _load_rev),
-    (("completion", "help"), _load_shell),
     (("tag",), _load_tag),
     (("remote",), _load_remote),
     (("doctor", "gc"), _load_maintenance),
@@ -382,8 +320,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("diff",), _load_diff),
     (("watch",), _load_watch),
     (("daemon",), _load_daemon),
-    (("hardware",), _load_machine),
-    (("docs",), _load_docs),
     (("backend",), _load_backend),
 ]
 

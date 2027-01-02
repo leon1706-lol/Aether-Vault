@@ -1467,6 +1467,68 @@
    "log_signer_problem": "excluded:io",
    "trusted_keys": "excluded:io"
   },
+  "av_areas.system.area": {
+   "_changes": "excluded:tested",
+   "_reads": "excluded:tested"
+  },
+  "av_areas.system.service.capabilities": {
+   "account_layer": "excluded:tested",
+   "driver_status_text": "excluded:io",
+   "remote_layer": "excluded:tested",
+   "report": "excluded:tested",
+   "repository_layer": "excluded:tested",
+   "software_layer": "excluded:tested"
+  },
+  "av_areas.system.service.device": {
+   "identity": "excluded:tested"
+  },
+  "av_areas.system.service.docs_sync": {
+   "_bench_mirror_problems": "excluded:io",
+   "_euros": "excluded:tested",
+   "_old_number_problems": "excluded:io",
+   "_price_problems": "excluded:io",
+   "_read": "excluded:io",
+   "_script": "excluded:io",
+   "_storage": "excluded:tested",
+   "find_root": "excluded:io",
+   "price_table": "excluded:tested",
+   "refresh": "excluded:io",
+   "sync": "excluded:io"
+  },
+  "av_areas.system.service.edition": {
+   "choose": "excluded:io",
+   "describe": "excluded:tested",
+   "install_command": "excluded:io",
+   "install_main": "excluded:io",
+   "low_memory_hint": "excluded:tested",
+   "package_versions": "excluded:tested",
+   "store_setting": "excluded:tested"
+  },
+  "av_areas.system.service.machine": {
+   "profile": "excluded:io",
+   "show": "excluded:tested",
+   "verify": "excluded:io"
+  },
+  "av_areas.system.service.quiet": {
+   "automatic": "excluded:io",
+   "status": "excluded:tested",
+   "turn_off": "excluded:tested",
+   "turn_on": "excluded:io"
+  },
+  "av_areas.system.service.storage": {
+   "_call": "excluded:tested",
+   "check_bucket": "excluded:tested",
+   "cold": "excluded:io",
+   "connect": "excluded:io",
+   "disconnect": "excluded:tested",
+   "migrate": "excluded:io",
+   "status": "excluded:tested"
+  },
+  "av_areas.system.service.upgrade": {
+   "apply": "excluded:tested",
+   "check": "excluded:tested",
+   "report": "excluded:io"
+  },
   "av_cli.admin_http": {
    "call": "excluded:io"
   },
@@ -1567,18 +1629,6 @@
    "wait_for_http_ready": "excluded:io",
    "write_env_token": "excluded:io"
   },
-  "av_cli.docs_sync": {
-   "_bench_mirror_problems": "excluded:io",
-   "_euros": "excluded:tested",
-   "_old_number_problems": "excluded:io",
-   "_price_problems": "excluded:io",
-   "_read": "excluded:io",
-   "_script": "excluded:io",
-   "_storage": "excluded:tested",
-   "find_root": "excluded:io",
-   "price_table": "excluded:tested",
-   "sync": "excluded:io"
-  },
   "av_cli.enterprise": {
    "_resolve_url": "excluded:io",
    "run_enterprise_login_flow": "excluded:io"
@@ -1639,31 +1689,22 @@
    "_get_aether_core": "excluded:tested",
    "_load_ask": "excluded:tested",
    "_load_backend": "excluded:io",
-   "_load_capabilities": "excluded:io",
    "_load_collab": "excluded:tested",
    "_load_daemon": "excluded:io",
-   "_load_device": "excluded:io",
    "_load_devtools": "excluded:io",
    "_load_diff": "excluded:io",
-   "_load_docs": "excluded:io",
    "_load_driver": "excluded:io",
-   "_load_edition": "excluded:io",
    "_load_fs": "excluded:io",
    "_load_fsck": "excluded:io",
    "_load_history": "excluded:io",
    "_load_integrations": "excluded:io",
-   "_load_machine": "excluded:io",
    "_load_maintenance": "excluded:io",
-   "_load_quiet": "excluded:io",
    "_load_remote": "excluded:io",
    "_load_repo": "excluded:io",
    "_load_rev": "excluded:io",
-   "_load_shell": "excluded:io",
    "_load_staging": "excluded:io",
-   "_load_storage": "excluded:tested",
    "_load_sync": "excluded:io",
    "_load_tag": "excluded:io",
-   "_load_upgrade": "excluded:io",
    "_load_watch": "excluded:io",
    "cli": "excluded:io",
    "run": "excluded:tested"
@@ -3656,6 +3697,7 @@
    "_rejected": "excluded:tested",
    "administer": "excluded:io",
    "call": "excluded:io",
+   "health": "excluded:io",
    "look": "excluded:io",
    "registry": "excluded:io",
    "require_online": "excluded:io",

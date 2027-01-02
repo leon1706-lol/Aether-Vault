@@ -1,20 +1,6 @@
-"""av device — this computer's identity as the server would see it."""
-import click
+"""Moved to `av_areas.system.command.device`. This name stays so that code written for 1.16 keeps working."""
+import sys
 
-from av_engine.device import device_hashes
-from . import output
+from av_areas.system.command import device as _moved
 
-
-@click.group(name="device")
-def device() -> None:
-    """This computer."""
-
-
-@device.command(name="id")
-def id_cmd() -> None:
-    """The two keyed hashes used for the trial and for device-bound licenses. The raw values are never shown or sent."""
-    data = device_hashes()
-    if output.finish("device id", data):
-        return
-    for key, value in data.items():
-        click.echo(f"{key}: {value or '(could not be read)'}")
+sys.modules[__name__] = _moved

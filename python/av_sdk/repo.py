@@ -216,7 +216,7 @@ class Repo(_AreaMethods):
 
     def capabilities(self) -> dict:
         from av_engine import editions
-        from av_cli.cmd_capabilities import account_layer, remote_layer, repository_layer, software_layer
+        from av_areas.system.service.capabilities import account_layer, remote_layer, repository_layer, software_layer
 
         return {"edition": editions.current(), "software": software_layer(),
                 "repository": repository_layer(self.path), "remote": remote_layer(self.path),

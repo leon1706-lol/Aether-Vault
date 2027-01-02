@@ -772,7 +772,7 @@ def driver_capabilities() -> None:
     """What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote."""
     from av_engine import editions
 
-    from .cmd_capabilities import remote_layer, repository_layer
+    from av_areas.system.service.capabilities import remote_layer, repository_layer
 
     api = require_driver()
     repo_root = find_repo_root()
@@ -805,7 +805,7 @@ def driver_doctor(fix: bool) -> None:
     format) and say what to do about each problem."""
     from av_engine.fsutil import get_version
 
-    from .cmd_capabilities import remote_layer, repository_layer
+    from av_areas.system.service.capabilities import remote_layer, repository_layer
 
     api = require_driver()
     repo_root = find_repo_root()

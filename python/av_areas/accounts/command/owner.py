@@ -180,7 +180,7 @@ def revoke_role(email: str) -> None:
 
 def _legal_gaps() -> list[str]:
     """The marked gaps of the legal pages, when this runs inside a source checkout."""
-    from av_cli import docs_sync
+    from av_areas.system.service import docs_sync
 
     try:
         root = docs_sync.find_root()

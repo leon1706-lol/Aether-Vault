@@ -12,7 +12,7 @@ from av_engine.repo import resolve_remote
 if TYPE_CHECKING:
     from av_engine.client import VaultClient
 
-__all__ = ["registry", "require_online", "send", "call", "look", "administer"]
+__all__ = ["registry", "require_online", "send", "call", "look", "administer", "health"]
 
 
 def registry(repo_root: Path) -> VaultClient:
@@ -113,3 +113,16 @@ def _forbidden(resp: Any) -> None:
     if "entitlement_denied" in detail:
         raise AVError("scope_denied", f"The tenant's plan does not allow this ({detail}).")
     raise AVError("scope_denied", f"Your token lacks the required scope ({detail or 'forbidden'}).")
+
+
+def health(url: str, timeout: float = 3.0) -> dict | None:
+    """The registry's /api/health answer, asked without a sign-in; None when nothing usable answers."""
+    import requests
+
+    try:
+        response = requests.get(f"{url.rstrip('/')}/api/health", timeout=timeout)
+        response.raise_for_status()
+        answer = response.json()
+    except (requests.RequestException, ValueError):
+        return None
+    return answer if isinstance(answer, dict) else None

@@ -148,7 +148,7 @@ def _loose_private_keys(keys_dir: Path) -> list[Path]:
 def _edition_checks(repo_root: Path, cfg: dict, ok, warn) -> None:
     from av_engine import editions, repoformat
 
-    from .cmd_edition import low_memory_hint, package_versions
+    from av_areas.system.service.edition import low_memory_hint, package_versions
 
     info = editions.describe()
     versions = package_versions()

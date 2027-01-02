@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import docs_sync
+from python.av_areas.system.service import docs_sync
 from python.av_cli.main import cli
 
 FACTS = """

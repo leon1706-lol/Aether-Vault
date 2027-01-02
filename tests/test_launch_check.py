@@ -11,7 +11,7 @@ from test_server import client, db, server_module, tenancy_enforced  # noqa: F40
 from test_trial_and_jobs import cloud  # noqa: F401
 from python.av_areas.accounts.command import owner as cmd_owner  # noqa: E402
 from python.av_areas.accounts.service import owner_key  # noqa: E402
-from python.av_cli import docs_sync  # noqa: E402
+from python.av_areas.system.service import docs_sync  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
 from python.av_areas.accounts.server import launch_check  # noqa: E402
 

@@ -16,7 +16,7 @@ from test_server import client, db, server_module, tenancy_enforced  # noqa: F40
 from test_trial_and_jobs import cloud, member, on_clock  # noqa: F401
 from python.av_engine import fsutil  # noqa: E402
 from python.av_areas.accounts.command import price as cmd_owner_price
-from python.av_cli import docs_sync
+from python.av_areas.system.service import docs_sync
 from python.av_cli.main import cli  # noqa: E402
 from python.av_core import pricing  # noqa: E402
 from python.av_areas.accounts.server import price_book  # noqa: E402
