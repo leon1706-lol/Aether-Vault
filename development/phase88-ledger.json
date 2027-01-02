@@ -438,8 +438,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "Prepare the two packages. packaging/aether-vault contains only av_main today and gets everything else from Lite. Everything 1.16 has in the Lite wheel stays there, so no old import breaks. From part C",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "Main-only packaging (setup.py area_packages/main_only_packages, packaging/aether-vault), trial area on all surfaces; upgrade 1.16.0->1.17.0 keeps history and every 1.16 module path (6 need absent optional frameworks); old names in av_core/moved.py; server image built with all 277 API paths; AV Lite vs 1.16.0 (scripts/lite_limits.py, CI job lite-limits): wheel +8.5%, same required packages, 61 commands before and after, start +1.9% at most. Desktop engine not built separately here (CI and the install step cover it).",
    "places": []
   },
   {
