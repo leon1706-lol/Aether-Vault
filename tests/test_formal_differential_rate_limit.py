@@ -1,7 +1,7 @@
 """`av_server.rate_limit` against its Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 import pytest
 
 from av_server.rate_limit import Limit, WindowRateLimiter, parse_limit

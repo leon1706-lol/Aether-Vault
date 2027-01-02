@@ -1,7 +1,7 @@
 """`casobj.canonical_bytes` against its Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_engine.casobj import canonical_bytes, object_id
 
 

@@ -1,7 +1,7 @@
 """`av_server.authz` against its Lean model (formal/AetherVaultFormal/Authorize.lean)."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_server import authz
 
 

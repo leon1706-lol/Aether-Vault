@@ -1,6 +1,5 @@
 {
  "imports": [
-  "python/av_cli/cmd_integrations.py -> av_plugins",
   "python/av_integrations/core/limits.py -> av_integrations",
   "python/av_integrations/core/transfer.py -> av_sdk",
   "python/av_plugins/_shared.py -> av_sdk",

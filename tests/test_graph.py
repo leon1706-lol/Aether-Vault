@@ -7,7 +7,7 @@ the pieces that end-to-end test can't easily pin down in isolation.
 import ast
 from pathlib import Path
 
-from python.av_cli.graph import CodeVisitor, is_ignored, resolve_targets, sanitize_name
+from python.av_areas.system.service.graph import CodeVisitor, is_ignored, resolve_targets, sanitize_name
 
 
 def _visit(source: str) -> CodeVisitor:

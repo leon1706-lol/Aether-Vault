@@ -1,7 +1,7 @@
 """`merge` three-way tree merge against its Lean model (formal/AetherVaultFormal/Merge.lean)."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_engine.merge import summarize_changes, three_way_tree_merge, tree_is_flat
 
 

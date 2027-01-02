@@ -156,7 +156,7 @@ def test_readme_sync_refreshes_the_docs_facts(tmp_path, monkeypatch):
 
 
 def test_lowmem_run_echoes_progress_in_text_mode(tmp_path, monkeypatch, capsys):
-    from python.av_cli import lowmem_tests
+    from python.av_areas.system.service import lowmem as lowmem_tests
 
     summary = types.SimpleNamespace(passed=1, failed=0, errors=0, ok=True)
     monkeypatch.setattr(lowmem_tests, "run_lowmem", lambda *a, **k: (k["echo"]("file a: ok"), summary)[1])

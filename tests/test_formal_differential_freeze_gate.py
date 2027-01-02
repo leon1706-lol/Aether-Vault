@@ -1,7 +1,7 @@
 """`freeze_gate.frozen_blocks` against its Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_core.freeze_gate import frozen_blocks
 
 

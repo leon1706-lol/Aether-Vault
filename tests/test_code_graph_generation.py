@@ -1,7 +1,7 @@
 """End-to-end generation of the Obsidian code graph from a tiny package."""
 from pathlib import Path
 
-from python.av_cli import graph
+from python.av_areas.system.service import graph
 
 
 def build(tmp_path):

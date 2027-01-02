@@ -13,6 +13,8 @@ Usage:
 import itertools
 from pathlib import Path
 
+from av_areas.integrations.service import backfill
+
 from ._shared import TrainingPlugin, commit_scoped, push_pending, resolve_repo_root
 
 try:
@@ -182,28 +184,9 @@ def import_checkpoint(
     tag: str | None = None,
     metrics: dict | None = None,
 ) -> None:
-    """Backfills a pre-existing PyTorch checkpoint that wasn't captured live by the
-    checkpointer.
+    """Backfills a pre-existing PyTorch checkpoint that wasn't captured live by the checkpointer.
 
-    If `metrics` isn't given, attempts to read them from the checkpoint file itself (our
-    own `"metrics"` key first, then `"callback_metrics"` for a foreign checkpoint written
-    by another tool) -- best-effort, since checkpoint internals vary.
+    Without `metrics`, they are read from the file (its own `"metrics"` key, then `"callback_metrics"`).
     """
-    checkpoint_path = str(checkpoint_path)
-    resolved_root = repo_root if repo_root is not None else resolve_repo_root(Path(checkpoint_path).parent)
-
-    if metrics is None:
-        metrics = {}
-        try:
-            loaded = load_checkpoint(checkpoint_path)
-            raw_metrics = loaded.get("metrics") or loaded.get("callback_metrics", {})
-            metrics = _numeric_metrics(raw_metrics) if isinstance(raw_metrics, dict) else {}
-        except Exception:
-            metrics = {}
-
-    tags = ("pytorch-import",)
-    if tag:
-        tags += (tag,)
-    commit_scoped(resolved_root, [checkpoint_path],
-                  f"Imported PyTorch checkpoint {Path(checkpoint_path).name}",
-                  tags=tags, metrics=metrics)
+    root = repo_root if repo_root is not None else resolve_repo_root(Path(checkpoint_path).parent)
+    backfill.pytorch_checkpoint(checkpoint_path, root, tag, metrics, read=load_checkpoint, committer=commit_scoped)

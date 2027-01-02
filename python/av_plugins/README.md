@@ -73,12 +73,10 @@ staging/commit/push logic. Using `transformers.py` as the template:
    `commit_scoped()` call, driven by whatever your framework's own artifact/run listing
    API returns.
 5. **Register the extra** in `pyproject.toml` (`[project.optional-dependencies]`) as
-   `yourframework = ["yourframework>=X.Y"]`, and add a CLI-level `av import-yourframework`
-   command in `python/av_cli/cmd_integrations.py` mirroring the existing `import-lightning` /
-   `import-transformers` / `import-mlflow` / `import-pytorch` commands if a backfill CLI
-   entry point makes sense for it — then import and register it in `python/av_cli/main.py`
-   (an import line + a `cli.add_command(...)` call; the command body itself lives in
-   `cmd_integrations.py`, not `main.py`).
+   `yourframework = ["yourframework>=X.Y"]`. If an `av import-yourframework` command makes
+   sense, put the work into `av_areas/integrations/service/backfill.py`, the command into
+   `command/imports.py` beside the four existing ones, and declare it in that area's
+   `area.py`; your `import_*()` function then calls the same service.
 6. **Tests**: add to `tests/test_plugins.py` — a real-callback test using the actual
    library (matches the file's existing pattern, `pytest.importorskip`-guarded so it
    skips cleanly without the extra installed), an import-error-message test (extra

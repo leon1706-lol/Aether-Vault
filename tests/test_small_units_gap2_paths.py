@@ -8,7 +8,7 @@ from click.testing import CliRunner
 
 from python.av_cli import (cmd_token, cmd_user, exceptions, fsutil, history, perfprofile, remotes,
                            revparse, signing)
-from python.av_cli.graph import CodeVisitor
+from python.av_areas.system.service.graph import CodeVisitor
 from python.av_cli.main import cli
 from av_engine import remote
 

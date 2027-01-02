@@ -5,7 +5,7 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import lowmem_tests
+from python.av_areas.system.service import lowmem as lowmem_tests
 from python.av_cli.main import cli
 from av_engine import remote
 

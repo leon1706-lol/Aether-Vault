@@ -432,3 +432,17 @@ class RunWorker:
     name: str = ""
     once: bool = False
     region: str = ""
+
+
+@dataclass(frozen=True)
+class ImportCheckpoint:
+    kind: str  # pytorch | lightning | transformers
+    path: str
+    tag: str | None = None
+
+
+@dataclass(frozen=True)
+class ImportRun:
+    run_id: str
+    tracking_uri: str | None = None
+    tag: str | None = None

@@ -13,8 +13,8 @@ from av_areas.registry import COMMANDS as AREA_COMMANDS
 # same-session attempt to remove them as dead code broke `tests/test_cli.py`'s benchmark
 # suite, which reaches `importlib.import_module` via `main_module.importlib` specifically
 # because this module is the documented, stable "patch anchor" other test files already
-# rely on for late-bound names (see cmd_auth.py/cmd_devtools.py/cmd_integrations.py/
-# cmd_maintenance.py/cmd_repo.py's own "`_root.<name>`" convention) -- removing an import
+# rely on for late-bound names (see the "`_root.<name>`" convention of cmd_repo.py,
+# cmd_maintenance.py and the area commands `devtools` and `webui`) -- removing an import
 # here isn't just a dead-code question, it can silently break a test's only handle on the
 # real module object. Left in place deliberately; `concurrent.futures.ThreadPoolExecutor`
 # was confirmed to have no such dependents (grepped, none found) and stays removed below.
@@ -60,7 +60,7 @@ def __getattr__(name: str):
 
         return VaultClient
     # Same idea for cmd_devtools' two symbols (`test`/`benchmark`'s home module, otherwise
-    # only imported on first `av test`/`av benchmark` invocation via _load_devtools above) --
+    # only imported on the first `av test`/`av benchmark`) --
     # a caller reading `main.BENCHMARK_NAMES`/`main._update_readme_test_badge` directly still
     # gets the real value, on demand, without forcing cmd_devtools eager for every command.
     if name in ("BENCHMARK_NAMES", "_update_readme_test_badge"):
@@ -206,30 +206,6 @@ def _load_maintenance(group: click.Group) -> None:
     group.add_command(gc)
 
 
-def _load_devtools(group: click.Group) -> None:
-    from .cmd_devtools import benchmark, prove_cmd, test_cmd
-
-    group.add_command(test_cmd)
-    group.add_command(benchmark)
-    group.add_command(prove_cmd)
-
-
-def _load_integrations(group: click.Group) -> None:
-    from .cmd_integrations import (
-        graph,
-        handoff,
-        import_lightning,
-        import_mlflow,
-        import_pytorch,
-        import_transformers,
-        webui_cmd,
-    )
-
-    for cmd in (graph, handoff, webui_cmd, import_lightning, import_transformers,
-                import_mlflow, import_pytorch):
-        group.add_command(cmd)
-
-
 def _load_diff(group: click.Group) -> None:
     from .cmd_diff import diff
 
@@ -265,9 +241,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("tag",), _load_tag),
     (("remote",), _load_remote),
     (("gc",), _load_maintenance),
-    (("test", "benchmark", "prove"), _load_devtools),
-    (("graph", "handoff", "webui", "import-lightning", "import-transformers",
-      "import-mlflow", "import-pytorch"), _load_integrations),
     (("diff",), _load_diff),
 ]
 
@@ -277,9 +250,13 @@ for _names, _loader in _LOADERS_BY_NAMES:
 del _names, _loader
 
 
+#: Bound here so that a caller replacing `importlib.import_module` for a command's work does not change how commands load.
+_import_command_module = importlib.import_module
+
+
 def _area_loader(module: str, attr: str):
     def load(group: click.Group) -> None:
-        group.add_command(getattr(importlib.import_module(module), attr))
+        group.add_command(getattr(_import_command_module(module), attr))
 
     return load
 

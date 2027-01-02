@@ -86,3 +86,23 @@ def set_profile(name: str) -> Path:
     atomic_write_json(path, cfg)
     reset_cache()
     return path
+
+
+def test_workers(value: str | None) -> int:
+    """`--workers` > the active profile's `test_workers` > 1. `auto` is min(physical cores, RAM GB // 2): every worker
+    imports numpy/torch, so cores alone would over-commit RAM."""
+    if value is None:
+        value = profile_value("test_workers", 1)
+    if str(value).strip().lower() == "auto":
+        from av_engine import machine
+
+        cores = machine.cpu_facts()["physical"]
+        ram = machine.total_ram_gb()
+        return max(1, min(cores, int(ram // 2)) if ram else cores)
+    try:
+        n = int(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{value!r} is not a number or 'auto'") from None
+    if n < 1:
+        raise ValueError("must be 1 or more")
+    return n

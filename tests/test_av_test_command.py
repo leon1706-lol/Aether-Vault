@@ -169,3 +169,10 @@ def test_git_helpers_swallow_failures(tmp_path, monkeypatch):
     assert cmd_devtools._git_lines(tmp_path, "status") == []
     monkeypatch.setattr(cmd_devtools.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0, stdout="a.py\n\n b.py\n"))
     assert cmd_devtools._changed_files(tmp_path) == [" b.py", "a.py"]
+
+
+def test_readme_sync_leaves_a_checkout_without_a_readme_alone(tmp_path):
+    from av_areas.system.service import readme_sync
+
+    assert readme_sync.update_test_counts(tmp_path, 0, 0) == []
+    assert readme_sync.update_test_counts(tmp_path, 3, 1) == []

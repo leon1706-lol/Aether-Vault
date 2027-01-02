@@ -5,6 +5,7 @@ import click
 
 from av_cli import frame, output
 from av_cli.core import ensure_repo, fail
+from av_engine import perfprofile
 
 from .. import area, contracts
 
@@ -52,10 +53,12 @@ def sweep_create(name: str, spec_path: str, grid: bool, random_k: int | None, se
 def sweep_run(sweep_id: str, parallel: str | None, sandbox: bool, dry_run: bool, timeout: int | None,
               rerun_failed: bool) -> None:
     """Run the pending trials as child runs; resumable after an interruption."""
-    from av_cli.cmd_devtools import resolve_test_workers
-
     repo_root = ensure_repo()
-    request = contracts.RunSweep(sweep_id=sweep_id, parallel=resolve_test_workers(parallel), sandbox=sandbox,
+    try:
+        workers = perfprofile.test_workers(parallel)
+    except ValueError as exc:
+        raise click.BadParameter(str(exc), param_hint="--workers")
+    request = contracts.RunSweep(sweep_id=sweep_id, parallel=workers, sandbox=sandbox,
                                  dry_run=dry_run, timeout=timeout, only_pending=rerun_failed)
     result = frame.run(area.RUN_SWEEP, request, repo_root)
     if output.finish("sweep run", result):

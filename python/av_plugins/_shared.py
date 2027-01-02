@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from av_areas.integrations.service import backfill
 from av_engine.exceptions import AetherVaultException
 
 
@@ -41,13 +42,7 @@ def resolve_repo_root(start: Path) -> Path:
     Mirrors `find_repo_root()` in av_engine/repo.py, but takes an explicit start
     path so plugins work regardless of the training script's cwd.
     """
-    start = start.resolve()
-    for parent in [start] + list(start.parents):
-        if (parent / ".av").is_dir():
-            return parent
-    raise AetherVaultException(
-        f"Not an Aether-Vault repository (or any of the parent directories of {start})."
-    )
+    return backfill.repository_above(start)
 
 
 def push_pending(repo_root: Path) -> dict:
@@ -137,13 +132,10 @@ def commit_scoped(
     metrics: dict | None = None,
     run_id: str | None = None,
 ) -> str | None:
-    """Stages `paths` and commits ONLY them, leaving unrelated staged work alone. Thin
-    delegation to `av_cli.core.commit_scoped_paths()` -- see that function's docstring
-    for the scoping contract. Returns the commit hash, or None when nothing changed."""
-    from av_engine.treecommit import commit_scoped_paths
-
-    return commit_scoped_paths(repo_root, paths, message, tags=tuple(tags),
-                               metrics=dict(metrics or {}), run_id=run_id)
+    """Stages `paths` and commits ONLY them, leaving unrelated staged work alone -- see
+    `av_engine.treecommit.commit_scoped_paths` for the scoping contract. Returns the commit
+    hash, or None when nothing changed."""
+    return backfill.commit(repo_root, paths, message, tags, metrics, run_id)
 
 
 def commit_outputs(paths: Any, message: str, *, repo: str | Path | None = None, tags: tuple = (),

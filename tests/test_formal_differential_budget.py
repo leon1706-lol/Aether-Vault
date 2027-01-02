@@ -1,7 +1,7 @@
 """`budget_rules.exceeded_dims` against its Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases, to_float
+from av_areas.system.service.formal import load_cases, to_float
 from av_server.budget_rules import exceeded_dims
 
 

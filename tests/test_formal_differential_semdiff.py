@@ -1,7 +1,7 @@
 """`semdiff.diff_trees` against its Lean model (formal/AetherVaultFormal/Semdiff.lean)."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_engine.semdiff import diff_trees
 
 

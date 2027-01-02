@@ -18,8 +18,9 @@ objects, so code written for 1.16 keeps working.
 - `core.py` - the command frame: the root group, the JSON envelope, `fail` and the exit codes; it re-exports the
   engine functions that commands and older code read from it.
 - This computer and the installed software - `hardware`, `edition`, `upgrade`, `capabilities`, `quiet`, `device`,
-  `storage`, `backend`, `daemon`, `watch`, `doctor`, `ask`, `driver`, `fs`, `docs`, `completion` and `help` live in `av_areas/system/`; `cmd_machine.py`
-  keeps the 1.16 name.
+  `storage`, `backend`, `daemon`, `watch`, `doctor`, `ask`, `driver`, `fs`, `docs`, `completion`, `help`, `graph`,
+  `webui`, `test`, `benchmark` and `prove` live in `av_areas/system/`; `cmd_machine.py` and `cmd_devtools.py` keep the
+  1.16 names.
 - Shared readers live in `av_engine/sci/`; the commands of experiment runs and of the research heads live in the
   areas `av_areas/runs/` and `av_areas/research/`; evaluation, canaries, policies, reviews and budgets in
   `av_areas/evaluation/` (each area has a README).
@@ -29,19 +30,19 @@ objects, so code written for 1.16 keeps working.
   (config/add/file/unstage/status), `cmd_history.py`
   (commit/branch/checkout/log/stash/list-meta/push), `cmd_sync.py` (clone/pull/merge),
   `cmd_auth.py` (Protected-mode tokens + per-user management),
-  `cmd_maintenance.py` (gc), `cmd_devtools.py` (test/benchmark/badge),
-  `cmd_integrations.py` (graph/handoff/webui/plugin imports).
+  `cmd_maintenance.py` (gc).
 - agent-facing groups - `cmd_diff.py`, `cmd_run.py`, `cmd_env.py`
   (snapshot/replay incl. the top-level `av replay` alias),
   `cmd_support.py` (redacted diagnostics bundle).
 - Governance - `audit`, `compliance`, `hold`, `project`, `trash`, `admin backup`, `secrets`, `registry` and `verify`
   live in `av_areas/governance/`.
-- `av migrate`, `av connection`, `av bridge`, `av plugin` and `av webhooks` live in `av_areas/integrations/`.
+- `av migrate`, `av connection`, `av bridge`, `av plugin`, `av webhooks` and `av import-*` live in
+  `av_areas/integrations/`; `cmd_integrations.py` keeps the 1.16 name of `graph`, `handoff`, `webui` and the imports.
 - RSI control plane - the improver, task, plan, strategy, lessons, blackboard, critique, context, tools, freeze and
-  incident commands live in `av_areas/agents/`; `sandbox`, `replay-actions` and `scheduler` in `av_areas/sandbox/`.
+  incident commands and `handoff` live in `av_areas/agents/`; `sandbox`, `replay-actions` and `scheduler` in `av_areas/sandbox/`.
 - Tenants, users, roles, tokens, sign-in, identity providers and SCIM live in `av_areas/accounts/`.
 - feature modules - `repl.py`, `docker_runtime.py` (the terminal of the Docker start-up in the `system` area), `update_check.py`, `enterprise.py` (enterprise/cloud login),
-  `graph.py` (the Obsidian vault generator behind `av graph`), `ui.py` (shared terminal rendering helpers),
+  `ui.py` (shared terminal rendering helpers),
   `driver_frame.py` (what every AV Driver command shares), `frame.py` and `output.py` (running an operation and
   printing its answer).
 - `schemas/` - every published JSON Schema contract (`envelope-1.0`, `event-1.0`,

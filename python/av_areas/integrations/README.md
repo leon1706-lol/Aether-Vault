@@ -1,6 +1,7 @@
 # `integrations`
 
-Bringing projects in from other tools, keeping those tools working, plugins and webhooks. AV Lite; `av webhooks` and the
+Bringing projects in from other tools, keeping those tools working, plugins and webhooks. `av import-*` takes in one
+checkpoint or MLflow run made before av watched it (`service/backfill.py`, which the framework plugins use too). AV Lite; `av webhooks` and the
 organisation, transfer and worker parts of `av migrate` need AV Main.
 
 ```

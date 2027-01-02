@@ -183,3 +183,76 @@ def test_transformers_missing_dependency(monkeypatch):
     sys.modules.pop("av_plugins.transformers", None)
     with pytest.raises(ImportError, match=r"aether-vault\[transformers\]"):
         importlib.import_module("av_plugins.transformers")
+
+
+def test_backfill_service_alone(tmp_path, monkeypatch):
+    from av_areas.integrations import contracts
+    from av_areas.integrations.service import backfill
+    from av_core.errors import AVError
+    from av_core.operations import Context
+    from av_engine.exceptions import AetherVaultException
+
+    with pytest.raises(AetherVaultException, match="Not an Aether-Vault repository"):
+        backfill.repository_above(tmp_path)
+    (tmp_path / ".av").mkdir()
+    assert backfill.repository_above(tmp_path / "deep" / "er") == tmp_path
+    assert backfill.numeric(None) == {}
+    assert backfill.numeric({"a": Num(1.5), "b": "x", "c": True, "d": 2}) == {"a": 1.5, "d": 2}
+
+    torch = types.ModuleType("torch")
+    tried = []
+
+    def load(path, map_location, weights_only):
+        tried.append(weights_only)
+        if weights_only:
+            raise RuntimeError("an object of its own")
+        return {"metrics": {"loss": 2}}
+
+    torch.load = load
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    commits = []
+    monkeypatch.setattr(backfill, "commit", lambda root, paths, message, **kw: commits.append((root, paths, message, kw)))
+    context = Context(root=tmp_path)
+    monkeypatch.setattr(backfill, "_require", lambda kind: None)
+    ckpt = tmp_path / "m.pt"
+    ckpt.write_bytes(b"x")
+    backfill.import_checkpoint(contracts.ImportCheckpoint("pytorch", str(ckpt), "t"), context)
+    assert tried == [True, False]
+    assert commits[0][3] == {"tags": ("pytorch-import", "t"), "metrics": {"loss": 2}}
+
+    asked = []
+    monkeypatch.setattr(backfill, "mlflow_run", lambda *a, **k: asked.append(a) or "c1")
+    assert backfill.import_run(contracts.ImportRun("r1", "uri", "t"), context) == {"commit": "c1"}
+    assert asked == [("r1", tmp_path, "uri", "t")]
+    monkeypatch.undo()
+
+    monkeypatch.setattr(backfill.importlib.util, "find_spec", lambda name: None)
+    with pytest.raises(AVError, match=r"aether-vault\[mlflow\]") as refused:
+        backfill.import_run(contracts.ImportRun("r1"), context)
+    assert refused.value.code == "validation"
+
+
+def test_backfill_makes_its_own_mlflow_client(tmp_path, monkeypatch):
+    from av_areas.integrations.service import backfill
+
+    class Client:
+        def __init__(self, tracking_uri=None):
+            self.uri = tracking_uri
+
+        def get_run(self, run_id):
+            return types.SimpleNamespace(data=types.SimpleNamespace(metrics={"loss": 1}, params={"n": 3, "lr": "1"}))
+
+        def list_artifacts(self, run_id):
+            return ["m"]
+
+        def download_artifacts(self, run_id, path, dst_path):
+            (Path(dst_path) / "m.bin").write_text("x")
+            return dst_path
+
+    for name, attrs in (("mlflow", {}), ("mlflow.tracking", {"MlflowClient": Client})):
+        module = types.ModuleType(name)
+        module.__dict__.update(attrs)
+        monkeypatch.setitem(sys.modules, name, module)
+    commits = []
+    backfill.mlflow_run("r9", tmp_path, "sqlite:///x", committer=lambda root, paths, message, **kw: commits.append(kw))
+    assert commits == [{"tags": ("mlflow-import", "lr=1"), "metrics": {"loss": 1}}]

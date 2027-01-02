@@ -11,7 +11,7 @@ _PACKAGES = ("av_core", "av_engine", "av_areas", "av_cli", "av_sdk", "av_server"
 
 # cmd_* modules whose commands are not named after the module.
 _COMMANDS = {"shell": ("completion", "help"), "machine": ("hardware",), "cmd_machine": ("migrate", "hardware"), "cmd_maintenance": ("gc",),
-             "cmd_integrations": ("handoff", "import-lightning", "webui")}
+             "cmd_integrations": ("handoff", "import-lightning", "webui"), "imports": ("import-lightning",)}
 
 # Frozen: modules still without a direct test. It may only shrink.
 _UNTESTED: set[str] = set()

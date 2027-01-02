@@ -1,7 +1,7 @@
 """`audit_chain_verify.verify_export` against its Lean model (symbolic chain, real sha256 in Python)."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_areas.governance.rules import verify_export
 from av_core.audit_chain import compute_chain_hash
 

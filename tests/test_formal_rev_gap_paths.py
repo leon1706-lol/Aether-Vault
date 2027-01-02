@@ -5,7 +5,8 @@ import sys
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_rev, formal
+from python.av_areas.system.service import formal
+from python.av_cli import cmd_rev
 from python.av_cli.main import cli
 
 

@@ -1,7 +1,7 @@
 """`policy_gate.evaluate` against its Lean model (formal/AetherVaultFormal/PolicyGate.lean)."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases, to_float
+from av_areas.system.service.formal import load_cases, to_float
 from av_areas.evaluation.rules import evaluate
 
 

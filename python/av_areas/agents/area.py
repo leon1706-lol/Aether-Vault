@@ -78,6 +78,11 @@ FREEZE_STATUS = _asks("freeze_status", "service.freeze:status", contracts.Nothin
 SET_FREEZE = _registry("set_freeze", "service.freeze:set_state", contracts.SetFreeze)
 INCIDENT = _changes("incident", "service.incident:rollback", contracts.Incident, "network", "writes_files",
                     "writes_registry", repeatable=False)
+WRITE_HANDOFF = _changes("write_handoff", "service.handoff:write", contracts.WriteHandoff, "writes_files")
+PUBLISH_HANDOFF = _registry("publish_handoff", "service.handoff:publish", contracts.PublishHandoff, repeatable=False)
+START_HANDOFF = _changes("start_handoff", "service.handoff:start", contracts.Nothing, "writes_files")
+LIST_HANDOFFS = _reads("list_handoffs", "service.handoff:listing", contracts.Nothing)
+SHOW_HANDOFF = _reads("show_handoff", "service.handoff:show", contracts.OneSnapshot)
 
 AREA = Area(
     name="agents",
@@ -94,6 +99,7 @@ AREA = Area(
         Command("blackboard", "blackboard", module="command.blackboard"),
         Command("critique", "critique", module="command.critique"),
         Command("context", "context", module="command.context"),
+        Command("handoff", "handoff", module="command.handoff"),
         Command("tools", "tools", module="command.tools"),
         Command("freeze", "freeze", module="command.freeze"),
         Command("incident", "incident", module="command.freeze"),
@@ -105,6 +111,7 @@ AREA = Area(
         ATTACH_PLAN, ADD_STRATEGY, SEARCH_STRATEGY, SHOW_STRATEGY, UPDATE_LESSONS, CURRENT_LESSONS, SEARCH_LESSONS,
         POST_CLAIM, LIST_CLAIMS, RESOLVE_CLAIM, ADD_CRITIQUE, LIST_CRITIQUES, FINISH_CRITIQUE, ADD_NOTE, LIST_NOTES,
         SEARCH_NOTES, VALIDATE_HANDOFF, COMPARE_HANDOFF, EXPORT_CONTEXT, SHOW_MANIFEST, SET_MANIFEST,
-        VERIFY_MANIFEST, FREEZE_STATUS, SET_FREEZE, INCIDENT,
+        VERIFY_MANIFEST, FREEZE_STATUS, SET_FREEZE, INCIDENT, WRITE_HANDOFF, PUBLISH_HANDOFF, START_HANDOFF,
+        LIST_HANDOFFS, SHOW_HANDOFF,
     ),
 )

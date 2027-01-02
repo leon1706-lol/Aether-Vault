@@ -1,7 +1,7 @@
 """`av_core.errors.exit_code` (the command line and the SDK use it) against its Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_core.errors import EXIT_CODES, exit_code
 from av_sdk.exceptions import error_from_code
 

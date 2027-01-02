@@ -1,7 +1,7 @@
 """`attributes.load_attributes` / `flags_for` against their Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_engine.attributes import flags_for, load_attributes
 
 

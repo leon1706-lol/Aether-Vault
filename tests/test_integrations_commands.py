@@ -114,12 +114,43 @@ def test_webui_command(repo, monkeypatch):
 
 
 def test_import_lightning_command(repo, monkeypatch):
-    pytest.importorskip("lightning")
-    import av_plugins.lightning as lightning_plugin
+    from av_areas.integrations.service import backfill
 
     imported = []
-    monkeypatch.setattr(lightning_plugin, "import_checkpoint", lambda path, repo_root, tag: imported.append((path, repo_root, tag)))
+    monkeypatch.setattr(backfill, "_require", lambda kind: None)
+    monkeypatch.setattr(backfill, "lightning_checkpoint",
+                        lambda path, repo_root, tag: imported.append((path, repo_root, tag)))
     ckpt = repo / "m.ckpt"
     ckpt.write_bytes(b"x")
     assert "Imported Lightning checkpoint" in av("import-lightning", str(ckpt), "--tag", "t").output
     assert imported[0][2] == "t"
+
+
+def test_code_graph_is_written_once_unless_updated(tmp_path):
+    from av_areas.system import contracts
+    from av_areas.system.service import graph_vault
+    from av_core.operations import Context
+
+    (tmp_path / "a.py").write_text("def f():\n    pass\n")
+    told = []
+    context = Context(root=tmp_path, extra={"announce": told.append})
+    assert graph_vault.write(contracts.CodeGraph(), context)["generated"] and told == [tmp_path / "Aether-Graph"]
+    assert not graph_vault.write(contracts.CodeGraph(), context)["generated"] and len(told) == 1
+    assert graph_vault.write(contracts.CodeGraph(update=True), Context(root=tmp_path))["generated"]
+
+
+def test_webui_start_uses_the_source_root(tmp_path, monkeypatch):
+    from av_areas.system import contracts
+    from av_areas.system.service import docker, webui
+    from av_core.operations import Context
+
+    calls = []
+
+    def running(root, **options):
+        calls.append((root, options))
+        return types.SimpleNamespace(success=True, already_running=False, backend_url="u")
+
+    monkeypatch.setattr(docker, "ensure_local_backend_running", running)
+    done = webui.start(contracts.OpenWebui(rebuild=True), Context(extra={"source_root": lambda: tmp_path}))
+    assert done == {"success": True, "already_running": False, "backend_url": "u"}
+    assert calls == [(tmp_path, {"open_browser": True, "rebuild": True})]

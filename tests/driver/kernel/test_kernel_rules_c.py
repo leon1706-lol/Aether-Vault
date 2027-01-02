@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_driver.rules import kernelpath
 
 SOURCE = Path(__file__).resolve().parents[3] / "packaging" / "aether-vault-kmod" / "src"

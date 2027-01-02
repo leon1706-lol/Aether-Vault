@@ -8,7 +8,7 @@ Usage (wired into .github/workflows/tests.yml's `test` job, one matrix leg only)
     python scripts/check_readme_test_freshness.py PYTEST_OUTPUT_LOG_PATH
 
 The three regexes below are intentionally separate literals from
-python/av_cli/cmd_devtools.py's own copies, not an import: re-deriving this check's
+python/av_areas/system/command/devtools.py's own copies, not an import: re-deriving this check's
 ground truth from the exact code it's checking would let a bug in that code hide from it.
 """
 import re
@@ -29,7 +29,7 @@ def _real_file_count() -> int:
 
 
 def _parse_pytest_summary(log_text: str) -> int | None:
-    """Same three-regex approach as cmd_devtools.py's `test_cmd` (passed + failed +
+    """Same three-regex approach as `av test` (passed + failed +
     error, never skipped); ANSI escapes are stripped first since forced color output
     can put an escape code between a number and its "passed"/"failed" word."""
     cleaned = re.sub(r"\x1b\[[0-9;]*m", "", log_text)

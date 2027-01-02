@@ -17,19 +17,14 @@ CONFIG_KEY = "edition"
 # Top-level commands of AV Lite. Everything not listed needs AV Main.
 _LITE = frozenset("""
     add branch checkout clone commit config diff fetch file fsck gc
-    import-lightning import-mlflow import-pytorch import-transformers init list-meta log ls-files
+    init list-meta log ls-files
     ls-tree merge pull push reflog remote reset restore revert rm show stash status switch tag
     unstage update
 """.split())
 
-# Every other top-level command. Listed so that a new command cannot be added without choosing its edition.
-_MAIN = frozenset("""
-    benchmark graph handoff prove test webui
-""".split())
-
-#: The hand-kept names are those of commands not yet in an area; the areas declare the rest.
+#: The hand-kept names are those of the vault commands, which have no area yet; the areas declare the rest.
 LITE_COMMANDS = _LITE | {name for name, entry in AREA_COMMANDS.items() if entry[2] == "lite"}
-MAIN_COMMANDS = _MAIN | {name for name, entry in AREA_COMMANDS.items() if entry[2] == "main"}
+MAIN_COMMANDS = frozenset(name for name, entry in AREA_COMMANDS.items() if entry[2] == "main")
 
 # Lite groups with Main-only subcommands.
 MAIN_SUBCOMMANDS = {

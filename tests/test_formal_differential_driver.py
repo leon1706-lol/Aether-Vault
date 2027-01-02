@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 
 
 def test_read_plan_matches_the_lean_model():

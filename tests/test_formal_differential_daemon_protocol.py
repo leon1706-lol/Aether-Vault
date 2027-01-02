@@ -1,7 +1,7 @@
 """`daemon_protocol` framing and `daemon_common` helpers against their Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 import io
 import json
 

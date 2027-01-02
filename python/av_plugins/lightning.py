@@ -6,6 +6,8 @@ Usage:
 """
 from pathlib import Path
 
+from av_areas.integrations.service import backfill
+
 from ._shared import TrainingPlugin, GpuSaver, commit_scoped, filter_existing_files, push_pending, resolve_repo_root
 
 try:
@@ -109,26 +111,7 @@ def import_checkpoint(
 ) -> None:
     """Backfills a pre-existing Lightning checkpoint that wasn't captured live by the callback.
 
-    If `metrics` isn't given, attempts to read `checkpoint["callback_metrics"]` from the
-    `.ckpt` file itself (best-effort — checkpoint internals vary across Lightning versions).
+    Without `metrics`, `checkpoint["callback_metrics"]` is read from the `.ckpt` file (best-effort).
     """
-    checkpoint_path = str(checkpoint_path)
-    resolved_root = repo_root if repo_root is not None else resolve_repo_root(Path(checkpoint_path).parent)
-
-    if metrics is None:
-        metrics = {}
-        try:
-            import torch
-
-            loaded = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-            raw_metrics = loaded.get("callback_metrics", {}) if isinstance(loaded, dict) else {}
-            metrics = {k: v.item() if hasattr(v, "item") else v for k, v in raw_metrics.items()}
-        except Exception:
-            metrics = {}
-
-    tags = ("lightning-import",)
-    if tag:
-        tags += (tag,)
-    commit_scoped(resolved_root, [checkpoint_path],
-                  f"Imported Lightning checkpoint {Path(checkpoint_path).name}",
-                  tags=tags, metrics=metrics)
+    root = repo_root if repo_root is not None else resolve_repo_root(Path(checkpoint_path).parent)
+    backfill.lightning_checkpoint(checkpoint_path, root, tag, metrics, committer=commit_scoped)

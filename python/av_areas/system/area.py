@@ -67,6 +67,8 @@ ASK_OFF = _changes("ask_off", "service.ask:disable", N, "deletes")
 ASK_STATUS = _reads("ask_status", "service.ask:status", N)
 ASK_PREVIEW = _reads("ask_preview", "service.ask:preview", contracts.AskQuestion)
 ASK = _changes("ask", "service.ask:answer", contracts.AskQuestion, "reads", "network", cost="money")
+CODE_GRAPH = _changes("code_graph", "service.graph_vault:write", contracts.CodeGraph, "writes_files")
+OPEN_WEBUI = _changes("open_webui", "service.webui:start", contracts.OpenWebui, "network", "runs_code")
 
 AREA = Area(
     name="system",
@@ -75,6 +77,7 @@ AREA = Area(
     commands=(
         Command("ask", "ask_command", "main", "command.ask"),
         Command("backend", "backend", "main", "command.backend"),
+        Command("benchmark", "benchmark", "main", "command.devtools"),
         Command("capabilities", "capabilities", module="command.capabilities"),
         Command("completion", "completion", module="command.shell"),
         Command("daemon", "daemon", module="command.daemon"),
@@ -84,17 +87,21 @@ AREA = Area(
         Command("driver", "driver", module="command.driver"),
         Command("edition", "edition", module="command.edition"),
         Command("fs", "fs", module="command.fs"),
+        Command("graph", "graph", "main", "command.graph"),
         Command("hardware", "hardware", module="command.machine"),
         Command("help", "help_cmd", module="command.shell"),
+        Command("prove", "prove_cmd", "main", "command.prove"),
         Command("quiet", "quiet", module="command.quiet"),
         Command("storage", "storage", "main", "command.storage"),
+        Command("test", "test_cmd", "main", "command.devtools"),
         Command("upgrade", "upgrade", module="command.upgrade"),
         Command("watch", "watch", "main", "command.watch"),
+        Command("webui", "webui_cmd", "main", "command.webui"),
     ),
     operations=(CONNECT_STORAGE, TEST_STORAGE, STORAGE_STATUS, MIGRATE_STORAGE, COLD_STORAGE, DISCONNECT_STORAGE,
                 DEVICE_ID, SHOW_HARDWARE, VERIFY_HARDWARE, HARDWARE_PROFILE, SHOW_EDITION, SET_EDITION, INSTALL_MAIN,
                 CHECK_UPGRADE, APPLY_UPGRADE, CAPABILITIES, QUIET_STATUS, QUIET_ON, QUIET_OFF, QUIET_AUTO, SYNC_DOCS,
                 BACKEND_STATUS, START_BACKEND, STOP_BACKEND, RESTART_BACKEND, BACKEND_LOGS, BACKEND_AUTOSTART,
                 START_DAEMON, STOP_DAEMON, DAEMON_STATUS, WATCH, DOCTOR, ASK_SETUP, ASK_OFF, ASK_STATUS,
-                ASK_PREVIEW, ASK),
+                ASK_PREVIEW, ASK, CODE_GRAPH, OPEN_WEBUI),
 )

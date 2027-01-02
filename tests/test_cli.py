@@ -1061,10 +1061,10 @@ def test_test_slowest_junitxml_and_light_hypothesis(repo, monkeypatch, tmp_path)
 
 
 def test_test_new_and_impacted_select_changed_test_files(repo, monkeypatch):
-    from python.av_cli import cmd_devtools
+    from python.av_areas.system.service import devtest
 
     calls = _popen_calls(monkeypatch)
-    monkeypatch.setattr(cmd_devtools, "_changed_files", lambda root: ["tests/test_cli.py", "python/av_engine/merge.py", "README.md"])
+    monkeypatch.setattr(devtest, "changed_files", lambda root: ["tests/test_cli.py", "python/av_engine/merge.py", "README.md"])
     assert invoke("test", "--new").exit_code == 0
     assert "tests/test_cli.py" in calls[0]["args"] and not any("merge_base" in a for a in calls[0]["args"])
     calls.clear()
@@ -1073,10 +1073,10 @@ def test_test_new_and_impacted_select_changed_test_files(repo, monkeypatch):
 
 
 def test_test_empty_selection_runs_nothing(repo, monkeypatch):
-    from python.av_cli import cmd_devtools
+    from python.av_areas.system.service import devtest
 
     calls = _popen_calls(monkeypatch)
-    monkeypatch.setattr(cmd_devtools, "_changed_files", lambda root: ["README.md"])
+    monkeypatch.setattr(devtest, "changed_files", lambda root: ["README.md"])
     result = invoke("test", "--impacted")
     assert result.exit_code == 0 and calls == []
 
@@ -2422,7 +2422,7 @@ def test_version_flag_prints_and_exits_clean():
 
 def test_test_command_lowmem_runs_the_file_per_process_runner_and_updates_the_badge(repo, monkeypatch):
     import python.av_cli.main as main_module
-    from python.av_cli import lowmem_tests
+    from python.av_areas.system.service import lowmem as lowmem_tests
 
     badge_calls = []
     monkeypatch.setattr(main_module, "_update_readme_test_badge", lambda p, f: badge_calls.append((p, f)))
@@ -2448,7 +2448,7 @@ def test_test_command_lowmem_runs_the_file_per_process_runner_and_updates_the_ba
 
 def test_test_command_lowmem_with_k_does_not_touch_the_badge(repo, monkeypatch):
     import python.av_cli.main as main_module
-    from python.av_cli import lowmem_tests
+    from python.av_areas.system.service import lowmem as lowmem_tests
 
     monkeypatch.setattr(main_module, "_update_readme_test_badge", lambda *a, **k: pytest.fail("badge touched"))
     monkeypatch.setattr(lowmem_tests, "run_lowmem",

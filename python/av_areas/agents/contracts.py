@@ -261,3 +261,23 @@ class Incident:
     reason: str = "incident rollback"
     everything: bool = False
     model_to: str | None = None
+
+
+@dataclass(frozen=True)
+class WriteHandoff:
+    update: bool = False
+    note: str | None = None
+    instructions_file: str | None = None
+    diff_weights: bool = False
+    since: str | None = None
+    with_memory: bool = True
+
+
+@dataclass(frozen=True)
+class PublishHandoff:
+    avh_path: str
+
+
+@dataclass(frozen=True)
+class OneSnapshot:
+    snapshot_id: str

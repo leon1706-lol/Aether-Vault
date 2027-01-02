@@ -64,7 +64,7 @@ def test_lowmem_runs_refuse_extra_steps(monkeypatch):
 
 
 def test_lowmem_run_reports_through_the_envelope(tmp_path, monkeypatch, capsys):
-    from python.av_cli import lowmem_tests
+    from python.av_areas.system.service import lowmem as lowmem_tests
 
     summary = types.SimpleNamespace(passed=3, failed=0, errors=0, ok=True, resumed=0)
     monkeypatch.setattr(lowmem_tests, "run_lowmem", lambda *a, **k: (k["echo"]("a line"), summary)[1])
@@ -78,7 +78,7 @@ def test_lowmem_run_reports_through_the_envelope(tmp_path, monkeypatch, capsys):
 
 @pytest.mark.parametrize("resumed, synced", [(0, [(3, 0)]), (2, [])])
 def test_lowmem_syncs_readme_counts_only_after_a_fresh_run(tmp_path, monkeypatch, capsys, resumed, synced):
-    from python.av_cli import lowmem_tests
+    from python.av_areas.system.service import lowmem as lowmem_tests
 
     summary = types.SimpleNamespace(passed=3, failed=0, errors=0, ok=True, resumed=resumed)
     monkeypatch.setattr(lowmem_tests, "run_lowmem", lambda *a, **k: summary)

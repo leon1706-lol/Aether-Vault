@@ -122,3 +122,13 @@ class AskSetup:
 class AskQuestion:
     question: str
     limit: int = 200
+
+
+@dataclass(frozen=True)
+class CodeGraph:
+    update: bool = False
+
+
+@dataclass(frozen=True)
+class OpenWebui:
+    rebuild: bool = False

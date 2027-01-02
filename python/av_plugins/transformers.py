@@ -4,8 +4,9 @@ Usage:
     from av_plugins.transformers import AetherVaultTrainerCallback
     trainer = Trainer(..., callbacks=[AetherVaultTrainerCallback(tag="run-1")])
 """
-import json
 from pathlib import Path
+
+from av_areas.integrations.service import backfill
 
 from ._shared import TrainingPlugin, GpuSaver, commit_scoped, push_pending, resolve_repo_root
 
@@ -87,25 +88,5 @@ def import_checkpoint(checkpoint_dir: str, repo_root: Path | None = None, tag: s
 
     Metrics are read from the checkpoint's own `trainer_state.json` (`log_history`) when present.
     """
-    checkpoint_dir = str(checkpoint_dir)
-    resolved_root = repo_root if repo_root is not None else resolve_repo_root(Path(checkpoint_dir))
-
-    metrics = {}
-    state_path = Path(checkpoint_dir) / "trainer_state.json"
-    if state_path.is_file():
-        try:
-            log_history = json.loads(state_path.read_text()).get("log_history", [])
-            for entry in reversed(log_history):
-                numeric = {k: v for k, v in entry.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
-                if numeric:
-                    metrics = numeric
-                    break
-        except Exception:
-            metrics = {}
-
-    tags = ("transformers-import",)
-    if tag:
-        tags += (tag,)
-    commit_scoped(resolved_root, [checkpoint_dir],
-                  f"Imported Transformers checkpoint {Path(checkpoint_dir).name}",
-                  tags=tags, metrics=metrics)
+    root = repo_root if repo_root is not None else resolve_repo_root(Path(checkpoint_dir))
+    backfill.transformers_checkpoint(checkpoint_dir, root, tag, committer=commit_scoped)

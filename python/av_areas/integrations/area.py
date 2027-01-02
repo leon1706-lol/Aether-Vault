@@ -159,6 +159,12 @@ APPLY_PERMISSIONS = _registry("apply_permissions", "service.organisation:apply_p
 RUN_WORKER = _changes("run_worker", "service.organisation:work", contracts.RunWorker, "network", "writes_vault",
                       "writes_registry", "runs_code")
 
+# checkpoints and runs made before av watched the training
+IMPORT_CHECKPOINT = _changes("import_checkpoint", "service.backfill:import_checkpoint", contracts.ImportCheckpoint,
+                             "writes_vault")
+IMPORT_RUN = _changes("import_run", "service.backfill:import_run", contracts.ImportRun, "network", "writes_files",
+                      "writes_vault")
+
 AREA = Area(
     name="integrations",
     edition="lite",
@@ -166,6 +172,10 @@ AREA = Area(
     commands=(
         Command("bridge", "bridge", module="command.bridge"),
         Command("connection", "connection", module="command.connection"),
+        Command("import-lightning", "import_lightning", module="command.imports"),
+        Command("import-mlflow", "import_mlflow", module="command.imports"),
+        Command("import-pytorch", "import_pytorch", module="command.imports"),
+        Command("import-transformers", "import_transformers", module="command.imports"),
         Command("migrate", "migrate", module="command.migrate"),
         Command("plugin", "plugin", module="command.plugin"),
         Command("webhooks", "webhooks", edition="main", module="command.webhooks"),
@@ -187,6 +197,6 @@ AREA = Area(
         SHARE_CONNECTION, ORG_CONNECTIONS, REMOVE_ORG_CONNECTION, DISCOVER_ORG, CREATE_BATCH, LIST_BATCHES, SHOW_BATCH,
         SCHEDULE_BATCH, ADD_JOB, LIST_JOBS, SHOW_JOB, JOB_REPORT, JOB_TO_APPROVE, APPROVE_JOB, MOVE_JOB, ASSIGN_JOB,
         ORG_SUMMARY, ORG_CERTIFICATES, ORG_CERTIFICATE, ORG_DRY_RUN, MAP_USER, ORG_USERS, SHOW_PERMISSIONS,
-        APPLY_PERMISSIONS, RUN_WORKER,
+        APPLY_PERMISSIONS, RUN_WORKER, IMPORT_CHECKPOINT, IMPORT_RUN,
     ),
 )

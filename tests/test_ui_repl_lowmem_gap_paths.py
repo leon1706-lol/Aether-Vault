@@ -5,7 +5,8 @@ from pathlib import Path
 import click
 import pytest
 
-from python.av_cli import lowmem_tests, repl, ui
+from python.av_areas.system.service import lowmem as lowmem_tests
+from python.av_cli import repl, ui
 
 
 class Q:

@@ -1,7 +1,7 @@
 """`av_server.holds_rules` against the Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from python.av_server.holds_rules import may_release, may_remove
 
 
