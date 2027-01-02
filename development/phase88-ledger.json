@@ -420,8 +420,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area vault:  repo, staging, history, branches, tags, sync, files, diff, fsck, gc",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "python/av_areas/vault (commands, services, contracts); cmd_*.py only re-export 1.16 names; full suite without DB 9867 passed 1090 skipped; commit/log/status/add overhead unchanged",
    "places": []
   },
   {
