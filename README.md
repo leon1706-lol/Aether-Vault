@@ -52,10 +52,10 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->0<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
+| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->61<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
 | Commands / exit codes | <!--fact:cli.commands-->552<!--/fact--> / <!--fact:exit_codes.count-->22<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->29<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test files | <!--fact:tests.files-->403<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Test files | <!--fact:tests.files-->404<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->132<!--/fact--> / <!--fact:formal.theorems-->899<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
 | Fuzz targets | <!--fact:fuzz.targets-->42<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |

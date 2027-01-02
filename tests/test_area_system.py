@@ -90,8 +90,9 @@ def test_the_backend_command_names_the_compose_file_of_this_checkout():
 
 def test_a_container_takes_a_folder_by_its_full_path_and_only_the_options_that_were_given():
     from av_areas.system.command.driver import containers
+    from av_areas.system.service import driver_containers
 
-    assert containers._container_repo(".") == {"kind": "local", "root": str(Path.cwd())}
+    assert driver_containers._repository(".") == {"kind": "local", "root": str(Path.cwd())}
     assert containers._mount_options(guarantee=None, cache_limit="2G") == {"cache_limit": "2G"}
 
 

@@ -1517,12 +1517,10 @@
    "_reads": "excluded:tested"
   },
   "av_areas.system.command.driver.access": {
-   "_access": "excluded:tested",
    "_limit_options": "excluded:io",
    "_rule_line": "excluded:tested",
    "_rule_options": "excluded:io",
    "_workload_line": "excluded:tested",
-   "_workloads": "excluded:tested",
    "access_allow": "excluded:tested",
    "access_deny": "excluded:tested",
    "access_list": "excluded:tested",
@@ -1576,8 +1574,6 @@
   },
   "av_areas.system.command.driver.containers": {
    "_container_options": "excluded:io",
-   "_container_repo": "excluded:io",
-   "_containers": "excluded:tested",
    "_mount_options": "excluded:tested",
    "container_cleanup": "excluded:io",
    "container_mount": "excluded:tested",
@@ -1588,8 +1584,8 @@
    "kubernetes_status": "excluded:io"
   },
   "av_areas.system.command.driver.group": {
+   "_run": "excluded:io",
    "_status_lines": "excluded:tested",
-   "_with_repository": "excluded:tested",
    "driver": "excluded:io"
   },
   "av_areas.system.command.driver.integration": {
@@ -1638,6 +1634,7 @@
    "driver_peer_unshare": "excluded:io"
   },
   "av_areas.system.command.driver.registry": {
+   "_ask": "excluded:io",
    "_registry": "excluded:tested",
    "driver_policy": "excluded:io",
    "issuer_add": "excluded:io",
@@ -1654,8 +1651,6 @@
   },
   "av_areas.system.command.driver.serve": {
    "_address_options": "excluded:io",
-   "_control": "excluded:tested",
-   "_opened": "excluded:tested",
    "driver_benchmark": "excluded:io",
    "driver_metrics": "excluded:io",
    "driver_model": "excluded:tested",
@@ -1776,6 +1771,158 @@
    "_project_bindings": "excluded:io",
    "diagnose": "excluded:io"
   },
+  "av_areas.system.service.driver_access": {
+   "_access": "excluded:tested",
+   "_workloads": "excluded:tested",
+   "agents": "excluded:tested",
+   "create_agent": "excluded:io",
+   "register": "excluded:io",
+   "remove_workload": "excluded:io",
+   "revoke_agent": "excluded:io",
+   "rules": "excluded:tested",
+   "set_limits": "excluded:io",
+   "set_rule": "excluded:io",
+   "show_workload": "excluded:io",
+   "train": "excluded:io",
+   "workloads": "excluded:tested"
+  },
+  "av_areas.system.service.driver_base": {
+   "_doctor": "excluded:tested",
+   "capabilities": "excluded:tested",
+   "configuration": "excluded:tested",
+   "configure": "excluded:io",
+   "disable": "excluded:io",
+   "doctor": "excluded:tested",
+   "doctor_fix": "excluded:tested",
+   "enable": "excluded:io",
+   "hardware": "excluded:tested",
+   "install": "excluded:tested",
+   "install_package": "excluded:io",
+   "learning": "excluded:tested",
+   "logs": "excluded:io",
+   "modules": "excluded:tested",
+   "restart": "excluded:tested",
+   "set_learning": "excluded:io",
+   "start": "excluded:tested",
+   "status": "excluded:tested",
+   "stop": "excluded:tested",
+   "switch_off": "excluded:io",
+   "switch_on": "excluded:tested",
+   "tune_hardware": "excluded:tested",
+   "uninstall": "excluded:io"
+  },
+  "av_areas.system.service.driver_cache": {
+   "clear": "excluded:tested",
+   "inspect_file": "excluded:io",
+   "pin": "excluded:io",
+   "priority": "excluded:io",
+   "quota": "excluded:io",
+   "set_quota": "excluded:io",
+   "stats": "excluded:tested",
+   "unpin": "excluded:io",
+   "verify": "excluded:tested",
+   "warm": "excluded:io"
+  },
+  "av_areas.system.service.driver_common": {
+   "api": "excluded:tested",
+   "opened": "excluded:tested",
+   "version_of": "excluded:tested",
+   "with_repository": "excluded:tested"
+  },
+  "av_areas.system.service.driver_containers": {
+   "_engine": "excluded:tested",
+   "_repository": "excluded:io",
+   "cleanup": "excluded:io",
+   "cluster_status": "excluded:io",
+   "manifest": "excluded:io",
+   "mount_container": "excluded:io",
+   "run_container": "excluded:io"
+  },
+  "av_areas.system.service.driver_fs": {
+   "_attach": "excluded:io",
+   "_main_only": "excluded:tested",
+   "_refuse": "excluded:tested",
+   "_with_profile": "excluded:io",
+   "adopt": "excluded:io",
+   "conflicts": "excluded:tested",
+   "create_restore_point": "excluded:io",
+   "discard": "excluded:io",
+   "mount": "excluded:io",
+   "mount_status": "excluded:io",
+   "mounts": "excluded:tested",
+   "overlay_commit": "excluded:io",
+   "overlay_diff": "excluded:io",
+   "plan": "excluded:io",
+   "provenance": "excluded:io",
+   "receipt": "excluded:io",
+   "refresh": "excluded:io",
+   "restore": "excluded:io",
+   "restore_points": "excluded:io",
+   "sync": "excluded:io",
+   "unmount": "excluded:io",
+   "verify_receipt": "excluded:io",
+   "why": "excluded:io"
+  },
+  "av_areas.system.service.driver_integration": {
+   "install_menu": "excluded:tested",
+   "kernel_change": "excluded:io",
+   "kernel_plan": "excluded:io",
+   "kernel_status": "excluded:tested",
+   "leave_safe_mode": "excluded:tested",
+   "remove_menu": "excluded:tested",
+   "repair_off": "excluded:tested",
+   "repair_on": "excluded:tested",
+   "repair_run": "excluded:io",
+   "repair_status": "excluded:tested",
+   "safe_mode_status": "excluded:tested"
+  },
+  "av_areas.system.service.driver_jobs": {
+   "release": "excluded:io",
+   "run_job": "excluded:io",
+   "seal": "excluded:io",
+   "verify": "excluded:io"
+  },
+  "av_areas.system.service.driver_peers": {
+   "create_fabric": "excluded:io",
+   "fabric_status": "excluded:tested",
+   "fabric_token": "excluded:tested",
+   "join_fabric": "excluded:io",
+   "leave_fabric": "excluded:tested",
+   "listen": "excluded:io",
+   "offer": "excluded:io",
+   "pair": "excluded:io",
+   "pairing_code": "excluded:tested",
+   "peers": "excluded:tested",
+   "revoke": "excluded:io",
+   "revoke_node": "excluded:io",
+   "share": "excluded:io",
+   "unshare": "excluded:io"
+  },
+  "av_areas.system.service.driver_registry": {
+   "_ask": "excluded:tested",
+   "add_issuer": "excluded:io",
+   "bind": "excluded:io",
+   "bindings": "excluded:tested",
+   "issuers": "excluded:tested",
+   "policy": "excluded:tested",
+   "profiles": "excluded:tested",
+   "remove_issuer": "excluded:io",
+   "remove_profile": "excluded:io",
+   "set_profile": "excluded:io",
+   "unbind": "excluded:io"
+  },
+  "av_areas.system.service.driver_serve": {
+   "_control": "excluded:tested",
+   "_opened": "excluded:tested",
+   "benchmark": "excluded:io",
+   "metrics": "excluded:tested",
+   "models": "excluded:tested",
+   "open_address": "excluded:io",
+   "release_model": "excluded:io",
+   "resolve_address": "excluded:io",
+   "set_metrics": "excluded:io",
+   "switch_model": "excluded:io"
+  },
   "av_areas.system.service.edition": {
    "choose": "excluded:io",
    "describe": "excluded:tested",
@@ -1871,6 +2018,15 @@
    "disconnect": "excluded:tested",
    "migrate": "excluded:io",
    "status": "excluded:tested"
+  },
+  "av_areas.system.service.update": {
+   "_updates": "excluded:tested",
+   "check": "excluded:tested",
+   "check_backend": "excluded:io",
+   "restart_backend": "excluded:io",
+   "set_auto_update": "excluded:io",
+   "upgrade_package": "excluded:io",
+   "versions": "excluded:tested"
   },
   "av_areas.system.service.upgrade": {
    "apply": "excluded:tested",

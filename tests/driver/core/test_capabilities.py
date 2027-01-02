@@ -9,7 +9,7 @@ import pytest
 from av_cli import core
 from av_driver import api
 from tests.driver.core.test_cmd_driver import data, run
-from av_areas.system.command.driver import base as driver_base
+from av_areas.system.service import driver_base
 from av_areas.system.service import capabilities as capabilities_service
 
 NONE, FALLBACK, FULL = 0, 1, 2

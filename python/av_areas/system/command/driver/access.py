@@ -4,18 +4,13 @@ import click
 from av_cli import driver_frame as host
 from av_cli.core import EditionGroup
 
-from .group import driver
+from ... import area, contracts
+from .group import _run, driver
 
 
 @driver.group("agent")
 def driver_agent() -> None:
     """Agents that may use mounts, each with its own token."""
-
-
-def _access():
-    from av_driver.security import access
-
-    return access
 
 
 @driver_agent.command("create")
@@ -24,8 +19,7 @@ def _access():
 @click.option("--improver", help="An improver version (av improver): writable mounts only where its tool manifest allows.")
 def agent_create(name: str, expires_days, improver) -> None:
     """Make an agent NAME. Its token is shown once; the agent sends it in AV_AGENT_TOKEN."""
-    host.require_driver()
-    data = host.guard(lambda: _access().create(name, expires_days, improver))
+    data = _run(area.CREATE_DRIVER_AGENT, contracts.NewAgent(name, expires_days, improver))
     host.show(data, "driver agent create",
           [f"Token for {name}, shown only now:", data["token"], "Give it to the agent as AV_AGENT_TOKEN. It may do nothing until a rule allows it:",
            f"  av driver access allow {name} --mount NAME --mode read-only"])
@@ -34,19 +28,17 @@ def agent_create(name: str, expires_days, improver) -> None:
 @driver_agent.command("list")
 def agent_list() -> None:
     """List the agents."""
-    host.require_driver()
-    rows = host.guard(_access().listing)
-    host.show({"agents": rows}, "driver agent list",
-          [f"{r['name']:<24} {'expired' if r['expired'] else 'active'}" for r in rows] or ["There is no agent."])
+    data = _run(area.DRIVER_AGENTS)
+    host.show(data, "driver agent list",
+          [f"{r['name']:<24} {'expired' if r['expired'] else 'active'}" for r in data["agents"]] or ["There is no agent."])
 
 
 @driver_agent.command("revoke")
 @click.argument("name")
 def agent_revoke(name: str) -> None:
     """End the agent's token and remove its rules."""
-    host.require_driver()
-    host.guard(lambda: _access().revoke(name))
-    host.show({"name": name}, "driver agent revoke", [f"Revoked {name}."])
+    data = _run(area.REVOKE_DRIVER_AGENT, contracts.DriverNamed(name))
+    host.show(data, "driver agent revoke", [f"Revoked {name}."])
 
 
 @driver.group("access")
@@ -69,8 +61,7 @@ def _rule_options(command):
 @_rule_options
 def access_allow(agent: str, mount: str, mode) -> None:
     """Let AGENT use a mount."""
-    host.require_driver()
-    rule = host.guard(lambda: _access().set_rule(agent, mount, True, mode))
+    rule = _run(area.SET_DRIVER_RULE, contracts.AccessRule(agent, mount, True, mode))
     host.show(rule, "driver access allow", [_rule_line(rule)])
 
 
@@ -78,29 +69,20 @@ def access_allow(agent: str, mount: str, mode) -> None:
 @_rule_options
 def access_deny(agent: str, mount: str, mode) -> None:
     """Keep AGENT away from a mount."""
-    host.require_driver()
-    rule = host.guard(lambda: _access().set_rule(agent, mount, False, mode))
+    rule = _run(area.SET_DRIVER_RULE, contracts.AccessRule(agent, mount, False, mode))
     host.show(rule, "driver access deny", [_rule_line(rule)])
 
 
 @driver_access.command("list")
 def access_list() -> None:
     """List the rules."""
-    host.require_driver()
-    rows = host.guard(_access().rules)
-    host.show({"rules": rows}, "driver access list", [_rule_line(r) for r in rows] or ["No rule is set: agents may do nothing."])
+    data = _run(area.DRIVER_RULES)
+    host.show(data, "driver access list", [_rule_line(r) for r in data["rules"]] or ["No rule is set: agents may do nothing."])
 
 
 @driver.group("workload", cls=EditionGroup, edition_key="driver workload")
 def driver_workload() -> None:
     """Named workloads and their limits; a mount with --workload NAME takes them."""
-
-
-def _workloads():
-    host.require_driver()
-    from av_driver.core import workloads
-
-    return workloads
 
 
 def _workload_line(row: dict) -> str:
@@ -121,15 +103,15 @@ def _limit_options(command):
 @_limit_options
 def workload_register(name: str, bandwidth_mbps, cache_gb, pattern) -> None:
     """Add the workload NAME, or replace its limits."""
-    row = host.guard(lambda: _workloads().register(name, bandwidth_mbps=bandwidth_mbps, cache_gb=cache_gb, pattern=pattern))
+    row = _run(area.REGISTER_WORKLOAD, contracts.WorkloadLimits(name, bandwidth_mbps, cache_gb, pattern))
     host.show(row, "driver workload register", [_workload_line(row)])
 
 
 @driver_workload.command("list")
 def workload_list() -> None:
     """List the workloads."""
-    rows = host.guard(_workloads().listing)
-    host.show({"workloads": rows}, "driver workload list", [_workload_line(r) for r in rows] or ["No workload is registered."])
+    data = _run(area.LIST_WORKLOADS)
+    host.show(data, "driver workload list", [_workload_line(r) for r in data["workloads"]] or ["No workload is registered."])
 
 
 @driver_workload.command("limits")
@@ -138,9 +120,9 @@ def workload_list() -> None:
 def workload_limits(name: str, bandwidth_mbps, cache_gb, pattern) -> None:
     """Show the limits of NAME, or change the ones given (0 removes one)."""
     if bandwidth_mbps is None and cache_gb is None and pattern is None:
-        row = host.guard(lambda: _workloads().get(name))
+        row = _run(area.SHOW_WORKLOAD, contracts.DriverNamed(name))
     else:
-        row = host.guard(lambda: _workloads().set_limits(name, bandwidth_mbps=bandwidth_mbps, cache_gb=cache_gb, pattern=pattern))
+        row = _run(area.SET_WORKLOAD_LIMITS, contracts.WorkloadLimits(name, bandwidth_mbps, cache_gb, pattern))
     host.show(row, "driver workload limits", [_workload_line(row)])
 
 
@@ -152,21 +134,9 @@ def workload_limits(name: str, bandwidth_mbps, cache_gb, pattern) -> None:
 @click.option("--shards", help="Which files are shards, like 'data/*.tar' (default: files beside each other with one suffix).")
 def workload_train(name: str, pattern: str, target, seed, shards) -> None:
     """Say how the workload NAME reads while training, so the right parts are fetched ahead."""
-    workloads = _workloads()
-    limits = {"pattern": pattern, "seed": seed, "shards": shards}
-
-    def save() -> dict:
-        if name not in workloads.load():
-            return workloads.register(name, **limits)
-        current = workloads.get(name)
-        current.pop("name")
-        return workloads.register(name, **{**current, **{k: v for k, v in limits.items() if v is not None}})
-
-    row = host.guard(save)
+    row = _run(area.TRAIN_WORKLOAD, contracts.WorkloadTraining(name, pattern, target, seed, shards))
     lines = [_workload_line(row)]
     if target:
-        api = host.require_driver()
-        host.guard(lambda: api.hint(target, pattern, shards))
         lines.append(f"The mount {target} fetches ahead that way now.")
     host.show(row, "driver workload train", lines)
 
@@ -175,5 +145,5 @@ def workload_train(name: str, pattern: str, target, seed, shards) -> None:
 @click.argument("name")
 def workload_remove(name: str) -> None:
     """Remove the workload NAME."""
-    host.guard(lambda: _workloads().remove(name))
-    host.show({"name": name}, "driver workload remove", [f"Removed {name}."])
+    data = _run(area.REMOVE_WORKLOAD, contracts.DriverNamed(name))
+    host.show(data, "driver workload remove", [f"Removed {name}."])

@@ -6,9 +6,9 @@ import click
 
 from av_cli import driver_frame as host
 from av_cli.core import current_output_mode, fail
-from av_engine.repo import find_repo_root
 
-from .group import _status_lines, driver
+from ... import area, contracts
+from .group import _run, _status_lines, driver
 
 
 @driver.command("status")
@@ -18,7 +18,7 @@ def driver_status() -> None:
         data = {"phase": "not_installed", "state": "not installed", "installed": False, "install": host.PIP_COMMAND}
         host.show(data, "driver status", ["AV Driver: not installed", f"Install it with: {host.PIP_COMMAND}"])
         return
-    data = {**host.require_driver().status(), "installed": True}
+    data = _run(area.DRIVER_STATUS)
     host.show(data, "driver status", _status_lines(data))
 
 
@@ -28,14 +28,10 @@ def driver_status() -> None:
 def driver_install(filesystem: bool, yes: bool) -> None:
     """Install AV Driver. It stays inactive until you run 'av driver enable'."""
     if not host.driver_installed():
-        command = [sys.executable, "-m", "pip", "install", "aether-vault-driver>=1,<2"]
         if current_output_mode() != "json":
             click.echo("Installing aether-vault-driver ...")
-        result = subprocess.run(command, check=False)
-        if result.returncode != 0:
-            fail(None, "driver_required", f"pip could not install AV Driver (exit {result.returncode}). Try: {host.PIP_COMMAND}")
-    api = host.require_driver()
-    data = api.install()
+        _run(area.INSTALL_DRIVER_PACKAGE)
+    data = _run(area.INSTALL_DRIVER)
     if filesystem:
         data["filesystem_help"] = _filesystem_help(yes)
     host.show(data, "driver install", _status_lines(data) + ([data["filesystem_help"]] if filesystem else []))
@@ -69,10 +65,10 @@ def _filesystem_help(yes: bool) -> str:
 @click.option("--yes", is_flag=True, help="Do not ask for confirmation.")
 def driver_uninstall(purge_cache: bool, yes: bool) -> None:
     """Remove AV Driver's settings and state. Your repositories are never touched."""
-    api = host.require_driver()
+    host.require_driver()
     if not yes and current_output_mode() != "json" and not click.confirm("Remove AV Driver's settings" + (" and its cache" if purge_cache else "") + "?", default=False):
         raise click.Abort()
-    data = host.guard(lambda: api.uninstall(purge_cache=purge_cache))
+    data = _run(area.UNINSTALL_DRIVER, contracts.DriverPurge(purge_cache))
     host.show(data, "driver uninstall", ["AV Driver settings are removed" + (" and the cache is deleted" if purge_cache else "; the cache is kept") + ". The package stays; remove it with: pip uninstall aether-vault-driver"])
 
 
@@ -80,7 +76,7 @@ def driver_uninstall(purge_cache: bool, yes: bool) -> None:
 @click.argument("modules", nargs=-1)
 def driver_enable(modules: tuple) -> None:
     """Enable AV Driver, or only the named modules. Without names: core io security cache data."""
-    data = host.guard(lambda: host.require_driver().enable(list(modules) or None))
+    data = _run(area.ENABLE_DRIVER, contracts.DriverModuleNames(modules))
     host.show(data, "driver enable", _status_lines(data))
 
 
@@ -88,57 +84,54 @@ def driver_enable(modules: tuple) -> None:
 @click.argument("modules", nargs=-1)
 def driver_disable(modules: tuple) -> None:
     """Disable the named modules, or all of AV Driver without names."""
-    data = host.guard(lambda: host.require_driver().disable(list(modules) or None))
+    data = _run(area.DISABLE_DRIVER, contracts.DriverModuleNames(modules))
     host.show(data, "driver disable", _status_lines(data))
 
 
 @driver.command("modules")
 def driver_modules() -> None:
     """List the modules and whether each is enabled."""
-    rows = host.require_driver().modules()
-    host.show({"modules": rows}, "driver modules",
-          [f"{'on ' if r['enabled'] else 'off'}  {r['name']:<10} {r['title']}" + (" (required)" if r["required"] else "") for r in rows])
+    data = _run(area.DRIVER_MODULES)
+    host.show(data, "driver modules",
+          [f"{'on ' if r['enabled'] else 'off'}  {r['name']:<10} {r['title']}" + (" (required)" if r["required"] else "") for r in data["modules"]])
 
 
 @driver.command("off")
 @click.option("--free-cache", is_flag=True, help="Also free the disk cache.")
 def driver_off(free_cache: bool) -> None:
     """Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av driver on'."""
-    api = host.require_driver()
-    data = host.guard(api.switch_off)
+    data = _run(area.DRIVER_OFF, contracts.DriverSwitchOff(free_cache))
     lines = ["AV Driver is off. It uses no memory and starts nothing until you run: av driver on"]
     if free_cache:
-        freed = host.guard(api.cache_clear)
-        data = {**data, "freed_bytes": freed["freed_bytes"]}
-        lines.append(f"Freed {freed['freed_bytes']} bytes of disk cache.")
+        lines.append(f"Freed {data['freed_bytes']} bytes of disk cache.")
     host.show(data, "driver off", lines)
 
 
 @driver.command("on")
 def driver_on() -> None:
     """Switch AV Driver on again; the earlier modules and settings come back."""
-    data = host.guard(host.require_driver().switch_on)
+    data = _run(area.DRIVER_ON)
     host.show(data, "driver on", _status_lines(data))
 
 
 @driver.command("start")
 def driver_start() -> None:
     """Start the runtime now. It also starts by itself when something needs it, and ends when nothing does."""
-    data = host.guard(host.require_driver().start)
+    data = _run(area.START_DRIVER)
     host.show(data, "driver start", [f"AV Driver runtime is running (pid {data['pid']}). It ends by itself when nothing is mounted."])
 
 
 @driver.command("stop")
 def driver_stop() -> None:
     """End the runtime. Nothing in the repository or the cache changes."""
-    data = host.guard(host.require_driver().stop)
+    data = _run(area.STOP_DRIVER)
     host.show(data, "driver stop", ["AV Driver runtime stopped." if data["was_running"] else "AV Driver runtime was not running."])
 
 
 @driver.command("restart")
 def driver_restart() -> None:
     """Stop the runtime and start it again."""
-    data = host.guard(host.require_driver().restart)
+    data = _run(area.RESTART_DRIVER)
     host.show(data, "driver restart", [f"AV Driver runtime restarted (pid {data['pid']})."])
 
 
@@ -146,8 +139,8 @@ def driver_restart() -> None:
 @click.option("--lines", default=50, show_default=True, help="How many of the last lines to show.")
 def driver_logs(lines: int) -> None:
     """Show the end of the runtime's log."""
-    rows = host.require_driver().logs(lines)
-    host.show({"lines": rows}, "driver logs", rows or ["The log is empty."])
+    data = _run(area.DRIVER_LOGS, contracts.DriverLogLines(lines))
+    host.show(data, "driver logs", data["lines"] or ["The log is empty."])
 
 
 @driver.command("configure")
@@ -158,7 +151,7 @@ def driver_logs(lines: int) -> None:
 @click.option("--yes", is_flag=True, help="Confirm a setting that lowers safety checks.")
 def driver_configure(profile, sets, at_login, yes: bool) -> None:
     """Choose a profile or set single limits. Without options, shows the current values."""
-    api = host.require_driver()
+    host.require_driver()
     pairs = {}
     for item in sets:
         key, sep, value = item.partition("=")
@@ -172,7 +165,10 @@ def driver_configure(profile, sets, at_login, yes: bool) -> None:
                 "'tuned' lets tuning lower repeat checks of already cached data. Every byte is still checked when it first arrives, "
                 "and cached data is re-checked at least every 7 days. Continue?", default=False):
             fail(None, "validation", "verify.limit=tuned needs confirmation: run it without --output json, or add --yes")
-    data = host.guard(lambda: api.configure(profile=profile, sets=pairs)) if (profile or pairs) else api.status()
+    if profile or pairs:
+        data = _run(area.CONFIGURE_DRIVER, contracts.DriverSettings(profile, pairs))
+    else:
+        data = _run(area.DRIVER_CONFIGURATION)
     lines = [f"Profile: {data['profile']}"] + [f"  {k} = {v}" for k, v in data["limits"].items()] + [f"  {k} = {v}" for k, v in data["settings"].items()]
     host.show(data, "driver configure", lines)
 
@@ -182,7 +178,7 @@ def driver_configure(profile, sets, at_login, yes: bool) -> None:
 @click.option("--show-choices", is_flag=True, help="Say in plain words what was chosen for each job and why.")
 def driver_hardware(tune: bool, show_choices: bool) -> None:
     """Show this machine's processor, memory and graphics card, and what AV Driver uses them for."""
-    data = host.guard(lambda: host.require_driver().hardware(tune=tune))
+    data = _run(area.TUNE_DRIVER if tune else area.DRIVER_HARDWARE)
     cpu, gpu = data["cpu"] or {}, data["gpu"]
     topology, workers = data["topology"], data["workers"]
     lines = [f"Processor: {cpu.get('name', 'unknown')} ({cpu.get('physical', '?')} cores, {cpu.get('logical', '?')} threads)",
@@ -210,7 +206,10 @@ def driver_hardware(tune: bool, show_choices: bool) -> None:
 @click.argument("action", type=click.Choice(["status", "on", "off", "clear"]), default="status")
 def driver_learn(action: str) -> None:
     """Fetch ahead what a workload read last time. Off unless you switch it on; what is learned stays on this PC."""
-    data = host.guard(lambda: host.require_driver().learning(action))
+    if action == "status":
+        data = _run(area.DRIVER_LEARNING)
+    else:
+        data = _run(area.SET_DRIVER_LEARNING, contracts.DriverLearning(action))
     lines = [f"Learned loading is {'on' if data['on'] else 'off'}: {data['workloads']} workloads, {data['parts']} parts remembered."]
     if data.get("off_reason"):
         lines.append(f"It switched itself off: {data['off_reason']}.")
@@ -220,18 +219,7 @@ def driver_learn(action: str) -> None:
 @driver.command("capabilities")
 def driver_capabilities() -> None:
     """What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote."""
-    from av_engine import editions
-
-    from av_areas.system.service.capabilities import remote_driver_block, remote_layer, repository_layer
-
-    api = host.require_driver()
-    repo_root = find_repo_root()
-    repository = repository_layer(repo_root)
-    remote = None
-    layer = remote_layer(repo_root)
-    if layer is not None and layer["status"] == "reachable":
-        remote = remote_driver_block(layer["url"])
-    data = api.capabilities(editions.current(), None if repository is None else repository["compatible"], remote)
+    data = _run(area.DRIVER_CAPABILITIES)
     lines = [f"{row['name']:<16} {('none', 'fallback', 'full')[row['effective']]:<9} {row['note']}" for row in data["capabilities"]]
     host.show(data, "driver capabilities", lines)
 
@@ -241,17 +229,7 @@ def driver_capabilities() -> None:
 def driver_doctor(fix: bool) -> None:
     """Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter, versions, storage
     format) and say what to do about each problem."""
-    from av_engine.fsutil import get_version
-
-    from av_areas.system.service.capabilities import remote_driver_block, remote_layer, repository_layer
-
-    api = host.require_driver()
-    repo_root = find_repo_root()
-    remote = remote_layer(repo_root)
-    context = {"repository": repository_layer(repo_root), "remote": remote, "lite_version": get_version()}
-    if remote is not None and remote["status"] == "reachable":
-        context["remote"] = {**remote, "driver": remote_driver_block(remote["url"])}
-    data = host.guard(lambda: api.doctor(context, fix=fix))
+    data = _run(area.FIX_DRIVER if fix else area.DRIVER_DOCTOR)
     lines = []
     for kind in data["classes"]:
         rows = [c for c in data["checks"] if c["class"] == kind]

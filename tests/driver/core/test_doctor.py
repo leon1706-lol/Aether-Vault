@@ -116,7 +116,7 @@ def test_fix_clears_a_stale_endpoint_and_old_partial_downloads_only(driver_home)
 
 def test_the_cli_groups_the_report_by_class_and_passes_the_repository_and_remote(monkeypatch, tmp_path):
     from av_areas.system.service import capabilities as cmd_capabilities
-    from av_areas.system.command.driver import base as driver_base
+    from av_areas.system.service import driver_base
     from av_areas.system.service import capabilities as capabilities_service
 
     run("enable")

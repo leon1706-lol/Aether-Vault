@@ -1,13 +1,20 @@
 """The `av driver` group and what its parts share."""
 import click
 
-from av_cli import driver_frame as host
+from av_cli import driver_frame as host, frame
 from av_cli.core import EditionGroup
+
+from ... import contracts
 
 
 @click.group(cls=EditionGroup)
 def driver() -> None:
     """Optional AV Driver: open any version as a folder, with a shared verified cache. Off until you enable it."""
+
+
+def _run(operation, request=None, **hooks):
+    """Runs a Driver operation for this terminal; the Driver's own refusals keep their exit codes."""
+    return host.guard(lambda: frame.run(operation, request or contracts.Nothing(), driver=host.require_driver, **hooks))
 
 
 def _status_lines(data: dict) -> list[str]:
@@ -32,18 +39,3 @@ def _status_lines(data: dict) -> list[str]:
                "writing": "not committed yet", "interrupted": "NOT committed: the program ended first"}.get(save["phase"], save["phase"])
         lines.append(f"Save of {save['name']} ('{save['message']}'): {end}")
     return lines
-
-
-def _with_repository(repo: str, call):
-    from ...sdk.driver import driver_repo
-
-    def run():
-        repository, scope = driver_repo.open_spec(repo)
-        try:
-            return call(repository, scope)
-        finally:
-            close = getattr(repository, "close", None)
-            if close:
-                close()
-
-    return host.guard(run)

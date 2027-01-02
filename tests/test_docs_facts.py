@@ -24,6 +24,9 @@ def test_facts_are_computable_and_plausible():
     assert int(facts["formal.specs"]) >= 30 and int(facts["formal.theorems"]) > 250
     assert facts["migrations.head"].isdigit() and int(facts["exit_codes.count"]) >= 12
     assert int(facts["benchmarks.count"]) == 9
+    from av_engine import editions
+
+    assert int(facts["editions.lite_commands"]) == len(editions.LITE_COMMANDS) > 30
 
 
 def test_a_stale_fact_is_reported(tmp_path, monkeypatch):

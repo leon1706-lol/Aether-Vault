@@ -6,12 +6,12 @@ from pathlib import Path
 
 import click
 
+from av_areas.system.service.driver_common import PIP_COMMAND
 from av_engine.exceptions import AetherVaultException
 
 from . import output
 from .core import fail
 
-PIP_COMMAND = 'pip install "aether-vault-lite[driver]"'
 
 
 def driver_installed() -> bool:

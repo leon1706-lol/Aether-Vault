@@ -1,12 +1,18 @@
 """`av update`: a newer release of av itself, or of the local backend's images."""
-import sys
-
 import click
 
-from av_cli import __version__
+from av_cli import __version__, frame
 from av_cli import main as _root
 from av_cli.core import emit_json, fail
 from av_core.outputmode import current_output_mode
+
+from .. import area, contracts
+
+
+def _run(operation, request=None):
+    from av_cli import update_check
+
+    return frame.run(operation, request or contracts.Nothing(), command="update", updates=update_check)
 
 
 @click.command()
@@ -32,54 +38,19 @@ def update(check_only: bool, list_versions_flag: bool, enable_auto_update: bool,
              "JSON mode).", command="update")
 
     if docker_flag:
-        from av_cli import docker_runtime
-
-        result = docker_runtime.check_for_docker_update(_root._find_source_root())
-        if not result.checked:
-            if json_mode:
-                emit_json(None, "update", data={"docker_checked": False, "message": result.message})
-                return
-            click.secho(result.message, fg="yellow")
-            return
-        if not json_mode:
-            click.secho(result.message, fg="green" if not result.updated else "yellow")
-        if not result.updated:
-            if json_mode:
-                emit_json(None, "update", data={"docker_checked": True, "docker_updated": False,
-                                                "message": result.message})
-                return
-            return
-
-        if yes or (not json_mode and click.confirm("Restart the local backend now to apply it?", default=True)):
-            compose_file, _ = docker_runtime.resolve_compose_file(_root._find_source_root())
-            for service in docker_runtime.RELEASE_IMAGES:
-                docker_runtime.restart_service(compose_file, service)
-            # Only remove the old images once the new containers are confirmed up on the new
-            # ones — never leave a window where neither image is safely runnable.
-            docker_runtime.remove_old_images(result.old_image_ids)
-            if json_mode:
-                emit_json(None, "update", data={"docker_checked": True, "docker_updated": True,
-                                                "restarted": True})
-                return
-            click.secho("Local backend restarted and old images cleaned up.", fg="green")
-        elif json_mode:  # pragma: no cover - unreachable: json mode requires --yes, so the declined-confirm branch is human-only
-            emit_json(None, "update", data={"docker_checked": True, "docker_updated": True,
-                                            "restarted": False})
+        _update_backend(json_mode, yes)
         return
 
     if enable_auto_update or disable_auto_update:
-        cfg = update_check.load_user_config()
-        cfg["auto_update"] = bool(enable_auto_update)
-        update_check.save_user_config(cfg)
-        state = "enabled" if enable_auto_update else "disabled"
+        done = _run(area.SET_AUTO_UPDATE, contracts.AutoUpdate(bool(enable_auto_update)))
         if json_mode:
-            emit_json(None, "update", data={"auto_update": bool(enable_auto_update)})
+            emit_json(None, "update", data=done)
             return
-        click.secho(f"Auto-update {state}.", fg="green")
+        click.secho(f"Auto-update {'enabled' if enable_auto_update else 'disabled'}.", fg="green")
         return
 
     if list_versions_flag:
-        versions = update_check.list_versions()
+        versions = _run(area.LIST_RELEASES)["versions"]
         if versions is None:
             if json_mode:
                 fail(None, "unreachable_queued", "Could not reach PyPI to list versions.",
@@ -95,7 +66,7 @@ def update(check_only: bool, list_versions_flag: bool, enable_auto_update: bool,
         click.echo(f"\nRun `pip install {update_check.package_name()}==<version>` to switch.")
         return
 
-    result = update_check.check_for_update(force=True)
+    result = _run(area.CHECK_UPDATE)["found"]
     if result is None:
         if json_mode:
             fail(None, "unreachable_queued", "Could not reach PyPI to check for updates.",
@@ -124,12 +95,41 @@ def update(check_only: bool, list_versions_flag: bool, enable_auto_update: bool,
              "instead to only report).", command="update")
 
     if yes or (not json_mode and click.confirm("Upgrade now?", default=True)):
-        import subprocess
-
-        subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", update_check.package_name()])
+        _run(area.UPGRADE_PACKAGE)
         if json_mode:
             emit_json(None, "update", data={"current": result.current, "latest": result.latest,
                                             "is_outdated": True, "upgraded": True})
     elif json_mode:  # pragma: no cover - unreachable: json mode without --yes already failed above
         emit_json(None, "update", data={"current": result.current, "latest": result.latest,
                                         "is_outdated": True, "upgraded": False})
+
+
+def _update_backend(json_mode: bool, yes: bool) -> None:
+    from av_cli import docker_runtime  # noqa: F401 - plugs the terminal into the Docker service
+
+    source_root = _root._find_source_root()
+    result = _run(area.CHECK_BACKEND_UPDATE, contracts.BackendSource(source_root))["result"]
+    if not result.checked:
+        if json_mode:
+            emit_json(None, "update", data={"docker_checked": False, "message": result.message})
+            return
+        click.secho(result.message, fg="yellow")
+        return
+    if not json_mode:
+        click.secho(result.message, fg="green" if not result.updated else "yellow")
+    if not result.updated:
+        if json_mode:
+            emit_json(None, "update", data={"docker_checked": True, "docker_updated": False,
+                                            "message": result.message})
+        return
+
+    if yes or (not json_mode and click.confirm("Restart the local backend now to apply it?", default=True)):
+        _run(area.RESTART_UPDATED_BACKEND, contracts.BackendRestart(source_root, list(result.old_image_ids)))
+        if json_mode:
+            emit_json(None, "update", data={"docker_checked": True, "docker_updated": True,
+                                            "restarted": True})
+            return
+        click.secho("Local backend restarted and old images cleaned up.", fg="green")
+    elif json_mode:  # pragma: no cover - unreachable: json mode requires --yes, so the declined-confirm branch is human-only
+        emit_json(None, "update", data={"docker_checked": True, "docker_updated": True,
+                                        "restarted": False})
