@@ -186,8 +186,8 @@ def test_allowlisted_command_modules_never_prompt():
     command_modules = {
         "add": "vault:staging staging", "status": "vault:staging staging", "unstage": "vault:staging staging",
         "commit": "vault:commit commit", "push": "vault:publish publish", "log": "vault:log log",
-        "fetch": "vault:fetch fetching", "diff": "vault:diff compare", "context": "cmd_context.py",
-        "run": "cmd_run.py", "gc": "vault:gc upkeep",
+        "fetch": "vault:fetch fetching", "diff": "vault:diff compare", "context": "agents:context context",
+        "run": "runs:run runs", "gc": "vault:gc upkeep",
     }
     assert set(command_modules) == daemon_common.ALLOWED_COMMANDS, (
         "this test's own module map is out of sync with ALLOWED_COMMANDS -- update both"
@@ -198,9 +198,6 @@ def test_allowlisted_command_modules_never_prompt():
     files = set()
     for entry in command_modules.values():
         area, _, parts = entry.partition(":")
-        if not parts:
-            files.add(entry)
-            continue
         command, service = parts.split()  # a command in an area, with the service that does its work
         files |= {f"../av_areas/{area}/command/{command}.py", f"../av_areas/{area}/service/{service}.py"}
     for module_file in files:

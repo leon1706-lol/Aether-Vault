@@ -88,12 +88,15 @@ def test_wheels_install_and_prepare_run_what_they_should(tmp_path, monkeypatch):
             (out / f"{name}-1-py3-none-any.whl").write_bytes(b"")
             assert env["SETUPTOOLS_SCM_PRETEND_VERSION"] == "1.0"
         if "-c" in command:
-            (tmp_path / "site").mkdir()
+            (tmp_path / "site").mkdir(exist_ok=True)
             return f"{tmp_path / 'site'}\n"
         return ""
 
     monkeypatch.setattr(lite_limits, "run", run)
-    lite, sdk = lite_limits.wheels(tmp_path / "source", "1.0", tmp_path / "out", {})
+    builder = lite_limits.environment(tmp_path / "builder", {})
+    assert builder.parent.parent == tmp_path / "builder"
+    lite, sdk = lite_limits.wheels(builder, tmp_path / "source", "1.0", tmp_path / "out", {})
+    assert all(command[0] == str(builder) for command in calls if "build" in command)
     assert (lite.name, sdk.name) == ("aether_vault_lite-1-py3-none-any.whl", "aether_vault_plugin_sdk-1-py3-none-any.whl")
 
     av = lite_limits.install(lite, sdk, tmp_path / "env", {})
@@ -108,7 +111,7 @@ def test_wheels_install_and_prepare_run_what_they_should(tmp_path, monkeypatch):
 def test_the_whole_comparison(tmp_path, monkeypatch, capsys, slower, code):
     timed = []
 
-    def wheels(source, version, out, env):
+    def wheels(builder, source, version, out, env):
         out.mkdir()
         (out / "lite.whl").write_bytes(b"x" * 100)
         return out / "lite.whl", out / "sdk.whl"
@@ -117,6 +120,7 @@ def test_the_whole_comparison(tmp_path, monkeypatch, capsys, slower, code):
         timed.append(rounds)
         return {"old": 0.1, "new": 0.1 * slower}
 
+    monkeypatch.setattr(lite_limits, "environment", lambda where, env: where / "python")
     monkeypatch.setattr(lite_limits, "source_of", lambda ref, into: into)
     monkeypatch.setattr(lite_limits, "wheels", wheels)
     monkeypatch.setattr(lite_limits, "install", lambda lite, sdk, where, env: where / "av")

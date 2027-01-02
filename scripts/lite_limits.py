@@ -81,10 +81,20 @@ def source_of(ref: str, into: Path) -> Path:
     return into
 
 
-def wheels(source: Path, version: str, out: Path, env: dict) -> tuple[Path, Path]:
-    """(AV Lite, the plugin SDK it needs)."""
+def environment(where: Path, env: dict) -> Path:
+    """The python of a fresh environment that sees, behind its own, the packages installed here."""
+    run([sys.executable, "-m", "venv", "--clear", "--without-pip", where], ROOT, env)
+    python = where / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    site = Path(run([python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], where, env).strip())
+    (site / "installed-here.pth").write_text(sysconfig.get_path("purelib") + "\n", encoding="utf-8")
+    return python
+
+
+def wheels(builder: Path, source: Path, version: str, out: Path, env: dict) -> tuple[Path, Path]:
+    """(AV Lite, the plugin SDK it needs). `builder` is an environment of its own, because a build puts the native
+    launcher it made into the builder's scripts, which would replace this environment's `av`."""
     for folder in (source, source / "packaging" / "aether-vault-plugin-sdk"):
-        run([sys.executable, "-m", "build", "--wheel", "--no-isolation", "--outdir", out, folder], source,
+        run([builder, "-m", "build", "--wheel", "--no-isolation", "--outdir", out, folder], source,
             {**env, "SETUPTOOLS_SCM_PRETEND_VERSION": version})
     (lite,), (sdk,) = out.glob("aether_vault_lite-*.whl"), out.glob("aether_vault_plugin_sdk-*.whl")
     return lite, sdk
@@ -92,13 +102,9 @@ def wheels(source: Path, version: str, out: Path, env: dict) -> tuple[Path, Path
 
 def install(lite: Path, sdk: Path, where: Path, env: dict) -> Path:
     """The `av` of a fresh environment that has these two wheels and, behind them, the packages installed here."""
-    run([sys.executable, "-m", "venv", "--clear", "--without-pip", where], ROOT, env)
-    scripts = where / ("Scripts" if os.name == "nt" else "bin")
-    python = scripts / ("python.exe" if os.name == "nt" else "python")
-    site = Path(run([python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], where, env).strip())
-    (site / "installed-here.pth").write_text(sysconfig.get_path("purelib") + "\n", encoding="utf-8")
+    python = environment(where, env)
     run([sys.executable, "-m", "pip", "--python", python, "install", "--no-deps", "--no-index", "--compile", lite, sdk], where, env)
-    return scripts / ("av.exe" if os.name == "nt" else "av")
+    return python.parent / ("av.exe" if os.name == "nt" else "av")
 
 
 def prepare(av: Path, work: Path, env: dict) -> None:
@@ -122,9 +128,10 @@ def main(argv: list[str] | None = None) -> int:
     env.update(HOME=str(top / "home"), USERPROFILE=str(top / "home"), AV_NO_DAEMON="1")
     (top / "home").mkdir(parents=True, exist_ok=True)
 
+    builder = environment(top / "builder", env)
     sides = {}
     for label, (ref, version) in SIDES.items():
-        lite, sdk = wheels(source_of(ref, top / f"source-{label}"), version, top / f"wheels-{label}", env)
+        lite, sdk = wheels(builder, source_of(ref, top / f"source-{label}"), version, top / f"wheels-{label}", env)
         av = install(lite, sdk, top / f"env-{label}", env)
         work = top / f"repo-{label}"
         prepare(av, work, env)

@@ -31,7 +31,7 @@ def _context(root, **extra):
 
 
 def test_the_area_needs_the_tool_manifests_and_names_its_effects():
-    assert area.AREA.needs == ("agents",)
+    assert area.AREA.needs == ("agents", "runs")
     for operation in area.AREA.operations:
         assert operation.id.startswith("sandbox.") and operation.effects
 

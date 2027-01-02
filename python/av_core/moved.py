@@ -104,7 +104,6 @@ MOVED = {
     "av_cli.daemon_common": "av_engine.daemon_common",
     "av_cli.daemon_protocol": "av_engine.daemon_protocol",
     "av_cli.device": "av_engine.device",
-    "av_cli.docker_runtime": "av_areas.system.service.docker",
     "av_cli.docs_sync": "av_areas.system.service.docs_sync",
     "av_cli.domains.aero": "av_areas.research.service.aero",
     "av_cli.domains.maths": "av_areas.research.service.maths",
