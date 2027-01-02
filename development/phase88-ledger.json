@@ -411,8 +411,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area system:  daemon, device, machine, backend, storage, docker, edition, upgrade, doctor, docs, shell, watch, driver commands",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_areas/system: ask backend capabilities completion daemon device docs doctor driver edition fs hardware help quiet storage upgrade watch, plus the Docker start-up, speed probes, resources report and launcher check; surface snapshot unchanged. Differences: a local model for av ask is reached through the safe web access (an address with a user name is refused); a remote:// address outside a repository is refused instead of crashing; av driver capabilities reads the registry block only from a 200 answer. The daemon's own process stays in av_cli/daemon.py (it runs commands of the command line). Commands of no row, still to place before the WP4A gate: alerts comment page company test benchmark prove graph handoff webui import-*.",
    "places": []
   },
   {
