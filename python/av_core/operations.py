@@ -21,6 +21,7 @@ class Context:
     scopes: frozenset[str] = frozenset({"*"})   # this computer's own user may do everything on it
     edition: str = "main"
     root: Path | None = None
+    check_writable: Callable[[], None] | None = None         # refuses to change a repository made by a newer av
     check_plan: Callable[[str], None] | None = None          # raises AVError("plan_required", ...)
     check_policy: Callable[[Operation, object], None] | None = None  # raises AVError("policy_denied", ...)
     record: Callable[[Operation, object, object], None] | None = None  # the lifecycle event
@@ -42,6 +43,8 @@ def check(operation: Operation, request: object, context: Context) -> None:
         raise AVError("scope_denied", f"{operation.id} needs the right {operation.scope!r}", {"scope": operation.scope})
     if operation.named and not context.named:
         raise AVError("scope_denied", f"{operation.id} needs a signed-in caller", {"scope": operation.scope})
+    if operation.changes_something and context.check_writable and not getattr(request, "dry_run", False):
+        context.check_writable()
     if operation.feature and context.check_plan:
         context.check_plan(operation.feature)
     if context.check_policy:

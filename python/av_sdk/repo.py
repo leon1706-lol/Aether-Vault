@@ -88,7 +88,8 @@ class Repo(_AreaMethods):
         from av_core import operations
         from av_engine import editions
 
-        context = operations.Context(caller="sdk", root=self.path, edition=editions.current(), extra=hooks)
+        context = operations.Context(caller="sdk", root=self.path, edition=editions.current(),
+                                     check_writable=self._writable, extra=hooks)
 
         def run():
             try:

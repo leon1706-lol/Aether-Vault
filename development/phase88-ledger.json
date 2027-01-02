@@ -429,8 +429,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "Each area gets its operations for everything that exists. Checks that a command, the SDK and a route did three times happen once in operations.run; where they differed, the strictest one counts and th",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "Every command runs an operation except: status/add/commit/log (direct path, A0.4), improver init and daemon restart (call another command), test/benchmark/prove (act on the source checkout), shell completion/help (act on the command frame). Checks: rights, plan and audit were never done on the client (routes keep theirs, no route repeats a client check); the newer-repository refusal was done by the command frame and only the vault's SDK methods, now once in operations.run for every library call, strictest wins; dry runs still only read (SDK gc_local tested), the command 'av gc --local --dry-run' still refuses. Edition checks move with MAIN_SUBCOMMANDS in 4A.12. Small differences: moved commands report their own name in JSON meta, stash apply names 'stash pop/apply' on a merge in progress, av import-* without framework exits 15. Tests: test_area_system_driver.py, test_operations.py, test_sdk_repo_gap_paths.py",
    "places": []
   },
   {

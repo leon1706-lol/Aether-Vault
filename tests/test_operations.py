@@ -53,6 +53,23 @@ def test_without_hooks_the_service_simply_runs():
     assert operations.run(CHANGE, Ask("y"), service=shout) == "Y"
 
 
+def test_a_repository_from_a_newer_av_is_only_read():
+    def newer():
+        raise AVError("format_unsupported", "made by a newer av")
+
+    context, seen = recorder(check_writable=newer)
+    assert operations.run(READ, Ask(), context, service=shout) == "HELLO"
+    with pytest.raises(AVError) as refused:
+        operations.run(CHANGE, Ask(), context, service=shout)
+    assert refused.value.code == "format_unsupported" and seen["events"] == []
+
+    @dataclass
+    class Look:
+        dry_run: bool = True
+
+    assert operations.run(replace(CHANGE, takes=Look), Look(), context, service=lambda *_: "would") == "would"
+
+
 def test_the_wrong_request_type_is_refused():
     with pytest.raises(AVError) as refused:
         operations.run(READ, "hello", service=shout)

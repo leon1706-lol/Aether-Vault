@@ -9,8 +9,8 @@ from . import area, contracts
 
 
 class Methods:
-    """Needs from the class it is part of: `path`, `_operate(operation, request, **hooks)`, `_in_repo(path)`,
-    `_writable()` and `_client(remote=None)`."""
+    """Needs from the class it is part of: `path`, `_operate(operation, request, **hooks)`, `_in_repo(path)`
+    and `_client(remote=None)`."""
 
     def status(self) -> dict:
         return self._operate(area.STATUS, contracts.Nothing())
@@ -19,19 +19,15 @@ class Methods:
 
     def rm(self, *paths: str | Path, cached: bool = False, force: bool = False) -> dict:
         """Stops tracking PATHS (and deletes them unless `cached`); the next commit records it."""
-        self._writable()
         return self._operate(area.REMOVE, contracts.Remove(tuple(self._in_repo(p) for p in paths), cached, force))
 
     def unstage(self, *paths: str | Path) -> dict:
-        self._writable()
         return self._operate(area.UNSTAGE, contracts.Unstage(tuple(self._in_repo(p) for p in paths)))
 
     def checkout(self, target: str, *, force: bool = False) -> dict:
-        self._writable()
         return self._operate(area.CHECKOUT, contracts.Checkout(target, force), client=self._client)
 
     def restore(self, source: str, *paths: str | Path, force: bool = False) -> dict:
-        self._writable()
         request = contracts.Restore(source, tuple(self._in_repo(p) for p in paths), force)
         return self._operate(area.RESTORE, request, client=self._client)
 
@@ -39,7 +35,6 @@ class Methods:
         return self._operate(area.LIST_BRANCHES, contracts.Nothing())["branches"]
 
     def branch(self, name: str) -> dict:
-        self._writable()
         return self._operate(area.CREATE_BRANCH, contracts.OneName(name))
 
     # -- integrity ---------------------------------------------------------------
@@ -56,15 +51,12 @@ class Methods:
 
     def gc_local(self, *, dry_run: bool = True, grace_seconds: float = 14 * 86400) -> dict:
         """Deletes local objects nothing refers to; `dry_run` (the default) only reports."""
-        if not dry_run:
-            self._writable()
         return self._operate(area.COLLECT_LOCAL, contracts.CollectLocal(grace_seconds, dry_run))
 
     # -- staging and commits -----------------------------------------------------
 
     def add(self, *paths: str | Path) -> dict:
         """Relative paths resolve against the repository, not the caller's working directory."""
-        self._writable()
         return self._operate(area.ADD, contracts.Add(tuple(str(self._in_repo(p)) for p in paths)))
 
     def commit(
@@ -75,7 +67,6 @@ class Methods:
         metrics: dict | None = None,
         no_upload: bool = False,
     ) -> dict:
-        self._writable()
         return self._operate(area.COMMIT,
                              contracts.Commit(message, tags=tuple(tags), values=metrics, no_upload=no_upload))
 
@@ -101,14 +92,12 @@ class Methods:
 
     def tag(self, name: str, rev: str = "HEAD", *, message: str | None = None, force: bool = False) -> dict:
         """Creates (or with force moves) a tag; same payload as `av tag --output json`."""
-        self._writable()
         return self._operate(area.CREATE_TAG, contracts.CreateTag(name, rev, message, force))
 
     def tags(self, pattern: str = "*") -> list[dict]:
         return self._operate(area.LIST_TAGS, contracts.ListTags(pattern))["tags"]
 
     def delete_tag(self, name: str) -> dict:
-        self._writable()
         return self._operate(area.DELETE_TAG, contracts.OneName(name))
 
     def show(self, rev: str = "HEAD") -> dict:

@@ -20,14 +20,20 @@ One architecture for every feature, one client and output layer, and a garbage c
   6 minutes because it writes only the files that differ, and `av status` takes 0.75 s instead of 1.1 s.
 - **Engine and Driver share one C++ header for Windows text** (`src/common/`); the Driver's source package carries it.
 - **AV Driver mounts start up to 0.1 s sooner:** a starting runtime is checked every 10 ms instead of every 100 ms.
-- **Features live in areas** (`python/av_areas/`), such as `runs`, `research`, `evaluation`, `agents`, `sandbox`, `governance` and `integrations`: command, SDK and server routes
-  run the same operations, and the command table comes from a generated registry.
+- **Features live in areas** (`python/av_areas/`), one per feature: a command and the SDK
+  run the same operation (the AV Driver's included), and the command table comes from a generated registry.
 - **`Repo.run_start` and `run_finish` do what `av run` does:** a scoring run needs an environment and a code revision,
   the environment snapshot is linked, and finishing writes the handoff.
 - **`Repo.quant_metrics(record=True)` writes the same report file as `av quant metrics`.**
 - **The SDK's refusals carry the command's message** (with the HTTP status) in evaluation, budget, review and the
   agent methods, and an exhausted budget names the stopped runs.
 - **A plan or lessons file that is not JSON is refused as `validation`** instead of ending in a traceback.
+- **The SDK's calls do what the commands do:** they take the repository lock, honour `AV_COMMIT_UPLOAD`, go into the
+  action log and raise typed errors; `push()` also syncs a cloud remote, and `fetch()` needs a remote and refuses
+  paths outside the repository.
+- **Every SDK call that changes a repository made by a newer `av` raises `format_unsupported`,** not only the vault's.
+- **Small differences after the move:** an error from deep inside a command names that command in the JSON envelope
+  instead of `cli`, and `av import-*` without its framework exits 15 (`validation`).
 
 ### Fixed
 - **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,

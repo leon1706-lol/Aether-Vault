@@ -183,3 +183,15 @@ def test_a_sandbox_job_id_that_leaves_its_folder_is_refused(repo):
             call()
         assert exc.value.code == "validation"
 
+
+def test_every_changing_call_refuses_a_repository_from_a_newer_av(repo):
+    from av_engine.repo import load_config, save_config
+
+    save_config(repo.path, {**load_config(repo.path), "format": 99})
+    for change in (lambda: repo.add("a.txt"), lambda: repo.run_start("r"), lambda: repo.context_note("n")):
+        with pytest.raises(SDKError) as exc:
+            change()
+        assert exc.value.code == "format_unsupported"
+    assert repo.status()
+    assert repo.log() == [] and repo.gc_local()["dry_run"]
+
