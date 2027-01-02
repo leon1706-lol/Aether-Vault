@@ -465,8 +465,8 @@
    "wp": "WP5",
    "source": "plan",
    "text": "new_area.py, new_operation.py, and docs/development/add-a-feature.md: one page that builds a small feature from start to end; CI runs its commands.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "scripts/new_area.py and new_operation.py with tests/test_new_area.py; docs/development/add-a-feature.md, whose blocks tests/test_docs_add_a_feature.py runs in a copy of the project (mkdocs strict build passes).",
    "places": []
   },
   {

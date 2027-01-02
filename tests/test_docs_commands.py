@@ -29,6 +29,8 @@ def _doc_files():
     for path in REPO_ROOT.rglob("README.md"):
         if not skip & set(path.relative_to(REPO_ROOT).parts):
             files.add(path)
+    # its commands are of the feature it builds; tests/test_docs_add_a_feature.py runs them
+    files.discard(DOCS_DIR / "development" / "add-a-feature.md")
     return sorted(f for f in files if f.is_file())
 
 
