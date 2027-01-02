@@ -402,8 +402,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area accounts:  account, login, user, role, token, tenant, idp, scim, billing, trial, license, support, owner",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "a4d46932 (client: 93 operations) + 4601b9f5 (server: routes, tables, SCIM); server tests 2218 passed on the test database; account server lines 100%; surface snapshot unchanged, 353 routes none hidden. Decisions: services raise AVError; frame hooks in context.extra; av_engine.account_api and sso count as registry access; provider calls go through av_integrations.core.vendor (HTTPS only); av_server.owner_tool stays as the entry point older clients call. NOT DONE: the real-CLI run of the account commands in a scratch repository was refused by auto mode. NOT YET MEASURED: mutation survivors of the five new accounts parts (weekly mutation workflow).",
    "places": []
   },
   {
