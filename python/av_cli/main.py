@@ -22,29 +22,6 @@ from av_areas.registry import COMMANDS as AREA_COMMANDS
 if TYPE_CHECKING:
     from av_engine.client import VaultClient
 
-_aether_core = None
-_aether_core_load_attempted = False
-
-
-def _get_aether_core():
-    """Lazily import the aether_core pybind11 extension.
-
-    Loading the compiled extension costs real time (~90ms) that no-op commands like a
-    fully-cached `add` never recoup, since they never reach a hash/split call. Deferred to
-    first actual use instead of importing unconditionally at module load.
-    """
-    global _aether_core, _aether_core_load_attempted
-    if not _aether_core_load_attempted:
-        try:
-            import aether_core as _ac
-
-            _aether_core = _ac
-        except ImportError:
-            _aether_core = None
-        _aether_core_load_attempted = True
-    return _aether_core
-
-
 #: Stdlib modules callers reach as `main.<name>`: imported on first use, so no command pays for them at start-up.
 _LAZY_STDLIB = frozenset({"datetime", "fnmatch", "hashlib", "json", "logging", "re", "shutil", "subprocess",
                           "tempfile", "uuid"})

@@ -69,7 +69,22 @@ def shard_groups(sources: dict[str, Path]) -> list[list[str]]:
     return groups
 
 
-class Committer:
+class Periodic:
+    """A worker with a thread of its own. Stopping it ends the thread and, unless told otherwise, does one last round."""
+
+    _stop: threading.Event
+    _thread: threading.Thread | None
+    run_once: Callable[..., object]
+
+    def stop(self, final: bool = True) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(120)
+        if final:
+            self.run_once(final=True)
+
+
+class Committer(Periodic):
     def __init__(self, overlay: Overlay, root: str, branch: str, settle: float = SETTLE_SECONDS,
                  changed: Callable[[str], None] = lambda commit: None) -> None:
         self.overlay, self.root, self.branch, self.settle, self.changed = overlay, root, branch, settle, changed
@@ -153,13 +168,6 @@ class Committer:
 
         self._thread = threading.Thread(target=loop, name="checkpoints", daemon=True)
         self._thread.start()
-
-    def stop(self, final: bool = True) -> None:
-        self._stop.set()
-        if self._thread is not None:
-            self._thread.join(120)
-        if final:
-            self.run_once(final=True)
 
     def status(self) -> dict[str, Any]:
         waiting = sorted(self.overlay.upper_states())

@@ -58,7 +58,7 @@ def wanted() -> str | None:
     return data["listen"] if data["listen"] and (data["shares"] or open_code) else None
 
 
-class Host:
+class Host(server.Hosting):
     def __init__(self) -> None:
         self.server: server.PeerServer | None = None
         self.address = ""
@@ -83,9 +83,3 @@ class Host:
                     self.problem = str(error)
                     print(f"peer: {error}", file=sys.stderr)
         return self.server is not None
-
-    def stop(self) -> None:
-        if self.server is not None:
-            self.server.stop()
-            self.server = None
-        self.address = ""

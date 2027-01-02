@@ -456,8 +456,8 @@
    "wp": "WP5",
    "source": "plan",
    "text": "scripts/duplication_check.py: on all cores in seconds; CI fails on new copies.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "scripts/duplication_check.py (no accepted list: 0 copies), tests/test_duplication_check.py, CI step in checks; 5 copy groups shared (listener stop, worker stop, repository of a call, lake_env in av_core/lean.py, dead loader in av_cli/main.py). Runs in about 1 s.",
    "places": []
   },
   {

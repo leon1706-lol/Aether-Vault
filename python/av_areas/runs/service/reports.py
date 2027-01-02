@@ -11,6 +11,7 @@ from pathlib import Path
 
 from av_core.errors import AVError
 from av_engine import hints as tips
+from av_engine.callsite import repository
 from av_engine.objects import read_committed_to_temp
 from av_engine.refs import resolve_commit
 from av_engine.treecommit import commit_scoped_paths
@@ -19,14 +20,6 @@ from .. import contracts
 from .cards import build_card
 from .runtable import build_table, run_metrics
 from .savings import measure
-
-
-def _repo(context) -> Path:
-    """The repository of the call. A frame that looks for one only when it is needed gives `context.extra["repo"]`."""
-    root = context.root or context.extra.get("repo", lambda: None)()
-    if root is None:
-        raise AVError("not_a_repo", "Not an Aether-Vault repository. Run 'av init' first.")
-    return root
 
 
 def _only(metrics: str | None) -> list[str] | None:
@@ -96,7 +89,7 @@ def resolve_target(target: str, context) -> tuple[str, str | None, str | None]:
     if not sep or len(ref) < 2 or not rel:
         raise AVError("validation",
                       f"{target}: no such file (use REF:path for a committed file, e.g. HEAD~1:data/run.npz)")
-    repo_root = _repo(context)
+    repo_root = repository(context)
     commit = _commit(repo_root, ref)
     rel = rel.replace("\\", "/")
     entry = (commit.get("tree") or {}).get(rel)
@@ -176,7 +169,7 @@ def check_units(request: contracts.CheckUnits, context) -> dict:
             raise AVError("validation", f"{request.file} must hold a JSON object")
         source = request.file
     else:
-        commit = _commit(_repo(context), request.ref or "HEAD")
+        commit = _commit(repository(context), request.ref or "HEAD")
         metrics = commit.get("metrics") or {}
         source = str(commit.get("hash", ""))[:12]
     try:
@@ -194,4 +187,4 @@ def statistics(request: contracts.Statistics, context) -> dict:
     if request.hints:
         tips.set_enabled(request.hints == "on")
         return {"hints": request.hints}
-    return measure(_repo(context))
+    return measure(repository(context))

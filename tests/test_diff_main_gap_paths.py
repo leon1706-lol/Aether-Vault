@@ -7,9 +7,9 @@ import pytest
 from click.testing import CliRunner
 
 from av_areas.vault.service import compare
-from python.av_cli import main
 from python.av_cli.deprecated import deprecated_alias
 from python.av_cli.main import cli
+from python.av_engine import threads
 from python.av_engine.sci import formats
 
 
@@ -131,14 +131,14 @@ def test_content_diff_skips_unreadable_arrays_and_reports_reader_errors(tmp_path
 
 
 def test_aether_core_loader_caches_a_missing_extension(monkeypatch):
-    monkeypatch.setattr(main, "_aether_core", main._aether_core)  # restored on teardown; the loader assigns it directly
-    monkeypatch.setattr(main, "_aether_core_load_attempted", False)
+    monkeypatch.setattr(threads, "_aether_core", threads._aether_core)  # restored on teardown; the loader assigns it directly
+    monkeypatch.setattr(threads, "_aether_core_load_attempted", False)
     monkeypatch.setitem(sys.modules, "aether_core", None)
-    assert main._get_aether_core() is None
+    assert threads._get_aether_core() is None
     fake = types.ModuleType("aether_core")
-    monkeypatch.setattr(main, "_aether_core_load_attempted", False)
+    monkeypatch.setattr(threads, "_aether_core_load_attempted", False)
     monkeypatch.setitem(sys.modules, "aether_core", fake)
-    assert main._get_aether_core() is fake
+    assert threads._get_aether_core() is fake
 
 
 def test_bare_av_without_a_repo_prints_help_and_with_one_opens_the_repl(tmp_path, monkeypatch):

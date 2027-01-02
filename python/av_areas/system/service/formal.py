@@ -8,6 +8,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from av_core.lean import lake_env  # noqa: F401 - `av prove` reads it from here
+
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
@@ -63,13 +65,3 @@ def lake_command() -> str | None:
             if candidate.exists():
                 return str(candidate)
     return None
-
-
-def lake_env() -> dict[str, str]:
-    """The process environment, with ELAN_HOME pointing at `$AV_ELAN_HOME` when that is set."""
-    import os
-
-    env = dict(os.environ)
-    if os.environ.get("AV_ELAN_HOME"):
-        env["ELAN_HOME"] = os.environ["AV_ELAN_HOME"]
-    return env

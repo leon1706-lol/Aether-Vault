@@ -199,3 +199,16 @@ class PeerServer:
     def stop(self) -> None:
         self._server.shutdown()
         self._server.server_close()
+
+
+class Hosting:
+    """What runs a listener for this computer: `tick` starts it, `stop` ends it."""
+
+    server: PeerServer | None = None
+    address = ""
+
+    def stop(self) -> None:
+        if self.server is not None:
+            self.server.stop()
+            self.server = None
+        self.address = ""
