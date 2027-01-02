@@ -8,7 +8,8 @@ import pytest
 from test_accounts import PASSWORD, api, bearer, deliver, inbox, sql  # noqa: F401
 from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
 from python.av_engine import device  # noqa: E402
-from python.av_server import jobs, plan_state, trials  # noqa: E402
+from python.av_areas.accounts.server import trials  # noqa: E402
+from python.av_server import jobs, plan_state  # noqa: E402
 from python.av_server.database import system_session_factory  # noqa: E402
 from python.av_server.models import utcnow_naive  # noqa: E402
 

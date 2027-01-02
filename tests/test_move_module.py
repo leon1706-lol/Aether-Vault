@@ -139,3 +139,9 @@ def test_both_halves_of_a_split_import_line_keep_its_comment():
     line = "from . import index, refs  # noqa: F401\n"
     assert move_module.rewrite_relative(line, ["av_cli"], "av_cli.index", "av_engine.index") == (
         "from av_engine import index  # noqa: F401\nfrom . import refs  # noqa: F401\n")
+
+
+def test_a_moved_file_keeps_its_neighbours_over_several_lines():
+    text = "from .models import (\n    DBAccount)\nfrom ..audit import (audit,\n                     other)\n"
+    assert move_module.keep_neighbours(text, ["av_server", "routes"], "av_server.routes.users") == (
+        "from av_server.routes.models import (\n    DBAccount)\nfrom av_server.audit import (audit,\n                     other)\n")

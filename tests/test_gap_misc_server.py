@@ -168,8 +168,9 @@ def test_a_run_that_the_registry_accepts(home, monkeypatch):
 # --- the server: startup and storage ----------------------------------------------------------------
 
 def test_startup_goes_on_without_audit_signing_and_runs_jobs(monkeypatch):
-    from python.av_server import audit_signing, gc_run, jobs, price_book
-    from python.av_server.billing import service as billing_service
+    from python.av_areas.accounts.server import price_book
+    from python.av_server import audit_signing, gc_run, jobs
+    from python.av_areas.accounts.server.billing import service as billing_service
 
     async def forever(*a, **k):
         await asyncio.sleep(3600)
@@ -301,9 +302,9 @@ def test_migrate_skips_named_objects(db, monkeypatch):
 def test_switching_to_a_second_workspace(monkeypatch):
     first, second = SimpleNamespace(tenant_id="one"), SimpleNamespace(tenant_id="two")
     account = SimpleNamespace(id="a", suspended_at=None)
-    monkeypatch.setattr(accounts, "ensure_workspace", later((first, None)))
-    monkeypatch.setattr(accounts, "memberships", later([(second, None)]))
-    monkeypatch.setattr(accounts, "_add_session", lambda db, user, *a: user.tenant_id)
+    monkeypatch.setattr(accounts.base, "ensure_workspace", later((first, None)))
+    monkeypatch.setattr(accounts.base, "memberships", later([(second, None)]))
+    monkeypatch.setattr(accounts.base, "_add_session", lambda db, user, *a: user.tenant_id)
     assert run(accounts.sign_in(Db(), account, request(), "two")) == "two"
     assert "scope_denied" in refused(accounts._may_manage_users, request(), SimpleNamespace(tenant_id="x"))
 
@@ -376,8 +377,8 @@ def test_sso_keys_come_through_the_guarded_request(monkeypatch):
 
 @pytest.mark.parametrize("grows", [True, False])
 def test_scim_buys_a_seat_before_it_checks_for_one(db, scoped_users, monkeypatch, grows):
-    from python.av_server.billing import service as billing_service
-    from python.av_server.billing.base import BillingError
+    from python.av_areas.accounts.server.billing import service as billing_service
+    from python.av_areas.accounts.server.billing.base import BillingError
 
     async def grow(*a):
         if not grows:
@@ -404,14 +405,14 @@ def test_memory_is_read_from_proc(monkeypatch, tmp_path):
 
 def test_the_last_corners(db, monkeypatch, tmp_path):
     from python.av_server import jobs
-    from python.av_server.billing import base, programs
+    from python.av_areas.accounts.server.billing import base, programs
 
     # a second membership that is not the newest one
     first, second = SimpleNamespace(tenant_id="one"), SimpleNamespace(tenant_id="two")
     account = SimpleNamespace(id="a", suspended_at=None, last_login_at=None, deletion_requested_at=None)
-    monkeypatch.setattr(accounts, "ensure_workspace", later((first, None)))
-    monkeypatch.setattr(accounts, "memberships", later([(second, None)]))
-    monkeypatch.setattr(accounts, "_add_session", lambda db_, user, *a: user.tenant_id)
+    monkeypatch.setattr(accounts.base, "ensure_workspace", later((first, None)))
+    monkeypatch.setattr(accounts.base, "memberships", later([(second, None)]))
+    monkeypatch.setattr(accounts.base, "_add_session", lambda db_, user, *a: user.tenant_id)
     assert run(accounts.sign_in(Db(), account, request(), "two")) == "two"
     assert "not_a_member" in refused(accounts.sign_in, Db(), account, request(), "three")
     monkeypatch.setattr(base, "mode", lambda: "sandbox")

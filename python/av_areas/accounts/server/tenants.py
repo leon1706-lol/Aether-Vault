@@ -4,12 +4,12 @@
 from typing import Any, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Body, Depends, HTTPException, Query, Request
-from ..models import DBApiToken, DBTenant, DEFAULT_TENANT_ID, _new_uuid, utcnow_naive
-from ..services.settings import TOKEN_DEFAULT_TTL_DAYS
-from ..audit import request_audit as _audit
-from ..services.auth import _effective_tenant_id, _identity, _principal, _require_can_grant, _revoked, _tenant_status_cache, require_scope
-from .. import access, entitlements, identity as identity_module
-from ..database import get_session
+from av_server.models import DBApiToken, DBTenant, DEFAULT_TENANT_ID, _new_uuid, utcnow_naive
+from av_server.services.settings import TOKEN_DEFAULT_TTL_DAYS
+from av_server.audit import request_audit as _audit
+from av_server.services.auth import _effective_tenant_id, _identity, _principal, _require_can_grant, _revoked, _tenant_status_cache, require_scope
+from av_server import access, entitlements, identity as identity_module
+from av_server.database import get_session
 from sqlalchemy import or_, select
 from datetime import timedelta
 from fastapi import APIRouter

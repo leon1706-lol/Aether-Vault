@@ -11,8 +11,11 @@ import pytest
 from test_accounts import api, inbox, sql  # noqa: F401
 from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trial_and_jobs import cloud, member, on_clock  # noqa: F401
-from python.av_server import accounts, licenses, plan_state, trials
-from python.av_server.billing import base, service
+from python.av_areas.accounts.server import licenses
+from python.av_areas.accounts.server import trials
+from python.av_areas.accounts.server import accounts
+from python.av_server import plan_state
+from python.av_areas.accounts.server.billing import base, service
 
 NOW = datetime(2026, 6, 1, 12, 0, 0)
 
@@ -417,19 +420,19 @@ def test_a_session_keeps_the_browser_name():
 
 
 def test_staff_cannot_drop_two_step_and_an_invite_count_is_limited(monkeypatch):
-    monkeypatch.setattr(accounts, "_body", later({"password": "x"}))
-    monkeypatch.setattr(accounts, "_throttle", lambda *a: None)
+    monkeypatch.setattr(accounts.base, "_body", later({"password": "x"}))
+    monkeypatch.setattr(accounts.base, "_throttle", lambda *a: None)
     monkeypatch.setattr(accounts.edition, "is_cloud", lambda: True)
     who = (SimpleNamespace(id="a", platform_role="admin", password_hash=None), SimpleNamespace(tenant_id="t"))
     assert refusal(accounts.totp_disable, request(), who, Db()) == 403
-    monkeypatch.setattr(accounts, "_body", later({"max_uses": 101}))
-    monkeypatch.setattr(accounts, "_may_manage_users", lambda *a: ["*"])
+    monkeypatch.setattr(accounts.base, "_body", later({"max_uses": 101}))
+    monkeypatch.setattr(accounts.teams, "_may_manage_users", lambda *a: ["*"])
     monkeypatch.setattr(accounts.authz, "can_grant", lambda *a: True)
     assert refusal(accounts.create_invite, request(), who, Db([])) == 422
 
 
 def test_only_usable_invites_are_listed(db, tenant, monkeypatch):
-    monkeypatch.setattr(accounts, "_may_manage_users", lambda *a: ["*"])
+    monkeypatch.setattr(accounts.teams, "_may_manage_users", lambda *a: ["*"])
     place = tenant("invite")
     account()
     for name, uses, hours in (("open", 0, 1), ("used", 2, 1), ("old", 0, -1)):
@@ -448,10 +451,10 @@ def test_a_switched_off_sign_in_method_and_a_deletion_without_an_address(monkeyp
     queued = []
     monkeypatch.setattr(accounts.mailer, "queue", lambda *a, **k: queued.append(a))
     monkeypatch.setattr(accounts.mailer, "configured", lambda: True)
-    monkeypatch.setattr(accounts, "_body", later({}))
-    monkeypatch.setattr(accounts, "_throttle", lambda *a: None)
-    monkeypatch.setattr(accounts, "_sole_owned", later([]))
-    monkeypatch.setattr(accounts, "_end_sessions", later())
+    monkeypatch.setattr(accounts.base, "_body", later({}))
+    monkeypatch.setattr(accounts.base, "_throttle", lambda *a: None)
+    monkeypatch.setattr(accounts.data, "_sole_owned", later([]))
+    monkeypatch.setattr(accounts.base, "_end_sessions", later())
     account = SimpleNamespace(id="a", email=None, password_hash=None, locale="en", deletion_requested_at=None)
     run(accounts.request_deletion(request(), (account, SimpleNamespace(tenant_id="t")), Db()))
     assert queued == []
@@ -480,9 +483,9 @@ def test_more_users_on_the_same_plan_keep_the_agreed_price(monkeypatch):
 def test_signing_in_to_a_second_workspace_needs_membership(monkeypatch):
     first, second = SimpleNamespace(tenant_id="one"), SimpleNamespace(tenant_id="two")
     who = SimpleNamespace(id="a", suspended_at=None)
-    monkeypatch.setattr(accounts, "ensure_workspace", later((first, None)))
-    monkeypatch.setattr(accounts, "memberships", later([(second, None)]))
-    monkeypatch.setattr(accounts, "_add_session", lambda db_, user, *a: user.tenant_id)
+    monkeypatch.setattr(accounts.base, "ensure_workspace", later((first, None)))
+    monkeypatch.setattr(accounts.base, "memberships", later([(second, None)]))
+    monkeypatch.setattr(accounts.base, "_add_session", lambda db_, user, *a: user.tenant_id)
     assert run(accounts.sign_in(Db(), who, request(), "two")) == "two"
     assert refusal(accounts.sign_in, Db(), who, request(), "three") == 404
 

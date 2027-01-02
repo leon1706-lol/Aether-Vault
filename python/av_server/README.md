@@ -40,7 +40,7 @@ writable `AV_DATA_DIR`.
 - `sso_oidc.py` / `sso_saml.py` - OIDC (PKCE) and SAML 2.0 SP protocol mechanics;
   `sso_common.py` holds the session-issuance/JIT-provisioning/group→role logic shared
   by both. `sso_crypto.py` encrypts provider client secrets at rest.
-- `scim.py` - SCIM 2.0 (RFC 7643/7644) provisioning under `/scim/v2`.
+- SCIM 2.0 provisioning (`/scim/v2`) is part of the accounts area (`av_areas/accounts/server/scim.py`).
 
 ## API notes
 
@@ -53,10 +53,10 @@ writable `AV_DATA_DIR`.
 
 ## Accounts, plans and selling (v1.11.0)
 
-`accounts.py`, `passwords.py`, `oauth_login.py`, `mailer.py` (sign-up and sign-in) · `plans.json`, `pricing.py`, `plan_rules.py`, `plan_state.py`
-(prices and what a workspace may do) · `billing/` (Stripe, Paddle, fake) · `licenses.py`, `license_check.py` · `trials.py`, `usage.py`, `jobs.py` ·
-`platform_admin.py`, `support.py`, `owner_tool.py`, `price_book.py`, `launch_check.py` (owner and admin) · `collab.py`, `alerts.py`,
-`org_rules.py`, `own_storage.py`, `public_pages.py` (plan features).
+The routes and tables of sign-up, sign-in, workspaces, users, plans, licenses, trials, support and the owner's tools are
+in `av_areas/accounts/server/`. Here stay the parts other features use: `oauth_login.py`, `mailer.py`, `plan_state.py`,
+`plan_rules.py`, `entitlements.py`, `usage.py`, `jobs.py`, `owner_tool.py`, and `collab.py`, `alerts.py`, `org_rules.py`,
+`own_storage.py`, `public_pages.py` (plan features). The old module names still import.
 
 `holds.py` and `trash.py` are the checks every deletion path runs (a held project, a trashed one, what is due for purging);
 their routes, like the audit trail's and the evidence pack's, are in `av_areas/governance/server/`.

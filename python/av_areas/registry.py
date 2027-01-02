@@ -432,6 +432,7 @@ OPERATIONS = {
 }
 
 ROUTES = (
+    'av_areas.accounts.server.routes:router',
     'av_areas.agents.server.routes:router',
     'av_areas.evaluation.server.routes:router',
     'av_areas.governance.server.routes:router',

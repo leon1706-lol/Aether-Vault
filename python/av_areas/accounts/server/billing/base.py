@@ -7,12 +7,12 @@ import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-import httpx
+from av_integrations.core import vendor
 
 MODES = ("off", "sandbox", "live")
 PROVIDERS = ("stripe", "paddle")
 #: Tests put a fake provider here; None means the real network.
-transport: httpx.AsyncBaseTransport | None = None
+transport: vendor.AsyncBaseTransport | None = None
 
 
 class BillingError(Exception):
@@ -49,11 +49,10 @@ def secret(name: str, prefixes: dict[str, tuple[str, ...]] | None = None) -> str
 
 
 async def request(method: str, url: str, **kwargs) -> dict:
-    async with httpx.AsyncClient(transport=transport, timeout=20) as client:
-        try:
-            resp = await client.request(method, url, **kwargs)
-        except httpx.HTTPError:
-            raise BillingError("provider_unreachable", 502)
+    try:
+        resp = await vendor.request(method, url, transport=transport, **kwargs)
+    except vendor.HTTPError:
+        raise BillingError("provider_unreachable", 502)
     if resp.status_code >= 400:
         # The provider's text can echo customer data, so only the status travels on.
         raise BillingError("provider_refused", 502, provider_status=resp.status_code)

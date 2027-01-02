@@ -149,6 +149,7 @@ AREA = Area(
     name="accounts",
     edition="lite",
     needs=("integrations",),  # a support bundle may carry one migration's diagnostics
+    routes="server.routes:router",
     commands=(
         _command("account", "account", "account"),
         _command("add-user", "add_user_alias", "auth", "main"),

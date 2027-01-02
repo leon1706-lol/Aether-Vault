@@ -9,7 +9,8 @@ import pytest
 
 from test_accounts import PASSWORD, api, bearer, deliver, inbox, link_token, owner, sql  # noqa: F401
 from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
-from python.av_server import accounts, mailer, oauth_login  # noqa: E402
+from python.av_areas.accounts.server import accounts  # noqa: E402
+from python.av_server import mailer, oauth_login  # noqa: E402
 
 DEFAULT = "00000000-0000-0000-0000-000000000001"
 

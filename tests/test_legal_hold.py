@@ -15,7 +15,9 @@ from test_server import client, db, tenancy_enforced  # noqa: F401
 from test_trash import P, av, commits, history, push, repo  # noqa: F401
 
 from python.av_cli.main import cli
-from python.av_server import accounts, callers, trash, trials
+from python.av_areas.accounts.server import trials
+from python.av_areas.accounts.server import accounts
+from python.av_server import callers, trash
 from python.av_server.database import system_session_factory
 from python.av_server.models import utcnow_naive
 

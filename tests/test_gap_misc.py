@@ -233,7 +233,10 @@ def test_the_manifest_reads_a_counting_flag():
 def test_who_may_call_what(monkeypatch):
     from python.av_areas.governance.server.routes import compliance
     from python.av_areas.governance.server.routes import trash as trash_routes
-    from python.av_server import licenses, org_rules, own_storage, public_pages, support, trials
+    from python.av_areas.accounts.server import licenses
+    from python.av_areas.accounts.server import support
+    from python.av_areas.accounts.server import trials
+    from python.av_server import org_rules, own_storage, public_pages
 
     someone = SimpleNamespace(username="u", tenant_id="t", platform_role=None)
     assert "scope_denied" in refused(licenses._workspace, request())
@@ -316,8 +319,8 @@ def test_the_job_loop_survives_a_failure(monkeypatch):
     with pytest.raises(asyncio.CancelledError):
         run(jobs.run_forever({}, tick=0))
     monkeypatch.setattr(jobs.billing_service, "hourly", later())
-    monkeypatch.setattr("python.av_server.billing.programs.hourly", later())
-    monkeypatch.setattr("python.av_server.price_book.apply_to_subscriptions", later())
+    monkeypatch.setattr("python.av_areas.accounts.server.billing.programs.hourly", later())
+    monkeypatch.setattr("python.av_areas.accounts.server.price_book.apply_to_subscriptions", later())
     monkeypatch.setattr(jobs.billing_base, "mode", lambda: "sandbox")
     run(jobs._billing_hourly(None, {}, NOW))
 

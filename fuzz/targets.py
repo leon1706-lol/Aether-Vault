@@ -146,7 +146,7 @@ def sweep_spec(data: bytes) -> None:
 
 
 def scim_filter(data: bytes) -> None:
-    from av_server.scim import _parse_filter
+    from av_areas.accounts.server.scim import _parse_filter
 
     try:
         _parse_filter(_text(data))

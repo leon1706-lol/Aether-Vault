@@ -9,7 +9,7 @@ import time
 import urllib.parse
 import uuid
 
-import httpx
+from av_integrations.core import vendor
 
 
 class State:
@@ -28,41 +28,41 @@ def _id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:12]}"
 
 
-def transport(state: State) -> httpx.MockTransport:
-    def handle(request: httpx.Request) -> httpx.Response:
+def transport(state: State) -> vendor.MockTransport:
+    def handle(request: vendor.Request) -> vendor.Response:
         path, host = request.url.path, request.url.host
         raw = request.content.decode() if request.content else ""
         paddle = host in PADDLE_HOSTS
         data = json.loads(raw) if paddle and raw else dict(urllib.parse.parse_qsl(raw))
         state.calls.append((request.method, path, data))
         if state.fail:
-            return httpx.Response(500, json={"error": "boom"})
+            return vendor.Response(500, json={"error": "boom"})
         return _paddle(state, request.method, path, data) if paddle else _stripe(state, request.method, path, data)
 
-    return httpx.MockTransport(handle)
+    return vendor.MockTransport(handle)
 
 
-def _stripe(state: State, method: str, path: str, data: dict) -> httpx.Response:
+def _stripe(state: State, method: str, path: str, data: dict) -> vendor.Response:
     if path == "/v1/prices":
         price = _id("price")
         state.prices[price] = {"cents": int(data["unit_amount"])}
-        return httpx.Response(200, json={"id": price})
+        return vendor.Response(200, json={"id": price})
     if path == "/v1/coupons":
-        return httpx.Response(200, json={"id": _id("coupon")})
+        return vendor.Response(200, json={"id": _id("coupon")})
     if path == "/v1/checkout/sessions":
-        return httpx.Response(200, json={"id": _id("cs"), "url": "https://checkout.stripe.com/c/fake"})
+        return vendor.Response(200, json={"id": _id("cs"), "url": "https://checkout.stripe.com/c/fake"})
     if path == "/v1/billing_portal/sessions":
-        return httpx.Response(200, json={"url": "https://billing.stripe.com/p/fake"})
+        return vendor.Response(200, json={"url": "https://billing.stripe.com/p/fake"})
     if path.startswith("/v1/subscriptions/"):
         items = state.subscriptions.get(path.rsplit("/", 1)[1], [])
-        return httpx.Response(200, json={"items": {"data": [
+        return vendor.Response(200, json={"items": {"data": [
             {"id": f"si_{price}", "price": {"id": price}, "quantity": n} for price, n in items]}})
     if path.startswith("/v1/charges/"):
-        return httpx.Response(200, json={"customer": state.charge_customers.get(path.rsplit("/", 1)[1])})
-    return httpx.Response(200, json={"id": _id("ii")})
+        return vendor.Response(200, json={"customer": state.charge_customers.get(path.rsplit("/", 1)[1])})
+    return vendor.Response(200, json={"id": _id("ii")})
 
 
-def _paddle(state: State, method: str, path: str, data: dict) -> httpx.Response:
+def _paddle(state: State, method: str, path: str, data: dict) -> vendor.Response:
     if path == "/prices":
         price = _id("pri")
         state.prices[price] = {"cents": int(data["unit_price"]["amount"])}
@@ -75,7 +75,7 @@ def _paddle(state: State, method: str, path: str, data: dict) -> httpx.Response:
         body = {"urls": {"general": {"overview": "https://customer-portal.paddle.com/fake"}}}
     else:
         body = {"id": path.split("/")[2]}
-    return httpx.Response(200, json={"data": body})
+    return vendor.Response(200, json={"data": body})
 
 
 def signed(provider: str, payload: dict, secret: str, now: float | None = None) -> tuple[bytes, dict]:

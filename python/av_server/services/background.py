@@ -10,8 +10,9 @@ from fastapi import FastAPI
 from .auth import _revocation_listener
 from ..database import app_role_problem, init_db, system_session_factory
 from contextlib import asynccontextmanager
-from .. import audit_signing, edition, gc_run, jobs, price_book
-from ..billing import service as billing_service
+from av_areas.accounts.server import price_book
+from .. import audit_signing, edition, gc_run, jobs
+from av_areas.accounts.server.billing import service as billing_service
 from ..redis_cache import cache
 
 

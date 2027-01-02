@@ -19,8 +19,8 @@ from python.av_areas.accounts.command import price as cmd_owner_price
 from python.av_cli import docs_sync
 from python.av_cli.main import cli  # noqa: E402
 from python.av_core import pricing  # noqa: E402
-from python.av_server import price_book  # noqa: E402
-from python.av_server.billing import base  # noqa: E402
+from python.av_areas.accounts.server import price_book  # noqa: E402
+from python.av_areas.accounts.server.billing import base  # noqa: E402
 from av_areas.accounts.service import prices
 from av_core import operations, price_rules
 

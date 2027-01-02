@@ -21,15 +21,30 @@ def _allowed(baseline) -> Counter:
 def _where_now(path: str) -> str:
     """A moved module left an alias behind (`scripts/move_module.py`): its tolerated survivors moved with it."""
     file = ROOT / path
-    first = file.read_text(encoding="utf-8").partition("\n")[0] if file.is_file() else ""
+    # A moved package leaves only its front behind, so a module inside it is looked up there.
+    stub = file if file.is_file() else file.parent / "__init__.py"
+    first = stub.read_text(encoding="utf-8").partition("\n")[0] if stub.is_file() else ""
     if not first.startswith('"""Moved to `'):
         return path
-    return f"python/{first.split('`')[1].replace('.', '/')}.py"
+    moved = f"python/{first.split('`')[1].replace('.', '/')}"
+    return f"{moved}.py" if file.is_file() else f"{moved}/{file.name}"
+
+
+def _before_the_split(path: str, known: set[str]) -> str:
+    """A module split into a folder: its parts share what the whole file tolerated."""
+    whole = f"{path.rpartition('/')[0]}.py"
+    return whole if whole in known else path
+
+
+def test_a_split_module_shares_its_tolerated_survivors():
+    assert _before_the_split("python/a/accounts/signup.py", {"python/a/accounts.py"}) == "python/a/accounts.py"
+    assert _before_the_split("python/a/accounts/signup.py", {"python/a/other.py"}) == "python/a/accounts/signup.py"
 
 
 def test_a_moved_module_keeps_its_tolerated_survivors():
     assert _where_now("python/av_cli/signing.py") == "python/av_core/signing.py"
     assert _where_now("python/av_core/signing.py") == "python/av_core/signing.py"
+    assert _where_now("python/av_server/billing/service.py") == "python/av_areas/accounts/server/billing/service.py"
 
 
 def test_every_tolerated_survivor_has_a_reason():
@@ -47,7 +62,10 @@ def test_baseline_never_grows_against_head():
     if out.returncode != 0:
         pytest.skip("no committed baseline yet")
     head = Counter({(_where_now(f), kind): n for (f, kind), n in _allowed(json.loads(out.stdout)).items()})
-    now = _allowed(BASELINE)
+    known = {f for f, _ in head}
+    now = Counter()
+    for (f, kind), n in _allowed(BASELINE).items():
+        now[_before_the_split(f, known), kind] += n
     grown = {k: (head.get(k, 0), n) for k, n in now.items() if n > head.get(k, 0)}
     assert not grown, f"the tolerated-survivor baseline may only shrink: {grown}"
 

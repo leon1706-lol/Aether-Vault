@@ -5,11 +5,11 @@ import re
 from typing import Any, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Body, Depends, HTTPException, Query, Request
-from ..models import DBApiToken, DBRole, DBRoleBinding, DBUser, _new_uuid, utcnow_naive
-from ..audit import request_audit as _audit
-from ..services.auth import _effective_tenant_id, _identity, _principal, _require_can_grant, _revoked, require_scope
-from .. import access, authz as authz_module, entitlements
-from ..database import get_session
+from av_server.models import DBApiToken, DBRole, DBRoleBinding, DBUser, _new_uuid, utcnow_naive
+from av_server.audit import request_audit as _audit
+from av_server.services.auth import _effective_tenant_id, _identity, _principal, _require_can_grant, _revoked, require_scope
+from av_server import access, authz as authz_module, entitlements
+from av_server.database import get_session
 from sqlalchemy import or_, select
 from fastapi import APIRouter
 
@@ -78,7 +78,7 @@ async def suspend_user(user_id: str, request: Request, db: AsyncSession = Depend
     await access.refuse_losing_last_admin(db, tenant_id, row.id, "suspend")
     row.status = "suspended"
     row.updated_at = utcnow_naive()
-    from ..models import DBSession as _DBSession
+    from av_server.models import DBSession as _DBSession
 
     now = utcnow_naive()
     await db.execute(
@@ -128,7 +128,7 @@ async def delete_user(user_id: str, request: Request, db: AsyncSession = Depends
     if not row or row.deleted_at is not None:
         raise HTTPException(status_code=404, detail="User not found")
     await access.refuse_losing_last_admin(db, tenant_id, row.id, "delete")
-    from ..models import DBSession as _DBSession
+    from av_server.models import DBSession as _DBSession
 
     now = utcnow_naive()
     original = row.username

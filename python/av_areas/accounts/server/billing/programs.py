@@ -10,10 +10,11 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy import func, or_, select
 
 from av_core import pricing
-from .. import accounts, mailer, plan_state
-from ..models import (DBAccount, DBDevice, DBDiscount, DBDiscountSlot, DBReferral, DBSubscription, DBSupportMessage,
+from av_areas.accounts.server import accounts
+from av_server import mailer, plan_state
+from av_server.models import (DBAccount, DBDevice, DBDiscount, DBDiscountSlot, DBReferral, DBSubscription, DBSupportMessage,
                       DBSupportTicket, utcnow_naive)
-from ..support import business_due
+from av_areas.accounts.server.support import business_due
 from . import base, service
 
 router = APIRouter()

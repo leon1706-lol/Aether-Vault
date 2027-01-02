@@ -14,9 +14,7 @@ _COMMANDS = {"cmd_shell": ("completion", "help"), "cmd_machine": ("migrate", "ha
              "cmd_integrations": ("handoff", "import-lightning", "webui")}
 
 # Frozen: modules still without a direct test. It may only shrink.
-_UNTESTED = {
-    "av_server.scim",
-}
+_UNTESTED: set[str] = set()
 
 
 def _tests_text() -> str:

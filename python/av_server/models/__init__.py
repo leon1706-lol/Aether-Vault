@@ -10,9 +10,17 @@ from av_areas.evaluation.server.tables import (DBBudget, DBCanaryResult, DBEvalA
                                                DBPolicyPack, DBReview)
 from av_areas.research.server.tables import DBCausalLink
 from av_areas.sandbox.server.tables import DBActionLog, DBSandboxJob
-from .identity import DBApiToken, DBGroup, DBGroupMember, DBProject, DBRole, DBRoleBinding, DBSession, DBSsoProvider, DBTenant, DBUser, DBUserIdentity
-from .accounts import DBAccount, DBAccountIdentity, DBBillingEvent, DBDevice, DBDiscountSlot, DBEmailOutbox, DBEmailToken, DBJobRun, DBOwnerKey, DBOwnerKeyReset, DBPriceBook, DBPriceChange, DBPriceConsent, DBReferral, DBSpentRefreshToken, DBTrial
-from .workspace import DBAlertRule, DBComment, DBDiscount, DBFabricAuthority, DBFabricMember, DBLicense, DBMention, DBObjectLocation, DBOrgRules, DBPublicPage, DBStorageBackend, DBSubscription, DBSupportGrant, DBSupportMessage, DBSupportTicket, DBTenantUsage, DBUsageDaily, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadProfile, DBWorkloadToken, DBWorkspaceInvite
+from av_areas.accounts.server.tables import (DBAccount, DBAccountIdentity, DBApiToken, DBBillingEvent,
+                                             DBDevice, DBDiscount, DBDiscountSlot, DBEmailOutbox,
+                                             DBEmailToken, DBGroup, DBGroupMember, DBJobRun, DBLicense,
+                                             DBOwnerKey, DBOwnerKeyReset, DBPriceBook, DBPriceChange,
+                                             DBPriceConsent, DBReferral, DBRole, DBRoleBinding, DBSession,
+                                             DBSpentRefreshToken, DBSsoProvider, DBSubscription,
+                                             DBSupportGrant, DBSupportMessage, DBSupportTicket, DBTenant,
+                                             DBTenantUsage, DBTrial, DBUsageDaily, DBUser, DBUserIdentity,
+                                             DBWorkspaceInvite)
+from .identity import DBProject
+from .workspace import DBAlertRule, DBComment, DBFabricAuthority, DBFabricMember, DBMention, DBObjectLocation, DBOrgRules, DBPublicPage, DBStorageBackend, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadProfile, DBWorkloadToken
 from av_areas.integrations.server.tables import DBWebhook, DBWebhookDelivery, DBMigrationBatch, DBMigrationCertificate, DBMigrationConnection, DBMigrationEvent, DBMigrationIdentity, DBMigrationJob
 
 #: Readable only with `app.bypass_rls` set (see migrations 0020-0021).

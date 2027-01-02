@@ -14,7 +14,8 @@ from test_trial_and_jobs import cloud, member  # noqa: F401
 from python.av_engine import fsutil  # noqa: E402
 from python.av_areas.accounts.service import owner_key
 from python.av_cli.main import cli  # noqa: E402
-from python.av_server import platform_admin, support  # noqa: E402
+from python.av_areas.accounts.server import platform_admin  # noqa: E402
+from python.av_areas.accounts.server import support  # noqa: E402
 
 from av_core import passwords  # noqa: E402
 

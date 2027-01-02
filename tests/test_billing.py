@@ -13,8 +13,8 @@ from test_accounts import api, bearer, deliver, inbox, sql  # noqa: F401
 from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trial_and_jobs import cloud, member, on_clock, push  # noqa: F401
 from python.av_server import plan_state  # noqa: E402
-from python.av_server.billing import base, fake, programs, service  # noqa: E402
-from python.av_server.billing import paddle, stripe  # noqa: E402,F401
+from python.av_areas.accounts.server.billing import base, fake, programs, service  # noqa: E402
+from python.av_areas.accounts.server.billing import paddle, stripe  # noqa: E402,F401
 
 SECRET = "whsec_test"
 GB = 1_000_000_000

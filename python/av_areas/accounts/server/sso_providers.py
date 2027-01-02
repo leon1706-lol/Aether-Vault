@@ -4,12 +4,12 @@
 from typing import Any, Dict
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Body, Depends, HTTPException, Request
-from ..models import DBSsoProvider
-from ..audit import request_audit as _audit
-from ..services.auth import _effective_tenant_id, _identity, require_scope
-from .. import entitlements
-from ..database import get_session
-from ..services.settings import logger
+from av_server.models import DBSsoProvider
+from av_server.audit import request_audit as _audit
+from av_server.services.auth import _effective_tenant_id, _identity, require_scope
+from av_server import entitlements
+from av_server.database import get_session
+from av_server.services.settings import logger
 from sqlalchemy import select
 from fastapi import APIRouter
 
@@ -26,7 +26,7 @@ router = APIRouter()
 @router.post("/api/sso-providers", dependencies=[Depends(require_scope("admin"))])
 async def create_sso_provider(request: Request, body: Dict[str, Any] = Body(...),
                               db: AsyncSession = Depends(get_session)):
-    from ..sso_crypto import SecretsUnavailable, encrypt_config
+    from av_server.sso_crypto import SecretsUnavailable, encrypt_config
 
     await entitlements.require_feature(db, _effective_tenant_id(request), "sso")
     kind = body.get("kind")
@@ -54,7 +54,7 @@ async def create_sso_provider(request: Request, body: Dict[str, Any] = Body(...)
 
 @router.get("/api/sso-providers", dependencies=[Depends(require_scope("admin"))])
 async def list_sso_providers(request: Request, db: AsyncSession = Depends(get_session)):
-    from ..sso_crypto import mask_config
+    from av_server.sso_crypto import mask_config
 
     tenant_id = _effective_tenant_id(request)
     rows = (await db.execute(
@@ -68,7 +68,7 @@ async def list_sso_providers(request: Request, db: AsyncSession = Depends(get_se
 
 @router.get("/api/sso-providers/{provider_id}", dependencies=[Depends(require_scope("admin"))])
 async def get_sso_provider(provider_id: str, request: Request, db: AsyncSession = Depends(get_session)):
-    from ..sso_crypto import mask_config
+    from av_server.sso_crypto import mask_config
 
     tenant_id = _effective_tenant_id(request)
     row = (await db.execute(
@@ -106,12 +106,12 @@ async def test_sso_provider(provider_id: str, request: Request, db: AsyncSession
     if row is None:
         raise HTTPException(status_code=404, detail="SSO provider not found")
 
-    from ..sso_crypto import decrypt_config
+    from av_server.sso_crypto import decrypt_config
 
     config = decrypt_config(row.config)
     if row.kind == "oidc":
         try:
-            from ..sso_oidc import _oidc_metadata
+            from av_server.sso_oidc import _oidc_metadata
 
             metadata = await _oidc_metadata(config["issuer"])
             return {"ok": True, "issuer": config["issuer"],

@@ -39,6 +39,7 @@ sys.modules[__name__] = _moved
 '''
 _RELATIVE = re.compile(r"^(?P<indent>[ \t]*)from (?P<dots>\.+)(?P<module>[\w.]*) import (?P<names>[^\n(]+?)"
                        r"(?P<comment>[ \t]*#[^\n]*)?$", re.M)
+_RELATIVE_LISTED = re.compile(r"^(?P<indent>[ \t]*)from (?P<dots>\.+)(?P<module>[\w.]*) import \(", re.M)
 
 
 def module_path(root: Path, dotted: str) -> Path:
@@ -126,7 +127,11 @@ def keep_neighbours(text: str, package: list[str], old: str) -> str:
             return match[0]
         return f"{match['indent']}from {target} import {match['names'].strip()}{match['comment'] or ''}"
 
-    return _RELATIVE.sub(replace, text)
+    def listed(match: re.Match) -> str:
+        target = _resolve(package, match["dots"], match["module"])
+        return match[0] if target == old or target.startswith(old + ".") else f"{match['indent']}from {target} import ("
+
+    return _RELATIVE_LISTED.sub(listed, _RELATIVE.sub(replace, text))
 
 
 def leftovers(text: str, old: str) -> list[str]:

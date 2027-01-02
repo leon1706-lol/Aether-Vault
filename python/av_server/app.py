@@ -12,13 +12,12 @@ from av_areas.registry import ROUTES as AREA_ROUTES
 
 from .services.limits import MAX_COMMIT_BODY_BYTES
 from .services.auth import _RATE_LIMITER, _REDIS_RATE_LIMITER, _enforce_project_tenant, _enforce_tenant_active, _handoff_source_alive, require_token
-from . import access, accounts, alerts, collab, edition, fabric_routes, handoff, launch_check, licenses, metrics, org_rules, own_storage, platform_admin, price_book, public_pages, rate_limit, store_routes, support, trials, workload
-from .billing import programs as billing_programs, routes as billing_routes
+from . import access, alerts, collab, edition, fabric_routes, handoff, metrics, org_rules, own_storage, public_pages, rate_limit, store_routes, workload
 from .redis_cache import cache
 from .services import idle
 from .services.background import lifespan
 from .services.settings import logger
-from .routes import system, objects, commits, repository, events, tenants, users, sso_providers
+from .routes import system, objects, commits, repository, events
 
 
 app = FastAPI(title="Aether-Vault Server", version="1.4.0", lifespan=lifespan,
@@ -56,7 +55,6 @@ app.add_middleware(
     allow_credentials="*" not in _CORS_ORIGINS,
 )
 
-
 @app.middleware("http")
 async def open_pricing_to_every_origin(request: Request, call_next):
     """The price list is public and the website reads it from another origin; no credentials are involved."""
@@ -66,7 +64,6 @@ async def open_pricing_to_every_origin(request: Request, call_next):
         if "access-control-allow-credentials" in response.headers:
             del response.headers["access-control-allow-credentials"]
     return response
-
 
 @app.middleware("http")
 async def limit_request_rate(request: Request, call_next):
@@ -85,7 +82,6 @@ async def limit_request_rate(request: Request, call_next):
             headers={"Retry-After": str(retry_after)},
         )
     return await call_next(request)
-
 
 @app.middleware("http")
 async def limit_commit_body(request: Request, call_next):
@@ -159,7 +155,6 @@ AUDIT_EXEMPT_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/fabric/grant"),
 })
 
-
 app.include_router(system.router)
 app.include_router(objects.router)
 app.include_router(commits.router)
@@ -168,9 +163,6 @@ app.include_router(events.router)
 for _entry in AREA_ROUTES:  # the routes the areas declare
     _module, _, _name = _entry.partition(":")
     app.include_router(getattr(importlib.import_module(_module), _name))
-app.include_router(tenants.router)
-app.include_router(users.router)
-app.include_router(sso_providers.router)
 
 try:
     from . import sso_oidc
@@ -198,26 +190,12 @@ except Exception as exc:  # pragma: no cover - needs a broken pyOpenSSL/cryptogr
         "are not mounted; OIDC and every other server route are unaffected", type(exc).__name__, exc,
     )
 
-app.include_router(accounts.router)
 app.include_router(handoff.routes(lambda: cache._client, lambda request: getattr(request.state, "principal", None),
                                  _handoff_source_alive))
-app.include_router(trials.router)
-
-app.include_router(billing_routes.router)
-app.include_router(billing_programs.router)
-
-app.include_router(licenses.router)
 
 app.include_router(fabric_routes.router)
 
-
 app.include_router(store_routes.router)
-
-app.include_router(platform_admin.router)
-app.include_router(support.router)
-
-app.include_router(price_book.router)
-
 
 app.include_router(collab.router)
 app.include_router(alerts.router)
@@ -225,11 +203,3 @@ app.include_router(org_rules.router)
 app.include_router(workload.router)
 app.include_router(own_storage.router)
 app.include_router(public_pages.router)
-app.include_router(launch_check.router)
-
-try:
-    from . import scim as scim_module
-
-    app.include_router(scim_module.router)
-except ImportError:  # pragma: no cover
-    pass

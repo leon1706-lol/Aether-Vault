@@ -1498,25 +1498,21 @@ in this environment — see `VERSIONING.md`'s known-limitations note under SSO/S
 
 ## SCIM 2.0 Contract
 
-`/scim/v2/*` (RFC 7643/7644) — deliberately its own module (`scim.py`), imported at
-module level (no optional dependency; it uses only core, already-required packages)
-mounted the same defensive `try/except ImportError` way as `sso_saml.py` for consistency,
-though that branch should never actually fire for this module.
+`/scim/v2/*` (RFC 7643/7644) — its own module of the accounts area (`av_areas/accounts/server/scim.py`), registered
+with the area's other routes.
 
 - **Auth**: a dedicated `api_tokens` row carrying the `scim` scope (`av scim token
   create`) — a provisioning credential, deliberately separate from any human session.
   Resolved by the SAME `require_token` middleware/`Principal` machinery as every other
-  scope in this codebase; `scim.py` does not reach back into `server.py` for this (would
-  be a circular import, since `server.py` imports `scim.py` at the bottom of its own
-  file) — it mirrors `require_scope()`'s exact wildcard/no-scopes-means-`"*"` posture
-  locally instead.
+  scope in this codebase; `scim.py` does not import `server.py` — it mirrors `require_scope()`'s exact
+  wildcard/no-scopes-means-`"*"` posture locally instead.
 - **Error envelope**: the SCIM standard shape
   (`urn:ietf:params:scim:api:messages:2.0:Error`), deliberately NOT this codebase's own
   `av` JSON envelope — a documented exemption from that convention, since SCIM is a
   foreign, versioned wire format an IdP parses by spec.
 - **Deprovisioning is a suspend, never a hard delete** — both `PATCH {"active": false}`
   (the shape Okta/Entra actually send) and a literal `DELETE` — matching
-  `routes/users.py::suspend_user`'s own established convention: audit history and
+  `av_areas/accounts/server/users.py::suspend_user`'s own established convention: audit history and
   commit/run authorship attribution must survive a deprovisioned user. Sessions are
   revoked immediately either way, so a deprovision takes effect at once, not on next
   token expiry.

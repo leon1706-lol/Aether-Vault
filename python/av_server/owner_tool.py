@@ -13,7 +13,9 @@ from fastapi import HTTPException
 from sqlalchemy import select
 
 from .audit import audit
-from . import accounts, edition, platform_admin
+from av_areas.accounts.server import platform_admin
+from av_areas.accounts.server import accounts
+from . import edition
 from .database import system_session_factory
 from .models import DBAccount, DBDevice, DEFAULT_TENANT_ID, utcnow_naive
 

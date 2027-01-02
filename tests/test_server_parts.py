@@ -13,13 +13,16 @@ pytest.importorskip("fastapi", reason="server extras not installed")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _routes import all_routes  # noqa: E402
 from av_server import app, models, server  # noqa: E402
-from av_server.models import accounts as account_tables  # noqa: E402
+
 from av_server import tablebase as base  # noqa: E402
 from av_server.models import activity, identity, workspace  # noqa: E402
 from av_server.models import repository as repository_tables  # noqa: E402
-from av_server.routes import (  # noqa: E402
-    commits, events, objects, repository, sso_providers, system, tenants, users,
+from av_server.routes import commits, events, objects, repository, system  # noqa: E402
+from av_areas.accounts.server import (  # noqa: E402
+    launch_check, licenses, platform_admin, price_book, scim, sso_providers, support, tenants, trials, users,
 )
+from av_areas.accounts.server.accounts import data, registration, signin, teams  # noqa: E402
+from av_areas.accounts.server.billing import programs, routes as billing_routes  # noqa: E402
 from av_server.services import auth, background, cursors, idle, limits, quota, settings, store, trees  # noqa: E402
 from av_server.services import events as event_service  # noqa: E402
 from av_areas.registry import ROUTES as AREA_ROUTES  # noqa: E402
@@ -38,6 +41,7 @@ from av_areas.agents.server.routes import control, improvers, knowledge  # noqa:
 from av_areas.governance.server.routes import audit as audit_log  # noqa: E402
 from av_areas.governance.server.routes import compliance, holds, trash  # noqa: E402
 from av_areas.governance.server import tables as governance_tables  # noqa: E402
+from av_areas.accounts.server import tables as account_tables  # noqa: E402
 from av_areas.integrations.server.routes import migration, migration_admin, webhooks  # noqa: E402
 from av_areas.integrations.server import tables as integrations_tables  # noqa: E402
 
@@ -77,6 +81,11 @@ ROUTE_FILES = {
     sso_providers: "/api/sso-providers", system: "/api/health", tenants: "/api/tokens", users: "/api/users",
     webhooks: "/api/webhooks", compliance: "/api/compliance/export", holds: "/api/holds", trash: "/api/trash",
     migration: "/api/migration/batches", migration_admin: "/api/migration/identities",
+    registration: "/api/account/signup", signin: "/api/account/login", teams: "/api/account/invites",
+    data: "/api/account/export", trials: "/api/account/trial", billing_routes: "/api/billing/status",
+    programs: "/api/billing/referral", licenses: "/api/licenses", platform_admin: "/api/platform/staff",
+    support: "/api/support/tickets", price_book: "/api/platform/prices", launch_check: "/api/platform/launch-check",
+    scim: "/scim/v2/Users",
 }
 SERVICES = {
     auth: "require_scope", evaluation_service: "_reviewable_target", background: "lifespan", cursors: "_encode_id_cursor", event_service: "_emit_event",
@@ -92,10 +101,10 @@ def test_every_route_file_serves_its_topic():
     files = {f"av_server.routes.{p.stem}" for p in Path(app.__file__).parent.joinpath("routes").glob("[!_]*.py")
              if "sys.modules[__name__]" not in p.read_text(encoding="utf-8")}  # a moved file keeps its old name only
     of_areas = set()
-    for entry in AREA_ROUTES:  # an area's routes are one module, or a folder of them
+    for entry in AREA_ROUTES:  # an area's routes are a folder of modules, or one module that has or lists them
         module = importlib.import_module(entry.partition(":")[0])
         of_areas |= ({f"{module.__name__}.{p.stem}" for p in Path(module.__path__[0]).glob("[!_]*.py")}
-                     if hasattr(module, "__path__") else {module.__name__})
+                     if hasattr(module, "__path__") else {r.endpoint.__module__ for r in all_routes(module.router.routes)})
     assert files | of_areas == {module.__name__ for module in ROUTE_FILES}
 
 
@@ -121,8 +130,8 @@ def test_imports_only_go_down():
 
 def test_every_table_file_is_re_exported():
     of_areas = (run_tables, research_tables, evaluation_tables, agents_tables, sandbox_tables, governance_tables,
-                integrations_tables)
-    files = (account_tables, activity, base, identity, repository_tables, workspace, *of_areas)
+                integrations_tables, account_tables)
+    files = (activity, base, identity, repository_tables, workspace, *of_areas)
     folder = Path(models.__file__).parent
     own = {p.stem for p in folder.glob("[!_]*.py") if "sys.modules[__name__]" not in p.read_text(encoding="utf-8")}
     assert own == {m.__name__.rsplit(".", 1)[1] for m in files if m not in (*of_areas, base)}

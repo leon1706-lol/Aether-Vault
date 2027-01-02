@@ -10,4 +10,5 @@ av billing status
 ```
 
 Needs a server only where the command names one; the local accounts work offline. `area.py` declares the operations,
-`service/` does the work, `command/` is the command line. `av support-bundle --migration` uses the integrations area.
+`service/` does the work, `command/` is the command line, `server/` holds the routes and tables of the registry
+(`server/routes.py` lists the routers in order, `server/accounts/` is sign-up and sign-in). `av support-bundle --migration` uses the integrations area.

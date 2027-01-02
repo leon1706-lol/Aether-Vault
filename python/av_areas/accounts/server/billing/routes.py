@@ -4,8 +4,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Request
 
 from av_core import pricing
-from .. import accounts, authz, entitlements, plan_state, usage
-from ..models import DBSubscription, DBTenant, utcnow_naive
+from av_areas.accounts.server import accounts
+from av_server import authz, entitlements, plan_state, usage
+from av_server.models import DBSubscription, DBTenant, utcnow_naive
 from . import base, programs, service
 
 router = APIRouter()
