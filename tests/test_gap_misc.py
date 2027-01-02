@@ -181,7 +181,7 @@ def test_push_reports_what_still_waits_for_the_cloud(home, monkeypatch):
             "still_queued": 0, "tags_queued": 0}
     monkeypatch.setattr("python.av_engine.sync.push_queued",
                         lambda root, remote=None, **k: {**base, "still_queued": 2 if remote == "cloud" else 0})
-    monkeypatch.setattr("python.av_cli.cmd_history._cloud_sync_on", lambda root: True)
+    monkeypatch.setattr("av_areas.vault.service.publish._cloud_sync_on", lambda root: True)
     assert "2 commit(s) still waiting for the cloud" in av("push")
 
 

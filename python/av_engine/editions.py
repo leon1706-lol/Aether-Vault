@@ -14,16 +14,8 @@ SETTINGS = ("lite", "main", "auto")
 ENV_VAR = "AV_CLIENT_EDITION"  # tests and CI; not AV_EDITION, which is the server's selfhosted|cloud switch
 CONFIG_KEY = "edition"
 
-# Top-level commands of AV Lite. Everything not listed needs AV Main.
-_LITE = frozenset("""
-    branch checkout clone commit fetch
-    init list-meta log
-    merge pull push restore stash switch
-    update
-""".split())
-
-#: The hand-kept names are those of the vault commands, which have no area yet; the areas declare the rest.
-LITE_COMMANDS = _LITE | {name for name, entry in AREA_COMMANDS.items() if entry[2] == "lite"}
+# Top-level commands of AV Lite, as the areas declare them. Everything else needs AV Main.
+LITE_COMMANDS = frozenset(name for name, entry in AREA_COMMANDS.items() if entry[2] == "lite")
 MAIN_COMMANDS = frozenset(name for name, entry in AREA_COMMANDS.items() if entry[2] == "main")
 
 # Lite groups with Main-only subcommands.

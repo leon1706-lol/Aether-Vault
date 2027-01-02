@@ -26,10 +26,8 @@ objects, so code written for 1.16 keeps working.
   `av_areas/evaluation/` (each area has a README).
 - `daemon.py` (V1.5.0) - the opt-in `av daemon` background command executor (`add`/`status`/`commit`
   only; its protocol and client are in `av_engine`); see `development/architecture.md`'s Daemon Contract for the full design.
-- command modules - `cmd_repo.py` (init/update), `cmd_history.py`
-  (commit/branch/checkout/log/stash/list-meta/push), `cmd_sync.py` (clone/pull/merge),
-  `cmd_auth.py` (Protected-mode tokens + per-user management),
-  `cmd_maintenance.py` (gc).
+- command modules - every command is in an area (`python/av_areas/<area>/command/`); the `cmd_*.py` files here keep the
+  1.16 import names working.
 - agent-facing groups - `cmd_diff.py`, `cmd_run.py`, `cmd_env.py`
   (snapshot/replay incl. the top-level `av replay` alias),
   `cmd_support.py` (redacted diagnostics bundle).

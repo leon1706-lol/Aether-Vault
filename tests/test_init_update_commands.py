@@ -5,7 +5,8 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_repo, docker_runtime, update_check
+from av_areas.vault.command import init as init_command
+from av_cli import cmd_repo, docker_runtime, ui, update_check
 from python.av_cli.core import load_config
 from python.av_cli.main import cli
 
@@ -47,7 +48,7 @@ def test_init_text_reinit_reconnects_and_enters_repl(home, monkeypatch):
 
 
 def test_init_enterprise_failed_login_falls_back_to_local(home, monkeypatch):
-    import python.av_cli.enterprise as enterprise
+    import av_cli.enterprise as enterprise
 
     monkeypatch.setattr(enterprise, "run_enterprise_login_flow", lambda root: False)
     assert invoke("init", "--mode", "enterprise", "--yes", "--no-repl").exit_code == 0
@@ -70,14 +71,14 @@ def test_reconnect_existing_repo_paths(home, monkeypatch):
     import python.av_cli.enterprise as enterprise
 
     monkeypatch.setattr(enterprise, "run_enterprise_login_flow", lambda root: seen.append("ent"))
-    cmd_repo._reconnect_existing_repo(home, {"login_mode": "enterprise"})
+    init_command._reconnect_existing_repo(home, {"login_mode": "enterprise"})
     assert seen == ["ent"]
 
     def boom(*a, **k):
         raise RuntimeError("down")
 
     monkeypatch.setattr(docker_runtime, "ensure_local_backend_running", boom)
-    result = CliRunner().invoke(click_cmd(lambda: cmd_repo._reconnect_existing_repo(home, {})), [])
+    result = CliRunner().invoke(click_cmd(lambda: init_command._reconnect_existing_repo(home, {})), [])
     assert "Could not reach the local backend" in result.output
 
 
@@ -98,17 +99,12 @@ class Prompts:
 
 @pytest.fixture
 def prompts(monkeypatch):
-    import sys
-
     p = Prompts()
-    # `_handle_init_protection_choice` resolves `ui` from the package in sys.modules at call time; patch that very object, as an
-    # earlier test that reloads modules would otherwise leave this file's `ui` import stale.
-    live_ui = sys.modules[cmd_repo.__package__].ui
-    monkeypatch.setattr(live_ui, "is_interactive", lambda: p.interactive)
-    monkeypatch.setattr(live_ui, "select_protection_mode", lambda: p.mode)
-    monkeypatch.setattr(live_ui, "select_token_source", lambda: p.source)
-    monkeypatch.setattr(live_ui, "prompt_for_existing_token", lambda: p.token)
-    monkeypatch.setattr(cmd_repo, "_generate_and_apply_token", lambda root: "generated-token")
+    monkeypatch.setattr(ui, "is_interactive", lambda: p.interactive)
+    monkeypatch.setattr(ui, "select_protection_mode", lambda: p.mode)
+    monkeypatch.setattr(ui, "select_token_source", lambda: p.source)
+    monkeypatch.setattr(ui, "prompt_for_existing_token", lambda: p.token)
+    monkeypatch.setattr(init_command, "generate_and_apply_token", lambda root: "generated-token")
     return p
 
 
@@ -117,7 +113,7 @@ def runner_for(home, **kw):
 
     @click.command()
     def c():
-        out = cmd_repo._handle_init_protection_choice(home, kw.get("yes", False), kw.get("protected", False), kw.get("join"))
+        out = init_command._handle_init_protection_choice(home, kw.get("yes", False), kw.get("protected", False), kw.get("join"))
         click.echo(json.dumps(out))
 
     return c
@@ -243,3 +239,16 @@ def test_update_docker_paths(home, monkeypatch):
     assert "restarted" in invoke("update", "--docker", input="y\n").output
     declined = invoke("update", "--docker", input="n\n")
     assert declined.exit_code == 0
+
+
+def test_the_local_servers_token_is_in_the_env_file_beside_the_compose_file(tmp_path, monkeypatch):
+    from av_cli.local_server import LocalServer
+
+    seen = []
+    monkeypatch.setattr(docker_runtime, "resolve_compose_file", lambda root: (tmp_path / "docker-compose.yml", False))
+    monkeypatch.setattr(docker_runtime, "read_env_token", lambda compose, key: seen.append((compose.name, key)) or "t")
+    monkeypatch.setattr(docker_runtime, "write_env_token", lambda compose, value, key: seen.append((value, key)))
+    server = LocalServer()
+    assert server.read("K") == "t"
+    server.write("v", "K")
+    assert seen == [("docker-compose.yml", "K"), ("v", "K")]

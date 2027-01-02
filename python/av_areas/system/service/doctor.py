@@ -10,7 +10,6 @@ from pathlib import Path
 from av_areas.governance.service.secrets import sensitive_keys
 from av_engine import editions, journal, remote, repoformat, transport
 from av_engine.callsite import repository
-from av_engine.client import VaultClient
 from av_engine.ignore import _IGNORED_DIRS, iter_working_files
 from av_engine.index import Index
 from av_engine.pending import flush_pending_push, load_pending_push, save_pending_push
@@ -67,6 +66,8 @@ def _edition_checks(repo_root: Path, cfg: dict, ok, warn) -> None:
 def diagnose(request: contracts.Doctor, context) -> dict:
     repo_root = repository(context)
     cfg = load_config(repo_root)
+    from av_engine.client import VaultClient  # when called: a program may replace it
+
     client = VaultClient(*resolve_remote(repo_root, cfg))
     av_dir = repo_root / ".av"
 

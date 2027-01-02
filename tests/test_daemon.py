@@ -185,8 +185,8 @@ def test_allowlisted_command_modules_never_prompt():
 
     command_modules = {
         "add": "vault:staging staging", "status": "vault:staging staging", "unstage": "vault:staging staging",
-        "commit": "cmd_history.py", "push": "cmd_history.py", "log": "cmd_history.py",
-        "fetch": "cmd_sync.py", "diff": "vault:diff compare", "context": "cmd_context.py",
+        "commit": "vault:commit commit", "push": "vault:publish publish", "log": "vault:log log",
+        "fetch": "vault:fetch fetching", "diff": "vault:diff compare", "context": "cmd_context.py",
         "run": "cmd_run.py", "gc": "vault:gc upkeep",
     }
     assert set(command_modules) == daemon_common.ALLOWED_COMMANDS, (

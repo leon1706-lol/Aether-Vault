@@ -426,5 +426,5 @@ def test_hash_and_publish_whole_file_tolerates_concurrent_publish_race(tmp_path,
 def test_the_direct_path_of_add_and_status_skips_no_check():
     from av_areas.vault import area
 
-    for operation in (area.ADD, area.STATUS):
+    for operation in (area.ADD, area.STATUS, area.COMMIT, area.LOG):
         assert not operation.scope and not operation.feature and not operation.named, operation.id

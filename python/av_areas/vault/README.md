@@ -14,8 +14,8 @@ av gc --local --dry-run
 |---|---|
 | `area.py` | Commands and operations |
 | `contracts.py` | One request per operation |
-| `service/` | `settings`, `staging`, `history_view`, `compare`, `rewind`, `tags`, `remotes`, `upkeep` |
+| `service/` | `settings`, `staging`, `commit`, `log`, `history_view`, `compare`, `branches`, `switching`, `stash`, `publish`, `cloning`, `pulling`, `merging`, `fetching`, `repository`, `rewind`, `tags`, `remotes`, `upkeep` |
 | `command/` | Options in, printing out |
 
 The one commit writer (`av_engine/commitpath.py`) and the one restore path (`av_engine/materialize.py`) stay in the
-engine. Needs: nothing from other areas.
+engine. Needs: `evaluation` (a merge asks the branch's policy first).

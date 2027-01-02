@@ -52,11 +52,59 @@ CHANGE_SETTINGS = _changes("change_settings", "service.settings:change", contrac
                            "writes_files")
 WRITE_TEMPLATES = _changes("write_templates", "service.settings:write_templates", contracts.WriteTemplates,
                            "writes_files")
+COMMIT = _changes("commit", "service.commit:commit", contracts.Commit, "network", "writes_vault", "writes_registry",
+                  repeatable=False)
+LIST_BRANCHES = _reads("list_branches", "service.branches:listing", contracts.Nothing)
+CREATE_BRANCH = _changes("create_branch", "service.branches:create", contracts.OneName, "writes_vault", repeatable=False)
+DELETE_BRANCH = _changes("delete_branch", "service.branches:delete", contracts.DeleteBranch, "writes_vault", "deletes",
+                         repeatable=False)
+DELETE_REMOTE_BRANCH = _changes("delete_remote_branch", "service.branches:delete_remote", contracts.OneName, "network",
+                                "writes_registry", "deletes", repeatable=False)
+CHECKOUT = _changes("checkout", "service.switching:checkout", contracts.Checkout, "network", "writes_vault",
+                    "writes_files")
+SWITCH = _changes("switch", "service.switching:switch", contracts.Checkout, "network", "writes_vault", "writes_files")
+NEW_BRANCH = _changes("new_branch", "service.switching:new_branch", contracts.NewBranch, "network", "writes_vault",
+                      "writes_files", repeatable=False)
+RESTORE = _changes("restore", "service.switching:restore", contracts.Restore, "network", "writes_files")
+LOG = _reads("log", "service.log:log", contracts.Log)
+LIST_META = _reads("list_meta", "service.publish:list_meta", contracts.Nothing)
+STASH_PUSH = _changes("stash_push", "service.stash:push", contracts.StashPush, "network", "writes_vault",
+                      "writes_files", repeatable=False)
+STASH_APPLY = _changes("stash_apply", "service.stash:apply", contracts.StashApply, "network", "writes_vault",
+                       "writes_files", repeatable=False)
+LIST_STASHES = _reads("list_stashes", "service.stash:listing", contracts.Nothing)
+DROP_STASH = _changes("drop_stash", "service.stash:drop", contracts.StashDrop, "writes_vault", "deletes",
+                      repeatable=False)
+PUSH = _changes("push", "service.publish:push", contracts.Push, "network", "writes_vault", "writes_registry")
+CLONE = _changes("clone", "service.cloning:clone", contracts.Clone, "network", "writes_vault", "writes_files",
+                 repeatable=False)
+PULL = _changes("pull", "service.pulling:pull", contracts.Pull, "network", "writes_vault", "writes_files")
+MERGE = _changes("merge", "service.merging:merge", contracts.Merge, "network", "writes_vault", "writes_files",
+                 "writes_registry")
+MERGE_STEP = _changes("merge_step", "service.merging:step", contracts.MergeStep, "network", "writes_vault",
+                      "writes_files", "writes_registry", repeatable=False)
+FETCH = _changes("fetch", "service.fetching:fetch", contracts.Fetch, "network", "writes_vault")
+INIT = _changes("init", "service.repository:create", contracts.InitRepository, "writes_files", repeatable=False)
 
 AREA = Area(
     name="vault",
     edition="lite",
+    needs=("evaluation",),  # a merge asks the branch's policy first
     commands=(
+        Command("init", "init", module="command.init"),
+        Command("clone", "clone", module="command.clone"),
+        Command("fetch", "fetch", module="command.fetch"),
+        Command("merge", "merge", module="command.merge"),
+        Command("pull", "pull", module="command.pull"),
+        Command("branch", "branch", module="command.switching"),
+        Command("checkout", "checkout", module="command.switching"),
+        Command("commit", "commit", module="command.commit"),
+        Command("list-meta", "list_meta", module="command.log"),
+        Command("log", "log", module="command.log"),
+        Command("push", "push", module="command.publish"),
+        Command("restore", "restore", module="command.switching"),
+        Command("stash", "stash", module="command.stash"),
+        Command("switch", "switch", module="command.switching"),
         Command("add", "add", module="command.staging"),
         Command("config", "config", module="command.config"),
         Command("file", "file", module="command.config"),
@@ -80,5 +128,8 @@ AREA = Area(
         LIST_REMOTES, SHOW_REMOTE, ADD_REMOTE, REMOVE_REMOTE, RENAME_REMOTE, SET_REMOTE_URL, CHECK_VAULT,
         COLLECT_LOCAL, RECOMPRESS, COLLECT_REGISTRY, DIFF, ADD,
         REMOVE, UNSTAGE, STATUS, SHOW_SETTINGS, CHANGE_SETTINGS, WRITE_TEMPLATES,
+        COMMIT, LIST_BRANCHES, CREATE_BRANCH, DELETE_BRANCH, DELETE_REMOTE_BRANCH, CHECKOUT, SWITCH, NEW_BRANCH,
+        RESTORE, LOG, LIST_META, STASH_PUSH, STASH_APPLY, LIST_STASHES, DROP_STASH, PUSH,
+        CLONE, PULL, MERGE, MERGE_STEP, FETCH, INIT,
     ),
 )

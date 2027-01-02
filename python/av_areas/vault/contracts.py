@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -146,3 +147,127 @@ class ChangeSettings:
 class WriteTemplates:
     avignore: bool = False
     avattributes: bool = False
+
+
+@dataclass(frozen=True)
+class Commit:
+    message: str
+    tags: tuple = ()
+    metrics: tuple = ()  # "key=value" texts
+    no_upload: bool = False
+    sharpe: float | None = None
+    drawdown: float | None = None
+    stage_all: bool = False
+
+
+@dataclass(frozen=True)
+class DeleteBranch:
+    name: str
+    force: bool = False
+
+
+@dataclass(frozen=True)
+class Checkout:
+    target: str
+    force: bool = False
+
+
+@dataclass(frozen=True)
+class NewBranch:
+    name: str
+    start: str | None = None
+    force: bool = False
+
+
+@dataclass(frozen=True)
+class Restore:
+    source: str
+    paths: tuple
+    force: bool = False
+
+
+@dataclass(frozen=True)
+class Log:
+    limit: int = 30
+    branch: str | None = None
+    show_all: bool = False
+
+
+@dataclass(frozen=True)
+class StashPush:
+    message: str | None = None
+    include_untracked: bool = False
+
+
+@dataclass(frozen=True)
+class StashApply:
+    stash_id: str | None = None
+    delete_after: bool = False
+    force: bool = False
+
+
+@dataclass(frozen=True)
+class StashDrop:
+    stash_id: str | None = None
+
+
+@dataclass(frozen=True)
+class Push:
+    remote: str | None = None
+    all_tags: bool = False
+
+
+@dataclass(frozen=True)
+class Clone:
+    project: str
+    directory: str | None = None
+    remote_url: str | None = None
+    token: str | None = None
+    remote_name: str = "origin"
+    compress: bool | None = None
+
+
+@dataclass(frozen=True)
+class Pull:
+    force: bool = False
+    remote: str | None = None
+
+
+@dataclass(frozen=True)
+class Merge:
+    target: str | None
+    message: str | None = None
+    ours: bool = False
+    theirs: bool = False
+    no_ff: bool = False
+    force: bool = False
+    report_path: str | None = None
+    markers: bool = False
+
+
+@dataclass(frozen=True)
+class MergeStep:
+    target: str | None = None
+    message: str | None = None
+    resolve_path: str | None = None
+    continue_merge: bool = False
+    abort_merge: bool = False
+    ours: bool = False
+    theirs: bool = False
+    force: bool = False
+    markers: bool = False
+
+
+@dataclass(frozen=True)
+class Fetch:
+    paths: tuple = ()
+    layers: tuple = ()
+    remote: str | None = None
+    fetch_all: bool = False
+
+
+@dataclass(frozen=True)
+class InitRepository:
+    root: Path
+    login_mode: str = "local"
+    compress: bool | None = None

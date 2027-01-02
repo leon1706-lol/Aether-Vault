@@ -118,10 +118,10 @@ def test_upload_commit_objects_only_paths_scopes_the_candidate_set(repo, monkeyp
 
 
 def test_merge_commit_does_not_pass_changed_paths(monkeypatch, tmp_path):
-    """cmd_sync.py's merge call site must keep the safe default (changed_paths=None) --
+    """The merge's call site must keep the safe default (changed_paths=None) --
     a monkeypatched _finalize_commit records whether it was ever called with a non-None
     changed_paths from the merge path specifically."""
-    import python.av_cli.cmd_sync as cmd_sync_module
+    from av_areas.vault.service import merging
 
     seen = {}
     original = core_module._finalize_commit
@@ -130,14 +130,14 @@ def test_merge_commit_does_not_pass_changed_paths(monkeypatch, tmp_path):
         seen["changed_paths"] = kwargs.get("changed_paths")
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(cmd_sync_module, "_finalize_commit", _spy)
+    monkeypatch.setattr(merging, "_finalize_commit", _spy)
     # This test only needs to prove the *call site* never sets changed_paths for merge;
     # it does not need to drive a full real merge scenario (covered elsewhere in
-    # tests/test_merge.py) -- inspecting cmd_sync.py's source call is a simpler, equally
+    # tests/test_merge.py) -- inspecting the service's source call is a simpler, equally
     # strong guarantee against a future accidental regression.
     import inspect
 
-    src = inspect.getsource(cmd_sync_module)
+    src = inspect.getsource(merging)
     call_start = src.index("_finalize_commit(")
     call_end = src.index(")", src.index("result_sink=", call_start))
     call_text = src[call_start:call_end]

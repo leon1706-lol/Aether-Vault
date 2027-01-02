@@ -89,7 +89,7 @@ CI mirrors the runtime split as five jobs in `.github/workflows/tests.yml`: the 
   - `launcher.py` (V1.5.0) — the real console-script entry point; `os`/`sys` only at module scope, decides daemon-vs-in-process before touching `click` at all, falls back to `main.py:run`.
   - `core.py` — the command frame: root group, JSON envelope, `fail`; re-exports the engine functions older code reads from it. `_AuthRetryGroup.invoke()` wraps every command dispatch (the 401-retry flow); its client and `ui` imports stay deferred into the except handler, since it runs even for `--version`/`--help`.
   - `daemon_protocol.py`/`av_engine/daemon_common.py`/`daemon_client.py`/`daemon.py`/`cmd_daemon.py` (V1.5.0) — the background daemon (auto-spawned by default); see the Daemon Contract below.
-  - command modules — `cmd_repo.py` (init/update), `cmd_history.py` (commit/branch/checkout/log/stash/list-meta/push), `cmd_sync.py` (clone/pull/merge), `cmd_auth.py` (Protected-mode tokens + per-user add-user/list-users/remove-user), `cmd_maintenance.py` (doctor/gc). Every other command is in an area (`python/av_areas/<area>/command/`).
+  - command modules — every command is in an area (`python/av_areas/<area>/command/`); the `cmd_*.py` files of `av_cli` only keep the 1.16 import names working. Repository, staging, history, branches, tags, sync, diff, fsck and gc are the area `vault`.
   - feature modules — `repl.py`, `docker_runtime.py`, `update_check.py`, `speedcheck.py`, `ui.py`.
   - agent-facing command groups — `cmd_diff.py`, `cmd_run.py` (+ SDK), `cmd_env.py` (snapshot/replay incl. top-level `av replay` alias), the `evaluation` and `agents` areas, `cmd_watch.py`, the `governance` area (audit trail, registry archives, signatures), the `integrations` area (migrations, bridges, plugins, webhooks).
 - `python/av_engine/`: the vault on this computer — `repo.py`, `ignore.py`, `threads.py`; `staging.py`, `objects.py`, `index.py`, `objstore.py`, `casobj.py`; `commitpath.py` (`commit_staged()` → `_finalize_commit()`, the one commit writer); `materialize.py` (`_materialize_tree()`, the one restore path), `worktree.py`, `mergeflow.py`, `merge.py`; `pending.py`, `sync.py`, `client.py`, `client_objects.py` (`VaultClient`); refs, history, handoff, sign-ins. Imports only `av_core`.
@@ -308,7 +308,7 @@ Every working-tree write funnels through one function: `python/av_engine/materia
 | `av clone` | The default branch tip's tree, into a fresh repository |
 | `av pull` | The remote tip's tree, post-fast-forward |
 | `av merge` | The merged tree computed by `three_way_tree_merge()` |
-| `av stash pop`/`apply` | The stash record's own per-file `hash`/`layers`/`chunks` (via `materialize_file()` directly, not the whole-tree helper — see `cmd_history.py`) |
+| `av stash pop`/`apply` | The stash record's own per-file `hash`/`layers`/`chunks` (via `materialize_file()` directly, not the whole-tree helper — see `av_areas/vault/service/stash.py`) |
 | `av fetch` | Not a caller — populates `.av/objects` only, via `sync.download_selected_objects()`, deliberately never touching the working tree |
 
 Checkout accepts branch names, full commit hashes, or unique hash prefixes (the 7-character short form `av commit` prints); an ambiguous prefix is rejected with a request for more characters rather than guessed at. The dirty-tree guard from the Remote Sync Contract applies here identically — checkout refuses to overwrite uncommitted changes unless `--force` discards them, with `av stash` as the non-destructive route.

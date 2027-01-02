@@ -1,84 +1,22 @@
-"""Protected-mode token management (auth group). Patch-target names owned by main.py are
-accessed late-bound via `_root.<name>` so test monkeypatching on the main namespace stays
-effective.
-"""
-from pathlib import Path
-
+"""Protected-mode token management (auth group)."""
 import click
 
 from av_cli import frame, output
-from av_cli import main as _root
 from av_cli.core import EditionGroup, current_output_mode, emit_json, ensure_repo, fail
 from av_cli.deprecated import deprecated_alias
+from av_cli.local_server import LocalServer
+from av_cli.local_server import _restart_server_for_token_change  # noqa: F401 - the name of 1.16
+from av_cli.local_server import generate_and_apply_token as _generate_and_apply_token  # noqa: F401 - the name of 1.16
 
 from .. import area, contracts
 from ..service import protected
 
 
-def _restart_server_for_token_change(repo_root: Path | None) -> bool:
-    """Best-effort restart of the running server after `.env`'s AV_API_TOKEN changes, so
-    the new value takes effect immediately. Returns False if Docker isn't reachable or the
-    restart fails -- `write_env_token` has already succeeded, so this is never data loss."""
-    from av_cli import docker_runtime
-
-    # A JSON-mode caller must never get plain text leaked ahead of its emit_json envelope.
-    json_mode = current_output_mode() == "json"
-    if docker_runtime.check_docker_running() != docker_runtime.DockerCheckResult.RUNNING:
-        if not json_mode:
-            click.secho(
-                "Docker isn't running — saved, but it'll take effect next time the server starts.",
-                fg="yellow",
-            )
-        return False
-    compose_file, _ = docker_runtime.resolve_compose_file(_root._find_source_root())
-    # v1.2.2 engine topology: one container (aether-vault-engine) runs the registry
-    # AND the webui; restarting it restarts both subservices together.
-    if not docker_runtime.restart_service(compose_file, "aether-vault-engine"):
-        if not json_mode:
-            click.secho(
-                "Saved, but restarting the server automatically failed — restart it manually "
-                "(`docker compose up -d aether-vault-engine`) for the change to take effect.",
-                fg="yellow",
-            )
-        return False
-    return True
-
-
-class _LocalServer:
-    """The server on this computer: its `.env` file beside the compose file, and its container."""
-
-    def _compose(self) -> Path:
-        from av_cli import docker_runtime
-
-        return docker_runtime.resolve_compose_file(_root._find_source_root())[0]
-
-    def read(self, key: str) -> str | None:
-        from av_cli import docker_runtime
-
-        return docker_runtime.read_env_token(self._compose(), key=key)
-
-    def write(self, value: str | None, key: str) -> None:
-        from av_cli import docker_runtime
-
-        docker_runtime.write_env_token(self._compose(), value, key=key)
-
-    def restart(self) -> None:
-        _restart_server_for_token_change(None)
-
-
 def _run(operation, request, command: str):
     try:
-        return frame.run(operation, request, command=command, repo=ensure_repo, server=_LocalServer())
+        return frame.run(operation, request, command=command, repo=ensure_repo, server=LocalServer())
     except protected.UsersFileError as problem:
         raise click.ClickException(str(problem)) from None
-
-
-def _generate_and_apply_token(repo_root: Path, token: str | None = None) -> str:
-    """Generates (if not given) and applies a token: writes it to .env, saves it to this
-    repo's config, and restarts the running server. Shared by `av auth set-token` and
-    `av init`'s "Generate a new token" choice."""
-    return frame.run(area.SET_TOKEN, contracts.SetToken(token), root=repo_root, command="auth set-token",
-                     server=_LocalServer())["token"]
 
 
 @click.group(cls=EditionGroup)

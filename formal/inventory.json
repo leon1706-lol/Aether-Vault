@@ -1892,11 +1892,29 @@
    "_changes": "excluded:tested",
    "_reads": "excluded:tested"
   },
+  "av_areas.vault.service.branches": {
+   "create": "excluded:io",
+   "delete": "excluded:io",
+   "delete_remote": "excluded:io",
+   "listing": "excluded:tested"
+  },
+  "av_areas.vault.service.cloning": {
+   "_remove_partial": "excluded:io",
+   "clone": "excluded:io"
+  },
+  "av_areas.vault.service.commit": {
+   "_repository": "excluded:io",
+   "commit": "excluded:io",
+   "commit_changes": "excluded:io"
+  },
   "av_areas.vault.service.compare": {
    "_content_diff": "excluded:io",
    "_notebook_diff": "excluded:io",
    "_numbers": "excluded:io",
    "compare": "excluded:io"
+  },
+  "av_areas.vault.service.fetching": {
+   "fetch": "excluded:io"
   },
   "av_areas.vault.service.history_view": {
    "_ignored_files": "excluded:io",
@@ -1908,6 +1926,29 @@
    "show_data": "excluded:io",
    "signature_status": "excluded:tested"
   },
+  "av_areas.vault.service.log": {
+   "_repository": "excluded:io",
+   "entries": "excluded:io",
+   "log": "excluded:io"
+  },
+  "av_areas.vault.service.merging": {
+   "_refuse_conflicts": "excluded:io",
+   "_write_merge_commit": "excluded:io",
+   "merge": "excluded:io",
+   "step": "excluded:io"
+  },
+  "av_areas.vault.service.publish": {
+   "_cloud_sync_on": "excluded:tested",
+   "list_meta": "excluded:tested",
+   "push": "excluded:io"
+  },
+  "av_areas.vault.service.pulling": {
+   "pull": "excluded:io"
+  },
+  "av_areas.vault.service.remote_side": {
+   "receive_tags": "excluded:io",
+   "remote_target": "excluded:tested"
+  },
   "av_areas.vault.service.remotes": {
    "_apply": "excluded:io",
    "add": "excluded:io",
@@ -1916,6 +1957,9 @@
    "rename": "excluded:io",
    "set_url": "excluded:io",
    "show": "excluded:io"
+  },
+  "av_areas.vault.service.repository": {
+   "create": "excluded:io"
   },
   "av_areas.vault.service.rewind": {
    "_reset_index": "excluded:tested",
@@ -1938,6 +1982,28 @@
    "status": "excluded:tested",
    "status_of": "excluded:io",
    "unstage": "excluded:io"
+  },
+  "av_areas.vault.service.stash": {
+   "_apply_deletion": "excluded:io",
+   "_changed_since_stash": "excluded:tested",
+   "_list_stash_files": "excluded:io",
+   "_record": "excluded:io",
+   "_refuse_during_merge": "excluded:tested",
+   "_resolve_stash_file": "excluded:io",
+   "_stash_dir": "excluded:io",
+   "apply": "excluded:io",
+   "drop": "excluded:io",
+   "listing": "excluded:tested",
+   "push": "excluded:io"
+  },
+  "av_areas.vault.service.switching": {
+   "_checkout": "excluded:io",
+   "_client": "excluded:io",
+   "_refused": "excluded:tested",
+   "checkout": "excluded:io",
+   "new_branch": "excluded:io",
+   "restore": "excluded:io",
+   "switch": "excluded:io"
   },
   "av_areas.vault.service.tags": {
    "create": "excluded:io",
@@ -2002,14 +2068,15 @@
    "_try_daemon": "excluded:io",
    "main": "excluded:io"
   },
+  "av_cli.local_server": {
+   "_restart_server_for_token_change": "excluded:io",
+   "generate_and_apply_token": "excluded:io"
+  },
   "av_cli.main": {
    "__getattr__": "excluded:tested",
    "_area_loader": "excluded:io",
    "_find_source_root": "excluded:io",
    "_get_aether_core": "excluded:tested",
-   "_load_history": "excluded:io",
-   "_load_repo": "excluded:io",
-   "_load_sync": "excluded:io",
    "cli": "excluded:io",
    "run": "excluded:tested"
   },

@@ -254,7 +254,7 @@ def resolve_fetch_targets(
 ) -> dict:
     """Pure resolution logic behind `av fetch`/`Repo.fetch()`: which entries of a flat HEAD
     tree the caller actually wants, applying `--layer`'s narrowing when given. Shared by
-    the CLI (cmd_sync.py) and the SDK (av_sdk/repo.py) so path validation/layer-filtering
+    the CLI (`av fetch`) and the SDK (av_sdk/repo.py) so path validation/layer-filtering
     logic exists exactly once. Raises ValidationError for bad input (an untracked path, an
     unknown layer name, or `--layer` combined with more than one path) rather than
     returning a sentinel -- both callers already have a ValidationError -> clean failure

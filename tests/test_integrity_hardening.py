@@ -504,7 +504,7 @@ def test_daemon_watches_the_cli_modules_for_staleness():
 
     server = DaemonServer.__new__(DaemonServer)
     watched = {path.as_posix().split("python/")[-1] for path in server._watched_files()}
-    assert {"av_cli/core.py", "av_cli/cmd_history.py", "av_engine/commitpath.py",
+    assert {"av_cli/core.py", "av_areas/vault/command/commit.py", "av_engine/commitpath.py",
             "av_areas/vault/command/staging.py", "av_areas/vault/service/staging.py"} <= watched
 
 

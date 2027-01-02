@@ -269,9 +269,9 @@ def test_merge_constructs_index_only_once(forked_repo, monkeypatch):
     times in one call (the dirty-check, `_materialize_tree`, and `_finalize_commit` each
     re-read `.av/index` from disk) -- it now loads once and threads the same object
     through all three, since nothing in between touches the index file on disk."""
-    from python.av_cli import cmd_sync as cmd_sync_module
+    from av_areas.vault.service import merging
 
-    real_index_cls = cmd_sync_module.Index
+    real_index_cls = merging.Index
     construction_count = 0
 
     class CountingIndex(real_index_cls):
@@ -280,7 +280,7 @@ def test_merge_constructs_index_only_once(forked_repo, monkeypatch):
             construction_count += 1
             super().__init__(*a, **k)
 
-    monkeypatch.setattr(cmd_sync_module, "Index", CountingIndex)
+    monkeypatch.setattr(merging, "Index", CountingIndex)
 
     result = invoke("merge", "feature")
     assert result.exit_code == 0, result.output

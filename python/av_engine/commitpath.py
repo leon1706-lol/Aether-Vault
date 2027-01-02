@@ -69,7 +69,7 @@ def _finalize_commit(
     O(repo size). ONLY `commit_staged` passes this (the staged set it captures itself,
     BEFORE `idx.clear_staged()` below wipes every entry's staged flag -- capturing it here
     from `idx` would be wrong, since `idx.clear_staged()` runs unconditionally below and,
-    for a caller like `cmd_sync.py`'s merge, the passed-in `idx` was already re-loaded
+    for a caller like the merge in `av_areas/vault/service/merging.py`, the passed-in `idx` was already re-loaded
     fresh from disk with nothing staged by the time it reaches this function). Leave this
     None for any caller that can't state its own changed set with full confidence --
     `upload_commit_objects` then falls back to its safe, if slower, full-tree scan.

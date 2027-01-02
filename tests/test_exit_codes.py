@@ -83,9 +83,8 @@ def _make_push_401(monkeypatch, repo):
     def _raise(*args, **kwargs):
         raise AuthenticationError("Server rejected the request (401)")
 
-    # cmd_history.py does `from .core import *` at import time, so patching
-    # core.flush_pending_push wouldn't affect the already-resolved reference push() calls.
-    monkeypatch.setattr("python.av_cli.cmd_history.flush_pending_push", _raise)
+    # the push service imports the function by name, so the patch goes where it is bound
+    monkeypatch.setattr("av_areas.vault.service.publish.flush_pending_push", _raise)
 
 
 def test_auth_failed_exits_12_text(repo, monkeypatch):

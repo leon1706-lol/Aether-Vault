@@ -79,6 +79,7 @@ AREA = Area(
         Command("backend", "backend", "main", "command.backend"),
         Command("benchmark", "benchmark", "main", "command.devtools"),
         Command("capabilities", "capabilities", module="command.capabilities"),
+        Command("update", "update", module="command.update"),
         Command("completion", "completion", module="command.shell"),
         Command("daemon", "daemon", module="command.daemon"),
         Command("device", "device", "main", "command.device"),

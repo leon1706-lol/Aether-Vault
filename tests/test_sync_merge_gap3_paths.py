@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_sync import fake_registry, invoke  # noqa: E402,F401
@@ -82,3 +84,21 @@ def test_merge_refuses_a_legacy_format_tree(fake_registry, tmp_path, monkeypatch
     result = invoke("merge", "legacy", "--no-ff")
     assert result.exit_code == 15 and "legacy-format" in result.output
     assert _tip(clone) == tip
+
+
+def test_a_failed_clone_keeps_a_folder_that_was_already_there(tmp_path):
+    from av_areas.vault.service.cloning import _remove_partial
+
+    for name, made in (("new", True), ("old", False)):
+        (tmp_path / name / ".av").mkdir(parents=True)
+        _remove_partial(tmp_path / name, made)
+    assert not (tmp_path / "new").exists()
+    assert (tmp_path / "old").is_dir() and not (tmp_path / "old" / ".av").exists()
+
+
+def test_the_origin_of_a_repository_without_one_is_refused(tmp_path):
+    from av_areas.vault.service.remote_side import remote_target
+    from av_engine.exceptions import NoRemoteError
+
+    with pytest.raises(NoRemoteError):
+        remote_target(tmp_path, {}, None)

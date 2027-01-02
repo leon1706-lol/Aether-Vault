@@ -159,44 +159,11 @@ def cli(ctx: click.Context, verbose: bool, silent: bool, output_mode: str, show_
 # dependency tree. Each module is now registered as one small loader against the exact
 # command name(s) it produces; `_AuthRetryGroup.get_command` (core.py) imports+registers a
 # module only the first time one of its names is actually resolved -- `av commit` now only
-# ever imports `cmd_history`, never the other 44 modules. `--help`/completion need no import
+# ever imports that command's module, never the other 44 modules. `--help`/completion need no import
 # at all: `list_commands` is just this dict's keys, sorted (click.Group's own default
 # `list_commands` is already alphabetical, so this preserves the exact prior `--help` order).
 # `cli.add_command(...)` inside each loader is unchanged from the eager code it replaces --
 # only WHEN it runs changed, never WHAT it registers.
-
-
-def _load_repo(group: click.Group) -> None:
-    from .cmd_repo import init, update
-
-    group.add_command(init)
-    group.add_command(update)
-
-
-def _load_history(group: click.Group) -> None:
-    from .cmd_history import branch, checkout, commit, list_meta, log, push, restore, stash, switch
-
-    for cmd in (commit, branch, checkout, switch, restore, log, stash, list_meta, push):
-        group.add_command(cmd)
-
-
-def _load_sync(group: click.Group) -> None:
-    from .cmd_sync import clone, fetch, merge, pull
-
-    for cmd in (clone, pull, merge, fetch):
-        group.add_command(cmd)
-
-
-_LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
-    (("init", "update"), _load_repo),
-    (("commit", "branch", "checkout", "switch", "restore", "log", "stash", "list-meta", "push"), _load_history),
-    (("clone", "pull", "merge", "fetch"), _load_sync),
-]
-
-for _names, _loader in _LOADERS_BY_NAMES:
-    for _name in _names:
-        _AuthRetryGroup._LAZY_LOADERS[_name] = _loader
-del _names, _loader
 
 
 #: Bound here so that a caller replacing `importlib.import_module` for a command's work does not change how commands load.
