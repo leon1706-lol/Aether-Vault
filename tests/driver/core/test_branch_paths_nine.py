@@ -249,7 +249,7 @@ def test_company_driver_rules_are_sent(monkeypatch):
 
 
 def test_a_job_command_closes_the_repository_it_opened(monkeypatch):
-    from av_cli import driver_repo
+    from av_sdk import driver_repo
 
     closed = []
     opened = types.SimpleNamespace(close=lambda: closed.append(1))

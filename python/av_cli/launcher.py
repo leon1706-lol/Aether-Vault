@@ -5,7 +5,7 @@ point) costs ~450-600ms to import even after V1.5.0's lazy-command-registration 
 because click, `core.py`'s prelude, and whatever the target command needs all still have to
 load. A daemon can only ever help if the CLIENT'S OWN entry point avoids that cost for the
 commands it can serve -- so this module imports only `sys` at module scope, decides
-daemon-vs-fallback, and only reaches into `av_cli.daemon_client`/`daemon_common` (all
+daemon-vs-fallback, and only reaches into `av_engine.daemon_client`/`daemon_common` (all
 os/socket/json/hashlib only until a connection actually succeeds) on the daemon path.
 `av_cli.main:run` is untouched and still directly invocable (tests, CI, anyone with an
 older console-script shim from before an upgrade) -- this module is purely an optional fast
@@ -59,12 +59,12 @@ def _try_daemon(argv: list[str]) -> int | None:
     mode = daemon_common.enabled_mode(repo_root)  # also honors .av/config's opt-in/opt-out and the edition
 
     from . import __version__ as cli_version
-    from .daemon_client import call_daemon
+    from av_engine.daemon_client import call_daemon
 
     response = call_daemon(repo_root, cli_version, argv)
     if response is None:
         if mode == "auto_spawn":
-            from .daemon_client import maybe_auto_spawn
+            from av_engine.daemon_client import maybe_auto_spawn
 
             try:
                 maybe_auto_spawn(repo_root, cli_version)

@@ -109,7 +109,7 @@ def test_doctor_summary_lines(repo):
 
 def test_resources_report_with_a_running_daemon_on_a_small_machine(tmp_path, monkeypatch):
     from python.av_engine import sysres
-    from python.av_cli import daemon_client
+    from python.av_engine import daemon_client
 
     snap = {"rss_mb": 50.0, "peak_rss_mb": 60.0, "total_ram_mb": 2048.0, "available_mb": 500.0}
     monkeypatch.setattr(sysres, "snapshot", lambda: snap)

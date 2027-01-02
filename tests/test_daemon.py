@@ -20,8 +20,8 @@ from click.testing import CliRunner
 
 from python.av_cli import daemon as daemon_module
 from python.av_engine import daemon_common
-from python.av_cli import daemon_client
-from python.av_cli.daemon_protocol import (
+from python.av_engine import daemon_client
+from python.av_engine.daemon_protocol import (
     PROTOCOL_VERSION,
     ProtocolError,
     decode_frame,
@@ -63,7 +63,7 @@ def test_decode_frame_raises_on_truncated_stream():
 
 
 def test_encode_frame_rejects_oversized_payload(monkeypatch):
-    monkeypatch.setattr("python.av_cli.daemon_protocol.MAX_FRAME_BYTES", 10)
+    monkeypatch.setattr("python.av_engine.daemon_protocol.MAX_FRAME_BYTES", 10)
     with pytest.raises(ProtocolError):
         encode_frame({"data": "x" * 100})
 

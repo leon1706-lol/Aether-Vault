@@ -8,7 +8,7 @@ import time
 import pytest
 from click.testing import CliRunner
 
-from av_cli import quiet
+from av_engine import quiet
 from av_cli.main import cli
 
 
@@ -104,7 +104,8 @@ def test_the_windows_calls(monkeypatch):
 
 
 def test_no_background_process_while_quiet(tmp_path, monkeypatch):
-    from av_cli import daemon, daemon_client
+    from av_engine import daemon_client
+    from av_cli import daemon
 
     spawned: list = []
     monkeypatch.setattr(daemon_client, "spawn_detached", spawned.append)

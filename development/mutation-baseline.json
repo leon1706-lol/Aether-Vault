@@ -35,7 +35,7 @@
       "tried": 7,
       "survivors": []
     },
-    "python/av_cli/quiet_rules.py": {
+    "python/av_engine/quiet_rules.py": {
       "tried": 15,
       "survivors": []
     },

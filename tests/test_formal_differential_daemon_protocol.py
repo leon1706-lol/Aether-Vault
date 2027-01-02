@@ -8,7 +8,7 @@ import json
 import pytest
 
 from av_engine.daemon_common import _falsy, _truthy, allowlisted_env, first_subcommand
-from av_cli.daemon_protocol import ProtocolError, decode_frame, encode_frame
+from av_engine.daemon_protocol import ProtocolError, decode_frame, encode_frame
 
 
 def _outcome(buf):

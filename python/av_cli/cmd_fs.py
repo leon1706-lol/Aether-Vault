@@ -108,7 +108,7 @@ def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff
         fail(None, "validation", "--allow-private belongs to --source")
     api = require_driver()
     local_root = repo if repo and "://" not in repo else None
-    from .driver_repo import remote_spec
+    from av_sdk.driver_repo import remote_spec
 
     repo_spec = (lambda: remote_spec(repo, None)) if repo and "://" in repo else None  # resolved after the mount point is checked
     if profile_name:
@@ -117,7 +117,7 @@ def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff
             fail(None, "validation", "--profile-name needs --repo remote://NAME: profiles are kept on the registry")
         from av_sdk.storage import StorageError
 
-        from .driver_repo import with_profile
+        from av_sdk.driver_repo import with_profile
 
         wanted = {"ref": ref, "mode": mode, "cache_limit": cache_limit, "bandwidth": bandwidth}
         try:  # not through `_guard`: what passes here carries the registry token, which must stay out of every other result
@@ -269,7 +269,7 @@ def _attach(document: dict, root: str | None, run_id: str) -> dict:
 @click.option("--path", "paths", multiple=True, help="Only these files or folders (globs allowed).")
 def fs_plan(repo: str, ref: str | None, paths: tuple) -> None:
     """Say what a mount or warm-up would download; nothing is fetched."""
-    from .driver_repo import open_spec
+    from av_sdk.driver_repo import open_spec
 
     api = require_driver()
 

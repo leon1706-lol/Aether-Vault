@@ -605,7 +605,7 @@ def test_lazy_block_edges():
 
 
 def test_quiet_edges():
-    from av_cli import quiet_rules as q
+    from av_engine import quiet_rules as q
 
     assert q.effective("on", 0, 10**9) == "on" and q.effective("on", 10, 9) == "on" and q.effective("on", 10, 10) == "auto"
     assert q.effective("off", 10, 11) == "off"

@@ -351,7 +351,7 @@ def cache_quota_command(scope: str, size: str | None) -> None:
 @click.option("--path", "paths", multiple=True, help="Only these files or folders of --repo (globs allowed).")
 def cache_priority_command(priority: int, digests: tuple, repo: str | None, ref: str | None, paths: tuple) -> None:
     """Evict objects later (higher PRIORITY) or sooner (negative) than the rest; 0 is the default again."""
-    from .driver_repo import open_spec
+    from av_sdk.driver_repo import open_spec
 
     api = require_driver()
 
@@ -409,7 +409,7 @@ def driver_fs_inspect(path: str, repo: str, ref: str | None) -> None:
 @click.option("--archives", is_flag=True, help="Also read the member list of .zip and .tar files once, so mounts with --archives open them at once.")
 def cache_warm_command(repo: str, ref: str | None, paths: tuple, layers: tuple, archives: bool) -> None:
     """Download a version's data into the cache ahead of time."""
-    from .driver_repo import open_spec
+    from av_sdk.driver_repo import open_spec
 
     api = require_driver()
 
@@ -960,7 +960,7 @@ def job() -> None:
 
 
 def _with_repository(repo: str, call):
-    from .driver_repo import open_spec
+    from av_sdk.driver_repo import open_spec
 
     def run():
         repository, scope = open_spec(repo)
@@ -997,7 +997,7 @@ def job_seal(repo, ref, out, days) -> None:
 @click.option("--signer", metavar="PUBLIC_KEY", help="Run only a job signed with this key.")
 def job_run(bundle, command, repo, at, require_signed, signer) -> None:
     """Run COMMAND against exactly the sealed files: av driver job run job.json -- python train.py {mount}"""
-    from .driver_repo import remote_spec
+    from av_sdk.driver_repo import remote_spec
 
     api = require_driver()
     source = _guard(lambda: api.job_source(bundle, repo))
@@ -1354,7 +1354,7 @@ def _containers(engine: str | None, helper_image: str | None):
 def _container_repo(repo: str) -> dict:
     if "://" not in repo:
         return {"kind": "local", "root": os.path.abspath(repo)}
-    from .driver_repo import remote_spec
+    from av_sdk.driver_repo import remote_spec
 
     return remote_spec(repo, None)
 

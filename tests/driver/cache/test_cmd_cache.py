@@ -178,7 +178,7 @@ def test_a_repository_without_a_remote_says_how_to_add_one(vault, monkeypatch):
 
 
 def test_the_scope_separates_folders_and_accounts(vault, monkeypatch, registry):
-    from av_cli.driver_repo import open_spec
+    from av_sdk.driver_repo import open_spec
 
     repo, scope = open_spec(str(vault))
     assert scope == f"local:{repo.root}"

@@ -69,7 +69,7 @@ def avattributes(data: bytes) -> None:
 
 
 def daemon_frame(data: bytes) -> None:
-    from av_cli import daemon_protocol as proto
+    from av_engine import daemon_protocol as proto
 
     stream = io.BytesIO(data)
     try:

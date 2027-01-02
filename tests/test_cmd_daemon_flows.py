@@ -6,7 +6,8 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_engine import daemon_common
-from python.av_cli import cmd_daemon, daemon_client
+from python.av_engine import daemon_client
+from python.av_cli import cmd_daemon
 from python.av_cli import daemon as daemon_module
 from python.av_cli.main import cli
 
@@ -87,7 +88,7 @@ def test_start_handles_existing_and_stale_locks(fake):
     lock.parent.mkdir(parents=True, exist_ok=True)
     lock.write_text("1")
     seen = iter([None, dict(STATUS)])
-    import python.av_cli.daemon_client as dc
+    import python.av_engine.daemon_client as dc
 
     original = dc.read_status
     dc.read_status = lambda root, ver: next(seen)

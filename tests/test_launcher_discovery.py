@@ -2,7 +2,7 @@
 import json
 
 from python.av_engine import daemon_common
-from python.av_cli import daemon_client
+from python.av_engine import daemon_client
 
 
 def test_not_written_without_launcher_env(tmp_path, monkeypatch):

@@ -4,7 +4,8 @@ import sys
 
 
 from python.av_engine import pointer
-from python.av_cli import core, daemon, daemon_client, ui
+from python.av_engine import daemon_client
+from python.av_cli import core, daemon, ui
 from _engine_patch import patch_engine  # noqa: E402
 
 

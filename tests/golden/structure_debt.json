@@ -3,7 +3,6 @@
   "python/av_cli/cmd_driver.py -> av_sdk",
   "python/av_cli/cmd_fs.py -> av_sdk",
   "python/av_cli/cmd_integrations.py -> av_plugins",
-  "python/av_cli/driver_repo.py -> av_sdk",
   "python/av_integrations/core/limits.py -> av_integrations",
   "python/av_integrations/core/transfer.py -> av_sdk",
   "python/av_plugins/_shared.py -> av_sdk",
@@ -11,7 +10,6 @@
   "python/av_plugins/peft.py -> av_sdk",
   "python/av_plugins/trackers.py -> av_sdk",
   "python/av_sdk/repo.py -> av_cli",
-  "python/av_sdk/storage.py -> av_cli",
   "python/av_server/fabric_routes.py -> av_sdk"
  ]
 }

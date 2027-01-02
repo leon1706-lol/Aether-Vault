@@ -163,7 +163,8 @@ def test_units_without_pint_and_non_numeric_values(monkeypatch):
 
 def test_launcher_spawn_failures_never_fail_the_command(tmp_path, monkeypatch):
     from python.av_engine import daemon_common
-    from python.av_cli import daemon_client, launcher
+    from python.av_engine import daemon_client
+    from python.av_cli import launcher
 
     (tmp_path / ".av").mkdir()
     monkeypatch.setattr(launcher, "_repo_root_or_none", lambda: tmp_path)

@@ -24,7 +24,7 @@ def build_resources_report(repo_root: Path | None) -> dict:
     daemon: dict = {"running": False, "rss_mb": None, "peak_rss_mb": None}
     if repo_root is not None:
         try:
-            from . import daemon_client
+            from av_engine import daemon_client
 
             status = daemon_client.read_status(repo_root, __version__)
         except Exception:

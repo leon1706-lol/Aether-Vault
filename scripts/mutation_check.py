@@ -67,7 +67,7 @@ TARGETS: dict[str, tuple[str, ...]] = {
     **{f"python/av_integrations/rules/{name}.py": ("tests/test_formal_differential_import.py", "tests/integrations/test_rules_history.py")
        for name in ("history", "refnames", "paths", "plugins", "journal", "compose", "health", "order", "sync")},
     "python/av_integrations/rules/manifest.py": ("tests/test_formal_differential_migration_certificate.py", "tests/migration/test_certificate.py"),
-    "python/av_cli/quiet_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
+    "python/av_engine/quiet_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
 }
 # only the ignore-rule functions of the walk are in scope.
 ONLY_FUNCTIONS: dict[str, frozenset[str]] = {

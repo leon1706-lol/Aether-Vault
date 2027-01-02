@@ -295,7 +295,7 @@ class DaemonServer:
         if self._exec_lock.locked() or now - self._quiet_looked < 10:  # never in the middle of a command
             return False
         self._quiet_looked = now
-        from . import quiet
+        from av_engine import quiet
 
         return quiet.active()
 

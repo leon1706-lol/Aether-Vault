@@ -106,7 +106,7 @@ def test_the_checks_come_in_the_order_a_user_can_fix_them(tmp_path, monkeypatch)
 
     monkeypatch.setattr(api.runtime_mod, "ensure_runtime", no_runtime)
     monkeypatch.setattr(api, "_repo_spec", lambda repo, resolved: {"kind": "local", "root": str(tmp_path)})
-    monkeypatch.setattr("av_cli.driver_repo.remote_spec", lambda spec, root=None: None)
+    monkeypatch.setattr("av_sdk.driver_repo.remote_spec", lambda spec, root=None: None)
     out = fs("mount", str(target), "--repo", "remote://x")
     assert out.exit_code == 29 and error(out)["code"] == "mount_failed"
 
@@ -157,7 +157,7 @@ def test_a_folder_of_another_user_is_refused(tmp_path, monkeypatch):
 
 
 def test_a_registry_repository_needs_a_repository_to_find_the_remote(tmp_path, monkeypatch):
-    from av_cli import driver_repo
+    from av_sdk import driver_repo
     from av_sdk.storage import StorageError
 
     patch_engine(monkeypatch, "find_repo_root", lambda: None)

@@ -13,7 +13,8 @@ from click.testing import CliRunner
 from av_engine import objstore
 from av_engine import blocklist
 from av_engine import mergeflow
-from av_cli import cmd_fs, driver_repo
+from av_sdk import driver_repo
+from av_cli import cmd_fs
 from av_cli.main import cli
 from av_sdk import storage
 from tests.test_blocklist import MIB, big_repo  # noqa: F401  (fixture)

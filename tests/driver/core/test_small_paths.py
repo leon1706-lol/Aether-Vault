@@ -7,7 +7,8 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from av_core import outputmode
-from av_cli import cmd_quiet, quiet
+from av_engine import quiet
+from av_cli import cmd_quiet
 from av_driver.rules import capability, coalesce, lifecycle
 from av_sdk import fabric
 

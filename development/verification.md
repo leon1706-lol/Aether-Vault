@@ -17,7 +17,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | budget | Budget | test_formal_differential_budget.py | python/av_areas/evaluation/rules.py | mutation |
 | cas_object | CasObject | test_formal_differential_cas_object.py | python/av_core/canonical.py | fuzz: casobj_verify |
 | cdc | Cdc | test_formal_differential_cdc.py | src/core.cpp (CdcCutter) | property: test_properties_cdc.py |
-| daemon_protocol | DaemonProtocol | test_formal_differential_daemon_protocol.py | python/av_cli/daemon_protocol.py | fuzz: daemon_frame |
+| daemon_protocol | DaemonProtocol | test_formal_differential_daemon_protocol.py | python/av_engine/daemon_protocol.py | fuzz: daemon_frame |
 | env_quoting | EnvQuoting | test_formal_differential_env_quoting.py | python/av_cli/docker_runtime.py | fuzz: env_file |
 | exit_codes | ExitCodes | test_formal_differential_exit_codes.py | python/av_core/errors.py | contract matrix |
 | freeze_gate | FreezeGate | test_formal_differential_freeze_gate.py | python/av_core/freeze_gate.py | mutation |
@@ -96,9 +96,9 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_fastpath | DriverFastPath | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/fastpath.py | mutation |
 | driver_kernelpath | DriverKernel | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/kernelpath.py | mutation |
 | driver_lazyblocks | DriverLazyBlocks | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/lazyblocks.py | mutation |
-| driver_quiet | DriverQuiet | test_formal_differential_driver.py | python/av_cli/quiet_rules.py | mutation |
+| driver_quiet | DriverQuiet | test_formal_differential_driver.py | python/av_engine/quiet_rules.py | mutation |
 | driver_refresh | DriverRefresh | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/refresh.py | mutation |
-| driver_ipcframe | DriverIpcFrame | test_formal_differential_driver.py | python/av_cli/daemon_protocol.py | differential |
+| driver_ipcframe | DriverIpcFrame | test_formal_differential_driver.py | python/av_engine/daemon_protocol.py | differential |
 | object_codec | ObjectCodec | test_formal_differential_driver.py | python/av_core/codec.py + src/ungroup.cpp | |
 | driver_readahead | DriverReadahead | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/readahead.py | mutation |
 | driver_pinned | DriverPinned | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountstate.py | mutation |

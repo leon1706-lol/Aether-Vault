@@ -42,7 +42,7 @@ def daemon_start(idle_timeout: float | None, foreground: bool) -> None:
     from av_engine import daemon_common
 
     from . import daemon as daemon_module
-    from . import daemon_client
+    from av_engine import daemon_client
 
     repo_root = ensure_repo()
     cli_version = _cli_version()
@@ -118,7 +118,7 @@ def daemon_stop() -> None:
     from av_engine import daemon_common
 
     from . import daemon as daemon_module
-    from . import daemon_client
+    from av_engine import daemon_client
 
     repo_root = ensure_repo()
     cli_version = _cli_version()
@@ -159,7 +159,7 @@ def daemon_stop() -> None:
 @daemon.command("status")
 def daemon_status() -> None:
     """Show whether a daemon is running for the current repo."""
-    from . import daemon_client
+    from av_engine import daemon_client
 
     repo_root = ensure_repo()
     cli_version = _cli_version()

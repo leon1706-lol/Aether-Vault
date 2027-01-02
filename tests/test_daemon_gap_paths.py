@@ -7,7 +7,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import daemon as daemon_module
-from python.av_cli.daemon_protocol import PROTOCOL_VERSION, ProtocolError, encode_frame
+from python.av_engine.daemon_protocol import PROTOCOL_VERSION, ProtocolError, encode_frame
 from python.av_cli.main import cli
 
 

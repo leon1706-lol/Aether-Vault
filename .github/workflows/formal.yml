@@ -19,7 +19,7 @@ on:
       - "python/av_engine/ignore.py"
       - "python/av_core/errors.py"
       - "python/av_engine/daemon_common.py"
-      - "python/av_cli/daemon_protocol.py"
+      - "python/av_engine/daemon_protocol.py"
       - "python/av_cli/docker_runtime.py"
       - "python/av_areas/research/service/aero.py"
       - "python/av_areas/research/service/maths.py"

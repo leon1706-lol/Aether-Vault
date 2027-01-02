@@ -6,8 +6,8 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import daemon as daemon_module
-from python.av_cli import daemon_client
-from python.av_cli.daemon_protocol import PROTOCOL_VERSION
+from python.av_engine import daemon_client
+from python.av_engine.daemon_protocol import PROTOCOL_VERSION
 from python.av_cli.main import cli
 
 INTENT = "ab" * 16

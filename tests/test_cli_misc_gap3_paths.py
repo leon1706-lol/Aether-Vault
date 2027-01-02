@@ -8,7 +8,8 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_engine import casobj
-from python.av_cli import cmd_daemon, daemon_client
+from python.av_engine import daemon_client
+from python.av_cli import cmd_daemon
 from python.av_cli.main import cli
 from av_engine import remote
 

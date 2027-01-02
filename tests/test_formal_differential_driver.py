@@ -926,7 +926,7 @@ def test_driver_lazyblocks_matches_the_lean_model():
 
 
 def test_driver_quiet_matches_the_lean_model():
-    from av_cli import quiet_rules
+    from av_engine import quiet_rules
 
     cases = load_cases("driver_quiet")["cases"]
     assert len(cases) >= 2000
@@ -950,7 +950,7 @@ def test_driver_refresh_matches_the_lean_model():
 
 
 def test_driver_ipcframe_matches_the_lean_model(monkeypatch):
-    from av_cli import daemon_protocol
+    from av_engine import daemon_protocol
 
     cases = load_cases("driver_ipcframe")["cases"]
     assert len(cases) >= 2000

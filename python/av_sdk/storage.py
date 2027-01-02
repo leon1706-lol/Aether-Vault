@@ -205,7 +205,7 @@ def reader_scope(url: str, project_id: str, token: str | None) -> str:
 def remote_spec(spec: str, repo_root: str | os.PathLike[str] | None = None) -> dict[str, object]:
     """For `remote://[REMOTE/]NAME`: {kind, url, project, token} as the remotes and credentials of the repository at
     `repo_root` (default: the one around the working folder) give it."""
-    from av_cli import driver_repo
+    from av_sdk import driver_repo
 
     found = driver_repo.remote_spec(spec, None if repo_root is None else Path(repo_root))
     if found is None:
@@ -869,14 +869,14 @@ class Repository:
 
 def quiet_mode() -> bool:
     """Whether quiet mode asks background work to stop now (a game, a battery, little memory, or the user)."""
-    from av_cli import quiet
+    from av_engine import quiet
 
     return quiet.active()
 
 
 def quiet_limits(quiet_now: bool, prefetch: int, memory: int, idle_after: int, mounts: int) -> tuple[int, int, int]:
     """(read-ahead budget, memory cache, seconds an unused runtime stays) under quiet mode; never higher than given."""
-    from av_cli import quiet_rules
+    from av_engine import quiet_rules
 
     return quiet_rules.limits(quiet_now, prefetch, memory, idle_after, mounts)
 
@@ -1183,14 +1183,14 @@ def open_remote(url: str, project: str, credential: str | None = None) -> Remote
 
 def frame_encode(message: dict[str, Any]) -> bytes:
     """One length-prefixed JSON frame, the daemon's wire format (a frame is at most 8 MiB)."""
-    from av_cli import daemon_protocol
+    from av_engine import daemon_protocol
 
     return daemon_protocol.encode_frame(message)
 
 
 def frame_decode(read: Callable[[int], bytes]) -> dict[str, Any]:
     """Reads one frame through `read(n)`; raises `StorageError` on a damaged or oversized frame."""
-    from av_cli import daemon_protocol
+    from av_engine import daemon_protocol
 
     try:
         return daemon_protocol.decode_frame(read)

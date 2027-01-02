@@ -145,3 +145,9 @@ def test_a_moved_file_keeps_its_neighbours_over_several_lines():
     text = "from .models import (\n    DBAccount)\nfrom ..audit import (audit,\n                     other)\n"
     assert move_module.keep_neighbours(text, ["av_server", "routes"], "av_server.routes.users") == (
         "from av_server.routes.models import (\n    DBAccount)\nfrom av_server.audit import (audit,\n                     other)\n")
+
+
+def test_an_import_over_several_lines_of_the_moved_module_follows_it():
+    text = "from .protocol import (\n    ONE,\n)\nfrom .other import (\n    TWO,\n)\n"
+    assert move_module.rewrite_relative(text, ["av_cli"], "av_cli.protocol", "av_engine.protocol") == (
+        "from av_engine.protocol import (\n    ONE,\n)\nfrom .other import (\n    TWO,\n)\n")

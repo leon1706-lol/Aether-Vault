@@ -1,8 +1,8 @@
 """av quiet — keep Aether-Vault out of the way of a game, a presentation or a battery."""
 import click
 
-from . import quiet as quiet_mode
-from . import quiet_rules
+from av_engine import quiet as quiet_mode
+from av_engine import quiet_rules
 from .core import fail
 from . import output
 

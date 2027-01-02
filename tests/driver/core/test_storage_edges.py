@@ -61,7 +61,7 @@ def test_a_lost_object_is_asked_of_the_registry(tmp_path, monkeypatch):
 
 
 def test_a_word_that_is_no_address_is_refused(monkeypatch):
-    from av_cli import driver_repo
+    from av_sdk import driver_repo
 
     monkeypatch.setattr(driver_repo, "remote_spec", lambda spec, root: None)
     with pytest.raises(storage.StorageError, match="not a remote://"):

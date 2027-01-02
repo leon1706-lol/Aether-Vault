@@ -87,7 +87,13 @@ def rewrite_relative(text: str, package: list[str], old: str, new: str) -> str:
         keep = f"\n{indent}from {match['dots']}{match['module']} import {', '.join(rest)}{comment}" if rest else ""
         return moved + comment + keep
 
-    return _RELATIVE.sub(replace, text)
+    def listed_from_old(match: re.Match) -> str:
+        target = _resolve(package, match["dots"], match["module"])
+        if target == old or target.startswith(old + "."):
+            return f"{match['indent']}from {new}{target[len(old):]} import ("
+        return match[0]
+
+    return _RELATIVE_LISTED.sub(listed_from_old, _RELATIVE.sub(replace, text))
 
 
 def rewrite_absolute(text: str, old: str, new: str) -> str:

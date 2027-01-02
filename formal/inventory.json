@@ -1540,31 +1540,6 @@
    "run_posix": "excluded:io",
    "run_windows": "excluded:tested"
   },
-  "av_cli.daemon_client": {
-   "_call_daemon_once": "excluded:io",
-   "_cleanup_stale_state": "excluded:tested",
-   "_connect": "excluded:io",
-   "_connect_posix": "excluded:io",
-   "_debug": "excluded:io",
-   "_maybe_write_launcher_discovery": "excluded:io",
-   "_read_state": "excluded:tested",
-   "_read_token": "excluded:tested",
-   "_unconfirmed_commit_response": "excluded:tested",
-   "branch_tip": "excluded:io",
-   "call_daemon": "excluded:io",
-   "commit_intent": "excluded:io",
-   "maybe_auto_spawn": "excluded:io",
-   "read_status": "excluded:tested",
-   "spawn_detached": "excluded:io"
-  },
-  "av_cli.daemon_protocol": {
-   "_read_exact": "excluded:tested",
-   "build_error_response": "spec:DaemonProtocol",
-   "build_ok_response": "spec:DaemonProtocol",
-   "build_request": "spec:DaemonProtocol",
-   "decode_frame": "spec:DaemonProtocol",
-   "encode_frame": "spec:DaemonProtocol"
-  },
   "av_cli.deprecated": {
    "deprecated_alias": "excluded:io"
   },
@@ -1603,11 +1578,6 @@
    "find_root": "excluded:io",
    "price_table": "excluded:tested",
    "sync": "excluded:io"
-  },
-  "av_cli.driver_repo": {
-   "open_spec": "excluded:io",
-   "remote_spec": "excluded:io",
-   "with_profile": "excluded:tested"
   },
   "av_cli.enterprise": {
    "_resolve_url": "excluded:io",
@@ -1705,23 +1675,6 @@
   },
   "av_cli.output": {
    "finish": "excluded:io"
-  },
-  "av_cli.quiet": {
-   "_full_screen": "excluded:io",
-   "active": "excluded:tested",
-   "load": "excluded:tested",
-   "on_battery": "excluded:io",
-   "path": "excluded:io",
-   "running_programs": "excluded:io",
-   "save": "excluded:io",
-   "signals": "excluded:tested",
-   "status": "excluded:io"
-  },
-  "av_cli.quiet_rules": {
-   "effective": "excluded:tested",
-   "limits": "excluded:tested",
-   "quiet": "excluded:tested",
-   "seen": "excluded:tested"
   },
   "av_cli.repl": {
    "_prompt_label": "excluded:io",
@@ -3284,6 +3237,23 @@
   "av_engine.contracts": {
    "load_contract_schema": "excluded:tested"
   },
+  "av_engine.daemon_client": {
+   "_call_daemon_once": "excluded:io",
+   "_cleanup_stale_state": "excluded:tested",
+   "_connect": "excluded:io",
+   "_connect_posix": "excluded:io",
+   "_debug": "excluded:io",
+   "_maybe_write_launcher_discovery": "excluded:io",
+   "_read_state": "excluded:tested",
+   "_read_token": "excluded:tested",
+   "_unconfirmed_commit_response": "excluded:tested",
+   "branch_tip": "excluded:io",
+   "call_daemon": "excluded:io",
+   "commit_intent": "excluded:io",
+   "maybe_auto_spawn": "excluded:io",
+   "read_status": "excluded:tested",
+   "spawn_detached": "excluded:io"
+  },
   "av_engine.daemon_common": {
    "_av_cli_source_marker": "excluded:io",
    "_falsy": "spec:DaemonProtocol",
@@ -3301,6 +3271,14 @@
    "user_runtime_dir": "excluded:io",
    "windows_pipe_name": "excluded:io",
    "write_launcher_discovery": "excluded:io"
+  },
+  "av_engine.daemon_protocol": {
+   "_read_exact": "excluded:tested",
+   "build_error_response": "spec:DaemonProtocol",
+   "build_ok_response": "spec:DaemonProtocol",
+   "build_request": "spec:DaemonProtocol",
+   "decode_frame": "spec:DaemonProtocol",
+   "encode_frame": "spec:DaemonProtocol"
   },
   "av_engine.device": {
    "_hashed": "excluded:tested",
@@ -3631,6 +3609,23 @@
    "_policies_path": "excluded:io",
    "load_policies": "excluded:io",
    "save_policies": "excluded:io"
+  },
+  "av_engine.quiet": {
+   "_full_screen": "excluded:io",
+   "active": "excluded:tested",
+   "load": "excluded:tested",
+   "on_battery": "excluded:io",
+   "path": "excluded:io",
+   "running_programs": "excluded:io",
+   "save": "excluded:io",
+   "signals": "excluded:tested",
+   "status": "excluded:io"
+  },
+  "av_engine.quiet_rules": {
+   "effective": "excluded:tested",
+   "limits": "excluded:tested",
+   "quiet": "excluded:tested",
+   "seen": "excluded:tested"
   },
   "av_engine.refs": {
    "_load": "excluded:io",
@@ -4543,6 +4538,11 @@
   },
   "av_sdk": {
    "__getattr__": "excluded:tested"
+  },
+  "av_sdk.driver_repo": {
+   "open_spec": "excluded:io",
+   "remote_spec": "excluded:io",
+   "with_profile": "excluded:tested"
   },
   "av_sdk.exceptions": {
    "error_from_code": "spec:ExitCodes"

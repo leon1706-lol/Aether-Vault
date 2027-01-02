@@ -61,7 +61,7 @@ def test_run_passes_everything_and_keeps_the_exit_code(boxes, repo):
 
 
 def test_a_registry_repository_is_resolved_by_the_command_line(boxes, monkeypatch):
-    monkeypatch.setattr("av_cli.driver_repo.remote_spec", lambda repo, root: {"kind": "remote", "named": repo})
+    monkeypatch.setattr("av_sdk.driver_repo.remote_spec", lambda repo, root: {"kind": "remote", "named": repo})
     av("driver", "container", "run", "--image", "i", "--repo", "remote://m", "--at", "/d", code=5)
     assert boxes.calls[1][0] == {"kind": "remote", "named": "remote://m"}
 
