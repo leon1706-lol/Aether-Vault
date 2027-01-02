@@ -17,10 +17,10 @@ from av_engine.policies import load_policies, save_policies  # noqa: F401
 from av_engine.policies import OPERATORS as _OPS  # noqa: F401
 
 from av_cli import frame, output
-from av_cli.cmd_collab import company
 from av_cli.core import EXIT_POLICY_DENIED, current_output_mode, emit_json, ensure_repo, fail, json_envelope
 
 from .. import area, contracts
+from ..command.company import company
 from ..rules import evaluate  # noqa: F401
 from ..service import policy as service
 from ..service.policy import candidate_is_signed

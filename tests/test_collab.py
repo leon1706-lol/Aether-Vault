@@ -343,3 +343,14 @@ def test_public_pages_are_off_outside_a_live_cloud(monkeypatch):
     monkeypatch.setenv("AV_PUBLIC_PAGES", "1")
     monkeypatch.setattr(public_pages.edition, "is_cloud", lambda: True)
     assert public_pages.enabled() is True
+
+
+def test_the_collaboration_operations_are_declared_by_their_areas():
+    from python.av_areas.evaluation import area as evaluation
+    from python.av_areas.governance import area as governance
+    from python.av_areas.evaluation.service import company
+    from python.av_areas.governance.service import collab as service
+
+    assert {"governance.add_comment", "governance.publish_page"} <= {o.id for o in governance.AREA.operations}
+    assert "evaluation.set_company_rules" in {o.id for o in evaluation.AREA.operations}
+    assert callable(service.publish_page) and callable(company.set_rules)

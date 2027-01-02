@@ -58,6 +58,17 @@ EXPORT_SIGNATURE = _changes("export_signature", "service.signing:export_signatur
                             "writes_files")
 ATTEST = _changes("attest", "service.signing:attest", contracts.OneCommit, "writes_vault", repeatable=False)
 VERIFY_COMMIT = _reads("verify_commit", "service.signing:verify", contracts.VerifyCommit)
+ADD_COMMENT = _registry("add_comment", "service.collab:add_comment", contracts.AddComment, repeatable=False)
+LIST_COMMENTS = _asks("list_comments", "service.collab:comments", contracts.ListComments)
+RESOLVE_COMMENT = _registry("resolve_comment", "service.collab:resolve_comment", contracts.OneComment)
+COMMENT_FEED = _asks("comment_feed", "service.collab:feed", contracts.CommentFeed)
+ADD_ALERT = _registry("add_alert", "service.collab:add_alert", contracts.AddAlert, repeatable=False)
+LIST_ALERTS = _asks("list_alerts", "service.collab:alert_rules", contracts.Nothing)
+REMOVE_ALERT = _registry("remove_alert", "service.collab:remove_alert", contracts.OneAlert, "deletes", repeatable=False)
+TEST_ALERT = _registry("test_alert", "service.collab:test_alert", contracts.OneAlert, repeatable=False)
+PUBLISH_PAGE = _registry("publish_page", "service.collab:publish_page", contracts.Nothing)
+LIST_PAGES = _asks("list_pages", "service.collab:pages", contracts.Nothing)
+WITHDRAW_PAGE = _registry("withdraw_page", "service.collab:withdraw_page", contracts.Nothing, repeatable=False)
 
 AREA = Area(
     name="governance",
@@ -65,9 +76,12 @@ AREA = Area(
     routes="server.routes:router",
     commands=(
         Command("admin", "admin", module="command.admin"),
+        Command("alerts", "alerts", module="command.alerts"),
         Command("audit", "audit", module="command.audit"),
+        Command("comment", "comment", module="command.comment"),
         Command("compliance", "compliance", module="command.compliance"),
         Command("hold", "hold", module="command.hold"),
+        Command("page", "page", module="command.page"),
         Command("project", "project", module="command.trash"),
         Command("registry", "registry", module="command.registry"),
         Command("secrets", "secrets", module="command.secrets"),
@@ -78,5 +92,6 @@ AREA = Area(
                 SET_HOLD, LIST_HOLDS, SHOW_HOLD, RELEASE_HOLD, DELETE_PROJECT, LIST_TRASH, RESTORE_ITEM, EMPTY_TRASH,
                 CREATE_BACKUP, VERIFY_BACKUP, RESTORE_BACKUP, SEAL_ENV, UNSEAL_ENV, SECRETS_STATE, EXPORT_ARCHIVE,
                 RESTORE_ARCHIVE, KEYGEN, LIST_KEYS, KEY_FINGERPRINT, ROTATE_KEY, EXPORT_SIGNATURE, ATTEST,
-                VERIFY_COMMIT),
+                VERIFY_COMMIT, ADD_COMMENT, LIST_COMMENTS, RESOLVE_COMMENT, COMMENT_FEED, ADD_ALERT, LIST_ALERTS,
+                REMOVE_ALERT, TEST_ALERT, PUBLISH_PAGE, LIST_PAGES, WITHDRAW_PAGE),
 )

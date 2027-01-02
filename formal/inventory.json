@@ -779,6 +779,15 @@
    "run": "excluded:io",
    "status": "excluded:io"
   },
+  "av_areas.evaluation.service.company": {
+   "_call": "excluded:io",
+   "_promotion_check": "excluded:tested",
+   "_rules_file": "excluded:io",
+   "clear": "excluded:tested",
+   "set_rules": "excluded:io",
+   "show": "excluded:tested",
+   "test_rules": "excluded:io"
+  },
   "av_areas.evaluation.service.packs": {
    "_pack": "excluded:io",
    "log": "excluded:io",
@@ -903,6 +912,21 @@
    "listing": "excluded:io",
    "prune": "excluded:io",
    "verify": "excluded:io"
+  },
+  "av_areas.governance.service.collab": {
+   "_call": "excluded:io",
+   "_project": "excluded:tested",
+   "add_alert": "excluded:io",
+   "add_comment": "excluded:io",
+   "alert_rules": "excluded:tested",
+   "comments": "excluded:io",
+   "feed": "excluded:io",
+   "pages": "excluded:tested",
+   "publish_page": "excluded:tested",
+   "remove_alert": "excluded:io",
+   "resolve_comment": "excluded:io",
+   "test_alert": "excluded:io",
+   "withdraw_page": "excluded:tested"
   },
   "av_areas.governance.service.holds": {
    "_call": "excluded:io",
@@ -1895,7 +1919,6 @@
    "_area_loader": "excluded:io",
    "_find_source_root": "excluded:io",
    "_get_aether_core": "excluded:tested",
-   "_load_collab": "excluded:tested",
    "_load_devtools": "excluded:io",
    "_load_diff": "excluded:io",
    "_load_fsck": "excluded:io",

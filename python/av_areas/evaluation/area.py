@@ -53,6 +53,11 @@ SET_BUDGET = _registry("set_budget", "service.budget:set_budget", contracts.SetB
 SHOW_BUDGET = _reads("show_budget", "service.budget:show", contracts.OneBudget, "network")
 ATTACH_BUDGET = _registry("attach_budget", "service.budget:attach", contracts.AttachBudget)
 SPEND_BUDGET = _registry("spend_budget", "service.budget:consume", contracts.SpendBudget, repeatable=False)
+SHOW_COMPANY_RULES = _reads("show_company_rules", "service.company:show", contracts.Nothing, "network")
+SET_COMPANY_RULES = _registry("set_company_rules", "service.company:set_rules", contracts.SetCompanyRules,
+                              repeatable=False)
+TEST_COMPANY_RULES = _reads("test_company_rules", "service.company:test_rules", contracts.TestCompanyRules, "network")
+CLEAR_COMPANY_RULES = _registry("clear_company_rules", "service.company:clear", contracts.Nothing, repeatable=False)
 
 AREA = Area(
     name="evaluation",
@@ -72,5 +77,6 @@ AREA = Area(
         RUN_ADAPTER, REGISTER_CANARY, LIST_CANARIES, RUN_CANARY, CANARY_STATUS, SET_POLICY, LIST_POLICIES,
         REMOVE_POLICY, DECIDE_PROMOTION, REPORT_DECISION, PUBLISH_PACK, ROLLBACK_PACK, SHOW_PACK, PACK_LOG,
         VERIFY_PACK, SUBMIT_REVIEW, LIST_REVIEWS, SET_BUDGET, SHOW_BUDGET, ATTACH_BUDGET, SPEND_BUDGET,
+        SHOW_COMPANY_RULES, SET_COMPANY_RULES, TEST_COMPANY_RULES, CLEAR_COMPANY_RULES,
     ),
 )

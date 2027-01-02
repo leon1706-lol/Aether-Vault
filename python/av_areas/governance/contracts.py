@@ -167,3 +167,42 @@ class ExportSignature:
 class VerifyCommit:
     commit_hash: str
     signature_file: str | None = None
+
+
+@dataclass(frozen=True)
+class AddComment:
+    target: str
+    body: str
+    kind: str = "commit"
+
+
+@dataclass(frozen=True)
+class ListComments:
+    target: str | None = None
+    resolved: bool = False
+
+
+@dataclass(frozen=True)
+class OneComment:
+    comment_id: str
+
+
+@dataclass(frozen=True)
+class CommentFeed:
+    limit: int = 20
+
+
+@dataclass(frozen=True)
+class AddAlert:
+    kind: str
+    channel: str
+    target: str
+    metric: str | None = None
+    percent: float | None = None
+    direction: str | None = None
+    all_projects: bool = False
+
+
+@dataclass(frozen=True)
+class OneAlert:
+    alert_id: str

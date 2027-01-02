@@ -255,16 +255,7 @@ def _load_remote(group: click.Group) -> None:
     group.add_command(remote)
 
 
-def _load_collab(group: click.Group) -> None:
-    from .cmd_collab import alerts, comment, page
-
-    group.add_command(comment)
-    group.add_command(alerts)
-    group.add_command(page)
-
-
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
-    (("comment", "alerts", "page"), _load_collab),
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
     (("commit", "branch", "checkout", "switch", "restore", "log", "stash", "list-meta", "push"), _load_history),

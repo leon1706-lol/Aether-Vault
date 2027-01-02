@@ -163,3 +163,26 @@ class SpendBudget:
     storage_bytes: int = 0
     steps: int = 0
     auto_stop: bool = False
+
+
+@dataclass(frozen=True)
+class SetCompanyRules:
+    require_review: bool = False
+    require_canaries: bool = False
+    require_signature: bool = False
+    checks: tuple[str, ...] = ()
+    branches: tuple[str, ...] = ()
+    driver_modes: tuple[str, ...] = ()
+    driver_signed_only: bool = False
+    driver_audit: bool = False
+    driver_cache_gb: float | None = None
+    driver_bandwidth_mbps: float | None = None
+    migration_file: str | None = None
+
+
+@dataclass(frozen=True)
+class TestCompanyRules:
+    rules_file: str
+    plan_file: str
+    source: str = ""
+    target: str = ""
