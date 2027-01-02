@@ -18,7 +18,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | cas_object | CasObject | test_formal_differential_cas_object.py | python/av_core/canonical.py | fuzz: casobj_verify |
 | cdc | Cdc | test_formal_differential_cdc.py | src/core.cpp (CdcCutter) | property: test_properties_cdc.py |
 | daemon_protocol | DaemonProtocol | test_formal_differential_daemon_protocol.py | python/av_engine/daemon_protocol.py | fuzz: daemon_frame |
-| env_quoting | EnvQuoting | test_formal_differential_env_quoting.py | python/av_cli/docker_runtime.py | fuzz: env_file |
+| env_quoting | EnvQuoting | test_formal_differential_env_quoting.py | python/av_areas/system/service/docker.py | fuzz: env_file |
 | exit_codes | ExitCodes | test_formal_differential_exit_codes.py | python/av_core/errors.py | contract matrix |
 | freeze_gate | FreezeGate | test_formal_differential_freeze_gate.py | python/av_core/freeze_gate.py | mutation |
 | gc_mark | GcMark | test_formal_differential_gc_mark.py | python/av_server/gc_mark.py | boundary + mutation |

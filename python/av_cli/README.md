@@ -40,7 +40,7 @@ objects, so code written for 1.16 keeps working.
 - RSI control plane - the improver, task, plan, strategy, lessons, blackboard, critique, context, tools, freeze and
   incident commands live in `av_areas/agents/`; `sandbox`, `replay-actions` and `scheduler` in `av_areas/sandbox/`.
 - Tenants, users, roles, tokens, sign-in, identity providers and SCIM live in `av_areas/accounts/`.
-- feature modules - `repl.py`, `docker_runtime.py`, `update_check.py`, `enterprise.py` (enterprise/cloud login),
+- feature modules - `repl.py`, `docker_runtime.py` (the terminal of the Docker start-up in the `system` area), `update_check.py`, `enterprise.py` (enterprise/cloud login),
   `graph.py` (the Obsidian vault generator behind `av graph`), `ui.py` (shared terminal rendering helpers),
   `driver_frame.py` (what every AV Driver command shares), `frame.py` and `output.py` (running an operation and
   printing its answer).

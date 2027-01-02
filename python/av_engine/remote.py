@@ -128,6 +128,34 @@ def health(url: str, timeout: float = 3.0) -> dict | None:
     return answer if isinstance(answer, dict) else None
 
 
+def reachable(url: str, timeout: float = 3.0) -> bool:
+    """Whether a server at `url` takes the request at all."""
+    import urllib.error
+    import urllib.request
+
+    try:
+        urllib.request.urlopen(url, timeout=timeout)
+    except (urllib.error.URLError, OSError):
+        return False
+    return True
+
+
+def local_json(url: str, *, method: str = "GET", headers: dict | None = None, timeout: float = 3.0) -> object:
+    """The JSON a registry on this computer answers with, or None; without loading `requests`."""
+    import json
+    import urllib.error
+    import urllib.request
+
+    target: object = url
+    if method != "GET" or headers:
+        target = urllib.request.Request(url, data=b"" if method == "POST" else None, method=method, headers=headers or {})
+    try:
+        with urllib.request.urlopen(target, timeout=timeout) as response:  # noqa: S310 - the local registry URL
+            return json.load(response)
+    except (OSError, ValueError, urllib.error.URLError):
+        return None
+
+
 def answers(url: str, timeout: float = 3.0) -> bool:
     """Whether `url` answers with 200, asked without a sign-in and without loading `requests`."""
     import urllib.error

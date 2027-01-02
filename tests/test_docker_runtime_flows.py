@@ -1,4 +1,5 @@
 """docker_runtime: every subprocess outcome and the onboarding orchestration, with docker faked."""
+import urllib.request
 import subprocess
 import types
 import urllib.error
@@ -93,9 +94,9 @@ def test_wait_for_http_ready(monkeypatch):
         if a:
             raise a
 
-    monkeypatch.setattr(dr.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
     assert dr.wait_for_http_ready("http://x") is True
-    monkeypatch.setattr(dr.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(OSError()))
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(OSError()))
     assert dr.wait_for_http_ready("http://x", attempts=2) is False
 
 

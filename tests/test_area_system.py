@@ -104,3 +104,13 @@ def test_a_driver_command_does_not_swallow_a_failure_it_has_no_code_for():
 
     with pytest.raises(AetherVaultException, match="no code"):
         driver_frame.guard(broken)
+
+
+def test_without_a_terminal_the_docker_start_up_says_nothing_and_builds_nothing(capsys):
+    from av_areas.system.service import docker
+
+    unheard = docker._Unheard()
+    unheard.print_step("Docker is running", status="success")
+    unheard.console.print("waiting")
+    assert unheard.is_interactive() is False and unheard.confirm("build it?") is False
+    assert capsys.readouterr().out == ""

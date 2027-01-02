@@ -143,6 +143,10 @@ def _questionary():
     return questionary
 
 
+def confirm(question: str) -> bool | None:
+    return _questionary().confirm(question, default=False).ask()
+
+
 def select_protection_mode() -> str:
     """Prompt the user to choose Anonymous or Protected (the shared-secret access token).
     Returns "anonymous" or "protected"."""

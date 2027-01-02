@@ -1,4 +1,5 @@
 
+import urllib.request
 import pytest
 
 from python.av_cli import docker_runtime
@@ -282,18 +283,18 @@ def test_handoff_code_reads_the_registry_answer(monkeypatch):
         seen["url"], seen["auth"] = request.full_url, request.get_header("Authorization")
         return io.BytesIO(b'{"code": "c1", "expires_in": 60}')
 
-    monkeypatch.setattr(docker_runtime.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
     assert docker_runtime._handoff_code("http://api:8000/", "tok") == "c1"
     assert seen == {"url": "http://api:8000/api/auth/handoff", "auth": "Bearer tok"}
-    monkeypatch.setattr(docker_runtime.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b'{"code": 5}'))
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b'{"code": 5}'))
     assert docker_runtime._handoff_code("http://api", "tok") is None
-    monkeypatch.setattr(docker_runtime.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"nope"))
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"nope"))
     assert docker_runtime._handoff_code("http://api", "tok") is None
 
     def refuse(*a, **k):
         raise OSError("down")
 
-    monkeypatch.setattr(docker_runtime.urllib.request, "urlopen", refuse)
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
     assert docker_runtime._handoff_code("http://api", "tok") is None
 
 
@@ -415,6 +416,6 @@ def test_a_missing_or_hanging_docker_is_a_failed_step(monkeypatch, error):
 def test_engine_version_reads_the_health_answer(monkeypatch, body, version):
     import io
 
-    monkeypatch.setattr(docker_runtime.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(body))
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: io.BytesIO(body))
     assert docker_runtime.engine_version() == version
 
