@@ -9,8 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models import DBCommit, DBEvent, DBWebhook, DBWebhookDelivery, utcnow_naive
 from .settings import WEBHOOK_DISABLE_AFTER, WEBHOOK_MAX_ATTEMPTS, WEBHOOK_RETRY_INTERVAL_SECS, WEBHOOK_RETRY_MAX_SECS, logger
 from ..audit import request_audit as _audit
-from .trees import _resolve_tree_cached
-from av_areas.runs.server.service import _summarize_tree_diff
+from .trees import _resolve_tree_cached, _summarize_tree_diff
 from .. import alerts, edition, netguard, rate_limit
 from ..database import async_session_factory, system_session_factory
 from ..redis_cache import cache

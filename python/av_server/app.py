@@ -17,7 +17,7 @@ from .redis_cache import cache
 from .services import idle
 from .services.background import lifespan
 from .services.settings import logger
-from .routes import system, objects, commits, repository, events
+from .routes import system, events
 
 
 app = FastAPI(title="Aether-Vault Server", version="1.4.0", lifespan=lifespan,
@@ -156,9 +156,6 @@ AUDIT_EXEMPT_ROUTES: frozenset[tuple[str, str]] = frozenset({
 })
 
 app.include_router(system.router)
-app.include_router(objects.router)
-app.include_router(commits.router)
-app.include_router(repository.router)
 app.include_router(events.router)
 for _entry in AREA_ROUTES:  # the routes the areas declare
     _module, _, _name = _entry.partition(":")

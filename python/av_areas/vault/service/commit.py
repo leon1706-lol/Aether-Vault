@@ -4,6 +4,7 @@
 operation holds no right, plan or policy check (a test keeps it so)."""
 from __future__ import annotations
 
+import math
 import os
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -50,6 +51,10 @@ def commit_changes(repo_root: Path, request, result_sink) -> dict:
             tags = tuple(tags) + (f"run:{run_id}",) if f"run:{run_id}" not in tags else tags
 
         metrics: dict = parse_metric_args(request.metrics)
+        for name, value in (request.values or {}).items():
+            if isinstance(value, float) and not math.isfinite(value):
+                raise AVError("validation", f"Metric '{name}' is not a finite number.")
+            metrics[name] = value
         if request.sharpe is not None:
             metrics["sharpe"] = request.sharpe
         if request.drawdown is not None:

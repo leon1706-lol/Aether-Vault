@@ -8,15 +8,13 @@ writable `AV_DATA_DIR`.
 
 - `app.py` - the application: middleware (token, rate limit, CORS), the order of the routes, and the routes that write
   no audit row. `server.py` is only the old name: `av_server.server:app` and every name it had still work.
-- `routes/` - one file per topic: `system`, `objects`, `commits`, `repository` (refs, stats, GC, sync, projects,
-  dashboard), `events`, `webhooks`, `tenants`, `users`, `sso_providers`. The routes
-  of a feature live with its area in `av_areas/<area>/server/`.
+- `routes/` - what belongs to no single feature: `system` (health, pricing, metrics) and `events`. The routes of a
+  feature live with its area in `av_areas/<area>/server/`; objects, commits and refs are the area `vault`'s.
 - `services/` - what several routes share: `auth`, `events` (events, webhook delivery and retry), `trees`, `store`,
-  `limits`, `quota`, `runs`, `cursors`, `background`, `settings`, `idle`.
+  `limits`, `quota`, `cursors`, `background`, `settings`, `idle`.
 - `audit.py` - the one audit writer; `callers.py` - who is asking and what they may do.
-- `models/` - SQLAlchemy schema, one file per topic: `DBObject`, `DBTree` (per-layer + per-chunk
-  manifests), `DBCommit` (`extra_parents`, `signature`/`env_snapshot_id`),
-  `DBRef`, and `DBRun` (incl. `policy_outcome`)/`DBRunCommit`/`DBEvent`/`DBWebhook`/
+- `models/` - one name for every table; each area declares its own (`DBObject`, `DBTree`, `DBCommit` and `DBRef` in
+  `av_areas/vault/server/tables.py`), and here are `DBRun` (incl. `policy_outcome`)/`DBRunCommit`/`DBEvent`/`DBWebhook`/
   `DBAuditLog` (with `status_code`)/`DBWebhookDelivery`.
 - `storage.py` - `CASStorage` filesystem shards, hash-verified streaming writes;
   legacy fallback when the DB is empty.

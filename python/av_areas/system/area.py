@@ -74,6 +74,7 @@ AREA = Area(
     name="system",
     edition="lite",
     needs=("governance",),  # which secrets a .env file exposes
+    sdk="sdk.repo:Methods",
     commands=(
         Command("ask", "ask_command", "main", "command.ask"),
         Command("backend", "backend", "main", "command.backend"),

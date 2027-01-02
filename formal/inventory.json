@@ -1340,8 +1340,7 @@
   },
   "av_areas.runs.server.service": {
    "_fetch_run": "excluded:io",
-   "_run_to_dict": "excluded:tested",
-   "_summarize_tree_diff": "excluded:tested"
+   "_run_to_dict": "excluded:tested"
   },
   "av_areas.runs.service.cards": {
    "_inspect_file": "excluded:io",
@@ -1891,6 +1890,39 @@
   "av_areas.vault.area": {
    "_changes": "excluded:tested",
    "_reads": "excluded:tested"
+  },
+  "av_areas.vault.server.commits": {
+   "_commit_conflicts": "excluded:tested",
+   "_commit_payload": "excluded:third-party",
+   "_expected_commit_hash": "excluded:third-party",
+   "get_commit": "excluded:io",
+   "get_commit_diff": "excluded:io",
+   "push_commit": "excluded:io"
+  },
+  "av_areas.vault.server.objects": {
+   "_decoded_stream": "excluded:io",
+   "_drain": "excluded:tested",
+   "_limited_stream": "excluded:io",
+   "_one_range": "excluded:tested",
+   "_pack_for_download": "excluded:io",
+   "_spool_encoded": "excluded:io",
+   "download_object": "excluded:io",
+   "head_object": "excluded:io",
+   "upload_object": "excluded:io"
+  },
+  "av_areas.vault.server.repository": {
+   "check_objects_batch": "excluded:io",
+   "dashboard_summary": "excluded:io",
+   "delete_ref": "excluded:io",
+   "download_objects_batch": "excluded:io",
+   "get_ref": "excluded:io",
+   "get_stats": "excluded:io",
+   "list_commits": "excluded:io",
+   "list_projects": "excluded:io",
+   "list_refs": "excluded:io",
+   "run_garbage_collection": "excluded:io",
+   "sync_refs": "excluded:io",
+   "update_ref": "excluded:io"
   },
   "av_areas.vault.service.branches": {
    "create": "excluded:io",
@@ -5366,42 +5398,9 @@
   "av_server.redis_cache": {
    "_filter_name": "excluded:tested"
   },
-  "av_server.routes.commits": {
-   "_commit_conflicts": "excluded:tested",
-   "_commit_payload": "excluded:third-party",
-   "_expected_commit_hash": "excluded:third-party",
-   "get_commit": "excluded:io",
-   "get_commit_diff": "excluded:io",
-   "push_commit": "excluded:io"
-  },
   "av_server.routes.events": {
    "list_events": "excluded:io",
    "prune_events": "excluded:io"
-  },
-  "av_server.routes.objects": {
-   "_decoded_stream": "excluded:io",
-   "_drain": "excluded:tested",
-   "_limited_stream": "excluded:io",
-   "_one_range": "excluded:tested",
-   "_pack_for_download": "excluded:io",
-   "_spool_encoded": "excluded:io",
-   "download_object": "excluded:io",
-   "head_object": "excluded:io",
-   "upload_object": "excluded:io"
-  },
-  "av_server.routes.repository": {
-   "check_objects_batch": "excluded:io",
-   "dashboard_summary": "excluded:io",
-   "delete_ref": "excluded:io",
-   "download_objects_batch": "excluded:io",
-   "get_ref": "excluded:io",
-   "get_stats": "excluded:io",
-   "list_commits": "excluded:io",
-   "list_projects": "excluded:io",
-   "list_refs": "excluded:io",
-   "run_garbage_collection": "excluded:io",
-   "sync_refs": "excluded:io",
-   "update_ref": "excluded:io"
   },
   "av_server.routes.system": {
    "get_metrics": "excluded:io",
@@ -5489,6 +5488,7 @@
    "_resolve_tree_cached": "excluded:io",
    "_signature_out": "excluded:tested",
    "_store_tree": "excluded:io",
+   "_summarize_tree_diff": "excluded:tested",
    "build_merkle_tree": "excluded:io",
    "json_problem": "excluded:tested",
    "resolve_tree": "excluded:io",

@@ -19,15 +19,24 @@ def fetch(request: contracts.Fetch, context) -> dict:
     from av_engine.client import shared_client
 
     repo_root = repository(context)
-    if request.remote in (None, "origin"):
-        require_remote(load_config(repo_root))
-    rel_paths = [str(Path(p).resolve().relative_to(repo_root)).replace("\\", "/") for p in request.paths]
+    chosen = [Path(p).resolve() for p in request.paths]
+    for path in chosen:
+        if not path.is_relative_to(repo_root):
+            raise AVError("validation", f"Path '{path}' is outside the repository.")
+    rel_paths = [str(path.relative_to(repo_root)).replace("\\", "/") for path in chosen]
     tree = resolve_head_tree(repo_root)
     try:
         selected = sync.resolve_fetch_targets(
             tree, rel_paths, fetch_all=request.fetch_all, layer_names=list(request.layers),
         )
-        client = shared_client(*resolve_remote(repo_root, remote=request.remote))
+    except ValidationError as exc:
+        raise AVError("validation", str(exc)) from None
+    # after the paths: a wrong path is named even where there is no registry to fetch from
+    if request.remote in (None, "origin"):
+        require_remote(load_config(repo_root))
+    try:
+        given = context.extra.get("client")
+        client = given() if given else shared_client(*resolve_remote(repo_root, remote=request.remote))
         pool_size = python_pool_size(resolve_threads(repo_root))
         # The tag listing is an independent round trip: overlap it with the object downloads.
         from concurrent.futures import ThreadPoolExecutor

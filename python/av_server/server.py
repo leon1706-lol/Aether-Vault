@@ -16,9 +16,9 @@ from .services import store as _services_store
 from .services import limits as _services_limits
 from .services import trees as _services_trees
 from .routes import system as _routes_system
-from .routes import objects as _routes_objects
-from .routes import commits as _routes_commits
-from .routes import repository as _routes_repository
+from av_areas.vault.server import objects as _routes_objects
+from av_areas.vault.server import commits as _routes_commits
+from av_areas.vault.server import repository as _routes_repository
 from .services import events as _services_events
 from .routes import events as _routes_events
 from av_areas.runs.server import routes as _routes_runs

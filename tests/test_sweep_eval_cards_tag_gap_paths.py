@@ -44,6 +44,7 @@ def test_sweep_cli_text_output(repo, monkeypatch):
     bad = repo / "bad.json"
     bad.write_text("{}")
     assert av("sweep", "create", "--name", "x", "--spec", str(bad)).exit_code == 15
+    assert av("sweep", "run", sweep_id, "--parallel", "many").exit_code == 2
     dry = av("sweep", "run", sweep_id, "--dry-run")
     assert "#0  " in dry.output
     assert sweep_id in av("sweep", "list").output

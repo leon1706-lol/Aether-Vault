@@ -50,7 +50,7 @@ def sdk_methods(declared: list, root: Path) -> list[tuple[str, str]]:
     for area in declared:
         if area.sdk:
             module, _, class_name = area.sdk.partition(":")
-            source = (root / "python" / "av_areas" / area.name / f"{module}.py").read_text(encoding="utf-8")
+            source = (root / "python" / "av_areas" / area.name / f"{module.replace('.', '/')}.py").read_text(encoding="utf-8")
             found += [(method.name, f"av_areas.{area.name}.{module}:{class_name}")
                       for node in ast.parse(source).body if isinstance(node, ast.ClassDef) and node.name == class_name
                       for method in node.body if isinstance(method, ast.FunctionDef)]

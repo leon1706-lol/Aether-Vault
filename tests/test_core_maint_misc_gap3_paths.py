@@ -196,3 +196,16 @@ def test_export_logs_progress_every_500_files(tmp_path):
     out = machine.export_transfer(root, dest, run=run, home=tmp_path / "home", include_claude=False,
                                   log=logs.append)
     assert out["files"] == 500 and "500/500 files" in logs
+
+
+def test_a_readme_that_already_says_the_measured_ratio_is_left_alone(tmp_path):
+    from python.av_areas.system.service import readme_sync
+
+    row = types.SimpleNamespace(operation="re-add unchanged", values={"av": 10.0, "git-lfs": 100.0})
+    results = [types.SimpleNamespace(name="noop_status_speed", rows=[row])]
+    readme = tmp_path / "README.md"
+    readme.write_text("| No-Op | ~2x slower than Git LFS |\n", encoding="utf-8")
+    assert readme_sync.sync_perf_ratio(tmp_path, results)
+    assert "10x faster than Git LFS" in readme.read_text(encoding="utf-8")
+    assert readme_sync.sync_perf_ratio(tmp_path, results) == []
+

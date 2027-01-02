@@ -110,3 +110,76 @@ def test_signed_improver_documents_carry_the_signature(repo, monkeypatch):
     repo.improver_propose("diff", "why")
     assert all(doc["signature"]["algo"] == "ed25519" for doc in written)
     assert len(written) == 2
+
+
+def test_a_metric_value_that_is_no_number_is_refused(repo):
+    repo.add("a.txt")
+    with pytest.raises(SDKError) as exc:
+        repo.commit("bad", metrics={"loss": float("nan")}, no_upload=True)
+    assert exc.value.code == "validation" and "finite" in exc.value.message
+
+
+def test_a_pointer_stub_under_its_own_name_is_not_staged(repo):
+    from av_engine.pointer import _POINTER_MAGIC
+
+    (repo.path / "model.bin").write_bytes(_POINTER_MAGIC + b" rest of the stub")
+    assert repo.add("model.bin")["count"] == 0
+
+
+def test_fetch_refuses_outside_paths_and_says_what_the_download_found_wrong(repo, monkeypatch):
+    from av_engine import sync
+    from av_engine.exceptions import ValidationError
+
+    with pytest.raises(SDKError) as outside:
+        repo.fetch(["../elsewhere"])
+    assert outside.value.code == "validation" and "outside the repository" in outside.value.message
+
+    def bad(*_args, **_kwargs):
+        raise ValidationError("the registry sent nonsense")
+
+    repo.add("a.txt")
+    repo.commit("one", no_upload=True)
+    monkeypatch.setattr(sync, "resolve_fetch_targets", lambda *a, **k: [])
+    monkeypatch.setattr(sync, "download_selected_objects", bad)
+    import av_areas.vault.service.fetching as fetching
+
+    monkeypatch.setattr(fetching, "receive_tags", lambda *a: 0)
+    with pytest.raises(SDKError) as nonsense:
+        repo.fetch(["a.txt"])
+    assert nonsense.value.code == "validation" and "nonsense" in nonsense.value.message
+
+
+def test_a_lost_network_says_the_work_is_kept(repo):
+    def gone():
+        raise NetworkError("no route")
+
+    with pytest.raises(SDKError) as exc:
+        repo._restoring(gone)
+    assert exc.value.code == "unreachable_queued"
+
+
+def test_a_handoff_is_published_under_the_active_run(repo, monkeypatch):
+    client = types.SimpleNamespace(server_available=lambda: True, upload_object=lambda path, digest: True,
+                                   server_url="http://127.0.0.1:9")
+    monkeypatch.setattr(Repo, "_client", lambda self, remote=None: client)
+    monkeypatch.delenv("AV_RUN_ID", raising=False)
+    with pytest.raises(SDKError) as no_run:
+        repo.publish_handoff()
+    assert "No active run" in no_run.value.message
+    monkeypatch.setenv("AV_RUN_ID", "run-1")
+    from av_engine import remote
+
+    sent = []
+    monkeypatch.setattr(remote, "send", lambda client, method, path, **kw: sent.append(path)
+                        or types.SimpleNamespace(status_code=200, text=""))
+    answer = repo.publish_handoff()
+    assert answer["run_id"] == "run-1" and sent == ["/api/runs/run-1/avh"]
+
+
+def test_a_sandbox_job_id_that_leaves_its_folder_is_refused(repo):
+    for call in (lambda: repo.sandbox_status("../x", driver="local"),
+                 lambda: repo.sandbox_run(["true"], driver="local", job_id="../x")):
+        with pytest.raises(SDKError) as exc:
+            call()
+        assert exc.value.code == "validation"
+

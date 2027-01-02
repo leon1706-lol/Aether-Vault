@@ -1,6 +1,6 @@
 """The registry's tables. One declarative `Base`; one file per topic."""
 from av_server.tablebase import Base, DEFAULT_TENANT_ID, utcnow_naive, _new_uuid
-from .repository import DBCommit, DBObject, DBRef, DBTree
+from av_areas.vault.server.tables import DBCommit, DBObject, DBRef, DBTree
 from .activity import DBAuditLog, DBEvent, DBRun, DBRunCommit
 from av_areas.agents.server.tables import (DBBlackboardEntry, DBChangeSet, DBCritique, DBImproverVersion,
                                            DBLessons, DBPlan, DBProjectFreeze, DBStrategyEntry, DBTask,

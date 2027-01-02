@@ -421,7 +421,7 @@
    "source": "plan",
    "text": "area vault:  repo, staging, history, branches, tags, sync, files, diff, fsck, gc",
    "state": "done",
-   "evidence": "python/av_areas/vault (commands, services, contracts); cmd_*.py only re-export 1.16 names; full suite without DB 9867 passed 1090 skipped; commit/log/status/add overhead unchanged",
+   "evidence": "every vault command, Repo method, route and table is in av_areas/vault; full combined coverage with the database: 10,509 passed, 1 test of the move fixed afterwards; SDK calls now do what the commands do (lock, list-meta, AV_COMMIT_UPLOAD, cloud sync, action log, typed errors)",
    "places": []
   },
   {

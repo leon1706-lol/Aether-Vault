@@ -1,4 +1,4 @@
-"""The repository itself: objects, trees, commits and refs."""
+"""The tables of the vault area: objects, trees, commits and refs."""
 from sqlalchemy import BigInteger, Column, DateTime, ForeignKey, Index, JSON, LargeBinary, String, Text
 from sqlalchemy.dialects.postgresql import ARRAY
 

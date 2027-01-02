@@ -16,8 +16,9 @@ from av_server import app, models, server  # noqa: E402
 
 from av_server import tablebase as base  # noqa: E402
 from av_server.models import activity, identity, workspace  # noqa: E402
-from av_server.models import repository as repository_tables  # noqa: E402
-from av_server.routes import commits, events, objects, repository, system  # noqa: E402
+from av_areas.vault.server import tables as vault_tables  # noqa: E402
+from av_server.routes import events, system  # noqa: E402
+from av_areas.vault.server import commits, objects, repository  # noqa: E402
 from av_areas.accounts.server import (  # noqa: E402
     launch_check, licenses, platform_admin, price_book, scim, sso_providers, support, tenants, trials, users,
 )
@@ -129,9 +130,9 @@ def test_imports_only_go_down():
 
 
 def test_every_table_file_is_re_exported():
-    of_areas = (run_tables, research_tables, evaluation_tables, agents_tables, sandbox_tables, governance_tables,
-                integrations_tables, account_tables)
-    files = (activity, base, identity, repository_tables, workspace, *of_areas)
+    of_areas = (vault_tables, run_tables, research_tables, evaluation_tables, agents_tables, sandbox_tables,
+                governance_tables, integrations_tables, account_tables)
+    files = (activity, base, identity, workspace, *of_areas)
     folder = Path(models.__file__).parent
     own = {p.stem for p in folder.glob("[!_]*.py") if "sys.modules[__name__]" not in p.read_text(encoding="utf-8")}
     assert own == {m.__name__.rsplit(".", 1)[1] for m in files if m not in (*of_areas, base)}

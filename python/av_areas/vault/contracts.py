@@ -158,6 +158,7 @@ class Commit:
     sharpe: float | None = None
     drawdown: float | None = None
     stage_all: bool = False
+    values: dict | None = None  # metrics a program already has as numbers
 
 
 @dataclass(frozen=True)

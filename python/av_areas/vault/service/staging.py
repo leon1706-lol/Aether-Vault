@@ -75,7 +75,7 @@ def _chosen_files(repo_root: Path, paths: tuple) -> list[Path]:
         path_obj = Path(p).resolve()
         if not path_obj.is_relative_to(resolved_root):
             raise AVError("validation", f"Path '{p}' is outside the repository.", {"reason": "path_outside_repo"})
-        if path_obj.is_file():
+        if path_obj.is_file() and not path_obj.name.endswith(".av-pointer"):  # a stub, not content
             found.append(path_obj)
         elif path_obj.is_dir():
             found.extend(iter_working_files(path_obj, repo_root=repo_root))

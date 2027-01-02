@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 from av_core.errors import AVError
-from av_engine.artifactdiff import compare_commits, compare_staged, compare_working
+from av_engine import artifactdiff
 from av_engine.callsite import repository
 from av_engine.objects import read_committed_to_temp
 
@@ -98,9 +98,9 @@ def compare(request: contracts.Diff, context) -> dict:
     paths = request.paths
     try:
         if request.staged or request.working:
-            sd = (compare_staged if request.staged else compare_working)(root, paths)
+            sd = (artifactdiff.compare_staged if request.staged else artifactdiff.compare_working)(root, paths)
         else:
-            sd = compare_commits(root, request.old, request.new, paths)
+            sd = artifactdiff.compare_commits(root, request.old, request.new, paths)
     except ValueError as exc:
         raise AVError("validation", str(exc)) from None
     _numbers(root, request, sd)

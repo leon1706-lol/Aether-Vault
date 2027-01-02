@@ -5,6 +5,36 @@ from . import area, contracts
 
 
 class Methods:
+    # -- context memory ----------------------------------------------------------
+
+    def handoff_dict(self) -> dict:
+        from av_engine.handoff import build_handoff_dict, validate_handoff
+
+        doc = build_handoff_dict(self.path, None)
+        # Validate on this read path too, same guarantee as `av context export`/`av handoff`.
+        problems = validate_handoff(doc)
+        if problems:
+            self._fail("validation",
+                       "The freshly built .avh document failed validation (this is a "
+                       "bug in build_handoff_dict, not your input) — " + "; ".join(problems))
+        return doc
+
+    def publish_handoff(self) -> dict:
+        """Generates/updates handoff.avh and links it to the active run -- the SDK
+        counterpart to `av handoff --publish`. Opt-in and explicit only. Requires an
+        active run and a reachable registry; raises SDKError("validation") for either
+        failure rather than queuing."""
+        from av_engine.handoff import generate_handoff
+
+        run_id = self._run_id()
+        if not run_id:
+            self._fail("validation", "No active run (run_start() / AV_RUN_ID) — "
+                       "publish_handoff() links the .avh to a run.")
+        avh_path, _md_path = generate_handoff(self.path, update=True, agent_instructions=None)
+        answer = self._operate(area.PUBLISH_HANDOFF, contracts.PublishHandoff(str(avh_path)),
+                               client=self._client, run_id=lambda: run_id)
+        return {**answer, "path": str(avh_path)}
+
     # -- improver ---------------------------------------------------------------
 
     def improver_register(self, *, code_paths=(), prompt_paths=(), tool_schema_paths=(), parent_id: str | None = None,

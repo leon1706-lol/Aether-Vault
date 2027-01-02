@@ -6,18 +6,18 @@ import os
 import re
 from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
-from ..models import DBObject, DEFAULT_TENANT_ID
+from av_server.models import DBObject, DEFAULT_TENANT_ID
 from fastapi import Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.exc import IntegrityError
-from ..services.limits import MAX_UPLOAD_BYTES
+from av_server.services.limits import MAX_UPLOAD_BYTES
 from pathlib import Path
-from ..services.store import _cas_tenant_id, storage
-from ..services.auth import _principal
-from ..services.quota import _quota_of, _storage_full
-from .. import backends, own_storage, usage
-from ..redis_cache import cache
-from ..database import get_session
+from av_server.services.store import _cas_tenant_id, storage
+from av_server.services.auth import _principal
+from av_server.services.quota import _quota_of, _storage_full
+from av_server import backends, own_storage, usage
+from av_server.redis_cache import cache
+from av_server.database import get_session
 from av_core import codec as objcodec
 from sqlalchemy import select
 from fastapi import APIRouter

@@ -337,7 +337,7 @@ Objects of 1 MiB or more are stored compressed in the local `.av/objects/<hh>/<r
 
 ## Garbage Collection Contract
 
-Registry-side GC is mark-and-sweep over Merkle trees, triggered by `POST /api/admin/gc` — normally via `av gc` — and implemented in `python/av_server/routes/repository.py::run_garbage_collection()`.
+Registry-side GC is mark-and-sweep over Merkle trees, triggered by `POST /api/admin/gc` — normally via `av gc` — and implemented in `python/av_areas/vault/server/repository.py::run_garbage_collection()`.
 
 | Phase | What happens |
 |---|---|
