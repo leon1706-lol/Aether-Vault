@@ -1471,6 +1471,24 @@
    "_changes": "excluded:tested",
    "_reads": "excluded:tested"
   },
+  "av_areas.system.service.ask": {
+   "_claude": "excluded:tested",
+   "_local": "excluded:tested",
+   "_prepare": "excluded:io",
+   "_settings_path": "excluded:tested",
+   "answer": "excluded:io",
+   "ask": "excluded:tested",
+   "build": "excluded:tested",
+   "check_citations": "excluded:tested",
+   "configure": "excluded:io",
+   "destination": "excluded:tested",
+   "disable": "excluded:tested",
+   "preview": "excluded:io",
+   "settings": "excluded:tested",
+   "setup": "excluded:tested",
+   "status": "excluded:tested",
+   "turn_off": "excluded:tested"
+  },
   "av_areas.system.service.backend": {
    "_checked": "excluded:tested",
    "_confirm_stop": "excluded:io",
@@ -1617,18 +1635,6 @@
    "tensor_changes": "excluded:io",
    "units": "excluded:tested"
   },
-  "av_cli.ask": {
-   "_claude": "excluded:tested",
-   "_local": "excluded:tested",
-   "_settings_path": "excluded:tested",
-   "ask": "excluded:tested",
-   "build": "excluded:tested",
-   "check_citations": "excluded:tested",
-   "destination": "excluded:tested",
-   "settings": "excluded:tested",
-   "setup": "excluded:tested",
-   "turn_off": "excluded:tested"
-  },
   "av_cli.core": {
    "_is_network_error": "excluded:tested",
    "_main_only_command": "excluded:io",
@@ -1731,7 +1737,6 @@
    "_area_loader": "excluded:io",
    "_find_source_root": "excluded:io",
    "_get_aether_core": "excluded:tested",
-   "_load_ask": "excluded:tested",
    "_load_collab": "excluded:tested",
    "_load_devtools": "excluded:io",
    "_load_diff": "excluded:io",

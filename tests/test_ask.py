@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import ask
+from python.av_areas.system.service import ask
 from python.av_cli.main import cli
 
 

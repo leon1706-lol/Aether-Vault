@@ -109,3 +109,16 @@ class Doctor:
     dry_run: bool = False
     speed: bool = False
     resources: bool = False
+
+
+@dataclass(frozen=True)
+class AskSetup:
+    provider: str  # claude or local
+    model: str | None = None
+    url: str | None = None
+
+
+@dataclass(frozen=True)
+class AskQuestion:
+    question: str
+    limit: int = 200

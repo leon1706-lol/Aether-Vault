@@ -275,14 +275,7 @@ def _load_collab(group: click.Group) -> None:
     group.add_command(page)
 
 
-def _load_ask(group: click.Group) -> None:
-    from .cmd_ask import ask_command
-
-    group.add_command(ask_command)
-
-
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
-    (("ask",), _load_ask),
     (("comment", "alerts", "page"), _load_collab),
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),

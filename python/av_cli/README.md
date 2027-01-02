@@ -18,7 +18,7 @@ objects, so code written for 1.16 keeps working.
 - `core.py` - the command frame: the root group, the JSON envelope, `fail` and the exit codes; it re-exports the
   engine functions that commands and older code read from it.
 - This computer and the installed software - `hardware`, `edition`, `upgrade`, `capabilities`, `quiet`, `device`,
-  `storage`, `backend`, `daemon`, `watch`, `doctor`, `docs`, `completion` and `help` live in `av_areas/system/`; `cmd_machine.py`
+  `storage`, `backend`, `daemon`, `watch`, `doctor`, `ask`, `docs`, `completion` and `help` live in `av_areas/system/`; `cmd_machine.py`
   keeps the 1.16 name.
 - Shared readers live in `av_engine/sci/`; the commands of experiment runs and of the research heads live in the
   areas `av_areas/runs/` and `av_areas/research/`; evaluation, canaries, policies, reviews and budgets in

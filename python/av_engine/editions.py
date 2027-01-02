@@ -24,7 +24,7 @@ _LITE = frozenset("""
 
 # Every other top-level command. Listed so that a new command cannot be added without choosing its edition.
 _MAIN = frozenset("""
-    alerts ask benchmark comment graph handoff page prove test webui
+    alerts benchmark comment graph handoff page prove test webui
 """.split())
 
 #: The hand-kept names are those of commands not yet in an area; the areas declare the rest.
