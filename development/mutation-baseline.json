@@ -27,10 +27,6 @@
       "tried": 5,
       "survivors": []
     },
-    "python/av_integrations/rules/paths.py": {
-      "tried": 2,
-      "survivors": []
-    },
     "python/av_integrations/rules/plugins.py": {
       "tried": 7,
       "survivors": []

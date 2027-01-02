@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from av_sdk.exceptions import SDKError, error_from_code
+from av_engine.sdk_errors import SDKError, error_from_code
 
 from . import area, contracts
 

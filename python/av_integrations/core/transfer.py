@@ -136,7 +136,7 @@ def _keep(job: Job, sha256: str) -> None:
 def _by_driver(job: Job, sha256: str, size: int, cancelled: Callable[[], bool], rate: float) -> Done:
     """The Driver's engine: parallel ranges, resume and a hash check before the file gets its name."""
     from av_driver.io.engine import Engine
-    from av_sdk.storage import Capabilities, ObjectSource, StorageError
+    from av_engine.objectsource import Capabilities, ObjectSource, StorageError
 
     class Foreign(ObjectSource):
         def capabilities(self) -> Capabilities:

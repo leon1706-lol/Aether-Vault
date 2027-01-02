@@ -1,11 +1,1 @@
-{
- "imports": [
-  "python/av_integrations/core/limits.py -> av_integrations",
-  "python/av_integrations/core/transfer.py -> av_sdk",
-  "python/av_plugins/_shared.py -> av_sdk",
-  "python/av_plugins/jupyter.py -> av_sdk",
-  "python/av_plugins/peft.py -> av_sdk",
-  "python/av_plugins/trackers.py -> av_sdk",
-  "python/av_server/fabric_routes.py -> av_sdk"
- ]
-}
+{}

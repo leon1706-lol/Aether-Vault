@@ -16,8 +16,9 @@ PYTHON = ROOT / "python"
 DEBT = Path(__file__).parent / "golden" / "structure_debt.json"
 
 #: Layer of each package; a module imports only from lower layers, and from its own package.
-LAYERS = {"av_core": 1, "av_engine": 2, "av_integrations.core": 2, "av_areas": 3, "av_integrations": 3,
-          "av_cli": 4, "av_sdk": 4, "av_server": 4, "av_plugins": 4}
+LAYERS = {"av_core": 1, "av_engine": 2, "av_areas": 3, "av_integrations": 3,
+          "av_cli": 4, "av_sdk": 4, "av_server": 4,
+          "av_plugins": 5}  # written like user code: on top of the public SDK, and nothing imports them
 NEW_LAYERS = ("av_core", "av_engine", "av_areas")
 MAX_LINES = 600
 NETWORK = {"requests", "httpx", "urllib.request", "http.client", "aiohttp"}
@@ -32,7 +33,7 @@ def package_of(module: str) -> str | None:
     """The part of `module` that has a layer: an area is its own package."""
     parts = module.split(".")
     if parts[:2] == ["av_integrations", "core"]:
-        return "av_integrations.core"
+        return "av_engine"  # the engine has two folders
     if parts[0] == "av_areas" and len(parts) > 1:
         return ".".join(parts[:2])
     return parts[0] if parts[0] in LAYERS else None

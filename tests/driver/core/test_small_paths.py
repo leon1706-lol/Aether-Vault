@@ -10,7 +10,7 @@ from av_core import outputmode
 from av_engine import quiet
 from av_areas.system.command import quiet as cmd_quiet
 from av_driver.rules import capability, coalesce, lifecycle
-from av_sdk import fabric
+from av_engine import fabric
 
 
 def test_a_run_of_events_is_the_steps_one_after_another():

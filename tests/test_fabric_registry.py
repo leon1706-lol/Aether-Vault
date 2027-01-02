@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from av_driver.fabric import group
-from av_sdk import fabric as authority
+from av_engine import fabric as authority
 from test_server import client, db, protected_token  # noqa: F401
 from test_workload_tokens import push
 

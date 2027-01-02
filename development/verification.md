@@ -112,7 +112,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_mountindex | DriverMountIndex | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountindex.py | mutation |
 | import_order | ImportOrder | test_formal_differential_import.py | python/av_integrations/rules/history.py | boundary + mutation |
 | ref_name_map | RefNameMap | test_formal_differential_import.py | python/av_integrations/rules/refnames.py | boundary + mutation |
-| import_path | ImportPath | test_formal_differential_import.py | python/av_integrations/rules/paths.py | boundary + mutation |
+| import_path | ImportPath | test_formal_differential_import.py | python/av_core/relpath.py | boundary + mutation |
 | plugin_hosts | PluginTrust | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary |
 | migration_order | MigrationOrder | test_formal_differential_import.py | python/av_integrations/rules/order.py | boundary |
 | plugin_trust | PluginTrust | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary + mutation |

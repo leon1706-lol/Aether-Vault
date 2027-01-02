@@ -2421,6 +2421,7 @@
    "validate_ref_name": "spec:RefNames"
   },
   "av_core.relpath": {
+   "case_twins": "spec:ImportPath",
    "rel_path_problem": "spec:PathSafe"
   },
   "av_core.review_gate": {
@@ -3905,6 +3906,22 @@
    "env_snapshot_id": "excluded:third-party",
    "load_env_snapshot": "excluded:io"
   },
+  "av_engine.fabric": {
+   "_body": "excluded:tested",
+   "_builder": "excluded:io",
+   "_issuer_key_id": "excluded:tested",
+   "_name": "excluded:tested",
+   "_pem": "excluded:tested",
+   "_private_pem": "excluded:tested",
+   "certify": "excluded:tested",
+   "fingerprint": "excluded:third-party",
+   "grant_is_signed": "excluded:tested",
+   "new_authority": "excluded:tested",
+   "new_node_key": "excluded:tested",
+   "new_signer": "excluded:third-party",
+   "sign_grant": "excluded:third-party",
+   "signed_by": "excluded:tested"
+  },
   "av_engine.freeze": {
    "project_frozen": "excluded:io",
    "refuse_if_frozen": "excluded:io"
@@ -4160,6 +4177,9 @@
    "remove_file_and_pointer": "excluded:io",
    "tree_missing_objects": "excluded:io"
   },
+  "av_engine.objectsource": {
+   "_fail": "excluded:tested"
+  },
   "av_engine.objstore": {
    "_pieces": "excluded:tested",
    "compress_all": "excluded:io",
@@ -4350,6 +4370,9 @@
    "dimensionality": "excluded:tested",
    "parse": "excluded:tested",
    "registry": "excluded:third-party"
+  },
+  "av_engine.sdk_errors": {
+   "error_from_code": "spec:ExitCodes"
   },
   "av_engine.semdiff": {
    "_chunk_hashes": "spec:Semdiff",
@@ -5056,9 +5079,6 @@
    "window_open": "spec:MigrationWindow",
    "within": "spec:MigrationRules"
   },
-  "av_integrations.rules.paths": {
-   "case_twins": "spec:ImportPath"
-  },
   "av_integrations.rules.plugins": {
    "host_allowed": "spec:PluginTrust",
    "index_verdict": "spec:StoreIndex",
@@ -5150,25 +5170,6 @@
    "remote_spec": "excluded:io",
    "with_profile": "excluded:tested"
   },
-  "av_sdk.exceptions": {
-   "error_from_code": "spec:ExitCodes"
-  },
-  "av_sdk.fabric": {
-   "_body": "excluded:tested",
-   "_builder": "excluded:io",
-   "_issuer_key_id": "excluded:tested",
-   "_name": "excluded:tested",
-   "_pem": "excluded:tested",
-   "_private_pem": "excluded:tested",
-   "certify": "excluded:tested",
-   "fingerprint": "excluded:third-party",
-   "grant_is_signed": "excluded:tested",
-   "new_authority": "excluded:tested",
-   "new_node_key": "excluded:tested",
-   "new_signer": "excluded:third-party",
-   "sign_grant": "excluded:third-party",
-   "signed_by": "excluded:tested"
-  },
   "av_sdk.repo": {
    "_area_function": "excluded:io",
    "_needs_main": "excluded:tested",
@@ -5181,7 +5182,6 @@
    "_count": "excluded:tested",
    "_driver_policy": "excluded:io",
    "_epoch": "excluded:tested",
-   "_fail": "excluded:tested",
    "_fetch_from_registry": "excluded:io",
    "_guarded": "excluded:tested",
    "_is_full_hash": "excluded:tested",

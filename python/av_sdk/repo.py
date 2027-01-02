@@ -15,7 +15,7 @@ from av_areas.registry import AREAS, MAIN_ONLY, SDK_METHODS
 from av_core.errors import AVError
 from av_engine.exceptions import AetherVaultException
 
-from .exceptions import SDKError, error_from_code
+from av_engine.sdk_errors import SDKError, error_from_code
 
 
 # A type checker cannot follow methods that are put on the class at run time.

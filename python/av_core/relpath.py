@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Sequence
 
 MAX_PATH_LEN = 4096
 MAX_COMPONENT_LEN = 255
@@ -47,3 +48,19 @@ def rel_path_problem(rel: object, *, windows: bool | None = None, max_len: int =
     if parts[0].lower() == ".av":
         return "inside the repository's own .av directory"
     return None
+
+
+def case_twins(paths: Sequence[str]) -> list[tuple[str, str]]:
+    """`(path, earlier spelling)` for every path with a folder or file name already written differently: fine on
+    Linux, one file on Windows and macOS. Proven in `formal/AetherVaultFormal/ImportPath.lean`."""
+    seen: dict[str, str] = {}
+    twins: list[tuple[str, str]] = []
+    for path in paths:
+        parts = path.split("/")
+        for end in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:end])
+            other = seen.setdefault(prefix.casefold(), prefix)
+            if other != prefix:
+                twins.append((path, other))
+                break
+    return twins

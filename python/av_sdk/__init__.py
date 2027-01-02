@@ -11,7 +11,7 @@ Design contract:
 
 from typing import Any
 
-from .exceptions import SDKError, error_from_code
+from av_engine.sdk_errors import SDKError, error_from_code
 from .repo import Repo
 
 __all__ = ["Migration", "Repo", "SDKError", "error_from_code"]

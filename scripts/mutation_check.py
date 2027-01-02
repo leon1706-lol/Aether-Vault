@@ -39,7 +39,8 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_engine/revparse.py": ("tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_rev_parse.py"),
     "python/av_server/rate_limit.py": ("tests/test_rate_limit.py", "tests/test_boundaries_server.py", "tests/test_formal_differential_rate_limit.py"),
     "python/av_server/gc_mark.py": ("tests/test_gc_mark.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_gc_mark.py"),
-    "python/av_core/relpath.py": ("tests/test_audit_paths.py", "tests/test_audit_commit_integrity.py", "tests/test_formal_differential_path_safe.py"),
+    "python/av_core/relpath.py": ("tests/test_audit_paths.py", "tests/test_audit_commit_integrity.py", "tests/test_formal_differential_path_safe.py",
+                                  "tests/test_formal_differential_import.py"),
     "python/av_engine/pathsafe.py": ("tests/test_audit_paths.py",),
     "python/av_engine/casobj.py": ("tests/test_audit_cas.py", "tests/test_casobj.py"),
     "python/av_core/canonical.py": ("tests/test_audit_cas.py", "tests/test_casobj.py", "tests/test_formal_differential_cas_object.py"),
@@ -65,7 +66,7 @@ TARGETS: dict[str, tuple[str, ...]] = {
     **{f"packaging/aether-vault-driver/av_driver/rules/{name}.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal")
        for name in ("readplan", "hydration", "names", "lifecycle", "ipcauth", "config", "capability", "retry", "connections", "bandwidth", "admission", "coalesce", "eviction", "grants", "blocks", "verifylevel", "cacheindex", "protect", "hotcopy", "readahead", "mountstate", "overlay", "ovjournal", "gguflayout", "tensorview", "tune", "cpuplan", "history", "receipt", "checkpoint", "replay", "restorepoint", "safemode", "repair", "ring", "gpubatch", "swap", "save", "share", "layouts", "urls", "guarantee", "difftree", "provenance", "hints", "agents", "archive", "seal", "policy", "pairing", "peer", "fabric", "writeback", "lake", "kernelpath", "lazyblocks", "refresh", "fastpath", "leftovers", "mountindex", "trace", "window", "handover")},
     **{f"python/av_integrations/rules/{name}.py": ("tests/test_formal_differential_import.py", "tests/integrations/test_rules_history.py")
-       for name in ("history", "refnames", "paths", "plugins", "journal", "compose", "health", "order", "sync")},
+       for name in ("history", "refnames", "plugins", "journal", "compose", "health", "order", "sync")},
     "python/av_integrations/rules/manifest.py": ("tests/test_formal_differential_migration_certificate.py", "tests/migration/test_certificate.py"),
     "python/av_engine/quiet_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
 }

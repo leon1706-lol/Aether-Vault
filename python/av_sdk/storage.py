@@ -33,47 +33,12 @@ from av_engine import refs
 from av_engine.exceptions import AetherVaultException
 from av_core import codec as objcodec
 
-from .exceptions import SDKError, error_from_code
+from av_engine.objectsource import CancelToken, Capabilities, ObjectSource, StorageError, _fail
+from av_engine.sdk_errors import SDKError
 
 CONTRACT_VERSION = (1, 0)
 HASH_BLOCK = 1 << 20
 ENTRY_KINDS = ("whole", "layered", "chunked")
-
-
-class StorageError(SDKError):
-    """A contract failure. `.code` is one of the published error codes, `.reason` a stable machine-readable cause."""
-
-    reason: str = ""
-    retry_after: float = 0.0  # seconds the registry asked to be left alone
-
-    def __init__(self, code: str, message: str, reason: str = "") -> None:
-        super().__init__(code, message)
-        self.reason = reason or code
-
-
-def _fail(code: str, message: str, reason: str = "") -> StorageError:
-    error = error_from_code(code, message)
-    out = StorageError(error.code, message, reason)
-    out.exit_code = error.exit_code  # type: ignore[misc]
-    return out
-
-
-class CancelToken:
-    """Cooperative cancellation shared by a caller and the code it started."""
-
-    def __init__(self) -> None:
-        self._event = threading.Event()
-
-    def cancel(self) -> None:
-        self._event.set()
-
-    @property
-    def cancelled(self) -> bool:
-        return self._event.is_set()
-
-    def check(self) -> None:
-        if self._event.is_set():
-            raise _fail("validation", "the operation was cancelled", "cancelled")
 
 
 @dataclass(frozen=True)
@@ -355,8 +320,8 @@ def data_sources() -> Any:
 
 
 def fabric_authority() -> Any:
-    """What a cache fabric's authority does: certificates and grants (`av_sdk.fabric`)."""
-    from av_sdk import fabric
+    """What a cache fabric's authority does: certificates and grants (`av_engine.fabric`)."""
+    from av_engine import fabric
 
     return fabric
 
@@ -430,36 +395,6 @@ def verify_file(path: Path, digest: str, cancel: CancelToken | None = None) -> b
         return sha256_file(path, None if cancel is None else cancel.check) == digest
     except OSError:
         return False
-
-
-@dataclass(frozen=True)
-class Capabilities:
-    """What one object source can do. A caller picks a fallback when a capability is absent."""
-
-    range_reads: bool
-    batch_download: bool
-    resume: bool
-    compressed_objects: bool
-    local: bool
-
-
-class ObjectSource:
-    """Access to the bytes of objects by digest. Local and remote sources share this interface."""
-
-    def capabilities(self) -> Capabilities:
-        raise _fail("validation", "this object source has no capabilities", "unsupported")
-
-    def has(self, digest: str) -> bool:
-        raise _fail("validation", "this object source has no has", "unsupported")
-
-    def read(self, digest: str, start: int = 0, end: int | None = None, cancel: CancelToken | None = None) -> Iterator[bytes]:
-        """Raw bytes of the object between `start` and `end` (exclusive; None = to the end), unverified."""
-        raise _fail("validation", "this object source has no read", "unsupported")
-
-    def fetch(self, digest: str, dest: Path, *, cancel: CancelToken | None = None,
-              progress: Callable[[int], None] | None = None) -> Path:
-        """Writes the whole object to `dest`, verified. Nothing wrong is ever published at `dest`."""
-        raise _fail("validation", "this object source has no fetch", "unsupported")
 
 
 class LocalObjects(ObjectSource):

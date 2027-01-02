@@ -8,7 +8,7 @@ import time
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from sqlalchemy import select
 
-from av_sdk import fabric as authority
+from av_engine import fabric as authority
 
 from .database import get_session
 from .models import DBCommit, DBFabricAuthority, DBFabricMember, utcnow_naive
