@@ -3,11 +3,12 @@
 
     python scripts/move_module.py av_engine.objstore av_engine.objstore [--dry-run]
 
-The file moves with `git mv`, the old name becomes an alias of the same module object, imports and patches in Python
-and dotted names and paths in other files follow. What it cannot decide is printed and has to be checked by hand."""
+The file moves with `git mv`, the old name is listed in `av_core/moved.py` and stays importable as the same module
+object, imports and patches in Python and dotted names and paths in other files follow. What it cannot decide is printed and has to be checked by hand."""
 from __future__ import annotations
 
 import argparse
+import ast
 import re
 import shutil
 import subprocess
@@ -19,24 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 KEEP = ("development/CHANGELOG.md", "development/Probleme.md", "development/driver-ledger.json",
         "development/phase", "Aether-vault-Obsidian-Vault/", "tests/golden/", "webui/node_modules/")
 TEXT = {".cfg", ".json", ".lean", ".md", ".py", ".sh", ".toml", ".ts", ".tsx", ".rs", ".txt", ".yaml", ".yml"}
-STUB = '''"""Moved to `{new}`. This name stays so that code written for 1.16 keeps working."""
-import sys
-
-from {parent} import {leaf} as _moved
-
-sys.modules[__name__] = _moved
-'''
-#: Without the loop the old submodule names would load second copies through the new package's folder.
-PACKAGE_STUB = '''"""Moved to `{new}`. This name stays so that code written for 1.16 keeps working."""
-import importlib
-import sys
-
-from {parent} import {leaf} as _moved
-
-for _name in ({names}):
-    sys.modules[f"{{__name__}}.{{_name}}"] = importlib.import_module(f"{{_moved.__name__}}.{{_name}}")
-sys.modules[__name__] = _moved
-'''
+#: Where the old names are kept.
+TABLE = "python/av_core/moved.py"
+INSTALL = ["from av_core import moved as _old_names", "", "_old_names.install()  # the 1.16 module names still import"]
 _RELATIVE = re.compile(r"^(?P<indent>[ \t]*)from (?P<dots>\.+)(?P<module>[\w.]*) import (?P<names>[^\n(]+?)"
                        r"(?P<comment>[ \t]*#[^\n]*)?$", re.M)
 _RELATIVE_LISTED = re.compile(r"^(?P<indent>[ \t]*)from (?P<dots>\.+)(?P<module>[\w.]*) import \(", re.M)
@@ -195,18 +181,57 @@ def _relocate(root: Path, source: Path, target: Path, new: str) -> None:
         subprocess.run(["git", "mv", str(source), str(target)], cwd=root, check=True)
     else:
         shutil.move(source, target)
-    parent, _, leaf = new.rpartition(".")
-    stub = STUB.format(new=new, parent=parent, leaf=leaf).encode("utf-8")
-    if target.is_dir():
-        # Every module of the package keeps its old name.
-        inside = [".".join(part for part in module.relative_to(target).with_suffix("").parts if part != "__init__")
-                  for module in target.rglob("*.py")]
-        names = "".join(f'"{name}", ' for name in sorted(inside) if name)
-        source.mkdir(parents=True, exist_ok=True)
-        text = PACKAGE_STUB.format(new=new, parent=parent, leaf=leaf, names=names) if names else stub.decode("utf-8")
-        (source / "__init__.py").write_bytes(text.encode("utf-8"))
-    else:
-        source.write_bytes(stub)
+    old = ".".join(source.relative_to(root / "python").with_suffix("").parts)
+    inside = None
+    if target.is_dir():  # every module of the package keeps its old name too
+        inside = sorted(".".join(part for part in module.relative_to(target).with_suffix("").parts if part != "__init__")
+                        for module in target.rglob("*.py"))
+        if source.is_dir():  # only caches are left behind
+            shutil.rmtree(source)
+    _remember(root, old, new, inside)
+
+
+def _edit(path: Path, change) -> None:
+    raw = path.read_bytes().decode("utf-8")
+    text = change(raw.replace("\r\n", "\n"))
+    path.write_bytes((text.replace("\n", "\r\n") if "\r\n" in raw else text).encode("utf-8"))
+
+
+def _remember(root: Path, old: str, new: str, inside: list[str] | None) -> None:
+    """Adds the old name to the table of av_core and has its top package install it."""
+
+    def table(text: str) -> str:
+        start = text.index("MOVED = {\n") + len("MOVED = {\n")
+        end = text.index("\n}", start - 1) + 1
+        rows = dict(re.findall(r'"([\w.]+)": "([\w.]+)",', text[start:end]))
+        rows[old] = new
+        rows.update({f"{old}.{name}": f"{new}.{name}" for name in inside or () if name})
+        text = text[:start] + "".join(f'    "{key}": "{value}",\n' for key, value in sorted(rows.items())) + text[end:]
+        if inside is not None:
+            packages = re.search(r"^PACKAGES = frozenset\(\{(.*)\}\)$", text, flags=re.M)
+            names = sorted(set(re.findall(r'"([\w.]+)"', packages[1])) | {old})
+            line = "PACKAGES = frozenset({" + ", ".join(f'"{name}"' for name in names) + "})"
+            text = text[:packages.start()] + line + text[packages.end():]
+        return text
+
+    def install(text: str) -> str:
+        if INSTALL[-1] in text:
+            return text
+        head = ast.parse(text).body
+        at = 0
+        for node in head:
+            is_doc = node is head[0] and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+            if not (is_doc or isinstance(node, ast.ImportFrom) and node.module == "__future__"):
+                break
+            at = node.end_lineno
+        lines = text.split("\n")
+        lines[at:at] = ["", *INSTALL] if at else INSTALL
+        return "\n".join(lines).rstrip("\n") + "\n"
+
+    _edit(root / TABLE, table)
+    top = root / "python" / old.split(".")[0] / "__init__.py"
+    if old.count(".") and top.is_file():
+        _edit(top, install)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,3 +1,7 @@
+
+from av_core import moved as _old_names
+
+_old_names.install()  # the 1.16 module names still import
 try:
     from av_core._version import __version__
 except ImportError:  # pragma: no cover - only before setuptools-scm has generated _version.py

@@ -2210,6 +2210,8 @@
    "call": "excluded:io"
   },
   "av_cli.core": {
+   "__dir__": "excluded:tested",
+   "__getattr__": "excluded:io",
    "_is_network_error": "excluded:tested",
    "_main_only_command": "excluded:io",
    "check_format": "excluded:io",
@@ -2368,6 +2370,9 @@
    "read": "excluded:tested",
    "sign": "excluded:tested",
    "verify": "excluded:tested"
+  },
+  "av_core.moved": {
+   "install": "excluded:io"
   },
   "av_core.netaddress": {
    "is_public": "excluded:tested"

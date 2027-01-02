@@ -66,11 +66,6 @@ def imports_of(path: Path, tree: ast.AST) -> set[str]:
     return found
 
 
-def is_alias(tree: ast.Module) -> bool:
-    """An old name that only points at the moved module."""
-    return bool(tree.body) and ast.unparse(tree.body[-1]) == "sys.modules[__name__] = _moved"
-
-
 #: A file of an area that may use one frame, because it is the part of the area that frame shows.
 FRAME_PARTS = {"command": "av_cli", "sdk": "av_sdk", "server": "av_server"}
 
@@ -93,8 +88,6 @@ def allowed(module: str, own: str, target: str, other: str) -> bool:
 
 def violations(path: Path, source: str) -> dict[str, set[str]]:
     tree = ast.parse(source)
-    if is_alias(tree):
-        return {}
     module, name = module_name(path), path.relative_to(ROOT).as_posix()
     own = package_of(module)
     found: dict[str, set[str]] = {}
@@ -177,8 +170,6 @@ def test_only_the_integrations_area_may_use_the_integrations_package():
     assert "imports" in violations(ROOT / "python/av_areas/a/service/x.py", "from av_integrations import adapters\n")
 
 
-def test_areas_are_separate_packages_and_aliases_do_not_count():
+def test_areas_are_separate_packages():
     assert "imports" in violations(ROOT / "python/av_areas/a/service.py", "from av_areas.b import service\n")
     assert violations(ROOT / "python/av_areas/a/service.py", "from av_core import errors\nfrom . import rules\n") == {}
-    alias = "import sys\n\nfrom av_engine import index as _moved\n\nsys.modules[__name__] = _moved\n"
-    assert violations(ROOT / "python/av_core/x.py", alias) == {}

@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from av_core.moved import MOVED
+
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE_PATH = ROOT / "development" / "mutation-baseline.json"
 BASELINE = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
@@ -19,15 +21,12 @@ def _allowed(baseline) -> Counter:
 
 
 def _where_now(path: str) -> str:
-    """A moved module left an alias behind (`scripts/move_module.py`): its tolerated survivors moved with it."""
-    file = ROOT / path
-    # A moved package leaves only its front behind, so a module inside it is looked up there.
-    stub = file if file.is_file() else file.parent / "__init__.py"
-    first = stub.read_text(encoding="utf-8").partition("\n")[0] if stub.is_file() else ""
-    if not first.startswith('"""Moved to `'):
+    """A moved module is listed in `av_core/moved.py`: its tolerated survivors moved with it."""
+    moved = MOVED.get(path.removeprefix("python/").removesuffix(".py").replace("/", "."))
+    if moved is None:
         return path
-    moved = f"python/{first.split('`')[1].replace('.', '/')}"
-    return f"{moved}.py" if file.is_file() else f"{moved}/{file.name}"
+    target = f"python/{moved.replace('.', '/')}"
+    return f"{target}.py" if (ROOT / f"{target}.py").is_file() else f"{target}/__init__.py"
 
 
 def _before_the_split(path: str, known: set[str]) -> str:

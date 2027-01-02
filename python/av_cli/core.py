@@ -12,6 +12,7 @@ import contextlib
 import copy
 import functools
 import hashlib
+import importlib
 import fnmatch
 import json
 import os
@@ -25,240 +26,86 @@ from typing import TYPE_CHECKING, Callable
 import click
 
 from av_core.errors import AVError
-
-from av_engine import transport
-from av_engine import repoformat
-from av_engine import journal
-from av_engine import editions
-
-from av_engine.threads import (  # noqa: F401
-    _log_level,
-    _av_logger,
-    _LazyLogger,
-    logger,
-    _get_aether_core,
-    cpu_count_for_threading,
-    resolve_threads,
-    python_pool_size,
-    _env_int,
-    _DEFAULT_STAGE_RESERVE_MB,
-    stage_worker_budget_mb,
-    effective_stage_workers,
-    _NATIVE_THREADS_CEILING,
-    native_threads_cap,
-    configure_native_threads,
-    release_native_pool,
-    setup_logging,
-    _stage_buffer_cap_bytes,
-)
-from av_engine.ignore import (  # noqa: F401
-    _IGNORED_DIRS,
-    _DEFAULT_IGNORED_DIR_NAMES,
-    _normcase,
-    _default_ignores_enabled,
-    read_ignore_lines,
-    _strip_ignore_trailing_spaces,
-    _compiled_glob,
-    _fn_match,
-    load_avignore_patterns,
-    _matches_avignore,
-    _GitignoreRule,
-    _glob_segments_match,
-    _parse_gitignore_lines,
-    load_gitignore_rules,
-    _gitignore_rule_matches,
-    _is_gitignored,
-    iter_working_files,
-    _walk_working,
-    visible_working_file,
-)
-from av_engine.repo import (  # noqa: F401
-    find_repo_root,
-    configured_remote,
-    require_remote,
-    _config_cache,
-    _opted_in,
-    load_config,
-    save_config,
-    commit_author,
-    load_registry,
-    update_registry,
-    _init_repo_structure,
-    ORIGIN,
-    resolve_remote,
-)
-from av_engine.contracts import (  # noqa: F401
-    _CONTRACT_SCHEMA_NAMES,
-    load_contract_schema,
-)
-from av_engine.pending import (  # noqa: F401
-    load_pending_push,
-    save_pending_push,
-    _entry_remote,
-    queue_pending_push,
-    queue_pending_pushes,
-    remove_pending_push,
-    upload_commit_objects,
-    _ref_contains,
-    flush_pending_push,
-)
-from av_engine.envsnapshot import (  # noqa: F401
-    ENV_SNAPSHOT_RELPATH,
-    env_snapshot_file,
-    canonical_env_bytes,
-    env_snapshot_id,
-    load_env_snapshot,
-)
-from av_engine.staging import (  # noqa: F401
-    _fused_staging_enabled,
-    hash_file_safe,
-    _INLINE_PUBLISH_MAX_BYTES,
-    CHUNKABLE_EXTS,
-    _publish_inline,
-    hash_and_publish_whole_file,
-    get_file_meta_safe,
-    compare_meta_safe,
-    _Touched,
-    _compute_stage_result,
-    _Done,
-    _start_blocklist,
-    _start_layer_blocklists,
-    _publish_blocklist,
-    _attach_blocklists,
-    apply_stage_result,
-    stage_one_file,
-)
-from av_engine.status import (  # noqa: F401
-    compute_status,
-    _status_full,
-)
-from av_engine.objects import (  # noqa: F401
-    materialize_file,
-    _stream_piece,
-    _copy_verified,
-    read_committed_to_temp,
-    _object_digest,
-    tree_missing_objects,
-    remove_file_and_pointer,
-    _replace_or_accept_concurrent_publish,
-    _atomic_publish_object,
-    _assemble_natively,
-)
-from av_engine.commitpath import (  # noqa: F401
-    _persist_natively,
-    _finalize_commit,
-    commit_staged,
-    _commit_staged_locked,
-    BranchMovedError,
-    NothingChangedError,
-    parse_metric_args,
-    capture_code_pointer,
-    resolve_run_id,
-    tip_run_id,
-)
-from av_engine.treecommit import (  # noqa: F401
-    _MemoryIndex,
-    commit_tree_changes,
-    commit_scoped_paths,
-)
-from av_engine.materialize import (  # noqa: F401
-    resolve_rev,
-    resolve_head_tree,
-    _collect_dirty_paths,
-    _clear_the_way,
-    merge_blockers,
-    _materialize_tree,
-)
-from av_engine.importhistory import (  # noqa: F401
-    Content,
-    ImportedCommit,
-    IMPORT_BATCH,
-    import_history,
-    imported_commits,
-    _piece_hashes,
-    _read_piece,
-    _write_imported,
-    _flush_imported,
-    _restore_imported,
-    _settle_imported,
-)
+from av_engine import editions, journal, repoformat
+from av_engine.exceptions import IntegrityFailedError, ReportedValidationError
+from av_engine.repo import find_repo_root, load_config, save_config
 from av_core.outputmode import current_output_mode, set_output_mode  # noqa: F401
+from . import __version__
 
 if TYPE_CHECKING:
     from av_engine.client import VaultClient
 
-from .exceptions import (
-    AmbiguousCommitHash,
-    AetherVaultException,
-    AuthenticationError,
-    NetworkError,
-    RemoteError,
-    StorageError,
-    ValidationError,
-)
-from .fsutil import (
-    RepoLock,
-    atomic_write_json,
-    applying,
-    replaying,
-    atomic_write_json_compact,
-    atomic_write_text,
-    make_private,
-    find_commit_file,
-    read_text_with_retry,
-)
-from av_engine.index import Index
-from .pointer import (
-    create_pointer,
-    get_pointer_path,
-    is_pointer_file,
-    parse_pointer,
-)
+#: What commands and older code also read from here, by the module that has it. Each is loaded when first asked for,
+#: so a command pays only for what it uses.
+_ELSEWHERE = {
+    "av_engine.threads": (
+        "_log_level _av_logger _LazyLogger logger _get_aether_core cpu_count_for_threading resolve_threads "
+        "python_pool_size _env_int _DEFAULT_STAGE_RESERVE_MB stage_worker_budget_mb effective_stage_workers "
+        "_NATIVE_THREADS_CEILING native_threads_cap configure_native_threads release_native_pool setup_logging "
+        "_stage_buffer_cap_bytes"),
+    "av_engine.ignore": (
+        "_IGNORED_DIRS _DEFAULT_IGNORED_DIR_NAMES _normcase _default_ignores_enabled read_ignore_lines "
+        "_strip_ignore_trailing_spaces _compiled_glob _fn_match load_avignore_patterns _matches_avignore "
+        "_GitignoreRule _glob_segments_match _parse_gitignore_lines load_gitignore_rules "
+        "_gitignore_rule_matches _is_gitignored iter_working_files _walk_working visible_working_file"),
+    "av_engine.repo": (
+        "configured_remote require_remote _config_cache _opted_in commit_author load_registry update_registry "
+        "_init_repo_structure ORIGIN resolve_remote"),
+    "av_engine.contracts": "_CONTRACT_SCHEMA_NAMES load_contract_schema",
+    "av_engine.pending": (
+        "load_pending_push save_pending_push _entry_remote queue_pending_push queue_pending_pushes "
+        "remove_pending_push upload_commit_objects _ref_contains flush_pending_push"),
+    "av_engine.envsnapshot": "ENV_SNAPSHOT_RELPATH env_snapshot_file canonical_env_bytes env_snapshot_id load_env_snapshot",
+    "av_engine.staging": (
+        "_fused_staging_enabled hash_file_safe _INLINE_PUBLISH_MAX_BYTES CHUNKABLE_EXTS _publish_inline "
+        "hash_and_publish_whole_file get_file_meta_safe compare_meta_safe _Touched _compute_stage_result _Done "
+        "_start_blocklist _start_layer_blocklists _publish_blocklist _attach_blocklists apply_stage_result "
+        "stage_one_file"),
+    "av_engine.status": "compute_status _status_full",
+    "av_engine.objects": (
+        "materialize_file _stream_piece _copy_verified read_committed_to_temp _object_digest "
+        "tree_missing_objects remove_file_and_pointer _replace_or_accept_concurrent_publish "
+        "_atomic_publish_object _assemble_natively"),
+    "av_engine.commitpath": (
+        "_persist_natively _finalize_commit commit_staged _commit_staged_locked BranchMovedError "
+        "NothingChangedError parse_metric_args capture_code_pointer resolve_run_id tip_run_id"),
+    "av_engine.treecommit": "_MemoryIndex commit_tree_changes commit_scoped_paths",
+    "av_engine.materialize": "resolve_rev resolve_head_tree _collect_dirty_paths _clear_the_way merge_blockers _materialize_tree",
+    "av_engine.importhistory": (
+        "Content ImportedCommit IMPORT_BATCH import_history imported_commits _piece_hashes _read_piece "
+        "_write_imported _flush_imported _restore_imported _settle_imported"),
+    "av_engine.exceptions": (
+        "AmbiguousCommitHash AetherVaultException AuthenticationError NetworkError RemoteError StorageError "
+        "ValidationError BadMetricError CorruptStateError MissingObjectError PathInTheWayError NoRemoteError "
+        "UnsafePathError"),
+    "av_engine.fsutil": (
+        "RepoLock atomic_write_json applying replaying atomic_write_json_compact atomic_write_text "
+        "make_private find_commit_file read_text_with_retry"),
+    "av_engine.index": "Index",
+    "av_engine.pointer": "create_pointer get_pointer_path is_pointer_file parse_pointer",
+    "av_engine": "stage_math transport",
+    "av_engine.pathsafe": "ensure_parent_dirs safe_repo_path validate_tree_paths",
+}
+_MODULE_OF = {name: module for module, names in _ELSEWHERE.items() for name in names.split()}
+
+
+def __getattr__(name: str):
+    module = _MODULE_OF.get(name)
+    if module is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    if module == "av_engine":  # the name is a module of the package
+        return importlib.import_module(f"av_engine.{name}")
+    return getattr(importlib.import_module(module), name)  # not kept here, so a patch at its home is seen
+
+
+def __dir__() -> list[str]:
+    return sorted({*globals(), *_MODULE_OF})
 
 
 # UnicodeEncodeError before the command logic even runs.
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8", errors="replace")
-
-from av_engine import stage_math
-from . import __version__
-from .exceptions import (
-    AetherVaultException,
-    AmbiguousCommitHash,
-    BadMetricError,
-    CorruptStateError,
-    IntegrityFailedError,
-    MissingObjectError,
-    PathInTheWayError,
-    NetworkError,
-    NoRemoteError,
-    ReportedValidationError,
-    StorageError,
-    UnsafePathError,
-    ValidationError,
-)
-from av_engine.index import Index
-from av_engine.pathsafe import ensure_parent_dirs, safe_repo_path, validate_tree_paths
-from av_engine.pointer import create_pointer, get_pointer_path, is_pointer_file, parse_pointer
-
-# ---------------------------------------------------------------------------
-# Logging
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
-# V1.5.0: deterministic multithreading -- `--threads`/`AV_THREADS`/`.av/config "threads"`
-# resolve to one thread count, shared by the Python-side worker pool (parallel `add`, see
-# av_areas/vault/service/staging.py) and the C++ core's own shared pool (aether_core.set_max_threads) so both
-# layers agree instead of the Python pool's N workers each spawning their own C++ pool.
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
-# Repo helpers
-# ---------------------------------------------------------------------------
-
 
 def ensure_repo() -> Path:
     repo_root = find_repo_root()
@@ -350,6 +197,20 @@ class _AuthRetryGroup(click.Group):
     """
 
     _LAZY_LOADERS: dict = {}
+    _listing = False
+
+    @contextlib.contextmanager
+    def _only_listing(self):
+        """While the commands are only named, one that is not loaded yet answers with its help line from the registry."""
+        self._listing = True
+        try:
+            yield
+        finally:
+            self._listing = False
+
+    def shell_complete(self, ctx: click.Context, incomplete: str):
+        with self._only_listing():
+            return super().shell_complete(ctx, incomplete)
 
     def list_commands(self, ctx: click.Context | None) -> list[str]:
         names = sorted(set(self.commands) | set(self._LAZY_LOADERS))
@@ -358,7 +219,8 @@ class _AuthRetryGroup(click.Group):
         return names
 
     def format_commands(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
-        super().format_commands(ctx, formatter)
+        with self._only_listing():
+            super().format_commands(ctx, formatter)
         hidden = len(set(self.commands) | set(self._LAZY_LOADERS)) - len(self.list_commands(ctx))
         if hidden:
             formatter.write_paragraph()
@@ -370,6 +232,12 @@ class _AuthRetryGroup(click.Group):
         cmd = self.commands.get(name)
         if cmd is not None:
             return cmd
+        if self._listing:  # imported here: the generator of the registry imports this module to read the help
+            from av_areas.registry import HELP
+
+            if name in HELP:
+                text, short_help, hidden, deprecated = HELP[name]
+                return click.Command(name, help=text, short_help=short_help or None, hidden=hidden, deprecated=deprecated)
         loader = self._LAZY_LOADERS.get(name)
         if loader is None:
             return None

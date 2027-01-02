@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import ast
 import importlib
+import inspect
 import sys
 from pathlib import Path
 
@@ -75,6 +76,28 @@ def main_subcommands(declared: list) -> dict[str, tuple[str, ...]]:
     return {group: tuple(sorted(names)) for group, names in found.items()}
 
 
+def command_help(declared: list, root: Path) -> dict[str, tuple]:
+    """What `av --help` shows for each command, so that listing the commands imports none of them:
+    (first paragraph of the help, short help, hidden, deprecated)."""
+    sys.path.insert(0, str(root / "python"))
+    try:
+        found = {}
+        for area in declared:
+            for command in area.commands:
+                module = f"av_areas.{area.name}.{command.module}"
+                try:
+                    made = getattr(importlib.import_module(module), command.attr)
+                except ModuleNotFoundError as exc:
+                    if module != exc.name and not module.startswith(f"{exc.name}."):
+                        raise
+                    continue  # a declaration without its folder, as the tests make them
+                text = inspect.cleandoc(made.help or "").partition("\f")[0].split("\n\n")[0]
+                found[command.name] = (text, made.short_help or "", made.hidden, made.deprecated)
+        return found
+    finally:
+        sys.path.remove(str(root / "python"))
+
+
 def problems(declared: list, root: Path = ROOT) -> list[str]:
     from av_core.area import problems as area_problems
     from av_server.authz import KNOWN_SCOPES
@@ -110,6 +133,7 @@ def render(declared: list, root: Path = ROOT) -> str:
         _table("MAIN_OPTIONS", {c.name: c.main_options for a in declared for c in a.commands if c.main_options}),
         _table("COMMANDS", {c.name: (f"av_areas.{a.name}.{c.module}", c.attr, c.edition or a.edition)
                             for a in declared for c in a.commands}),
+        _table("HELP", command_help(declared, root)),
         _table("OPERATIONS", {o.id: f"av_areas.{a.name}.area" for a in declared for o in a.operations}),
         _listing("ROUTES", sorted(f"av_areas.{a.name}.{a.routes}" for a in declared if a.routes)),
         _listing("TENANT_PREFIXES", sorted(p for a in declared for p in a.tenant_prefixes)),

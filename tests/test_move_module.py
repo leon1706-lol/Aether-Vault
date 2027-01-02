@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -15,7 +16,14 @@ from _isolated_env import subprocess_env  # noqa: E402
 
 MODULES = (Path(__file__).parent / "golden" / "modules-1.16.txt").read_text(encoding="utf-8").split()
 
+#: The real table of old names, with nothing in it.
+TABLE = re.sub(r"(MOVED = \{\n).*?(\}\n)", r"\1\2", (Path(__file__).resolve().parents[1] / "python/av_core/moved.py")
+               .read_text(encoding="utf-8"), flags=re.S)
+TABLE = re.sub(r"PACKAGES = frozenset\(.*\)", "PACKAGES = frozenset({})", TABLE)
+
 TREE = {
+    "python/av_core/__init__.py": "",
+    "python/av_core/moved.py": TABLE,
     "python/av_cli/__init__.py": "",
     "python/av_cli/helper.py": "NAME = 'helper'\n",
     "python/av_cli/box.py": "from .helper import NAME\n\nVALUE = NAME + ' in a box'\n",
@@ -75,6 +83,9 @@ def test_a_module_moves_and_keeps_its_old_name(tmp_path, capsys):
 def test_nothing_to_check_by_hand(tmp_path, capsys):
     (tmp_path / "python/av_cli").mkdir(parents=True)
     (tmp_path / "python/av_cli/__init__.py").write_bytes(b"")
+    (tmp_path / "python/av_core").mkdir()
+    (tmp_path / "python/av_core/__init__.py").write_bytes(b"")
+    (tmp_path / "python/av_core/moved.py").write_bytes(TABLE.encode("utf-8"))
     (tmp_path / "python/av_cli/alone.py").write_bytes(b"X = 1\n")
     move_module.main(["av_cli.alone", "av_core.alone", "--root", str(tmp_path)])
     assert "check by hand" not in capsys.readouterr().out
