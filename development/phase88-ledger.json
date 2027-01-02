@@ -412,7 +412,7 @@
    "source": "plan",
    "text": "area system:  daemon, device, machine, backend, storage, docker, edition, upgrade, doctor, docs, shell, watch, driver commands",
    "state": "done",
-   "evidence": "av_areas/system: ask backend capabilities completion daemon device docs doctor driver edition fs hardware help quiet storage upgrade watch, plus the Docker start-up, speed probes, resources report and launcher check; surface snapshot unchanged. Differences: a local model for av ask is reached through the safe web access (an address with a user name is refused); a remote:// address outside a repository is refused instead of crashing; av driver capabilities reads the registry block only from a 200 answer. The daemon's own process stays in av_cli/daemon.py (it runs commands of the command line). Commands of no row, still to place before the WP4A gate: alerts comment page company test benchmark prove graph handoff webui import-*.",
+   "evidence": "every command outside the vault is an area's (9 areas); graph, webui, test, benchmark, prove in system, handoff in agents, import-* in integrations (lite, work in service/backfill.py which the framework plugins share); test, benchmark and prove act on the source checkout, not on a vault, so they declare no operation and are exempt from the agent contract; behaviour difference: av import-* without its framework now answers validation (exit 15) instead of a traceback; tests/test_structure.py, test_surface_golden.py, test_contract_matrix.py green; combined coverage measured at the WP4A gate",
    "places": []
   },
   {
