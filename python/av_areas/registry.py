@@ -13,6 +13,23 @@ AREAS = {
     'vault': 'lite',
 }
 
+MAIN_ONLY = (
+)
+
+MAIN_SUBCOMMANDS = {
+    'auth': ('add-user', 'list-users', 'remove-user', 'rotate'),
+    'billing': ('program', 'referral', 'service', 'users'),
+    'driver': ('kubernetes', 'policy'),
+    'driver workload': ('bind', 'bindings', 'issuer', 'profile', 'unbind'),
+    'migrate': ('export', 'import', 'org', 'worker'),
+}
+
+MAIN_OPTIONS = {
+    'diff': ('--content',),
+    'fs': ('mount --profile-name',),
+    'gc': ('(no flag: remote registry garbage collection)',),
+}
+
 COMMANDS = {
     'account': ('av_areas.accounts.command.account', 'account', 'lite'),
     'add': ('av_areas.vault.command.staging', 'add', 'lite'),
@@ -735,6 +752,9 @@ ROUTES = (
     'av_areas.runs.server.routes:router',
     'av_areas.sandbox.server.routes:router',
     'av_areas.vault.server.routes:router',
+)
+
+TENANT_PREFIXES = (
 )
 
 SDK_METHODS = {

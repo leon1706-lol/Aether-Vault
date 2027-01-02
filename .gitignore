@@ -17,6 +17,7 @@ sdist/
 var/
 wheels/
 *.egg-info/
+/packaging/aether-vault/_areas/
 .installed.cfg
 *.egg
 

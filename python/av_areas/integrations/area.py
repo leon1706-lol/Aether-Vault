@@ -176,7 +176,8 @@ AREA = Area(
         Command("import-mlflow", "import_mlflow", module="command.imports"),
         Command("import-pytorch", "import_pytorch", module="command.imports"),
         Command("import-transformers", "import_transformers", module="command.imports"),
-        Command("migrate", "migrate", module="command.migrate"),
+        Command("migrate", "migrate", module="command.migrate",
+                main_only=("export", "import", "org", "worker")),  # the new-machine transfer and organisation jobs
         Command("plugin", "plugin", module="command.plugin"),
         Command("webhooks", "webhooks", edition="main", module="command.webhooks"),
     ),

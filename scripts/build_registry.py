@@ -57,6 +57,24 @@ def sdk_methods(declared: list, root: Path) -> list[tuple[str, str]]:
     return found
 
 
+def main_only_packages(declared: list) -> list[str]:
+    """The packages only the `aether-vault` wheel carries."""
+    found = [f"av_areas.{a.name}" for a in declared if a.ships == "main"]
+    found += [f"av_areas.{a.name}.{part}" for a in declared if a.ships != "main" for part in a.main_parts]
+    return sorted(found)
+
+
+def main_subcommands(declared: list) -> dict[str, tuple[str, ...]]:
+    """Group path to its Main-only subcommands: "workload bind" of `driver` is "bind" under "driver workload"."""
+    found: dict[str, list[str]] = {}
+    for area in declared:
+        for command in area.commands:
+            for path in command.main_only:
+                *groups, name = [command.name, *path.split()]
+                found.setdefault(" ".join(groups), []).append(name)
+    return {group: tuple(sorted(names)) for group, names in found.items()}
+
+
 def problems(declared: list, root: Path = ROOT) -> list[str]:
     from av_core.area import problems as area_problems
     from av_server.authz import KNOWN_SCOPES
@@ -87,10 +105,14 @@ def _listing(name: str, values) -> str:
 def render(declared: list, root: Path = ROOT) -> str:
     parts = [
         _table("AREAS", {a.name: a.edition for a in declared}),
+        _listing("MAIN_ONLY", main_only_packages(declared)),
+        _table("MAIN_SUBCOMMANDS", main_subcommands(declared)),
+        _table("MAIN_OPTIONS", {c.name: c.main_options for a in declared for c in a.commands if c.main_options}),
         _table("COMMANDS", {c.name: (f"av_areas.{a.name}.{c.module}", c.attr, c.edition or a.edition)
                             for a in declared for c in a.commands}),
         _table("OPERATIONS", {o.id: f"av_areas.{a.name}.area" for a in declared for o in a.operations}),
         _listing("ROUTES", sorted(f"av_areas.{a.name}.{a.routes}" for a in declared if a.routes)),
+        _listing("TENANT_PREFIXES", sorted(p for a in declared for p in a.tenant_prefixes)),
         _table("SDK_METHODS", dict(sdk_methods(declared, root))),
         _listing("KINDS", sorted(k for a in declared for k in a.kinds)),
         _listing("SCOPES", sorted({s for a in declared for s in a.scopes})),

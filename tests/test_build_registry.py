@@ -111,3 +111,27 @@ def test_a_bad_declaration_writes_nothing(tmp_path, capsys, fresh_areas):
     assert build_registry.main(["--root", str(root)]) == 1
     assert "unknown edition" in capsys.readouterr().out
     assert not (root / "python" / "av_areas" / "registry.py").exists()
+
+
+def test_the_generated_main_lists_come_from_the_declarations():
+    declared = [area("a", ships="main", commands=(Command("a", "a"),)),
+                area("b", edition="lite", main_parts=("fleet",),
+                     commands=(Command("b", "b", main_only=("sync", "job run"), main_options=("--all",)),
+                               Command("fleet", "fleet", "main", "fleet.command")))]
+    namespace: dict = {}
+    exec(build_registry.render(declared), namespace)
+    assert namespace["MAIN_ONLY"] == ("av_areas.a", "av_areas.b.fleet")
+    assert namespace["MAIN_SUBCOMMANDS"] == {"b": ("sync",), "b job": ("run",)}
+    assert namespace["MAIN_OPTIONS"] == {"b": ("--all",)}
+    assert build_registry.problems(declared) == []
+
+
+@pytest.mark.parametrize("declared, says", [
+    (area("a", ships="pro"), "ships in unknown wheel"),
+    (area("a", edition="lite", ships="main"), "must be a Main area"),
+    (area("a", edition="lite", main_parts=("fleet",), commands=(Command("x", "x", module="fleet.command"),)),
+     "AV Lite does not install its module"),
+    (area("a", commands=(Command("x", "x", main_only=("y",)),)), "marks no Main parts"),
+])
+def test_what_a_wheel_cannot_hold(declared, says):
+    assert any(says in problem for problem in build_registry.problems([declared]))

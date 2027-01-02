@@ -11,7 +11,7 @@ import functools
 import importlib
 from pathlib import Path
 
-from av_areas.registry import SDK_METHODS
+from av_areas.registry import AREAS, MAIN_ONLY, SDK_METHODS
 from av_core.errors import AVError
 from av_engine.exceptions import AetherVaultException
 
@@ -185,55 +185,8 @@ def _recording(name: str, method):
     return _recorded(method, words) if is_mutating(words) else method
 
 
-# Methods that need AV Main: in AV Lite they raise `edition_required` with the way to install it.
-MAIN_METHODS = (
-    "run_start",
-    "run_finish",
-    "sweep_create",
-    "sweep_run",
-    "card",
-    "repro_check",
-    "quant_metrics",
-    "quant_backtest",
-    "context_note",
-    "handoff_dict",
-    "publish_handoff",
-    "improver_register",
-    "improver_current",
-    "improver_use",
-    "improver_show",
-    "improver_lineage",
-    "improver_propose",
-    "improver_review",
-    "improver_apply",
-    "improver_promote",
-    "improver_rollback",
-    "canary_run",
-    "freeze_status",
-    "freeze_set",
-    "eval_show",
-    "eval_freeze",
-    "eval_score",
-    "eval_reveal",
-    "budget_set",
-    "budget_show",
-    "budget_consume",
-    "plan_create",
-    "plan_attach",
-    "review_submit",
-    "critique_add",
-    "critique_finalize",
-    "lessons_update",
-    "lessons_show",
-    "blackboard_post",
-    "blackboard_resolve",
-    "strategy_add",
-    "lineage_link",
-    "search_runs",
-    "sandbox_run",
-    "sandbox_status",
-    "tool_manifest_set",
-)
+# Methods that need AV Main, those of the Main areas: in AV Lite they raise `edition_required` with the way to install it.
+MAIN_METHODS = tuple(name for name, entry in SDK_METHODS.items() if AREAS[entry.split(".")[1]] == "main")
 
 
 def _needs_main(method):
@@ -254,8 +207,24 @@ def _needs_main(method):
 @functools.cache
 def _area_function(entry: str, name: str):
     module, _, class_name = entry.partition(":")
-    method = _recording(name, getattr(getattr(importlib.import_module(module), class_name), name))
+    try:
+        loaded = importlib.import_module(module)
+    except ModuleNotFoundError as exc:
+        folders: tuple[str, ...] = MAIN_ONLY
+        if exc.name and any(exc.name == part or exc.name.startswith(part + ".") for part in folders):
+            return _not_installed(name)  # a folder only AV Main carries
+        raise
+    method = _recording(name, getattr(getattr(loaded, class_name), name))
     return _needs_main(method) if name in MAIN_METHODS else method
+
+
+def _not_installed(name: str):
+    def method(self, *args, **kwargs):
+        from av_engine import editions
+
+        raise error_from_code("edition_required", editions.requirement_message(f"Repo.{name}()"))
+
+    return method
 
 
 class _AreaMethod:

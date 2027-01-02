@@ -2316,6 +2316,7 @@
    "start_background_update": "excluded:io"
   },
   "av_core.area": {
+   "_wheel_problems": "excluded:tested",
    "problems": "excluded:tested"
   },
   "av_core.audit_chain": {
@@ -5171,6 +5172,7 @@
   "av_sdk.repo": {
    "_area_function": "excluded:io",
    "_needs_main": "excluded:tested",
+   "_not_installed": "excluded:tested",
    "_recorded": "excluded:tested",
    "_recording": "excluded:tested"
   },

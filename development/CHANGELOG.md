@@ -20,6 +20,8 @@ One architecture for every feature, one client and output layer, and a garbage c
   6 minutes because it writes only the files that differ, and `av status` takes 0.75 s instead of 1.1 s.
 - **Engine and Driver share one C++ header for Windows text** (`src/common/`); the Driver's source package carries it.
 - **AV Driver mounts start up to 0.1 s sooner:** a starting runtime is checked every 10 ms instead of every 100 ms.
+- **`aether-vault` can carry features AV Lite does not install.** An area declares which wheel it ships in, and AV Lite
+  answers `edition_required` for its command and SDK methods; everything 1.16 had in AV Lite stays there.
 - **Features live in areas** (`python/av_areas/`), one per feature: a command and the SDK
   run the same operation (the AV Driver's included), and the command table comes from a generated registry.
 - **`Repo.run_start` and `run_finish` do what `av run` does:** a scoring run needs an environment and a code revision,

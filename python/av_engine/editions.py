@@ -7,6 +7,8 @@ import json
 import os
 
 from av_areas.registry import COMMANDS as AREA_COMMANDS
+from av_areas.registry import MAIN_OPTIONS as AREA_OPTIONS
+from av_areas.registry import MAIN_SUBCOMMANDS as AREA_SUBCOMMANDS
 from av_engine import fsutil
 
 EDITIONS = ("lite", "main")
@@ -18,21 +20,10 @@ CONFIG_KEY = "edition"
 LITE_COMMANDS = frozenset(name for name, entry in AREA_COMMANDS.items() if entry[2] == "lite")
 MAIN_COMMANDS = frozenset(name for name, entry in AREA_COMMANDS.items() if entry[2] == "main")
 
-# Lite groups with Main-only subcommands.
-MAIN_SUBCOMMANDS = {
-    "auth": frozenset({"add-user", "list-users", "remove-user", "rotate"}),
-    "billing": frozenset({"program", "referral", "service", "users"}),
-    "driver": frozenset({"kubernetes", "policy"}),
-    "driver workload": frozenset({"bind", "bindings", "issuer", "profile", "unbind"}),
-    "migrate": frozenset({"export", "import", "org", "worker"}),  # the new-machine transfer and organisation jobs
-}
-
-# Options of Lite commands that need AV Main, for the docs and the CLI manifest (each command enforces its own).
-MAIN_OPTIONS = {
-    "diff": ("--content",),
-    "fs": ("mount --profile-name",),
-    "gc": ("(no flag: remote registry garbage collection)",),
-}
+# Lite groups with Main-only subcommands, and options of Lite commands that need AV Main (each command enforces its own);
+# both as the areas declare them.
+MAIN_SUBCOMMANDS = {group: frozenset(names) for group, names in AREA_SUBCOMMANDS.items()}
+MAIN_OPTIONS = dict(AREA_OPTIONS)
 
 # Capability -> the editions that have it (spec 9.B, the "installed software" layer).
 CAPABILITIES = {

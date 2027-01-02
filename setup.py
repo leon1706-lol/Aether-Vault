@@ -1,3 +1,4 @@
+import ast
 import base64
 import csv
 import hashlib
@@ -31,10 +32,29 @@ except ImportError:  # setuptools < 70.1 -- bdist_wheel was still the separate `
 _IS_MSVC = sys.platform == "win32"  # this project only ever builds Windows wheels with MSVC
 
 
+def main_only_packages() -> list[str]:
+    """The folders of av_areas that only the AV Main wheel carries (packaging/aether-vault)."""
+    registry = Path(__file__).resolve().parent / "python" / "av_areas" / "registry.py"
+    for node in ast.parse(registry.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and node.targets[0].id == "MAIN_ONLY":
+            return list(ast.literal_eval(node.value))
+    return []
+
+
 def area_packages() -> list[str]:
-    """Every package below python/av_areas: one per area, so a new area needs no line here."""
+    """Every package below python/av_areas that AV Lite carries: a new area needs no line here."""
     top = Path(__file__).resolve().parent / "python"
-    return sorted(".".join(init.parent.relative_to(top).parts) for init in (top / "av_areas").rglob("__init__.py"))
+    found = sorted(".".join(init.parent.relative_to(top).parts) for init in (top / "av_areas").rglob("__init__.py"))
+    return [name for name in found if not any(name == part or name.startswith(part + ".") for part in main_only_packages())]
+
+
+def main_only_data() -> dict[str, list[str]]:
+    """setuptools takes an unlisted folder's files as its parent's data; these are the ones to leave out."""
+    left_out: dict[str, list[str]] = {}
+    for part in main_only_packages():
+        parent, _, name = part.rpartition(".")
+        left_out.setdefault(parent, []).extend([f"{name}/*", f"{name}/**/*"])
+    return left_out
 
 
 def _parallel_compile():
@@ -485,4 +505,5 @@ setup(
         # schema the project enforces structurally via handoff.validate_handoff().
         "av_cli": ["schemas/*.schema.json"],
     },
+    exclude_package_data=main_only_data(),
 )

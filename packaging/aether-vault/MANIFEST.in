@@ -1,0 +1,4 @@
+# what setup.py reads, and the Main-only area folders it copies here (none while no area is Main-only)
+include deps.json
+graft _areas
+global-exclude *.py[cod]

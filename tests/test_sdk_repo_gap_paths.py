@@ -195,3 +195,15 @@ def test_every_changing_call_refuses_a_repository_from_a_newer_av(repo):
     assert repo.status()
     assert repo.log() == [] and repo.gc_local()["dry_run"]
 
+
+
+def test_a_method_of_a_folder_av_lite_does_not_carry_says_so(repo, monkeypatch):
+    from av_sdk import repo as sdk
+
+    monkeypatch.setattr(sdk, "MAIN_ONLY", ("av_areas.gone",))
+    method = sdk._area_function("av_areas.gone.sdk:Methods", "gone_show")
+    with pytest.raises(SDKError) as exc:
+        method(repo)
+    assert exc.value.code == "edition_required" and "Repo.gone_show()" in exc.value.message
+    with pytest.raises(ModuleNotFoundError):
+        sdk._area_function("av_areas.runs.nothing:Methods", "nothing_show")

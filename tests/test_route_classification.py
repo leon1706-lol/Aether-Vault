@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_server import server_module  # noqa: E402,F401
 from _routes import all_routes  # noqa: E402
+from av_areas.registry import TENANT_PREFIXES as AREA_PREFIXES  # noqa: E402
 
 PUBLIC = {"/api/health", "/api/ready", "/api/pricing", "/docs", "/docs/oauth2-redirect", "/openapi.json", "/redoc",
           "/api/store/index", "/api/workload/token", "/api/billing/webhook/{provider}",
@@ -53,7 +54,7 @@ def test_every_route_is_classified_exactly_once():
         path = route.path
         if _needs_platform(route):
             platform.add((method, path))
-        elif path not in PUBLIC and not path.startswith(ACCOUNT_PREFIXES + TENANT_PREFIXES):
+        elif path not in PUBLIC and not path.startswith(ACCOUNT_PREFIXES + TENANT_PREFIXES + AREA_PREFIXES):
             unclassified.append((method, path))
     assert not unclassified, f"classify these routes: {unclassified}"
     operator = {(method, path) for method, path in platform if path.startswith(PLATFORM_PREFIX)}

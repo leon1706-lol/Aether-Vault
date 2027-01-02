@@ -10,6 +10,9 @@ building. Slow (a real build); skips cleanly when the native launcher itself did
 """
 from __future__ import annotations
 
+import json
+import os
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -155,3 +158,111 @@ def test_the_two_distributions_split_cleanly(built_wheel, built_meta_wheel):
     assert not set(lite_files) & set(meta_files)
     assert not {check_dists._name(r) for r in lite_requires} & {check_dists._name(r) for r in check_dists.MAIN_DEPS}
     assert "av_cli/main.py" in lite_files and "av_server/server.py" in lite_files
+
+
+def _run(command: list, cwd: Path, env: dict, timeout: int = 900, ok: bool = True) -> subprocess.CompletedProcess:
+    done = subprocess.run(command, cwd=str(cwd), env=env, capture_output=True, timeout=timeout,  # isolation: ok - temp folders
+                          encoding="utf-8", errors="replace")
+    assert not ok or done.returncode == 0, f"{command}\n{done.stdout}\n{done.stderr}"
+    return done
+
+
+def _environment(where: Path, env: dict) -> str:
+    """The Python of a new environment that finds this one's packages but not its editable installs: a plain path
+    line adds the folder without running the .pth files in it."""
+    import click
+
+    _run([sys.executable, "-m", "venv", "--without-pip", str(where)], where.parent, env)
+    python = str(where / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python"))
+    site = _run([python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], where.parent, env).stdout.strip()
+    Path(site, "deps.pth").write_text(str(Path(click.__file__).resolve().parents[1]) + "\n", encoding="utf-8")
+    return python
+
+
+@pytest.fixture(scope="module")
+def trial(tmp_path_factory):
+    """A copy of the project with one more area, made by the scaffold and only for AV Main. Nothing outside that
+    folder is edited by hand: the registry is generated."""
+    root = tmp_path_factory.mktemp("trial-area") / "project"
+    skip = shutil.ignore_patterns("__pycache__", "*.pyc", "build", "*.egg-info", "node_modules", "_areas", "target", "dist")
+    for name in ("python", "src", "packaging", "scripts"):
+        shutil.copytree(REPO_ROOT / name, root / name, ignore=skip)
+    for name in ("setup.py", "pyproject.toml", "MANIFEST.in", "README.md", "LICENSE"):
+        shutil.copy2(REPO_ROOT / name, root / name)
+    home = root.parent / "home"
+    home.mkdir()
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "AV_CLIENT_EDITION")}
+    env.update(HOME=str(home), USERPROFILE=str(home), AV_NO_DAEMON="1", SETUPTOOLS_SCM_PRETEND_VERSION="1.17.0",
+               PYTHONDONTWRITEBYTECODE="1", AV_TEST_LIVE_REGISTRY="", PYTHONIOENCODING="utf-8")
+    _run([sys.executable, str(root / "scripts" / "new_area.py"), "trialarea", "--root", str(root)], root, env)
+    _run([sys.executable, str(root / "scripts" / "build_registry.py"), "--root", str(root)], root,
+         {**env, "PYTHONPATH": str(root / "python")})
+    return root, env
+
+
+_AV = "from av_cli.launcher import main; main()"  # what `av-py` runs
+
+
+def _av(python: str, cwd: Path, env: dict, *args: str) -> tuple[int, str]:
+    done = _run([python, "-c", _AV, *args], cwd, env, timeout=120, ok=False)
+    return done.returncode, done.stdout + done.stderr
+
+
+def test_a_scaffolded_area_works_on_every_surface_from_source(trial, tmp_path):
+    root, env = trial
+    env = {**env, "PYTHONPATH": str(root / "python")}
+    code, out = _av(sys.executable, tmp_path, {**env, "AV_CLIENT_EDITION": "main"}, "--output", "json", "trialarea", "show")
+    assert code == 0 and json.loads(out)["data"] == {"area": "trialarea"}, out
+    code, out = _av(sys.executable, tmp_path, {**env, "AV_CLIENT_EDITION": "lite"}, "trialarea", "show")
+    assert code == 27, out
+    assert _av(sys.executable, tmp_path, {**env, "AV_CLIENT_EDITION": "main"}, "init", "--mode", "local", "--yes",
+               "--no-repl")[0] == 0
+    sdk = "from av_sdk import Repo\nprint(Repo('.').trialarea_show())"
+    assert "trialarea" in _run([sys.executable, "-c", sdk], tmp_path, {**env, "AV_CLIENT_EDITION": "main"}).stdout
+    refused = _run([sys.executable, "-c", sdk], tmp_path, {**env, "AV_CLIENT_EDITION": "lite"}, ok=False)
+    assert refused.returncode != 0 and "requires AV Main" in refused.stderr
+    server = ("from fastapi.testclient import TestClient\nfrom av_server.app import app\n"
+              "print(TestClient(app).get('/api/trialarea').json())")
+    assert "{'area': 'trialarea'}" in _run([sys.executable, "-c", server], tmp_path, env).stdout
+
+
+def test_a_main_only_area_ships_in_the_main_wheel_alone(trial, tmp_path, monkeypatch):
+    root, env = trial
+    dist = tmp_path / "dist"
+    # a build copies the native launcher into its interpreter's scripts folder, so it gets one of its own
+    builder = _environment(tmp_path / "builder", env)
+    _run([builder, "-m", "build", "--wheel", "--no-isolation", "--outdir", str(dist)], root, env)
+    # by way of the sdist, as a release builds it: there is no source tree behind it then
+    _run([builder, "-m", "build", "--no-isolation", "--outdir", str(dist), str(root / "packaging" / "aether-vault")],
+         root, env)
+    (lite,) = dist.glob("aether_vault_lite-*.whl")
+    (main,) = dist.glob("aether_vault-*.whl")
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import check_dists
+
+    monkeypatch.setattr(check_dists, "ROOT", root)
+    lite_files, main_files = check_dists.read_wheel(lite)[3], check_dists.read_wheel(main)[3]
+    assert not [n for n in lite_files if n.startswith("av_areas/trialarea/")]
+    assert {"av_areas/trialarea/area.py", "av_areas/trialarea/command.py", "av_areas/trialarea/server/routes.py",
+            "av_main/__init__.py"} <= set(main_files)
+    assert not set(lite_files) & set(main_files)
+
+    # a clean environment: the installed packages come from the wheels, their dependencies from this one
+    python = _environment(tmp_path / "clean", env)
+
+    def pip(*args: str) -> None:
+        _run([sys.executable, "-m", "pip", "--python", python, *args], tmp_path, env)
+
+    def show() -> tuple[int, str]:
+        return _av(python, tmp_path, env, "trialarea", "show")
+
+    pip("install", "--no-deps", "--no-index", str(lite))
+    code, out = show()
+    assert code == 27 and "requires AV Main" in out, out
+    assert "trialarea" not in _av(python, tmp_path, env, "--help")[1]
+    pip("install", "--no-deps", "--no-index", str(main))  # AV Main over AV Lite
+    assert show() == (0, "trialarea\n")
+    pip("uninstall", "--yes", "aether-vault")             # and removed again
+    assert show()[0] == 27
+    assert _av(python, tmp_path, env, "--version")[0] == 0
+

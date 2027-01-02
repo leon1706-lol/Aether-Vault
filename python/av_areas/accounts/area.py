@@ -141,8 +141,8 @@ TEST_PROVIDER = _asks("test_provider", "service.idp:test", contracts.OneId)
 REMOVE_PROVIDER = _server("remove_provider", "service.idp:remove", contracts.OneId, "deletes", repeatable=False)
 
 
-def _command(name: str, attr: str, module: str, edition: str = "") -> Command:
-    return Command(name, attr, edition=edition, module=f"command.{module}")
+def _command(name: str, attr: str, module: str, edition: str = "", main_only: tuple[str, ...] = ()) -> Command:
+    return Command(name, attr, edition=edition, module=f"command.{module}", main_only=main_only)
 
 
 AREA = Area(
@@ -153,8 +153,8 @@ AREA = Area(
     commands=(
         _command("account", "account", "account"),
         _command("add-user", "add_user_alias", "auth", "main"),
-        _command("auth", "auth", "auth"),
-        _command("billing", "billing", "billing"),
+        _command("auth", "auth", "auth", main_only=("add-user", "list-users", "remove-user", "rotate")),
+        _command("billing", "billing", "billing", main_only=("program", "referral", "service", "users")),
         _command("cloud", "cloud", "cloud"),
         _command("idp", "idp", "idp", "main"),
         _command("license", "license_", "license", "main"),

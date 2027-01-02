@@ -30,5 +30,3 @@ Repository = "https://github.com/leon1706-lol/Aether-Vault"
 Issues = "https://github.com/leon1706-lol/Aether-Vault/issues"
 Changelog = "https://github.com/leon1706-lol/Aether-Vault/blob/master/development/CHANGELOG.md"
 
-[tool.setuptools]
-packages = ["av_main"]
