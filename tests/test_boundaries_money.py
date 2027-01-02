@@ -2,19 +2,25 @@
 service and accounts. Each case here fails when one comparison or number in those modules is changed."""
 # ruff: noqa: F811 -- pytest fixtures imported from other test modules
 import asyncio
+import threading
+import time
 import uuid
 from datetime import datetime, timedelta
 from types import SimpleNamespace
+from urllib.parse import parse_qs, urlsplit
 
+import asyncpg
 import pytest
 
-from test_accounts import api, inbox, sql  # noqa: F401
-from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
+from test_accounts import PASSWORD, api, bearer, deliver, inbox, link_token, owner, sql  # noqa: F401
+from test_server import AV_TEST_DATABASE_URL, client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trial_and_jobs import cloud, member, on_clock  # noqa: F401
 from python.av_areas.accounts.server import licenses
 from python.av_areas.accounts.server import trials
 from python.av_areas.accounts.server import accounts
-from python.av_server import plan_state
+from python.av_areas.accounts.server.tables import DBAccountIdentity, DBDevice
+from python.av_core import passwords
+from python.av_server import oauth_login, plan_state
 from python.av_areas.accounts.server.billing import base, service
 
 NOW = datetime(2026, 6, 1, 12, 0, 0)
@@ -532,3 +538,330 @@ def test_joining_again_leaves_exactly_the_new_role(db, tenant, monkeypatch):
     sql(f"UPDATE users SET deleted_at = now(), status = 'suspended' WHERE tenant_id = '{place}'")
     join(db, place, ann, "reader")
     assert [row[0] for row in sql(f"SELECT role_id FROM role_bindings WHERE tenant_id = '{place}'")] == ["role-reader"]
+
+
+# --- the five account parts: what each answers, and where its borders lie -----------------------------
+
+LATER = datetime(2030, 1, 1)
+
+
+def join_account(api, boss, **who):
+    """A second person in the owner's workspace, through a join code."""
+    api.fresh()
+    code = api.post("/api/account/invites", json={}, headers=bearer(boss)).json()["code"]
+    assert api.post("/api/account/signup", json={"password": PASSWORD, "code": code, **who}).status_code == 200
+    api.fresh()
+    answer = api.post("/api/account/login",
+                      json={"login": who.get("email") or who["username"], "password": PASSWORD})
+    assert answer.status_code == 200, answer.text
+    return answer.json()
+
+
+def me(api, tokens):
+    return api.get("/api/account/me", headers=bearer(tokens)).json()
+
+
+def audit_status(action):
+    return [row[0] for row in sql(f"SELECT status_code FROM audit_log WHERE action = '{action}'")]
+
+
+def test_the_documented_lifetimes_and_the_limit_per_login():
+    assert {purpose: span.total_seconds() / 60 for purpose, span in accounts.TOKEN_TTL.items()} == {
+        "verify_email": 24 * 60, "password_reset": 60, "email_change": 24 * 60, "oauth_login": 5,
+        "owner_reset": 15, "owner_device": 10, "price_accept": 90 * 24 * 60}
+    assert accounts.INVITE_TTL.days == 7
+    accounts._login_limiter.reset()
+    assert [accounts._login_limiter.check("someone", "login") for _ in range(10)] == [None] * 10
+    assert accounts._login_limiter.check("someone", "login") <= 60
+    accounts._login_limiter.reset()
+
+
+def test_the_audit_row_names_the_workspace_and_an_address_is_required_by_default():
+    rows = Db()
+    accounts._audit(rows, "a", "account.login", "another-workspace")
+    accounts._audit(rows, None, "account.verify_email")
+    assert [row.tenant_id for row in rows.added] == ["another-workspace", accounts.base.DEFAULT_TENANT_ID]
+    assert [row.username for row in rows.added] == ["account:a", None]
+    assert refusal(accounts._email, {}) == 422
+    assert accounts._username_for(SimpleNamespace(username="x" * 50, email=None)) == "x" * 40
+
+
+def test_a_mailed_token_and_a_sign_in_are_over_at_the_moment_they_expire(api, monkeypatch):
+    tokens = owner(api)
+    clock = [LATER]
+    sql("UPDATE sessions SET expires_at = '2030-01-01'")
+    monkeypatch.setattr(accounts.base, "utcnow_naive", lambda: clock[0])
+    assert api.get("/api/account/me", headers=bearer(tokens)).status_code == 401
+
+    async def issue(session, now):
+        return accounts._issue_token(session, "password_reset", "owner@example.org", None)
+
+    async def take(session, now):
+        await accounts._take_token(session, raw, "password_reset")
+
+    raw = on_clock(api, issue)
+    clock[0] = LATER + timedelta(hours=1)
+    assert refusal(on_clock, api, take) == 400
+    clock[0] -= timedelta(microseconds=1)
+    assert refusal(on_clock, api, take) is None
+
+
+def test_an_invite_is_over_at_its_moment_and_when_it_is_used_up(monkeypatch):
+    monkeypatch.setattr(accounts.registration, "utcnow_naive", lambda: NOW)
+
+    def invite(**over):
+        row = SimpleNamespace(revoked_at=None, expires_at=NOW + timedelta(seconds=1), uses=1, max_uses=2)
+        row.__dict__.update(over)
+        return refusal(accounts._invite_for, Db(row), "code")
+
+    assert invite() is None
+    assert invite(expires_at=NOW) == 400
+    assert invite(uses=2) == 400
+
+
+def test_sign_up_keeps_the_name_and_mails_only_an_address(api, inbox):
+    assert api.post("/api/account/signup", json={"username": "boss", "password": PASSWORD,
+                                                 "display_name": "Ada"}).status_code == 200
+    assert deliver(api) == 0 and not sql("SELECT 1 FROM email_tokens")
+    api.fresh()
+    boss = api.post("/api/account/login", json={"login": "boss", "password": PASSWORD}).json()
+    assert me(api, boss)["display_name"] == "Ada"
+    code = api.post("/api/account/invites", json={}, headers=bearer(boss)).json()["code"]
+    # a taken name with another address is a taken name, not a reason to mail that address
+    taken = api.post("/api/account/signup", json={"username": "boss", "email": "new@example.org",
+                                                  "password": PASSWORD, "code": code})
+    assert taken.status_code == 409 and deliver(api) == 0
+
+
+def test_an_invitation_for_one_address_serves_only_that_proven_address(api, inbox):
+    boss = owner(api)
+    mate = join_account(api, boss, email="mate@example.org", username="mate")
+    api.fresh()
+    assert api.post("/api/account/invites", json={"email": "other@example.org"}, headers=bearer(boss)).status_code == 200
+    deliver(api)
+    for_other = link_token(inbox, "other@example.org")
+    refused = api.post("/api/account/signup", json={"email": "wrong@example.org", "password": PASSWORD, "code": for_other})
+    assert refused.status_code == 400 and refused.json()["detail"]["error"] == "invalid_or_expired_invite"
+    sql("UPDATE accounts SET email_verified_at = now()")
+    assert api.post("/api/account/join", json={"code": for_other}, headers=bearer(mate)).status_code == 400
+    sql("UPDATE accounts SET email_verified_at = NULL WHERE username = 'mate'")
+    sql("UPDATE workspace_invites SET email = 'mate@example.org' WHERE email = 'other@example.org'")
+    assert api.post("/api/account/join", json={"code": for_other}, headers=bearer(mate)).status_code == 400
+    sql("UPDATE accounts SET email_verified_at = now() WHERE username = 'mate'")
+    assert api.post("/api/account/join", json={"code": for_other}, headers=bearer(mate)).status_code == 200
+
+
+def test_a_password_reset_proves_the_address_unless_it_has_changed(api, inbox):
+    owner(api)
+    deliver(api)
+
+    def reset_token():
+        api.fresh()
+        assert api.post("/api/account/password/forgot", json={"email": "owner@example.org"}).status_code == 200
+        deliver(api)
+        return link_token(inbox, "owner@example.org")
+
+    token = reset_token()
+    assert sql("SELECT email_verified_at FROM accounts")[0][0] is None
+    assert api.post("/api/account/password/reset", json={"token": token, "password": PASSWORD}).status_code == 200
+    assert sql("SELECT email_verified_at FROM accounts")[0][0] is not None
+    token = reset_token()
+    sql("UPDATE accounts SET email = 'moved@example.org'")
+    gone = api.post("/api/account/password/reset", json={"token": token, "password": PASSWORD})
+    assert gone.status_code == 400 and gone.json()["detail"]["error"] == "invalid_or_expired_token"
+
+
+def test_only_one_of_two_sign_ups_becomes_the_first_owner(api):
+    """The second look for an owner happens after the workspace is locked, not before."""
+    loop = asyncio.new_event_loop()
+    holder = loop.run_until_complete(asyncpg.connect(AV_TEST_DATABASE_URL.replace("+asyncpg", "")))
+    answers = []
+    thread = threading.Thread(target=lambda: answers.append(
+        api.post("/api/account/signup", json={"username": "ann", "password": PASSWORD})))
+    try:
+        loop.run_until_complete(holder.execute("BEGIN"))
+        loop.run_until_complete(holder.execute(
+            f"SELECT id FROM tenants WHERE id = '{accounts.base.DEFAULT_TENANT_ID}' FOR UPDATE"))
+        thread.start()
+        waiting = "SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'"
+        deadline = time.monotonic() + 20
+        while not sql(waiting) and thread.is_alive() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        loop.run_until_complete(holder.execute(
+            "INSERT INTO users (id, tenant_id, username, status, source, created_at) VALUES"
+            f" ('first', '{accounts.base.DEFAULT_TENANT_ID}', 'first', 'active', 'local', now())"))
+        loop.run_until_complete(holder.execute("COMMIT"))
+    finally:
+        loop.run_until_complete(holder.close())
+        loop.close()
+        thread.join(30)
+    assert answers[0].status_code == 403 and answers[0].json()["detail"]["error"] == "invite_required"
+
+
+def test_refused_sign_ins_answer_and_are_recorded_as_unauthorised(api):
+    tokens = owner(api)
+    assert api.post("/api/account/login", json={"login": "owner@example.org", "password": "x" * 12}).status_code == 401
+    assert audit_status("account.login_failed") == [401]
+    assert api.post("/api/account/refresh", json={"refresh_token": 5}).status_code == 401
+    assert api.post("/api/account/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 200
+    assert api.post("/api/account/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 401
+    assert audit_status("account.refresh_reused") == [401]
+
+
+def test_a_reused_refresh_token_ends_its_own_sign_in_and_no_other(api):
+    boss = owner(api)
+    ann = join_account(api, boss, username="ann")
+    renewed = api.post("/api/account/refresh", json={"refresh_token": ann["refresh_token"]}).json()
+    assert api.post("/api/account/refresh", json={"refresh_token": ann["refresh_token"]}).status_code == 401
+    assert api.get("/api/account/me", headers=bearer(renewed)).status_code == 401
+    assert api.get("/api/account/me", headers=bearer(boss)).status_code == 200
+
+
+def test_a_sign_in_is_over_thirty_days_after_it_was_last_renewed(api, monkeypatch):
+    tokens = owner(api)
+    sql("UPDATE sessions SET issued_at = '2030-01-01'")
+    clock = [LATER + accounts.REFRESH_TTL]
+    monkeypatch.setattr(accounts.signin, "utcnow_naive", lambda: clock[0])
+    assert api.get("/api/account/sessions", headers=bearer(tokens)).json() == []
+    assert api.post("/api/account/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 401
+    clock[0] -= timedelta(microseconds=1)
+    assert len(api.get("/api/account/sessions", headers=bearer(tokens)).json()) == 1
+    assert api.post("/api/account/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 200
+
+
+def test_two_step_answers_and_who_may_switch_it_off(api, monkeypatch):
+    tokens = owner(api)
+    switched = api.post("/api/account/workspaces/switch", json={"workspace": me(api, tokens)["workspace"]},
+                        headers=bearer(tokens)).json()
+    assert switched["refresh_token"]  # in the body: the app has no cookie jar
+    monkeypatch.delenv("AV_SECRET_KEY")
+    missing = api.post("/api/account/totp/setup", headers=bearer(switched))
+    assert missing.status_code == 503
+    monkeypatch.setenv("AV_SECRET_KEY", "test-secret-key")
+    secret = api.post("/api/account/totp/setup", headers=bearer(switched)).json()["secret"]
+    assert api.post("/api/account/totp/enable", json={"code": passwords.totp_code(secret)},
+                    headers=bearer(switched)).status_code == 200
+    api.fresh()
+    assert api.post("/api/account/login", json={"login": "owner@example.org", "password": PASSWORD}).status_code == 401
+    # only the cloud makes its staff keep the second step
+    sql("UPDATE accounts SET platform_role = 'admin'")
+    off = api.post("/api/account/totp/disable", headers=bearer(switched),
+                   json={"password": PASSWORD, "code": passwords.totp_code(secret)})
+    assert off.status_code == 200, off.text
+
+
+def test_what_an_invitation_may_give_and_how_a_code_looks(api):
+    boss = owner(api)
+    made = api.post("/api/account/invites", json={"role": "admin"}, headers=bearer(boss)).json()
+    assert len(made["code"]) == 12  # short enough to type
+    assert sql("SELECT max_uses FROM workspace_invites")[0][0] == 2
+    api.fresh()
+    assert api.post("/api/account/signup", json={"username": "adm", "password": PASSWORD,
+                                                 "code": made["code"]}).status_code == 200
+    admin = api.post("/api/account/login", json={"login": "adm", "password": PASSWORD}).json()
+    too_much = api.post("/api/account/invites", json={"role": "owner"}, headers=bearer(admin))
+    assert too_much.status_code == 403 and too_much.json()["detail"]["error"] == "grant_exceeds_creator"
+
+
+def test_only_the_switched_on_providers_of_an_active_workspace_are_offered(api, tenant):
+    here, there, closed = tenant("sso"), tenant("sso"), tenant("sso")
+    sql(f"UPDATE tenants SET status = 'suspended' WHERE id = '{closed}'")
+    for name, place, enabled in (("on", here, "true"), ("off", here, "false"), ("theirs", there, "true"),
+                                 ("shut", closed, "true")):
+        sql("INSERT INTO sso_providers (id, tenant_id, kind, name, config, enabled, created_at) VALUES"
+            f" ('{name}-{place}', '{place}', 'oidc', '{name}', '{{}}', {enabled}, now())")
+    try:
+        offered = api.get("/api/account/sso-options", params={"workspace": here}).json()
+        assert [row["name"] for row in offered] == ["on"]
+        assert api.get("/api/account/sso-options", params={"workspace": closed}).json() == []
+    finally:
+        sql("DELETE FROM sso_providers")
+
+
+def test_what_the_browser_sign_ins_answer(api, monkeypatch):
+    started = api.post("/api/account/device/code").json()
+    assert (started["expires_in"], started["interval"]) == (600, 3)
+    pending = api.post("/api/account/device/token", json={"device_code": started["device_code"]})
+    assert pending.status_code == 400
+    monkeypatch.setenv("AV_GITHUB_CLIENT_ID", "id")
+    monkeypatch.setenv("AV_GITHUB_CLIENT_SECRET", "secret")
+    owner(api)
+    path = "/api/account/oauth/github/callback"
+
+    def callback(identify):
+        api.fresh()
+        start = api.get("/api/account/oauth/github/start", follow_redirects=False)
+        assert start.status_code == 302 and "Max-Age=600" in start.headers["set-cookie"]
+        state = parse_qs(urlsplit(start.headers["location"]).query)["state"][0]
+        monkeypatch.setattr(oauth_login, "identify", identify)
+        return api.get(path, params={"state": state, "code": "c"}, headers={"Cookie": f"av_oauth_state={state}"},
+                       follow_redirects=False)
+
+    async def stranger(*a):
+        return "7", "stranger@example.org"
+
+    async def refused(*a):
+        raise oauth_login.OAuthError("no verified address")
+
+    assert callback(stranger).status_code == 403
+    assert callback(refused).status_code == 400
+
+
+def two_accounts(api):
+    """The owner and one more person, each with a sign-in method, a device and a mailed code of their own."""
+    boss = owner(api)
+    ann = join_account(api, boss, username="ann")
+    ids = [me(api, boss)["id"], me(api, ann)["id"]]
+
+    async def fill(session, now):
+        for number, account_id in enumerate(ids):
+            session.add(DBAccountIdentity(account_id=account_id, provider="github", subject=str(number),
+                                          email=f"{number}@example.org"))
+            session.add(DBDevice(account_id=account_id, name=f"device-{number}"))
+            accounts._issue_token(session, "password_reset", f"{number}@example.org", account_id)
+
+    on_clock(api, fill)
+    return boss, ann, ids
+
+
+def test_an_export_holds_ones_own_sign_ins_and_devices(api):
+    boss, _, _ = two_accounts(api)
+    data = api.get("/api/account/export", headers=bearer(boss)).json()
+    assert [row["email"] for row in data["sign_in_methods"]] == ["0@example.org"]
+    assert [row["name"] for row in data["devices"]] == ["device-0"]
+
+
+def test_deletion_takes_fourteen_days_and_only_the_own_data(api, monkeypatch):
+    boss, ann, ids = two_accounts(api)
+    asked = api.post("/api/account/delete", json={"password": PASSWORD}, headers=bearer(ann)).json()
+    requested = sql(f"SELECT deletion_requested_at FROM accounts WHERE id = '{ids[1]}'")[0][0]
+    assert asked["on"] == (requested + timedelta(days=14)).date().isoformat()
+
+    async def purge(session, now):
+        return await accounts.purge_due_accounts(session, requested + timedelta(days=14))
+
+    monkeypatch.setattr(accounts.data.holds, "tenant_is_held", later(True))
+    assert on_clock(api, purge) == 0
+    held = sql(f"SELECT suspended_at FROM accounts WHERE id = '{ids[1]}'")[0][0]
+    assert held == requested + timedelta(days=14)  # switched off; the data stays until the hold ends
+    monkeypatch.setattr(accounts.data.holds, "tenant_is_held", later(False))
+    assert on_clock(api, purge) == 1
+    for table in ("account_identities", "email_tokens"):
+        assert {row[0] for row in sql(f"SELECT account_id FROM {table} WHERE account_id IS NOT NULL")} == {ids[0]}
+
+
+def test_being_alone_in_a_workspace_is_no_reason_to_stay(api, tenant):
+    boss = owner(api)
+    elsewhere = tenant("others")
+    sql("INSERT INTO users (id, tenant_id, username, status, source, created_at) VALUES"
+        f" ('u-{elsewhere}', '{elsewhere}', 'bob', 'active', 'local', now())")
+    assert api.post("/api/account/delete", json={"password": PASSWORD}, headers=bearer(boss)).status_code == 200
+
+
+def test_the_confirmation_mail_names_the_amount_in_whole_units(monkeypatch):
+    sent = []
+    monkeypatch.setattr(service.mailer, "queue", lambda *a, **k: sent.append(k))
+    monkeypatch.setattr(service, "monthly_cents", lambda *a: 12345)
+    row = subscription(price={"currency": "EUR", "buyer": {"account_id": "a"}})
+    run(service._activated(Db(rows={"DBAccount": SimpleNamespace(email="a@example.org")}), row, NOW))
+    assert (sent[0]["amount"], sent[0]["currency"]) == ("123.45", "EUR")

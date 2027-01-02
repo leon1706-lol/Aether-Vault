@@ -150,13 +150,7 @@
     },
     "python/av_areas/accounts/server/accounts/registration.py": {
       "tried": 40,
-      "survivors": [
-        {
-          "kind": "compare",
-          "count": 1,
-          "reason": "An invite expiring at exactly this microsecond counts as usable or not: no observable difference."
-        }
-      ]
+      "survivors": []
     },
     "python/av_areas/accounts/server/accounts/signin.py": {
       "tried": 40,
