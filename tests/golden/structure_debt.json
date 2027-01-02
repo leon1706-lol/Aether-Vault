@@ -6,7 +6,6 @@
   "python/av_plugins/jupyter.py -> av_sdk",
   "python/av_plugins/peft.py -> av_sdk",
   "python/av_plugins/trackers.py -> av_sdk",
-  "python/av_sdk/repo.py -> av_cli",
   "python/av_server/fabric_routes.py -> av_sdk"
  ]
 }

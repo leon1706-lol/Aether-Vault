@@ -168,7 +168,7 @@ def test_sdk_passes_on_what_it_does_not_know(tmp_path, monkeypatch):
 
     with pytest.raises(KeyError):
         repo._restoring(fail)
-    from av_cli import artifactdiff
+    from av_engine import artifactdiff
 
     monkeypatch.setattr(artifactdiff, "compare_commits", lambda *args: (_ for _ in ()).throw(ValueError("no such commit")))
     with pytest.raises(SDKError, match="no such commit"):

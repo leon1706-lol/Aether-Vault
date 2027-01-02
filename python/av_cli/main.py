@@ -194,18 +194,11 @@ def _load_sync(group: click.Group) -> None:
         group.add_command(cmd)
 
 
-def _load_diff(group: click.Group) -> None:
-    from .cmd_diff import diff
-
-    group.add_command(diff)
-
-
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
     (("commit", "branch", "checkout", "switch", "restore", "log", "stash", "list-meta", "push"), _load_history),
     (("clone", "pull", "merge", "fetch"), _load_sync),
-    (("diff",), _load_diff),
 ]
 
 for _names, _loader in _LOADERS_BY_NAMES:

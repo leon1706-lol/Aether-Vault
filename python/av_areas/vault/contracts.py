@@ -98,3 +98,17 @@ class CollectLocal:
 @dataclass(frozen=True)
 class Recompress:
     decompress: bool = False
+
+
+@dataclass(frozen=True)
+class Diff:
+    old: str | None = None
+    new: str | None = None
+    paths: tuple = ()
+    staged: bool = False
+    working: bool = False
+    content: bool = False
+    rtol: float = 1e-6
+    atol: float = 0.0
+    device: str | None = None  # None: the active profile's
+    max_arrays: int = 50

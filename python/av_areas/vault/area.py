@@ -41,11 +41,13 @@ COLLECT_LOCAL = _changes("collect_local", "service.upkeep:collect_local", contra
 RECOMPRESS = _changes("recompress", "service.upkeep:recompress", contracts.Recompress, "writes_vault")
 COLLECT_REGISTRY = _changes("collect_registry", "service.upkeep:collect_registry", contracts.Nothing, "network",
                             "writes_registry", "deletes")
+DIFF = _reads("diff", "service.compare:compare", contracts.Diff)
 
 AREA = Area(
     name="vault",
     edition="lite",
     commands=(
+        Command("diff", "diff", module="command.diff"),
         Command("fsck", "fsck", module="command.fsck"),
         Command("gc", "gc", module="command.gc"),
         Command("ls-files", "ls_files", module="command.rev"),
@@ -60,6 +62,6 @@ AREA = Area(
     operations=(
         SHOW_COMMIT, REFLOG, LIST_FILES, LIST_TREE, REVERT, RESET, CREATE_TAG, LIST_TAGS, SHOW_TAG, DELETE_TAG,
         LIST_REMOTES, SHOW_REMOTE, ADD_REMOTE, REMOVE_REMOTE, RENAME_REMOTE, SET_REMOTE_URL, CHECK_VAULT,
-        COLLECT_LOCAL, RECOMPRESS, COLLECT_REGISTRY,
+        COLLECT_LOCAL, RECOMPRESS, COLLECT_REGISTRY, DIFF,
     ),
 )

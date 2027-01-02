@@ -6,7 +6,8 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_diff, main
+from av_areas.vault.service import compare
+from python.av_cli import main
 from python.av_cli.deprecated import deprecated_alias
 from python.av_cli.main import cli
 from python.av_engine.sci import formats
@@ -47,8 +48,8 @@ def test_diff_prints_models_chunks_datasets_and_notebooks(repo, monkeypatch):
                         "largest_moved": [{"name": "l0", "size": 8}]}]}
     monkeypatch.setattr(semdiff, "diff_trees", lambda old, new: dict(fake))
     monkeypatch.setattr(semdiff, "human_summary", lambda sd: "summary")
-    monkeypatch.setattr(cmd_diff, "_notebook_diff", lambda *a: {"path": "n.ipynb", "error": "bad notebook"})
-    monkeypatch.setattr(cmd_diff, "_content_diff", lambda *a, **k: {"path": "w.npz", "error": "unreadable"})
+    monkeypatch.setattr(compare, "_notebook_diff", lambda *a: {"path": "n.ipynb", "error": "bad notebook"})
+    monkeypatch.setattr(compare, "_content_diff", lambda *a, **k: {"path": "w.npz", "error": "unreadable"})
     out = av("diff", "--content").output
     assert "1/4 layers moved" in out and "- l0 (8 bytes)" in out and "chunks reused: 2, new: 1" in out
     assert "datasets touched: d.csv" in out and "notebook n.ipynb: bad notebook" in out and "content w.npz: unreadable" in out
@@ -63,12 +64,12 @@ def test_diff_prints_notebook_and_array_rows(repo, monkeypatch):
         "files": {"changed": [{"path": "n.ipynb"}, {"path": "w.npz"}]}, "chunks": {"reused": 0, "new": 0},
         "datasets": [], "models": [], "totals": {"bytes_before": 0, "bytes_after": 0}})
     monkeypatch.setattr(semdiff, "human_summary", lambda sd: "summary")
-    monkeypatch.setattr(cmd_diff, "_notebook_diff", lambda *a: {
+    monkeypatch.setattr(compare, "_notebook_diff", lambda *a: {
         "path": "n.ipynb", "changed": 1, "added": 0, "removed": 0,
         "details": [{"kind": "edited", "index": 0, "type": "code", "preview": "x=1"}]})
     rows = [{"name": "a", "same_shape": False, "shape_a": (2,), "shape_b": (3,)},
             {"name": "b", "same_shape": True, "max_abs": 1, "rel_l2": 0.5, "frac_changed": 0.25}]
-    monkeypatch.setattr(cmd_diff, "_content_diff", lambda *a, **k: {
+    monkeypatch.setattr(compare, "_content_diff", lambda *a, **k: {
         "path": "w.npz", "format": "npz", "arrays_changed": 2, "arrays_unchanged": 0, "arrays_added": [],
         "arrays_removed": [], "arrays": rows})
     out = av("diff", "--content").output
@@ -111,22 +112,22 @@ def test_content_diff_skips_unreadable_arrays_and_reports_reader_errors(tmp_path
     from python.av_engine.sci import arrays
 
     monkeypatch.setattr(formats, "detect", lambda path: "npz")
-    monkeypatch.setattr(cmd_diff, "read_committed_to_temp", lambda *a: tmp_path / "x")
+    monkeypatch.setattr(compare, "read_committed_to_temp", lambda *a: tmp_path / "x")
     containers = iter([Container({"a": Arr(False), "b": Arr()}), Container({"a": Arr(), "b": Arr()})])
     monkeypatch.setattr(formats, "open_container", lambda path, kind: next(containers))
     monkeypatch.setattr(arrays, "compare", lambda a, b, **k: {"same_shape": True, "frac_changed": 0, "nan_mismatch": False,
                                                               "rel_l2": 0})
-    out = cmd_diff._content_diff(tmp_path, "w.npz", {}, {}, tmp_path, rtol=1e-5, atol=1e-8, device="cpu", max_arrays=5)
+    out = compare._content_diff(tmp_path, "w.npz", {}, {}, tmp_path, rtol=1e-5, atol=1e-8, device="cpu", max_arrays=5)
     assert out["arrays_unreadable"] == 1 and out["arrays_unchanged"] == 1
     monkeypatch.setattr(formats, "open_container", lambda path, kind: (_ for _ in ()).throw(formats.SciError("broken")))
-    assert cmd_diff._content_diff(tmp_path, "w.npz", {}, {}, tmp_path, rtol=1, atol=1, device="cpu", max_arrays=5)["error"] == "broken"
+    assert compare._content_diff(tmp_path, "w.npz", {}, {}, tmp_path, rtol=1, atol=1, device="cpu", max_arrays=5)["error"] == "broken"
     monkeypatch.setattr(formats, "detect", lambda path: None)
-    assert cmd_diff._content_diff(tmp_path, "x.txt", {}, {}, tmp_path, rtol=1, atol=1, device="cpu", max_arrays=5) is None
+    assert compare._content_diff(tmp_path, "x.txt", {}, {}, tmp_path, rtol=1, atol=1, device="cpu", max_arrays=5) is None
     from python.av_engine.sci import notebook
 
     monkeypatch.setattr(notebook, "read_cells", lambda p: (_ for _ in ()).throw(formats.SciError("nb broken")))
-    monkeypatch.setattr(cmd_diff, "read_committed_to_temp", lambda *a: tmp_path / "n.ipynb")
-    assert cmd_diff._notebook_diff(tmp_path, "n.ipynb", {}, {}, tmp_path)["error"] == "nb broken"
+    monkeypatch.setattr(compare, "read_committed_to_temp", lambda *a: tmp_path / "n.ipynb")
+    assert compare._notebook_diff(tmp_path, "n.ipynb", {}, {}, tmp_path)["error"] == "nb broken"
 
 
 def test_aether_core_loader_caches_a_missing_extension(monkeypatch):

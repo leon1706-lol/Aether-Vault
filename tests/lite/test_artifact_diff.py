@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from python.av_cli import artifactdiff
+from python.av_engine import artifactdiff
 
 
 def safetensors(tensors: dict[str, tuple[str, list[int], bytes]]) -> bytes:

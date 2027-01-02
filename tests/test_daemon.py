@@ -186,8 +186,8 @@ def test_allowlisted_command_modules_never_prompt():
     command_modules = {
         "add": "cmd_staging.py", "status": "cmd_staging.py", "unstage": "cmd_staging.py",
         "commit": "cmd_history.py", "push": "cmd_history.py", "log": "cmd_history.py",
-        "fetch": "cmd_sync.py", "diff": "cmd_diff.py", "context": "cmd_context.py",
-        "run": "cmd_run.py", "gc": "cmd_maintenance.py",
+        "fetch": "cmd_sync.py", "diff": "vault:diff compare", "context": "cmd_context.py",
+        "run": "cmd_run.py", "gc": "vault:gc upkeep",
     }
     assert set(command_modules) == daemon_common.ALLOWED_COMMANDS, (
         "this test's own module map is out of sync with ALLOWED_COMMANDS -- update both"
@@ -195,7 +195,15 @@ def test_allowlisted_command_modules_never_prompt():
     src_dir = Path(daemon_module.__file__).resolve().parent
     forbidden_imports = {"questionary", "prompt_toolkit"}
     forbidden_calls = {"input"}  # click.prompt/click.confirm are attribute calls, caught below
-    for module_file in set(command_modules.values()):
+    files = set()
+    for entry in command_modules.values():
+        area, _, parts = entry.partition(":")
+        if not parts:
+            files.add(entry)
+            continue
+        command, service = parts.split()  # a command in an area, with the service that does its work
+        files |= {f"../av_areas/{area}/command/{command}.py", f"../av_areas/{area}/service/{service}.py"}
+    for module_file in files:
         tree = ast.parse((src_dir / module_file).read_text(encoding="utf-8"), filename=module_file)
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):

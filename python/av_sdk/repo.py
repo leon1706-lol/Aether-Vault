@@ -463,7 +463,7 @@ class Repo(_AreaMethods):
 
     def compare(self, a: str | None = None, b: str | None = None, paths=None) -> dict:
         """`av diff [[a] b] [-- paths]`: artifact-aware comparison of two commits (default: HEAD with its parent)."""
-        from av_cli.artifactdiff import compare_commits
+        from av_engine.artifactdiff import compare_commits
 
         try:
             return self._wrap_validation(lambda: compare_commits(self.path, a, b, tuple(paths or ())))
@@ -479,7 +479,7 @@ class Repo(_AreaMethods):
             if exc.code != "validation":
                 raise
         from av_engine import semdiff
-        from av_cli import artifactdiff
+        from av_engine import artifactdiff
 
         empty = artifactdiff.compare_trees(self.path, {}, {})
         return {**empty, "base": None, "target": None, "summary": semdiff.human_summary(empty)}

@@ -16,7 +16,7 @@ CONFIG_KEY = "edition"
 
 # Top-level commands of AV Lite. Everything not listed needs AV Main.
 _LITE = frozenset("""
-    add branch checkout clone commit config diff fetch file
+    add branch checkout clone commit config fetch file
     init list-meta log
     merge pull push restore rm stash status switch
     unstage update

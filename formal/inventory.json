@@ -1892,6 +1892,12 @@
    "_changes": "excluded:tested",
    "_reads": "excluded:tested"
   },
+  "av_areas.vault.service.compare": {
+   "_content_diff": "excluded:io",
+   "_notebook_diff": "excluded:io",
+   "_numbers": "excluded:io",
+   "compare": "excluded:io"
+  },
   "av_areas.vault.service.history_view": {
    "_ignored_files": "excluded:io",
    "commit_of": "excluded:io",
@@ -1932,22 +1938,6 @@
   },
   "av_cli.admin_http": {
    "call": "excluded:io"
-  },
-  "av_cli.artifactdiff": {
-   "_describe": "excluded:io",
-   "_header": "excluded:io",
-   "_renames": "excluded:tested",
-   "_selected": "excluded:tested",
-   "_stored": "excluded:io",
-   "_stream": "excluded:io",
-   "_text": "excluded:io",
-   "compare_commits": "excluded:io",
-   "compare_staged": "excluded:io",
-   "compare_trees": "excluded:io",
-   "compare_working": "excluded:io",
-   "first_difference": "excluded:io",
-   "tensor_changes": "excluded:io",
-   "units": "excluded:tested"
   },
   "av_cli.core": {
    "_is_network_error": "excluded:tested",
@@ -2001,7 +1991,6 @@
    "_area_loader": "excluded:io",
    "_find_source_root": "excluded:io",
    "_get_aether_core": "excluded:tested",
-   "_load_diff": "excluded:io",
    "_load_history": "excluded:io",
    "_load_repo": "excluded:io",
    "_load_staging": "excluded:io",
@@ -3515,6 +3504,22 @@
    "read_actions": "excluded:io",
    "record": "excluded:io",
    "redact_args": "excluded:tested"
+  },
+  "av_engine.artifactdiff": {
+   "_describe": "excluded:io",
+   "_header": "excluded:io",
+   "_renames": "excluded:tested",
+   "_selected": "excluded:tested",
+   "_stored": "excluded:io",
+   "_stream": "excluded:io",
+   "_text": "excluded:io",
+   "compare_commits": "excluded:io",
+   "compare_staged": "excluded:io",
+   "compare_trees": "excluded:io",
+   "compare_working": "excluded:io",
+   "first_difference": "excluded:io",
+   "tensor_changes": "excluded:io",
+   "units": "excluded:tested"
   },
   "av_engine.attributes": {
    "flags_for": "spec:Attributes",
