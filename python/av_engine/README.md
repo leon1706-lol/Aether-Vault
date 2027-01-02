@@ -3,8 +3,8 @@
 Everything the command line and the SDK do to a repository happens here: the index, refs, object store, staging, commit,
 restore, the offline queue, the registry client and the sign-ins.
 
-Rule: imports only `av_core` (and third-party packages). The old `av_cli.<module>` names of the moved modules are aliases
-of the same module objects.
+Rule: imports only `av_core` (and third-party packages). The 1.16 `av_cli.<module>` names of the moved modules are listed
+in `av_core/moved.py` and import the same module objects.
 
 Example: `from av_engine import refs; refs.current_branch(repo_root)`.
 

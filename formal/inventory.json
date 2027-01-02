@@ -1367,7 +1367,6 @@
   "av_areas.runs.service.reports": {
    "_commit": "excluded:tested",
    "_only": "excluded:tested",
-   "_repo": "excluded:io",
    "card": "excluded:io",
    "check_units": "excluded:io",
    "compare_commits": "excluded:io",
@@ -1936,7 +1935,6 @@
    "cases_dir": "excluded:io",
    "decode_rational": "excluded:tested",
    "lake_command": "excluded:io",
-   "lake_env": "excluded:io",
    "load_cases": "excluded:tested",
    "normalize": "excluded:tested",
    "spec_sha256": "excluded:io",
@@ -2266,7 +2264,6 @@
    "__getattr__": "excluded:tested",
    "_area_loader": "excluded:io",
    "_find_source_root": "excluded:io",
-   "_get_aether_core": "excluded:tested",
    "cli": "excluded:io",
    "run": "excluded:tested"
   },
@@ -2361,6 +2358,9 @@
   },
   "av_core.jobs": {
    "parse_mount": "excluded:tested"
+  },
+  "av_core.lean": {
+   "lake_env": "excluded:io"
   },
   "av_core.license_check": {
    "_b64": "excluded:tested",

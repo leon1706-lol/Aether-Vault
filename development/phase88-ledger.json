@@ -474,8 +474,8 @@
    "wp": "WP5",
    "source": "plan",
    "text": "development/architecture.md (A0 and the module map), folder READMEs, AGENTS.md (rule 7 and the table \"Where things live\"), CHANGELOG v1.17.0 (with \"Python 3.11 or newer is needed\" under Changed), grap",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "development/architecture.md starts with chapter A0; AGENTS.md rule 7 and 'Where things live'; READMEs; CHANGELOG v1.17.0; code graph regenerated. Map difference from the plan: engine is av_engine plus av_integrations/core, av_plugins sits above the SDK.",
    "places": []
   },
   {

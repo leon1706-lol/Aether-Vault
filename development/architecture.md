@@ -2,6 +2,62 @@
 
 Describes the system as it exists today — what each subsystem guarantees, the exact files and functions involved, and what remains open. When this document and the code disagree, the code wins and this file owes a patch. Operational tasks live in [infrastructure.md](infrastructure.md); build history lives in [CHANGELOG.md](CHANGELOG.md).
 
+## A0: The standard architecture
+
+Every feature is built the same way. This chapter is binding for old code and new, and `tests/test_structure.py`,
+`scripts/build_registry.py --check` and `scripts/duplication_check.py` enforce it. How to build a feature, step by step:
+[docs/development/add-a-feature.md](../docs/development/add-a-feature.md).
+
+### Four layers, imports only go down
+
+| Layer | Package | Holds | May import |
+|---|---|---|---|
+| 4 Frames | `av_cli`, `av_sdk`, `av_server`, `webui`, `desktop` | Start-up, sign-in, output, the web app. No feature logic | layers 1 and 2; areas only through the generated registry |
+| 3 Areas | `python/av_areas/<area>/`, `av_integrations/` | Every feature, one folder each | layers 1 and 2; another area only through its `service`, and only if named in `needs`, never in a circle |
+| 2 Engine | `python/av_engine/`, `av_integrations/core/` | The vault on this computer: repository, staging, commit, restore, offline queue, registry client, safe web access | layer 1 |
+| 1 Base | `python/av_core/` | Errors and exit codes, object codec, hashing, signing, `operations.py`, `area.py` | nothing from AV |
+
+`av_plugins` sits above the SDK: it is written like a user's code, and nothing imports it. `av_driver` imports only
+`av_sdk.storage`. `av_plugin_sdk` imports nothing from AV and may be used by all.
+
+### What an area folder holds
+
+| File | Holds | Extra allowance |
+|---|---|---|
+| `area.py` | The one place that declares the area. Data only | |
+| `contracts.py` | Typed requests and results | |
+| `rules.py` | Pure decisions: no files, no network, no clock | |
+| `service.py` | What the feature does. Takes a request, returns a result, prints nothing | |
+| `adapters/` | One file per outside system | `av_plugin_sdk` |
+| `command.py` | Click: read options, run the operation, print | `av_cli` |
+| `sdk.py` | The SDK methods | `av_sdk` |
+| `server/` | Routes, tables, server work | `av_server` |
+| `README.md` | Purpose, one example, what it needs | |
+
+Its tests are in `tests/areas/<area>/`. Files an area does not need are left out; one that grows past 600 lines becomes a
+folder of the same name.
+
+### Declared once, registered everywhere
+
+`area.py` holds one `Area(...)`: name, edition, `needs`, commands, operations, routes, SDK methods, screens and the rest.
+`python scripts/build_registry.py` writes `av_areas/registry.py` from it: the command table, the help lines of `av --help`,
+the lists of AV Lite and AV Main, the tenant prefixes. The registry is plain data, so `av` starts as fast as before and
+imports no area it does not need. An area or folder with `ships="main"` is built into the `aether-vault` wheel only; AV
+Lite knows its command names and answers `edition_required`.
+
+### One operation, all surfaces
+
+`av_core.operations.run(operation, request, context)` is the only way into a service. It checks the request, rights, plan
+and policy, runs the service, records and audits. The command, the SDK method and the HTTP route all call it, so none of
+them can skip a check. `status`, `add`, `commit` and `log` keep a direct path with the same checks, for speed. The
+lifecycle graph (V1.18.0) is written here too; until it is built, a changing operation says why it names no kinds.
+
+### Old names still import
+
+A module that moves keeps its 1.16 name: `av_core/moved.py` lists it, and importing the old name gives the same module
+object, so patches and `isinstance` checks reach the real one. `scripts/move_module.py OLD NEW` moves a module and adds the
+line.
+
 ## Objective
 
 Aether-Vault is Git-like, content-addressed version control plus a registry for machine-learning work: models, datasets, and code versioned together in one atomic commit. A commit is a single immutable snapshot of all three — the Holy Trinity — so a checkout reproduces an experiment's script, its weights, and its data pointers simultaneously, which is the reproducibility gap that bolting Git LFS or DVC onto a plain repo leaves open.

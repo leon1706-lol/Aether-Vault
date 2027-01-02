@@ -2,8 +2,14 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
-## v1.17.0 — 2027-01-01 · Phase 88
+## v1.17.0 — 2027-01-02 · Phase 88
 One architecture for every feature, one client and output layer, and a garbage collection fix.
+
+### Added
+- **Scaffolds and a page for new features.** `scripts/new_area.py` and `new_operation.py` make the files with a first
+  failing test, and `docs/development/add-a-feature.md` builds one from start to end; a test runs its commands.
+- **Checks that keep it tidy.** CI fails on a break of the architecture, on a copied function, and when AV Lite leaves
+  its limits against 1.16.0 (wheel size, required packages, commands, start time).
 
 ### Changed
 - **A base package `av_core`.** The object codec, canonical bytes, signing, path and ref rules, public-address rules and the
@@ -36,6 +42,8 @@ One architecture for every feature, one client and output layer, and a garbage c
 - **Every SDK call that changes a repository made by a newer `av` raises `format_unsupported`,** not only the vault's.
 - **Small differences after the move:** an error from deep inside a command names that command in the JSON envelope
   instead of `cli`, and `av import-*` without its framework exits 15 (`validation`).
+- **AV Lite starts `av --help` about 30% faster than 1.16** because listing the commands imports none of them. Its wheel
+  is about 9% larger than 1.16's and ships its Python files without comments, with every line where it was.
 
 ### Fixed
 - **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,

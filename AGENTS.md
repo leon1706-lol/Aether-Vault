@@ -47,11 +47,18 @@ and close what it lists first: it must show no open pull request from Dependabot
    cannot cover), with the reason on the same line (`# pragma: no cover - why`,
    `// GCOVR_EXCL_START why`). Raise `fail_under` in `pyproject.toml` to the new value; never lower it.
 
+7. **Architecture.** A feature is an area folder (`python/av_areas/<area>/`) with one `area.py`; everything it does is an
+   operation run by `av_core.operations.run` on every surface; imports only go down (base, engine, areas, frames). Start
+   with `scripts/new_area.py` and `new_operation.py` (`docs/development/add-a-feature.md`), regenerate with
+   `scripts/build_registry.py`, search before creating, share instead of copying. The full rules are chapter A0 of
+   `development/architecture.md`; `tests/test_structure.py` and `scripts/duplication_check.py` enforce them.
+
 ## Where things live
 
 | Area | Path |
 |---|---|
-| CLI commands | `python/av_cli/cmd_*.py` (registered in `main.py`) |
+| Features | One area each in `python/av_areas/<area>/`: commands, services, SDK methods, routes, tables (`registry.py` is generated) |
+| CLI commands | `python/av_areas/<area>/command/`; `av_cli/cmd_*.py` only keep the 1.16 names; old module paths in `av_core/moved.py` |
 | Engine | `python/av_engine/` (the vault on this computer: `commitpath.py` is the one commit writer, `materialize.py` the one restore path) |
 | Command frame | `python/av_cli/core.py` (envelope helpers, `fail`, the root group); `av_core/errors.py` holds the exit codes |
 | Semantic diffs | `python/av_engine/semdiff.py` |
@@ -59,7 +66,7 @@ and close what it lists first: it must show no open pull request from Dependabot
 | Editions and packaging | `python/av_engine/editions.py` (what is AV Lite vs AV Main), `repoformat.py`; `packaging/aether-vault/` (the Main package) |
 | AV Driver | `packaging/aether-vault-driver/` (`av_driver`; imports only `av_sdk.storage`), commands in `python/av_areas/system/command/` (`driver/`, `fs.py`), `av_cli/driver_frame.py`; `av_engine/quiet.py`; docs `docs/driver/`; kernel module `packaging/aether-vault-kmod/` (GPL-2.0, that folder only) |
 | Server | `python/av_server/app.py`, `routes/`, `services/`; tables in `models/`, migrations in `migrations/versions/` |
-| Research toolkit | Area `runs` (inspect, units, sweep, compare, card, repro) and area `research` (heads `aero`/`physics`/`math`/`quant`), in `python/av_areas/`; shared readers in `python/av_engine/sci/`; machine in `cmd_machine.py`; results recorded via `recording.record_report` -> `commit_scoped_paths` (see `docs/guide/research-toolkit.md`) |
+| Research toolkit | Area `runs` (inspect, units, sweep, compare, card, repro) and area `research` (heads `aero`/`physics`/`math`/`quant`), in `python/av_areas/`; shared readers in `python/av_engine/sci/`; machine in the area `system`; results recorded via `recording.record_report` -> `commit_scoped_paths` (see `docs/guide/research-toolkit.md`) |
 | Formal specs | `formal/` (Lean 4 + Mathlib; `av prove`); cases in `tests/formal_cases/`; inventory `formal/inventory.json`; matrix `development/verification.md` |
 | Fuzz targets | `fuzz/targets.py` + `fuzz/corpus/` (Python), `fuzz/cpp/` (libFuzzer) |
 | Logo / brand | Edit only `development/brand/logo.svg`, then run `python scripts/build_brand.py` (renders every copy: site, docs, web UI, desktop icons; `--check` verifies); the terminal ASCII art stays the legacy one (`development/brand/legacy/`); see `development/brand/README.md` |
@@ -75,7 +82,7 @@ and close what it lists first: it must show no open pull request from Dependabot
 
 ## Conventions
 
-- Commands: click, module-per-feature, lazy imports inside function bodies.
+- Commands: click, in the area's `command`, lazy imports inside function bodies.
 - Agent-facing output: `emit_json/fail` from core; never print human text in json mode.
 - DB changes: append an Alembic revision (`0003…`), update `test_migrations.py` heads.
 - Docs move with code: the generated CLI reference (`docs/reference/`) plus the README area table, architecture.md contracts,
