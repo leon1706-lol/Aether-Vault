@@ -46,6 +46,8 @@ One architecture for every feature, one client and output layer, and a garbage c
   is about 9% larger than 1.16's and ships its Python files without comments, with every line where it was.
 
 ### Fixed
+- **The registry serves its routes as fast as before the split.** Each part's routes sit on the application itself, because a
+  layer per part cost `/api/refs` a fifth of its throughput.
 - **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,
   improver and tool manifests, change sets, action logs, handoffs and environment snapshots survive `av gc`.
 - **The C++ decompressor refuses what zlib refuses:** a window above 32 KB and incomplete Huffman codes.

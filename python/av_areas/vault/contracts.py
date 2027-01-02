@@ -1,108 +1,92 @@
-"""What each vault operation takes."""
+"""What each vault operation takes. Named tuples, because the daily commands import this module and 38 data classes took
+9 ms to define, named tuples 1 ms."""
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 
-@dataclass(frozen=True)
-class Nothing:
+class Nothing(NamedTuple):
     pass
 
 
-@dataclass(frozen=True)
-class Rev:
+class Rev(NamedTuple):
     rev: str = "HEAD"
 
 
-@dataclass(frozen=True)
-class Revert:
+class Revert(NamedTuple):
     rev: str
     message: str | None = None
     no_commit: bool = False
     mainline: int | None = None
 
 
-@dataclass(frozen=True)
-class Reset:
+class Reset(NamedTuple):
     rev: str
     mode: str = "mixed"  # soft | mixed | hard
     yes: bool = False
 
 
-@dataclass(frozen=True)
-class Reflog:
+class Reflog(NamedTuple):
     ref: str = "HEAD"
     limit: int = 30
 
 
-@dataclass(frozen=True)
-class ListFiles:
+class ListFiles(NamedTuple):
     only: str | None = None  # staged | modified | deleted | others | ignored
 
 
-@dataclass(frozen=True)
-class ListTree:
+class ListTree(NamedTuple):
     rev: str = "HEAD"
     path: str = ""
     recursive: bool = False
 
 
-@dataclass(frozen=True)
-class CreateTag:
+class CreateTag(NamedTuple):
     name: str
     rev: str = "HEAD"
     message: str | None = None
     force: bool = False
 
 
-@dataclass(frozen=True)
-class ListTags:
+class ListTags(NamedTuple):
     pattern: str = "*"
 
 
-@dataclass(frozen=True)
-class OneName:
+class OneName(NamedTuple):
     name: str
 
 
-@dataclass(frozen=True)
-class AddRemote:
+class AddRemote(NamedTuple):
     name: str
     url: str
 
 
-@dataclass(frozen=True)
-class RenameRemote:
+class RenameRemote(NamedTuple):
     old: str
     new: str
 
 
-@dataclass(frozen=True)
-class SetRemoteUrl:
+class SetRemoteUrl(NamedTuple):
     name: str
     url: str
     allow_insecure_auth: bool = False
 
 
-@dataclass(frozen=True)
-class CheckVault:
+class CheckVault(NamedTuple):
     quick: bool = False
 
 
-@dataclass(frozen=True)
-class CollectLocal:
+class CollectLocal(NamedTuple):
     grace_seconds: float
     dry_run: bool = False
 
 
-@dataclass(frozen=True)
-class Recompress:
+class Recompress(NamedTuple):
     decompress: bool = False
 
 
-@dataclass(frozen=True)
-class Diff:
+class Diff(NamedTuple):
     old: str | None = None
     new: str | None = None
     paths: tuple = ()
@@ -115,26 +99,22 @@ class Diff:
     max_arrays: int = 50
 
 
-@dataclass(frozen=True)
-class Add:
+class Add(NamedTuple):
     paths: tuple
     threads: int | None = None
 
 
-@dataclass(frozen=True)
-class Remove:
+class Remove(NamedTuple):
     paths: tuple
     cached: bool = False
     force: bool = False
 
 
-@dataclass(frozen=True)
-class Unstage:
+class Unstage(NamedTuple):
     paths: tuple = ()
 
 
-@dataclass(frozen=True)
-class ChangeSettings:
+class ChangeSettings(NamedTuple):
     lfs_threshold_mb: int | None = None
     remote_url: str | None = None
     project_name: str | None = None
@@ -143,14 +123,12 @@ class ChangeSettings:
     blocklists: str | None = None
 
 
-@dataclass(frozen=True)
-class WriteTemplates:
+class WriteTemplates(NamedTuple):
     avignore: bool = False
     avattributes: bool = False
 
 
-@dataclass(frozen=True)
-class Commit:
+class Commit(NamedTuple):
     message: str
     tags: tuple = ()
     metrics: tuple = ()  # "key=value" texts
@@ -161,65 +139,55 @@ class Commit:
     values: dict | None = None  # metrics a program already has as numbers
 
 
-@dataclass(frozen=True)
-class DeleteBranch:
+class DeleteBranch(NamedTuple):
     name: str
     force: bool = False
 
 
-@dataclass(frozen=True)
-class Checkout:
+class Checkout(NamedTuple):
     target: str
     force: bool = False
 
 
-@dataclass(frozen=True)
-class NewBranch:
+class NewBranch(NamedTuple):
     name: str
     start: str | None = None
     force: bool = False
 
 
-@dataclass(frozen=True)
-class Restore:
+class Restore(NamedTuple):
     source: str
     paths: tuple
     force: bool = False
 
 
-@dataclass(frozen=True)
-class Log:
+class Log(NamedTuple):
     limit: int = 30
     branch: str | None = None
     show_all: bool = False
 
 
-@dataclass(frozen=True)
-class StashPush:
+class StashPush(NamedTuple):
     message: str | None = None
     include_untracked: bool = False
 
 
-@dataclass(frozen=True)
-class StashApply:
+class StashApply(NamedTuple):
     stash_id: str | None = None
     delete_after: bool = False
     force: bool = False
 
 
-@dataclass(frozen=True)
-class StashDrop:
+class StashDrop(NamedTuple):
     stash_id: str | None = None
 
 
-@dataclass(frozen=True)
-class Push:
+class Push(NamedTuple):
     remote: str | None = None
     all_tags: bool = False
 
 
-@dataclass(frozen=True)
-class Clone:
+class Clone(NamedTuple):
     project: str
     directory: str | None = None
     remote_url: str | None = None
@@ -228,14 +196,12 @@ class Clone:
     compress: bool | None = None
 
 
-@dataclass(frozen=True)
-class Pull:
+class Pull(NamedTuple):
     force: bool = False
     remote: str | None = None
 
 
-@dataclass(frozen=True)
-class Merge:
+class Merge(NamedTuple):
     target: str | None
     message: str | None = None
     ours: bool = False
@@ -246,8 +212,7 @@ class Merge:
     markers: bool = False
 
 
-@dataclass(frozen=True)
-class MergeStep:
+class MergeStep(NamedTuple):
     target: str | None = None
     message: str | None = None
     resolve_path: str | None = None
@@ -259,16 +224,14 @@ class MergeStep:
     markers: bool = False
 
 
-@dataclass(frozen=True)
-class Fetch:
+class Fetch(NamedTuple):
     paths: tuple = ()
     layers: tuple = ()
     remote: str | None = None
     fetch_all: bool = False
 
 
-@dataclass(frozen=True)
-class InitRepository:
+class InitRepository(NamedTuple):
     root: Path
     login_mode: str = "local"
     compress: bool | None = None

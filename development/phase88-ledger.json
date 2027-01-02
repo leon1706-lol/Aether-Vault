@@ -160,7 +160,7 @@
    "source": "plan",
    "text": "Speed baseline: av start, status/add/commit/log on 1,000 and 100,000 files, requests per second, memory. Five runs each, median. Lite baseline: wheel size, required packages, start time, commands in -",
    "state": "done",
-   "evidence": "scripts/speed_baseline.py, development/phase88-speed.json (1,000 and 100,000 files, server requests). The Lite figures are taken with the wheels in 4A.12",
+   "evidence": "development/phase88-speed.json (baseline). Part B result, old and new code measured in turns: start -8%, status -8%, log -5%, add at 100,000 files -20%, commit at 100,000 -10%, /api/health +1%, /api/refs -2%, /api/commits +1% (after routes moved onto the application). Missed: commit of 1,000 files +5.7% (0.224 to 0.236 s) against the 3% limit; cause: core.py is now about 20 modules, about 0.45 ms each to load on Windows.",
    "places": []
   },
   {

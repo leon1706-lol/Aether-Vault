@@ -60,3 +60,15 @@ def test_every_route_is_classified_exactly_once():
     operator = {(method, path) for method, path in platform if path.startswith(PLATFORM_PREFIX)}
     assert platform - operator == PLATFORM
     assert operator == {(method, route.path) for method, route in _routes() if route.path.startswith(PLATFORM_PREFIX)}
+
+
+def test_every_route_sits_on_the_application_and_is_checked_by_it():
+    from fastapi.routing import APIRoute
+
+    # a router kept as a layer of its own is walked by every request
+    assert not [route for route in server_module.app.routes if hasattr(route, "original_router")]
+    checks = [dependency.dependency for dependency in server_module.app.router.dependencies]
+    assert len(checks) == 4
+    open_ones = [route.path for route in server_module.app.routes if isinstance(route, APIRoute)
+                 and [dependency.dependency for dependency in route.dependencies][:4] != checks]
+    assert not open_ones

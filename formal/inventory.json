@@ -5271,6 +5271,7 @@
    "collect_metrics": "excluded:io",
    "limit_commit_body": "excluded:io",
    "limit_request_rate": "excluded:io",
+   "mount": "excluded:tested",
    "open_pricing_to_every_origin": "excluded:io"
   },
   "av_server.audit": {

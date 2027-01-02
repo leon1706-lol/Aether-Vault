@@ -2,11 +2,12 @@
 
 
 import importlib
+import inspect
 import os
 import time
 from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import Depends, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from av_areas.registry import ROUTES as AREA_ROUTES
 
@@ -155,23 +156,38 @@ AUDIT_EXEMPT_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/fabric/grant"),
 })
 
-app.include_router(system.router)
-app.include_router(events.router)
+_ROUTE_SETTINGS = inspect.signature(app.router.add_api_route).parameters
+
+
+def mount(part: APIRouter) -> None:
+    """Puts the routes of a part on the application itself, as `@app.get` would. `include_router` keeps every part as a
+    layer of its own, and each request walks all of them."""
+    for route in part.routes:
+        inner = getattr(route, "original_router", None)  # a part that includes parts
+        if inner is not None:
+            mount(inner)
+            continue
+        settings = {name: getattr(route, name) for name in _ROUTE_SETTINGS if hasattr(route, name)}
+        app.router.add_api_route(**settings, route_class_override=type(route))
+
+
+mount(system.router)
+mount(events.router)
 for _entry in AREA_ROUTES:  # the routes the areas declare
     _module, _, _name = _entry.partition(":")
-    app.include_router(getattr(importlib.import_module(_module), _name))
+    mount(getattr(importlib.import_module(_module), _name))
 
 try:
     from . import sso_oidc
 
-    app.include_router(sso_oidc.router)
+    mount(sso_oidc.router)
 except ImportError:  # pragma: no cover -- httpx/pyjwt are core deps, this should never fire
     pass
 
 try:
     from . import sso_saml
 
-    app.include_router(sso_saml.router)
+    mount(sso_saml.router)
 except ImportError:  # pragma: no cover - which branch runs depends on whether the [saml] extra is installed
     # pysaml2 (the [saml] extra) is not installed -- SAML routes simply don't exist on
     # this server: a 404 for an unmounted route, not a crash.
@@ -187,16 +203,15 @@ except Exception as exc:  # pragma: no cover - needs a broken pyOpenSSL/cryptogr
         "are not mounted; OIDC and every other server route are unaffected", type(exc).__name__, exc,
     )
 
-app.include_router(handoff.routes(lambda: cache._client, lambda request: getattr(request.state, "principal", None),
-                                 _handoff_source_alive))
+mount(handoff.routes(lambda: cache._client, lambda request: getattr(request.state, "principal", None), _handoff_source_alive))
 
-app.include_router(fabric_routes.router)
+mount(fabric_routes.router)
 
-app.include_router(store_routes.router)
+mount(store_routes.router)
 
-app.include_router(collab.router)
-app.include_router(alerts.router)
-app.include_router(org_rules.router)
-app.include_router(workload.router)
-app.include_router(own_storage.router)
-app.include_router(public_pages.router)
+mount(collab.router)
+mount(alerts.router)
+mount(org_rules.router)
+mount(workload.router)
+mount(own_storage.router)
+mount(public_pages.router)
