@@ -112,6 +112,19 @@ def test_a_package_moves_with_git_and_every_module_keeps_its_name(tmp_path):
     assert (root / "python/av_areas/__init__.py").is_file() and (root / "python/av_areas/tools/__init__.py").is_file()
 
 
+def test_a_second_move_installs_once_below_the_head_of_the_package(tmp_path):
+    root = _tree(tmp_path)
+    (root / "python/av_cli/__init__.py").write_bytes(b'''"""The command line."""\nfrom __future__ import annotations\n\nX = 1\n''')
+
+    move_module.move(root, "av_cli.box", "av_engine.box")
+    move_module.move(root, "av_cli.helper", "av_engine.helper")
+
+    text = _read(root, "python/av_cli/__init__.py")
+    assert text.count("_old_names.install()") == 1
+    assert text.startswith('"""The command line."""\nfrom __future__ import annotations\n\nfrom av_core import moved')
+    assert _run(root, "import av_cli, av_cli.box, av_cli.helper; print(av_cli.X, av_cli.helper.NAME)") == "1 helper"
+
+
 @pytest.mark.parametrize("old, new", [("av_cli.nothing", "av_engine.nothing"), ("av_cli.box", "av_cli.helper")])
 def test_it_refuses_a_missing_source_and_an_existing_target(tmp_path, old, new):
     with pytest.raises(SystemExit):

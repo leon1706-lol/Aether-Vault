@@ -186,8 +186,6 @@ def _relocate(root: Path, source: Path, target: Path, new: str) -> None:
     if target.is_dir():  # every module of the package keeps its old name too
         inside = sorted(".".join(part for part in module.relative_to(target).with_suffix("").parts if part != "__init__")
                         for module in target.rglob("*.py"))
-        if source.is_dir():  # only caches are left behind
-            shutil.rmtree(source)
     _remember(root, old, new, inside)
 
 

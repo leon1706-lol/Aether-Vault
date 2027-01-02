@@ -184,3 +184,19 @@ def test_a_refusal_that_reaches_the_root_group_keeps_its_code_and_data(monkeypat
     result = CliRunner().invoke(cli, ["--output", "json", "zz-refuses"])
     body = json.loads(result.output)
     assert result.exit_code == 15 and body["error"] == {"code": "validation", "message": "not like this", "data": {"field": "name"}}
+
+
+def test_the_command_frame_gives_engine_names_on_demand_and_lists_them():
+    assert "commit_staged" in dir(core) and "stage_math" in dir(core)
+    assert core.stage_math.__name__.endswith("av_engine.stage_math")
+    with pytest.raises(AttributeError, match="no_such_name"):
+        core.no_such_name  # noqa: B018
+
+
+def test_completion_lists_the_commands():
+    import click
+
+    from python.av_cli.main import cli
+
+    offered = {item.value for item in cli.shell_complete(click.Context(cli, info_name="av"), "stat")}
+    assert {"status", "stats"} <= offered

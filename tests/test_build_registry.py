@@ -135,3 +135,15 @@ def test_the_generated_main_lists_come_from_the_declarations():
 ])
 def test_what_a_wheel_cannot_hold(declared, says):
     assert any(says in problem for problem in build_registry.problems([declared]))
+
+
+def test_a_command_module_that_misses_a_package_stops_the_build(tmp_path, monkeypatch):
+    folder = tmp_path / "python" / "av_areas" / "lacking"
+    folder.mkdir(parents=True)
+    (folder / "command.py").write_bytes(b"import no_such_package_anywhere\n")
+    import av_areas
+
+    monkeypatch.setattr(av_areas, "__path__", [*av_areas.__path__, str(folder.parent)])
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    with pytest.raises(ModuleNotFoundError, match="no_such_package_anywhere"):
+        build_registry.command_help([area("lacking", commands=(Command("lack", "lack"),))], tmp_path)
