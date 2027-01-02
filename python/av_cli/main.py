@@ -213,9 +213,8 @@ def _load_sync(group: click.Group) -> None:
 
 
 def _load_maintenance(group: click.Group) -> None:
-    from .cmd_maintenance import doctor, gc
+    from .cmd_maintenance import gc
 
-    group.add_command(doctor)
     group.add_command(gc)
 
 
@@ -295,7 +294,7 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("show", "revert", "reset", "reflog", "ls-files", "ls-tree"), _load_rev),
     (("tag",), _load_tag),
     (("remote",), _load_remote),
-    (("doctor", "gc"), _load_maintenance),
+    (("gc",), _load_maintenance),
     (("test", "benchmark", "prove"), _load_devtools),
     (("graph", "handoff", "webui", "import-lightning", "import-transformers",
       "import-mlflow", "import-pytorch"), _load_integrations),

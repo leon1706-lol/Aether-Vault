@@ -11,7 +11,7 @@ from ..service import support as support_service
 
 def _probes(repo_root) -> list:
     """The same read-only speed snapshot `av doctor --speed` takes."""
-    from av_cli import speedcheck
+    from av_areas.system.service import speedcheck
 
     return speedcheck.run_real_repo_probes(repo_root, load_config, iter_working_files)
 

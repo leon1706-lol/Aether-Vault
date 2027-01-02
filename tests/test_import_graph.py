@@ -31,7 +31,7 @@ def test_import_main_does_not_load_speedcheck():
     result = _run(
         "import sys\n"
         "import av_cli.main\n"
-        "assert 'av_cli.speedcheck' not in sys.modules\n"
+        "assert 'av_areas.system.service.speedcheck' not in sys.modules\n"
     )
     assert result.returncode == 0, result.stderr
 

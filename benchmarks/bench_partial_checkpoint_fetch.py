@@ -50,7 +50,7 @@ def _make_checkpoint(path: Path) -> None:
 
 
 def _bench_av() -> dict[str, float | None]:
-    from av_cli import speedcheck
+    from av_areas.system.service import speedcheck
 
     av_path = av_executable()
     if av_path is None:

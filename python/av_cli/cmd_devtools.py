@@ -30,7 +30,7 @@ from .core import emit_json, fail
 
 def _print_synthetic_speed_check() -> None:
     """`av test --speed` — synthetic, repeatable benchmark of av's own hot paths."""
-    from . import speedcheck
+    from av_areas.system.service import speedcheck
 
     with tempfile.TemporaryDirectory(prefix="av-speedcheck-") as tmp:
         probes = speedcheck.run_synthetic_probes(load_config, iter_working_files, Path(tmp))
@@ -49,7 +49,7 @@ def _print_synthetic_speed_check() -> None:
         click.secho(f"{label:<40} {elapsed_ms:>7.1f} ms {budget_str:>10}  {status}", fg=color)
 
     if slow_count:
-        click.echo(f"\n{slow_count} of {len(probes)} probes exceeded their budget — see python/av_cli/speedcheck.py to adjust thresholds.")
+        click.echo(f"\n{slow_count} of {len(probes)} probes exceeded their budget — see python/av_areas/system/service/speedcheck.py to adjust thresholds.")
 
     av_path = shutil.which("av")
     if av_path is None:

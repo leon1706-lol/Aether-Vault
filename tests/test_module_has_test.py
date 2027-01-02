@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 _PACKAGES = ("av_core", "av_engine", "av_areas", "av_cli", "av_sdk", "av_server", "av_plugins")
 
 # cmd_* modules whose commands are not named after the module.
-_COMMANDS = {"shell": ("completion", "help"), "machine": ("hardware",), "cmd_machine": ("migrate", "hardware"), "cmd_maintenance": ("gc", "doctor"),
+_COMMANDS = {"shell": ("completion", "help"), "machine": ("hardware",), "cmd_machine": ("migrate", "hardware"), "cmd_maintenance": ("gc",),
              "cmd_integrations": ("handoff", "import-lightning", "webui")}
 
 # Frozen: modules still without a direct test. It may only shrink.

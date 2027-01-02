@@ -77,7 +77,7 @@ def capture_speedcheck_entry() -> dict:
     judges, and reduces it to one {label: median_ms} row for the history file."""
     import tempfile
 
-    from av_cli import speedcheck
+    from av_areas.system.service import speedcheck
     from av_cli.main import iter_working_files, load_config
 
     with tempfile.TemporaryDirectory(prefix="av-perf-history-") as tmp:

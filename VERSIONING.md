@@ -547,7 +547,7 @@ exception called out last (a request that was already outside the documented con
 - **Internal, not user-facing**: `fsutil.atomic_write_chunks`, `Index.iter_serialized/
   serialize` (the on-disk index is byte-identical), `sync.iter_project_commits`,
   `history.load_commit_meta`, `core.effective_stage_workers/stage_worker_budget_mb/
-  release_native_pool`, `av_engine.sysres`, `av_cli.lowmem_tests`, `av_cli.resources_report`,
+  release_native_pool`, `av_engine.sysres`, `av_cli.lowmem_tests`, `av_areas.system.service.resources`,
   `av_server.gc_mark`, `av_server.sysres`, `benchmarks.tool_runner.time_subprocess(rss_key=)`
   and `Row.rss_mb`, `redis_cache.add_hashes` accepting any iterable.
 - **Not a contract change, but a fix**: `av watch` now re-commits a modified, already-tracked

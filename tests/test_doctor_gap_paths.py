@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_doctor_flows import Remote, av, make_artifact, messages, repo, report  # noqa: E402,F401,F811
 
 from python.av_engine import client as client_mod  # noqa: E402
-from python.av_cli import cmd_maintenance  # noqa: E402
+from python.av_areas.system.service import doctor as doctor_service  # noqa: E402
 
 
 def test_gc_reports_unreachable_failed_and_successful_runs(repo, monkeypatch):
@@ -24,7 +24,7 @@ def test_gc_reports_unreachable_failed_and_successful_runs(repo, monkeypatch):
 
 
 def test_doctor_without_the_native_core_warns(repo, monkeypatch):
-    monkeypatch.setattr(cmd_maintenance, "_get_aether_core", lambda: None)
+    monkeypatch.setattr(doctor_service, "_get_aether_core", lambda: None)
     assert any("not loaded" in m for m in messages(report(av("--output", "json", "doctor"))))
 
 
@@ -34,7 +34,7 @@ def test_doctor_summary_variants(repo, monkeypatch):
     payload = obj.read_bytes()
     obj.unlink()
     Remote.up, Remote.objects = True, {entry["hash"]: payload}
-    monkeypatch.setattr(cmd_maintenance, "foreign_launchers", lambda: [], raising=False)
+    monkeypatch.setattr(doctor_service.launcher_check, "foreign_launchers", lambda: [])
     out = av("doctor", "--fix").output
     assert "issue(s) fixed" in out
     again = av("doctor", "--fix", "--dry-run")

@@ -100,3 +100,12 @@ class Watch:
     debounce: float = 5.0
     max_commits: int = 0
     silent_commits: bool = False  # keeps the commit's own messages off the output
+
+
+@dataclass(frozen=True)
+class Doctor:
+    cli_version: str
+    fix: bool = False
+    dry_run: bool = False
+    speed: bool = False
+    resources: bool = False

@@ -16,7 +16,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
-from av_cli import speedcheck  # noqa: E402
+from av_areas.system.service import speedcheck  # noqa: E402
 
 import benchmarks.bench_commit_push_latency as bench_commit_push_latency  # noqa: E402
 

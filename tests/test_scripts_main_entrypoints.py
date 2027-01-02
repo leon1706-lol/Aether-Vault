@@ -66,7 +66,7 @@ def test_perf_dry_run_touches_nothing(perf_paths, monkeypatch, capsys):
 
 
 def test_perf_capture_reduces_samples(monkeypatch):
-    from av_cli import speedcheck
+    from av_areas.system.service import speedcheck
 
     monkeypatch.setattr(speedcheck, "run_synthetic_probes_sampled",
                         lambda a, b, tmp: [("Index.save()", [1.0], 1.234, 5, "x")])

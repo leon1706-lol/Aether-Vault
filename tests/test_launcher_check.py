@@ -4,7 +4,7 @@ import os
 
 from click.testing import CliRunner
 
-from python.av_cli import launcher_check
+from python.av_areas.system.service import launcher_check
 from python.av_cli.main import cli
 
 

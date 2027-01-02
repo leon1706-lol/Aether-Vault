@@ -2,7 +2,7 @@ import statistics
 
 import pytest
 
-from python.av_cli import speedcheck
+from python.av_areas.system.service import speedcheck
 from python.av_cli.main import iter_working_files, load_config
 
 

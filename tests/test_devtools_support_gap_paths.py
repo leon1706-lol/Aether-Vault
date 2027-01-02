@@ -132,7 +132,7 @@ def test_support_bundle_survives_failing_probes(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
-    from python.av_cli import speedcheck
+    from python.av_areas.system.service import speedcheck
 
     monkeypatch.setattr(speedcheck, "run_real_repo_probes", lambda *a: (_ for _ in ()).throw(RuntimeError("probe")))
     import requests
@@ -163,7 +163,8 @@ def test_support_bundle_refuses_to_write_a_raw_token(tmp_path, monkeypatch):
 def test_speed_check_flags_a_probe_over_its_budget(monkeypatch, capsys):
     import shutil
 
-    from python.av_cli import cmd_devtools, speedcheck
+    from python.av_areas.system.service import speedcheck
+    from python.av_cli import cmd_devtools
 
     monkeypatch.setattr(speedcheck, "run_synthetic_probes", lambda *a: [("slow one", 9.0, 1.0), ("free one", 2.0, None)])
     monkeypatch.setattr(shutil, "which", lambda name: None)

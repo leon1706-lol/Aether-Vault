@@ -1,6 +1,6 @@
 """Fixture generators shared across bench_*.py scripts.
 
-Wraps av_cli.speedcheck's existing fixture constants/builders (single source of truth for
+Wraps av_areas.system.service.speedcheck's existing fixture constants/builders (single source of truth for
 those stays in speedcheck.py, which is scoped to av's own internal hot-path probes) and
 adds constants specific to cross-tool benchmarking that don't belong there.
 """
@@ -11,7 +11,7 @@ import random
 import struct
 from pathlib import Path
 
-from av_cli.speedcheck import (  # noqa: F401 — re-exported for bench_*.py scripts
+from av_areas.system.service.speedcheck import (  # noqa: F401 — re-exported for bench_*.py scripts
     CLI_CODE_FILE_COUNT,
     CLI_CODE_FILE_SIZE,
     CLI_LARGE_FILE_COUNT,

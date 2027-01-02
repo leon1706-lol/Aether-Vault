@@ -18,7 +18,7 @@ objects, so code written for 1.16 keeps working.
 - `core.py` - the command frame: the root group, the JSON envelope, `fail` and the exit codes; it re-exports the
   engine functions that commands and older code read from it.
 - This computer and the installed software - `hardware`, `edition`, `upgrade`, `capabilities`, `quiet`, `device`,
-  `storage`, `backend`, `daemon`, `watch`, `docs`, `completion` and `help` live in `av_areas/system/`; `cmd_machine.py`
+  `storage`, `backend`, `daemon`, `watch`, `doctor`, `docs`, `completion` and `help` live in `av_areas/system/`; `cmd_machine.py`
   keeps the 1.16 name.
 - Shared readers live in `av_engine/sci/`; the commands of experiment runs and of the research heads live in the
   areas `av_areas/runs/` and `av_areas/research/`; evaluation, canaries, policies, reviews and budgets in
@@ -29,7 +29,7 @@ objects, so code written for 1.16 keeps working.
   (config/add/file/unstage/status), `cmd_history.py`
   (commit/branch/checkout/log/stash/list-meta/push), `cmd_sync.py` (clone/pull/merge),
   `cmd_auth.py` (Protected-mode tokens + per-user management),
-  `cmd_maintenance.py` (doctor/gc), `cmd_devtools.py` (test/benchmark/badge),
+  `cmd_maintenance.py` (gc), `cmd_devtools.py` (test/benchmark/badge),
   `cmd_integrations.py` (graph/handoff/webui/plugin imports).
 - agent-facing groups - `cmd_diff.py`, `cmd_run.py`, `cmd_env.py`
   (snapshot/replay incl. the top-level `av replay` alias),

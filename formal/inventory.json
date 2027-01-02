@@ -1527,6 +1527,12 @@
    "refresh": "excluded:io",
    "sync": "excluded:io"
   },
+  "av_areas.system.service.doctor": {
+   "_edition_checks": "excluded:io",
+   "_loose_private_keys": "excluded:io",
+   "_project_bindings": "excluded:io",
+   "diagnose": "excluded:io"
+  },
   "av_areas.system.service.edition": {
    "choose": "excluded:io",
    "describe": "excluded:tested",
@@ -1535,6 +1541,12 @@
    "low_memory_hint": "excluded:tested",
    "package_versions": "excluded:tested",
    "store_setting": "excluded:tested"
+  },
+  "av_areas.system.service.launcher_check": {
+   "_norm": "excluded:io",
+   "foreign_launchers": "excluded:io",
+   "own_script_dirs": "excluded:io",
+   "stale_native_launcher": "excluded:io"
   },
   "av_areas.system.service.machine": {
    "profile": "excluded:io",
@@ -1546,6 +1558,24 @@
    "status": "excluded:tested",
    "turn_off": "excluded:tested",
    "turn_on": "excluded:io"
+  },
+  "av_areas.system.service.resources": {
+   "build_resources_report": "excluded:io",
+   "render_resources_report": "excluded:presentation"
+  },
+  "av_areas.system.service.speedcheck": {
+   "_budget_class_for": "excluded:tested",
+   "_budget_for": "excluded:tested",
+   "_memory_budget_for": "excluded:tested",
+   "_time_ms": "excluded:io",
+   "await_daemon": "excluded:io",
+   "populate_cli_fixture": "excluded:io",
+   "probe_ms": "excluded:tested",
+   "run_av_cli_probes": "excluded:io",
+   "run_real_repo_probes": "excluded:io",
+   "run_synthetic_probes": "excluded:io",
+   "run_synthetic_probes_sampled": "excluded:io",
+   "storage_stats": "excluded:io"
   },
   "av_areas.system.service.storage": {
    "_call": "excluded:tested",
@@ -1686,12 +1716,6 @@
    "_try_daemon": "excluded:io",
    "main": "excluded:io"
   },
-  "av_cli.launcher_check": {
-   "_norm": "excluded:io",
-   "foreign_launchers": "excluded:io",
-   "own_script_dirs": "excluded:io",
-   "stale_native_launcher": "excluded:io"
-  },
   "av_cli.lowmem_tests": {
    "_collect_node_ids": "excluded:io",
    "_load_state": "excluded:io",
@@ -1738,24 +1762,6 @@
   "av_cli.repl": {
    "_prompt_label": "excluded:io",
    "run_repl": "excluded:io"
-  },
-  "av_cli.resources_report": {
-   "build_resources_report": "excluded:io",
-   "render_resources_report": "excluded:presentation"
-  },
-  "av_cli.speedcheck": {
-   "_budget_class_for": "excluded:tested",
-   "_budget_for": "excluded:tested",
-   "_memory_budget_for": "excluded:tested",
-   "_time_ms": "excluded:io",
-   "await_daemon": "excluded:io",
-   "populate_cli_fixture": "excluded:io",
-   "probe_ms": "excluded:tested",
-   "run_av_cli_probes": "excluded:io",
-   "run_real_repo_probes": "excluded:io",
-   "run_synthetic_probes": "excluded:io",
-   "run_synthetic_probes_sampled": "excluded:io",
-   "storage_stats": "excluded:io"
   },
   "av_cli.ui": {
    "_ask_protection": "excluded:io",

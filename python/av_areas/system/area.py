@@ -60,10 +60,13 @@ START_DAEMON = _changes("start_daemon", "service.daemon:start", contracts.StartD
 STOP_DAEMON = _changes("stop_daemon", "service.daemon:stop", contracts.DaemonVersion, "writes_files", "runs_code")
 DAEMON_STATUS = _reads("daemon_status", "service.daemon:status", contracts.DaemonVersion)
 WATCH = _changes("watch", "service.watch:watch", contracts.Watch, "writes_vault", repeatable=False)
+DOCTOR = _changes("doctor", "service.doctor:diagnose", contracts.Doctor, "network", "writes_files", "writes_vault",
+                  "deletes")
 
 AREA = Area(
     name="system",
     edition="lite",
+    needs=("governance",),  # which secrets a .env file exposes
     commands=(
         Command("backend", "backend", "main", "command.backend"),
         Command("capabilities", "capabilities", module="command.capabilities"),
@@ -71,6 +74,7 @@ AREA = Area(
         Command("daemon", "daemon", module="command.daemon"),
         Command("device", "device", "main", "command.device"),
         Command("docs", "docs", "main", "command.docs"),
+        Command("doctor", "doctor", module="command.doctor"),
         Command("edition", "edition", module="command.edition"),
         Command("hardware", "hardware", module="command.machine"),
         Command("help", "help_cmd", module="command.shell"),
@@ -83,5 +87,5 @@ AREA = Area(
                 DEVICE_ID, SHOW_HARDWARE, VERIFY_HARDWARE, HARDWARE_PROFILE, SHOW_EDITION, SET_EDITION, INSTALL_MAIN,
                 CHECK_UPGRADE, APPLY_UPGRADE, CAPABILITIES, QUIET_STATUS, QUIET_ON, QUIET_OFF, QUIET_AUTO, SYNC_DOCS,
                 BACKEND_STATUS, START_BACKEND, STOP_BACKEND, RESTART_BACKEND, BACKEND_LOGS, BACKEND_AUTOSTART,
-                START_DAEMON, STOP_DAEMON, DAEMON_STATUS, WATCH),
+                START_DAEMON, STOP_DAEMON, DAEMON_STATUS, WATCH, DOCTOR),
 )
