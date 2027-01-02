@@ -218,7 +218,7 @@ exclude_lines = [
 ]
 # Lines and branches together, measured on the combined Linux, Windows and macOS data. Raise it, never lower it.
 precision = 1
-fail_under = 99.5
+fail_under = 99.6
 
 [tool.setuptools]
 include-package-data = true
