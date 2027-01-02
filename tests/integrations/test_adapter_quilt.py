@@ -8,7 +8,7 @@ import os
 
 import pytest
 
-from av_cli import remotes_io
+from av_integrations import remotes_io
 from av_integrations import adapters
 from av_integrations.adapters import quilt
 from av_integrations.adapters.quilt import QuiltSource

@@ -1,5 +1,5 @@
 """The one HTTP client of the adapters: timeouts, bounded retries with `Retry-After`, the private-address guard of
-`remotes_io`, no credential to another origin after a redirect, and bounded answers."""
+`endpoint`, no credential to another origin after a redirect, and bounded answers."""
 from __future__ import annotations
 
 import time
@@ -9,7 +9,7 @@ from urllib.parse import urljoin, urlsplit
 
 import requests
 
-from av_cli import remotes_io
+from av_integrations.core import endpoint
 from av_plugin_sdk.errors import AuthError, Damaged, NotFound, PluginError, RateLimited, Unsupported
 
 from .limits import DEFAULT, Limits, load_json
@@ -83,12 +83,14 @@ class Http:
 
     def __init__(self, base_url: str = "", *, headers: Mapping[str, str] | None = None, allow_private: bool = False,
                  session: requests.Session | None = None, sleep: Callable[[float], None] = time.sleep,
-                 limits: Limits = DEFAULT,
-                 challenge: Callable[[str], str | None] | None = None) -> None:
+                 limits: Limits = DEFAULT, challenge: Callable[[str], str | None] | None = None,
+                 timeout: float = TIMEOUT, attempts: int = ATTEMPTS, max_wait: float = MAX_WAIT) -> None:
         self.base_url = base_url.rstrip("/") + "/" if base_url else ""
         self.headers = dict(headers or {})  # carries the sign-in; sent to `base_url`'s origin only
         self.allow_private, self.sleep, self.limits = allow_private, sleep, limits
         self.challenge = challenge  # turns a `WWW-Authenticate` answer into a new `Authorization` value
+        # one request, how often it is tried, and the longest wait between tries
+        self.timeout, self.attempts, self.max_wait = timeout, attempts, max_wait
         self.session = session or requests.Session()
         self.session.trust_env = False
 
@@ -105,12 +107,13 @@ class Http:
             elif "Authorization" in signed:
                 del signed["Authorization"]
             try:
-                remotes_io.check_endpoint(url, self.allow_private, origin(url) == own and bool(self.headers))
-            except remotes_io.SourceError as error:
+                endpoint.check_endpoint(url, self.allow_private, origin(url) == own and bool(self.headers))
+            except endpoint.SourceError as error:
                 raise Unsupported(str(error)) from error
             if PACE is not None:
                 PACE.take(1)
-            answer = self.session.request(method, url, headers=signed, allow_redirects=False, timeout=TIMEOUT, **kwargs)
+            answer = self.session.request(method, url, headers=signed, allow_redirects=False, timeout=self.timeout,
+                                          **kwargs)
             target = answer.headers.get("Location")
             if answer.status_code not in (301, 302, 303, 307, 308) or not target:
                 return answer
@@ -127,14 +130,14 @@ class Http:
         url = self.url(path)
         host = urlsplit(url).hostname
         body = kwargs.get("data")
-        for attempt in range(1, ATTEMPTS + 1):
+        for attempt in range(1, self.attempts + 1):
             wait: float | None = None
             if body is not None and hasattr(body, "seek"):
                 body.seek(0)  # an upload that is tried again starts at its beginning
             try:
                 answer = self._send(method, url, headers or {}, stream=stream, **kwargs)
             except (requests.ConnectionError, requests.Timeout) as error:
-                if attempt == ATTEMPTS:
+                if attempt == self.attempts:
                     raise PluginError(f"no answer from {host} ({type(error).__name__})",
                                       next_step="Check the network, then continue with `av migrate resume`.") from error
             else:
@@ -156,11 +159,11 @@ class Http:
                 if code not in (403, 408, 429) and code < 500:
                     raise PluginError(f"{host} answered {code}")
                 wait = retry_after(answer.headers)
-                if attempt == ATTEMPTS or (wait or 0) > MAX_WAIT:
+                if attempt == self.attempts or (wait or 0) > self.max_wait:
                     raise RateLimited(f"{host} answered {code}" + (f"; try again in {wait:g} s" if wait else ""),
                                       retry_after=wait)
             Http.retried += 1
-            self.sleep(wait if wait is not None else min(2.0 ** (attempt - 1), MAX_WAIT))
+            self.sleep(wait if wait is not None else min(2.0 ** (attempt - 1), self.max_wait))
         raise AssertionError("unreachable")  # pragma: no cover - every last attempt raises above
 
     def bytes(self, path: str, limit: int, **kwargs: Any) -> bytes:

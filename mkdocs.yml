@@ -240,6 +240,8 @@ nav:
       - Testing: testing/testing.md
       - Formal proofs: testing/formal.md
       - Benchmarks: testing/benchmarks.md
+  - Development:
+      - Add a feature: development/add-a-feature.md
   - Reference:
       # AV:REFERENCE_NAV_START (scripts/build_docs.py)
       - CLI: reference/cli.md

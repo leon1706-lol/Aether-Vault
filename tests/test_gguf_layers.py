@@ -127,8 +127,8 @@ def test_commit_and_restore_a_gguf_and_a_broken_one(tmp_path, monkeypatch, fused
     (tmp_path / "broken.gguf").write_bytes(broken)
     av("add", ".")
     av("commit", "-m", "1", "--no-upload")
-    from av_cli import refs
-    from av_cli.fsutil import find_commit_file
+    from av_engine import refs
+    from av_engine.fsutil import find_commit_file
 
     tree = json.loads(find_commit_file(tmp_path, refs.resolve_rev(tmp_path, "HEAD")).read_text(encoding="utf-8"))["tree"]
     assert [p["name"] for p in tree["m.gguf"]["layers"]] == ["__header__", "blk.0.weight", "blk.0.bias", "out"]
@@ -141,7 +141,7 @@ def test_commit_and_restore_a_gguf_and_a_broken_one(tmp_path, monkeypatch, fused
 
 
 def test_header_reader_names_types_and_shapes():
-    from av_cli import gguf_header
+    from av_engine import gguf_header
 
     data = sample()
     assert gguf_header.tensors(data[:data.index(bytes(range(256)))]) == {

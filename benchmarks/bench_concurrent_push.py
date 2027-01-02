@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from av_cli.client import VaultClient  # noqa: E402
+from av_engine.client import VaultClient  # noqa: E402
 
 from benchmarks.tool_runner import BenchmarkResult, Row, ToolStatus  # noqa: E402
 
@@ -29,7 +29,7 @@ CONCURRENT_PUSHES = 8
 
 def _fake_commit() -> dict:
     # The registry recomputes a commit's hash from its payload, so the hash is the real one (random content, no real tree).
-    from av_cli.signing import canonical_commit_bytes
+    from av_core.signing import canonical_commit_bytes
 
     commit = {
         "parent_hash": None,

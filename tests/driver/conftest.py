@@ -31,15 +31,19 @@ def no_real_registry(monkeypatch):
     import importlib
 
     # the suite imports the CLI under two names, which are two sets of modules
-    for root in ("av_cli", "python.av_cli"):
-        core = importlib.import_module(f"{root}.core")
+    home = importlib.import_module("av_engine.repo")  # services call it through the engine's module
+    real = home._init_repo_structure
 
-        def isolated(repo_root, extra_config=None, real=core._init_repo_structure):
-            real(repo_root, {**(extra_config or {}), "remote_url": "http://127.0.0.1:9"})
+    def isolated(repo_root, extra_config=None):
+        real(repo_root, {**(extra_config or {}), "remote_url": "http://127.0.0.1:9"})
 
-        for name in ("core", "cmd_repo", "cmd_sync"):  # the commands bound the name at import
-            monkeypatch.setattr(importlib.import_module(f"{root}.{name}"), "_init_repo_structure", isolated)
-
+    # The commands bind the name at import, so all are imported before the first patch: one imported after it would
+    # keep the patched function for the rest of the run. The engine's module is patched last, because `av_cli.core`
+    # reads the name from it and must record the real function to put back.
+    modules = [importlib.import_module(f"{root}.{name}") for root in ("av_cli", "python.av_cli")
+               for name in ("core", "cmd_repo", "cmd_sync")]
+    for module in [*modules, home]:
+        monkeypatch.setattr(module, "_init_repo_structure", isolated)
 
 @pytest.fixture(autouse=True)
 def harmless_menu_key(monkeypatch):
@@ -66,7 +70,7 @@ def traced(tmp_path, monkeypatch):
 def edition_known():
     """The edition is looked up once per process. Looked up here, before a test can hide packages, so the cache never keeps a
     test's answer for the next one."""
-    from av_cli import editions
+    from av_engine import editions
 
     editions.main_installed()
 

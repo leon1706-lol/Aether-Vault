@@ -55,7 +55,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 | Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->61<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
 | Commands / exit codes | <!--fact:cli.commands-->552<!--/fact--> / <!--fact:exit_codes.count-->22<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->29<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test files | <!--fact:tests.files-->386<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Test files | <!--fact:tests.files-->406<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->132<!--/fact--> / <!--fact:formal.theorems-->899<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
 | Fuzz targets | <!--fact:fuzz.targets-->42<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
@@ -404,6 +404,7 @@ What happens on your machine (the registry, sync and release flow is diagrammed 
 graph TD
     Plugins("av_plugins<br>(Lightning · Transformers · vanilla PyTorch callbacks)")
     CLI("av_cli<br>(version control · sync · run/env/policy · research toolkit ·<br>edition/upgrade/fsck · registry/audit/admin · RSI control plane · dev tools)")
+    Engine("av_engine<br>(the vault: staging · the one commit writer · the one restore path ·<br>offline queue · sync · registry client)")
     CPP("aether_core (C++)<br>(splits safetensors, CDC-chunks checkpoints,<br>hashes in parallel — AV_THREADS/--threads)")
     LocalDAG(".av/<br>(commits · branch refs · Merkle index · pointers)")
     PendingQ("pending_push queue<br>(.av/pending_push — offline-resilient commits)")
@@ -412,9 +413,10 @@ graph TD
     Daemon("av daemon<br>(auto-spawned warm process, Unix socket / named pipe,<br>HMAC-token auth)")
 
     Plugins -- "drive in-process" --> CLI
-    CLI -- "reads and hashes files" --> CPP
-    CLI -- "stages, restores, repairs, stashes" --> LocalDAG
-    CLI -- "queues commits when unreachable" --> PendingQ
+    CLI -- "every repository operation" --> Engine
+    Engine -- "reads and hashes files" --> CPP
+    Engine -- "stages, restores, repairs, stashes" --> LocalDAG
+    Engine -- "queues commits when unreachable" --> PendingQ
     CLI -- "starts container, opens browser" --> WebUI
     CLI -- "graph / handoff snapshot" --> Vault
     CLI -- "launcher hands hot commands to a warm process;<br>falls back silently" --> Daemon
@@ -428,7 +430,10 @@ graph TD
 
 | Module | What it owns | Docs |
 |---|---|---|
-| `python/av_cli/` | The `av` CLI: commands, local DAG/CAS, sync, merge, chunking, signing, doctor, editions and capabilities (`editions.py`) | [README](python/av_cli/README.md) |
+| `python/av_cli/` | The `av` CLI: commands, output and the command frame | [README](python/av_cli/README.md) |
+| `python/av_core/` | The base layer every package shares: object codec, canonical bytes, signing, path and ref rules, audit chain; imports nothing else of AV | [README](python/av_core/README.md) |
+| `python/av_engine/` | The vault on this computer, used by the CLI and the SDK: index, object store, staging, commit, restore, offline queue, sync and the registry client | [README](python/av_engine/README.md) |
+| `python/av_areas/` | Every feature, one folder per area, declared in its `area.py` (filled step by step in v1.17) | [README](python/av_areas/README.md) |
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Training, notebook and pipeline plugins that commit by themselves | [README](python/av_plugins/README.md) |
 | `python/av_integrations/` | Migration engine, source adapters, bridges, Plugin Store client | [docs](docs/integrations/index.md) |
@@ -438,7 +443,7 @@ graph TD
 | `packaging/aether-vault/` | The `aether-vault` package: AV Main's dependencies and the `av_main` marker | [README](packaging/aether-vault/README.md) |
 | `docs/lite/` | AV Lite guide | [index](docs/lite/index.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 9,047-test suite across 386 files | [README](tests/README.md) |
+| `tests/` | 9,463-test suite across 406 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
@@ -538,7 +543,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 9,047 tests across 386 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 9,463 tests across 406 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|

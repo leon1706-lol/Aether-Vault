@@ -224,7 +224,7 @@ def test_hardware_report_and_the_command(monkeypatch):
 
 
 def test_the_preferred_kernel_is_only_a_known_one():
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     try:
         storage.prefer_ungroup("scalar")

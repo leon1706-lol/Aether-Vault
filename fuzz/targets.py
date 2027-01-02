@@ -29,7 +29,7 @@ def _json(data: bytes):
 
 
 def pointer(data: bytes) -> None:
-    from av_cli.pointer import create_pointer, parse_pointer
+    from av_engine.pointer import create_pointer, parse_pointer
 
     parsed = parse_pointer(_text(data))
     if parsed and "original_path" in parsed and len(parsed["hash"]) == 64:
@@ -41,23 +41,23 @@ def pointer(data: bytes) -> None:
 
 
 def gitignore(data: bytes) -> None:
-    from av_cli import core
+    from av_engine import ignore
 
-    rules = core._parse_gitignore_lines(_text(data).splitlines())
+    rules = ignore._parse_gitignore_lines(_text(data).splitlines())
     for path in ("a", "a/b.txt", "dir/sub/f.pt", ".hidden"):
-        core._is_gitignored(path, path.rsplit("/", 1)[-1], False, rules)
+        ignore._is_gitignored(path, path.rsplit("/", 1)[-1], False, rules)
 
 
 def avignore(data: bytes) -> None:
-    from av_cli import core
+    from av_engine import ignore
 
     patterns = [line.strip() for line in _text(data).splitlines() if line.strip() and not line.startswith("#")]
     for name in ("a.pt", "dir", "x.tmp"):
-        core._matches_avignore(name, patterns)
+        ignore._matches_avignore(name, patterns)
 
 
 def avattributes(data: bytes) -> None:
-    from av_cli import attributes
+    from av_engine import attributes
 
     rules = []
     for line in _text(data).splitlines():
@@ -69,7 +69,7 @@ def avattributes(data: bytes) -> None:
 
 
 def daemon_frame(data: bytes) -> None:
-    from av_cli import daemon_protocol as proto
+    from av_engine import daemon_protocol as proto
 
     stream = io.BytesIO(data)
     try:
@@ -79,7 +79,7 @@ def daemon_frame(data: bytes) -> None:
 
 
 def handoff_avh(data: bytes) -> None:
-    from av_cli import handoff
+    from av_engine import handoff
 
     doc = _json(data)
     if not isinstance(doc, dict):
@@ -92,7 +92,7 @@ def handoff_avh(data: bytes) -> None:
 def json_envelope(data: bytes) -> None:
     import jsonschema
 
-    from av_cli.core import load_contract_schema
+    from av_engine.contracts import load_contract_schema
 
     doc = _json(data)
     try:
@@ -102,7 +102,7 @@ def json_envelope(data: bytes) -> None:
 
 
 def commit_json(data: bytes) -> None:
-    from av_cli import signing
+    from av_core import signing
 
     doc = _json(data)
     if isinstance(doc, dict):
@@ -113,7 +113,7 @@ def commit_json(data: bytes) -> None:
 
 
 def casobj_verify(data: bytes) -> None:
-    from av_cli import casobj
+    from av_engine import casobj
 
     doc = _json(data)
     if isinstance(doc, dict):
@@ -122,14 +122,14 @@ def casobj_verify(data: bytes) -> None:
 
 
 def audit_export_verify(data: bytes) -> None:
-    from av_cli.audit_chain_verify import verify_export
+    from av_areas.governance.rules import verify_export
 
     rows = [r for r in (_json(line) for line in data.splitlines()) if isinstance(r, dict)]
     verify_export(rows, None)
 
 
 def policy_pack(data: bytes) -> None:
-    from av_cli import casobj
+    from av_engine import casobj
 
     doc = _json(data)
     if isinstance(doc, dict):
@@ -137,7 +137,7 @@ def policy_pack(data: bytes) -> None:
 
 
 def sweep_spec(data: bytes) -> None:
-    from av_cli import sweeps
+    from av_areas.runs.service import sweeps
 
     try:
         sweeps.validate_spec(_json(data))
@@ -146,7 +146,7 @@ def sweep_spec(data: bytes) -> None:
 
 
 def scim_filter(data: bytes) -> None:
-    from av_server.scim import _parse_filter
+    from av_areas.accounts.server.scim import _parse_filter
 
     try:
         _parse_filter(_text(data))
@@ -165,13 +165,13 @@ def env_file(data: bytes) -> None:
 
 
 def ref_name(data: bytes) -> None:
-    from av_server.refnames import ref_name_problem
+    from av_core.refnames import ref_name_problem
 
     ref_name_problem(_text(data))
 
 
 def rev_parse(data: bytes) -> None:
-    from av_cli import revparse
+    from av_engine import revparse
 
     try:
         base, ops = revparse.parse_rev(_text(data))
@@ -181,7 +181,7 @@ def rev_parse(data: bytes) -> None:
 
 
 def safetensors_header(data: bytes) -> None:
-    from av_cli.sci import formats
+    from av_engine.sci import formats
 
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "m.safetensors"
@@ -193,8 +193,8 @@ def safetensors_header(data: bytes) -> None:
 
 
 def rel_path(data: bytes) -> None:
-    from av_cli.exceptions import UnsafePathError
-    from av_cli.pathsafe import validate_rel_path
+    from av_engine.exceptions import UnsafePathError
+    from av_engine.pathsafe import validate_rel_path
 
     for windows in (False, True):
         try:
@@ -209,7 +209,7 @@ def rel_path(data: bytes) -> None:
 def objcodec_decode(data: bytes) -> None:
     import io
 
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     try:
         total = sum(len(block) for block in objcodec.iter_decoded(io.BytesIO(data), 1 << 16))
@@ -226,7 +226,7 @@ def tree_validate(data: bytes) -> None:
     why = tree_problem(doc)
     assert why is None or isinstance(why, str)
     if why is None:
-        from av_server.relpath import rel_path_problem
+        from av_core.relpath import rel_path_problem
 
         assert all(rel_path_problem(path, windows=False) is None for path in doc)
 
@@ -235,7 +235,7 @@ def read_object(data: bytes) -> None:
     import hashlib
     import tempfile
 
-    from av_cli import casobj
+    from av_engine import casobj
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -266,7 +266,7 @@ def peer_message(data: bytes) -> None:
         assert set(store.read_code(_text(data))) == {"address", "fingerprint", "secret"}
     except DriverError:
         pass
-    from av_sdk import fabric
+    from av_engine import fabric
 
     assert fabric.grant_is_signed("00" * 32, _json(data)) is False  # nobody can forge a grant
 
@@ -276,7 +276,7 @@ def source_listing(data: bytes) -> None:
     driver = str(Path(__file__).resolve().parents[1] / "packaging" / "aether-vault-driver")
     if driver not in sys.path:
         sys.path.append(driver)
-    from av_cli import remotes_io
+    from av_integrations import remotes_io
     from av_driver.errors import DriverError
     from av_driver.lake.listing import ListingTree
 

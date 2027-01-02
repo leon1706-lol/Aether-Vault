@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_server import client, db, server_module  # noqa: E402,F401,F811
 
-from av_server import objcodec  # noqa: E402
+from av_core import codec as objcodec  # noqa: E402
 
 HEADERS = {"X-AV-Object-Encoding": "avz1"}
 

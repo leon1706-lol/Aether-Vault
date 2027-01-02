@@ -4,7 +4,7 @@ import json
 
 from click.testing import CliRunner
 
-from python.av_cli import cmd_support
+from av_areas.accounts.service import support as support_service
 from python.av_cli.main import cli
 
 
@@ -19,7 +19,7 @@ def test_redact_masks_credential_shaped_keys():
         "nested": {"api_key": "another-secret", "count": 3},
         "list_field": [{"password": "yet-another-secret"}, "plain-string"],
     }
-    redacted = cmd_support._redact(raw)
+    redacted = support_service.redact(raw)
     assert redacted["remote_url"] == "http://localhost:8000"
     assert redacted["remote_api_token"] == "***REDACTED***"
     assert redacted["nested"]["api_key"] == "***REDACTED***"
@@ -31,7 +31,7 @@ def test_redact_masks_credential_shaped_keys():
 def test_redact_leaves_falsy_credential_values_alone():
     # An empty/None token shouldn't become the literal string "***REDACTED***" -- that
     # would be MORE misleading than leaving it, implying a token exists when none does.
-    redacted = cmd_support._redact({"remote_api_token": None})
+    redacted = support_service.redact({"remote_api_token": None})
     assert redacted["remote_api_token"] is None
 
 

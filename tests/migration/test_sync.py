@@ -11,8 +11,10 @@ import pytest
 from click.testing import CliRunner
 
 from av_cli.main import cli
-from av_cli import core, journal, remotes_io
-from av_cli.index import Index
+from av_engine import journal
+from av_integrations import remotes_io
+from av_cli import core
+from av_engine.index import Index
 from av_integrations.migration import engine, plan, state, sync
 from av_integrations.migration.state import MigrationError
 
@@ -438,7 +440,7 @@ def test_the_hub_address_and_token_come_from_the_source():
 
 def test_watching_repeats_until_stopped_and_an_open_cutover_fails(pair, monkeypatch):
     old, new, identifier = pair
-    from av_cli import cmd_migrate_run
+    from av_areas.integrations.command import migrate_run as cmd_migrate_run
 
     rounds = []
 

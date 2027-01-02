@@ -14,7 +14,7 @@ function set(values: Record<string, string>) {
 beforeEach(() => {
   const template = read("website/templates/pricing.html");
   const calculator = template.slice(template.indexOf('<form class="calc"'), template.indexOf("</form>") + 7);
-  const catalog = JSON.parse(read("python/av_server/plans.json"));
+  const catalog = JSON.parse(read("python/av_core/plans.json"));
   const plans = JSON.stringify({ plans: catalog.plans, vat: { name: "Germany", basis_points: 1900 } });
   document.body.innerHTML = `${calculator}<script type="application/json" id="plans">${plans}</script>`;
   new Function("module", read("website/assets/pricing.js"))(undefined);

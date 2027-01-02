@@ -41,7 +41,7 @@ def _simulate_missing_and_reload(module_name: str, missing_imports: list[str]):
 
 def test_ui_raises_clear_error_when_questionary_missing():
     with pytest.raises(click.ClickException) as exc_info:
-        _simulate_missing_and_reload("python.av_cli.ui", ["questionary"])
+        _simulate_missing_and_reload("av_cli.ui", ["questionary"])
     msg = str(exc_info.value)
     assert "questionary" in msg
     assert "pip install" in msg
@@ -49,14 +49,14 @@ def test_ui_raises_clear_error_when_questionary_missing():
 
 def test_ui_raises_clear_error_when_rich_missing():
     with pytest.raises(click.ClickException) as exc_info:
-        _simulate_missing_and_reload("python.av_cli.ui", ["rich", "rich.console", "rich.panel"])
+        _simulate_missing_and_reload("av_cli.ui", ["rich", "rich.console", "rich.panel"])
     assert "rich" in str(exc_info.value)
 
 
 def test_ui_lists_all_missing_deps_together_not_one_at_a_time():
     with pytest.raises(click.ClickException) as exc_info:
         _simulate_missing_and_reload(
-            "python.av_cli.ui", ["questionary", "rich", "rich.console", "rich.panel"]
+            "av_cli.ui", ["questionary", "rich", "rich.console", "rich.panel"]
         )
     msg = str(exc_info.value)
     assert "questionary" in msg
@@ -65,14 +65,14 @@ def test_ui_lists_all_missing_deps_together_not_one_at_a_time():
 
 def test_ui_imports_cleanly_when_deps_present():
     # Sanity check the guard doesn't fire false-positive in the normal (deps installed) case.
-    module = _simulate_missing_and_reload("python.av_cli.ui", [])
+    module = _simulate_missing_and_reload("av_cli.ui", [])
     assert hasattr(module, "console")
 
 
 def test_repl_raises_clear_error_when_prompt_toolkit_missing():
     with pytest.raises(click.ClickException) as exc_info:
         _simulate_missing_and_reload(
-            "python.av_cli.repl", ["prompt_toolkit", "prompt_toolkit.history"]
+            "av_cli.repl", ["prompt_toolkit", "prompt_toolkit.history"]
         )
     assert "prompt_toolkit" in str(exc_info.value)
 
@@ -80,7 +80,7 @@ def test_repl_raises_clear_error_when_prompt_toolkit_missing():
 def test_update_check_raises_clear_error_when_packaging_missing():
     with pytest.raises(click.ClickException) as exc_info:
         _simulate_missing_and_reload(
-            "python.av_cli.update_check", ["packaging", "packaging.version"]
+            "av_cli.update_check", ["packaging", "packaging.version"]
         )
     assert "packaging" in str(exc_info.value)
 
@@ -99,13 +99,13 @@ def test_server_module_imports_cleanly_under_a_clean_env(monkeypatch):
     (CLI, docker entrypoint, this test) must do.
     """
     monkeypatch.setenv("AV_DATA_DIR", tempfile.mkdtemp(prefix="av-server-import-test-"))
-    module = _simulate_missing_and_reload("python.av_server.server", [])
+    module = _simulate_missing_and_reload("av_server.server", [])
     assert hasattr(module, "app")
 
 
 def test_the_reload_helper_puts_back_the_module_already_imported():
-    before = importlib.import_module("python.av_cli.ui")
+    before = importlib.import_module("av_cli.ui")
     with pytest.raises(click.ClickException):
-        _simulate_missing_and_reload("python.av_cli.ui", ["questionary"])
-    assert sys.modules["python.av_cli.ui"] is before
-    assert importlib.import_module("python.av_cli").ui is before
+        _simulate_missing_and_reload("av_cli.ui", ["questionary"])
+    assert sys.modules["av_cli.ui"] is before
+    assert importlib.import_module("av_cli").ui is before

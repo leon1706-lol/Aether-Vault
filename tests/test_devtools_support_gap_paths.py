@@ -7,8 +7,9 @@ import pytest
 from click.testing import CliRunner
 
 from benchmarks.tool_runner import BenchmarkResult, Row
-from python.av_cli import cmd_devtools, cmd_support, main
+from python.av_cli import cmd_devtools, main
 from python.av_cli.main import cli
+from av_areas.accounts.service import support as support_service
 
 
 def av(*args):
@@ -63,7 +64,7 @@ def test_lowmem_runs_refuse_extra_steps(monkeypatch):
 
 
 def test_lowmem_run_reports_through_the_envelope(tmp_path, monkeypatch, capsys):
-    from python.av_cli import lowmem_tests
+    from python.av_areas.system.service import lowmem as lowmem_tests
 
     summary = types.SimpleNamespace(passed=3, failed=0, errors=0, ok=True, resumed=0)
     monkeypatch.setattr(lowmem_tests, "run_lowmem", lambda *a, **k: (k["echo"]("a line"), summary)[1])
@@ -77,7 +78,7 @@ def test_lowmem_run_reports_through_the_envelope(tmp_path, monkeypatch, capsys):
 
 @pytest.mark.parametrize("resumed, synced", [(0, [(3, 0)]), (2, [])])
 def test_lowmem_syncs_readme_counts_only_after_a_fresh_run(tmp_path, monkeypatch, capsys, resumed, synced):
-    from python.av_cli import lowmem_tests
+    from python.av_areas.system.service import lowmem as lowmem_tests
 
     summary = types.SimpleNamespace(passed=3, failed=0, errors=0, ok=True, resumed=resumed)
     monkeypatch.setattr(lowmem_tests, "run_lowmem", lambda *a, **k: summary)
@@ -90,7 +91,7 @@ def test_lowmem_syncs_readme_counts_only_after_a_fresh_run(tmp_path, monkeypatch
 
 
 def test_child_benchmark_process_outcomes(tmp_path, monkeypatch):
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     loader = lambda raw: []
     monkeypatch.setattr(sysres, "available_mb", lambda: 5000)
@@ -126,12 +127,12 @@ def test_support_bundle_survives_failing_probes(tmp_path, monkeypatch):
         raise FileNotFoundError("docker")
 
     monkeypatch.setattr(subprocess, "run", missing)
-    assert cmd_support._run_best_effort(["docker"]) == "(unavailable: docker)"
+    assert support_service._optional(["docker"]) == "(unavailable: docker)"
     monkeypatch.undo()
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
-    from python.av_cli import speedcheck
+    from python.av_areas.system.service import speedcheck
 
     monkeypatch.setattr(speedcheck, "run_real_repo_probes", lambda *a: (_ for _ in ()).throw(RuntimeError("probe")))
     import requests
@@ -153,7 +154,7 @@ def test_support_bundle_refuses_to_write_a_raw_token(tmp_path, monkeypatch):
     cfg = json.loads(cfg_path.read_text())
     cfg["remote_api_token"] = "SECRET-TOKEN-VALUE"
     cfg_path.write_text(json.dumps(cfg))
-    monkeypatch.setattr(cmd_support, "_redact", lambda value: value)
+    monkeypatch.setattr(support_service, "redact", lambda value: value)
     result = av("support-bundle", str(tmp_path / "b2"))
     assert result.exit_code != 0 and "raw token" in result.output
     assert not (tmp_path / "b2" / "bundle.json").exists()
@@ -162,7 +163,8 @@ def test_support_bundle_refuses_to_write_a_raw_token(tmp_path, monkeypatch):
 def test_speed_check_flags_a_probe_over_its_budget(monkeypatch, capsys):
     import shutil
 
-    from python.av_cli import cmd_devtools, speedcheck
+    from python.av_areas.system.service import speedcheck
+    from python.av_cli import cmd_devtools
 
     monkeypatch.setattr(speedcheck, "run_synthetic_probes", lambda *a: [("slow one", 9.0, 1.0), ("free one", 2.0, None)])
     monkeypatch.setattr(shutil, "which", lambda name: None)

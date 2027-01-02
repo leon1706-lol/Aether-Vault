@@ -6,16 +6,17 @@ import pytest
 import sqlalchemy as sa
 from click.testing import CliRunner
 
-from python.av_cli import cmd_freeze, lowmem_tests
-from python.av_cli.domains import maths
+from python.av_areas.system.service import lowmem as lowmem_tests
+from python.av_areas.research.service import maths
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0
     return tmp_path
 
@@ -30,7 +31,7 @@ def test_lowmem_names_files_outside_the_checkout_by_absolute_path(tmp_path, monk
     def boom(*_a, **_k):
         raise RuntimeError("no subprocess")
 
-    monkeypatch.setattr("python.av_cli.sysres.run_measured", boom)
+    monkeypatch.setattr("python.av_engine.sysres.run_measured", boom)
     monkeypatch.setattr(lowmem_tests, "_wait_for_free_ram", lambda *_a, **_k: None)
     summary = lowmem_tests.run_lowmem(tests_dir, files=[str(outside)], state_path=tmp_path / "s.json",
                                       echo=lambda *_a: None)
@@ -62,7 +63,7 @@ def _run_math(monkeypatch, error, *args):
 
 
 def test_math_pair_with_missing_extra_is_a_validation_error(monkeypatch):
-    from python.av_cli.sci.formats import MissingExtra
+    from python.av_engine.sci.formats import MissingExtra
 
     result = _run_math(monkeypatch, MissingExtra("pip install aether-vault[math]"))
     assert result.exit_code == 15
@@ -80,7 +81,7 @@ def test_freeze_403_with_an_unparseable_body_is_scope_denied(repo, monkeypatch):
     resp = types.SimpleNamespace(status_code=403, text="", json=bad_json)
     client = types.SimpleNamespace(server_url="http://x", server_available=lambda: True,
                                    session=types.SimpleNamespace(post=lambda *_a, **_k: resp))
-    monkeypatch.setattr(cmd_freeze, "_client", lambda _r: client)
+    monkeypatch.setattr(remote, "registry", lambda _r: client)
     result = CliRunner().invoke(cli, ["--output", "json", "freeze", "on"])
     assert result.exit_code == 20
     assert json.loads(result.output)["error"]["code"] == "scope_denied"

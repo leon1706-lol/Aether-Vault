@@ -8,7 +8,7 @@ import uuid
 
 import pytest
 
-from av_cli import remotes_io as lake
+from av_integrations import remotes_io as lake
 
 
 def _folder(tmp_path):

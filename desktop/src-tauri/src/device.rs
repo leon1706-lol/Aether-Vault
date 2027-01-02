@@ -1,4 +1,4 @@
-//! This computer's identity as two keyed hashes, as in `python/av_cli/device.py`.
+//! This computer's identity as two keyed hashes, as in `python/av_engine/device.py`.
 //! The raw machine id and MAC address never leave the computer.
 
 use hmac::{Hmac, Mac};

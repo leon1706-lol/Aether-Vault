@@ -22,13 +22,15 @@ _FENCE_RE = re.compile(r"```[a-zA-Z]*\n(.*?)```", re.DOTALL)
 def _doc_files():
     """docs/*.md, the root README and AGENTS.md, and every sub-README (generated/vendored
     trees are skipped)."""
-    skip = {"node_modules", "venv", ".venv", ".git", ".av", "site", "Aether-vault-Obsidian-Vault", "formal"}
+    skip = {"node_modules", "venv", ".venv", ".git", ".av", "site", "build", "Aether-vault-Obsidian-Vault", "formal"}
     files = set(DOCS_DIR.rglob("*.md"))
     files.add(REPO_ROOT / "README.md")
     files.add(REPO_ROOT / "AGENTS.md")
     for path in REPO_ROOT.rglob("README.md"):
         if not skip & set(path.relative_to(REPO_ROOT).parts):
             files.add(path)
+    # its commands are of the feature it builds; tests/test_docs_add_a_feature.py runs them
+    files.discard(DOCS_DIR / "development" / "add-a-feature.md")
     return sorted(f for f in files if f.is_file())
 
 

@@ -10,7 +10,7 @@ last passed unit.
     python scripts/run_tests_lowmem.py -k "gc or audit" --min-free-mb 300
     python scripts/run_tests_lowmem.py -- -x --maxfail=3     # extra pytest args after --
 
-Thin wrapper over `av_cli.lowmem_tests.run_lowmem` (also behind `av test --lowmem`).
+Thin wrapper over `av_areas.system.service.lowmem.run_lowmem` (also behind `av test --lowmem`).
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "python"))
 
-from av_cli import lowmem_tests  # noqa: E402
+from av_areas.system.service import lowmem as lowmem_tests  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:

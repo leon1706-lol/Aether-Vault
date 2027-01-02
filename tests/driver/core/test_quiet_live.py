@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from av_cli import quiet
+from av_engine import quiet
 from av_driver.core import runtime, state
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32" or os.environ.get("AV_DRIVER_LIVE_SCREEN") != "1",

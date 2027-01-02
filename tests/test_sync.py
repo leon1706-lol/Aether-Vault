@@ -14,7 +14,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli
-from python.av_cli import client as client_module
+from python.av_engine import client as client_module
 
 
 def invoke(*args):
@@ -134,7 +134,7 @@ class FakeRemoteClient(client_module.VaultClient):
         if self.reject_pushes:
             return False
         if expected_hash is not None and self.recorded_refs.get(ref_name) != expected_hash:
-            from python.av_cli.client import RefRaceError
+            from python.av_engine.client import RefRaceError
 
             raise RefRaceError(ref_name, self.recorded_refs.get(ref_name), expected_hash)
         self.recorded_refs[ref_name] = commit_hash
@@ -174,7 +174,7 @@ def _seed_source_repo(root: Path, monkeypatch) -> str:
     place. Forcing unreachable here means they queue locally instead, and the first
     `fake`-backed commit naturally flushes them through in order, keeping the fake's
     ref state consistent with local history regardless of ambient server reachability."""
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     monkeypatch.setattr(client_module.VaultClient, "server_available", lambda self: False)
     root.mkdir(parents=True, exist_ok=True)
@@ -293,7 +293,7 @@ def test_merge_push_lands_when_ours_lost_its_own_ref_race(tmp_path, monkeypatch)
 # ---------------------------------------------------------------------------
 
 def test_normalize_commit_row_carries_signature_and_env_id():
-    from python.av_cli.sync import normalize_commit_row
+    from python.av_engine.sync import normalize_commit_row
 
     sig = {"algo": "ed25519", "public_key": "ab", "sig": "cd"}
     row = {
@@ -318,7 +318,7 @@ def test_clone_preserves_signature_for_offline_verify(fake_registry, tmp_path, m
 
     import base64
 
-    from python.av_cli.signing import generate_keypair, verify_signature
+    from python.av_core.signing import generate_keypair, verify_signature
 
     source = fake_registry["source"]
     monkeypatch.chdir(source)
@@ -351,7 +351,7 @@ def test_pull_preserves_signature_for_offline_verify(fake_registry, tmp_path, mo
     dedicated regression test for that fact rather than an inference from clone's."""
     pytest.importorskip("cryptography")
 
-    from python.av_cli.signing import generate_keypair, verify_signature
+    from python.av_core.signing import generate_keypair, verify_signature
 
     source, _fake = fake_registry["source"], fake_registry["fake"]
     monkeypatch.chdir(tmp_path)
@@ -577,7 +577,7 @@ def test_clone_writes_commit_files_non_durably(fake_registry, tmp_path, monkeypa
     """V1.6.0 (WS4.8): a clone can always be redone, so its commit-file writes skip the
     fsync `write_fetched_commit` normally does -- `av pull`/`av merge` still get the
     durable default (see the `sync.write_fetched_commit` calls in those two commands)."""
-    from python.av_cli import sync as sync_module
+    from python.av_engine import sync as sync_module
 
     durables = []
     orig = sync_module.write_fetched_commit
@@ -598,7 +598,7 @@ def test_fetch_project_commits_pipelines_pages_and_preserves_order():
     """V1.6.0 (WS4.8): page N+1 is requested before page N's rows are normalized -- a fake
     client keyed purely on `offset` (ignoring `limit`) proves the pipelining doesn't
     reorder or drop rows, and that pagination terminates on `next_offset: None`."""
-    from python.av_cli import sync as sync_module
+    from python.av_engine import sync as sync_module
 
     h = lambda c: c * 64
     pages = {
@@ -635,7 +635,7 @@ def test_pull_detached_head_and_unreachable_server(fake_registry, tmp_path, monk
 
 
 def test_sync_is_ancestor_and_pick_default_branch():
-    from python.av_cli import sync
+    from python.av_engine import sync
 
     commits = {
         "a": {"parents": []},
@@ -675,7 +675,7 @@ def test_clone_round_trips_chunked_checkpoint(fake_registry, tmp_path, monkeypat
     assert "(LFS," in r.output and "chunks)" in r.output
     assert invoke("commit", "-m", "ckpt").exit_code == 0
 
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
     chunks = Index(source).get_entry("checkpoint.pt")["chunks"]
     assert len(chunks) >= 2
 
@@ -735,7 +735,7 @@ class _CountingFakeClient(client_module.VaultClient):
 
 def test_materialize_tree_prefetches_missing_parts_in_one_batch(tmp_path):
     from python.av_cli import core
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     repo_root = tmp_path / "repo"
     (repo_root / ".av").mkdir(parents=True)
@@ -788,7 +788,7 @@ def test_materialize_tree_skips_batch_check_when_everything_is_already_local(tmp
     missing -- the prefetch this test guards must never turn a warm, fully-local checkout
     into an unnecessary network call."""
     from python.av_cli import core
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     repo_root = tmp_path / "repo"
     (repo_root / ".av").mkdir(parents=True)
@@ -826,7 +826,7 @@ def test_fetch_downloads_missing_whole_file_object(repo, monkeypatch):
     assert invoke("add", "model.bin").exit_code == 0
     assert invoke("commit", "-m", "v1").exit_code == 0
 
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
     h = Index(repo).get_entry("model.bin")["hash"]
     obj_path = repo / ".av" / "objects" / h[:2] / h[2:]
     original_bytes = obj_path.read_bytes()
@@ -879,7 +879,7 @@ def test_fetch_single_layer_downloads_only_that_layer(repo, monkeypatch):
     assert invoke("add", "model.safetensors").exit_code == 0
     assert invoke("commit", "-m", "v1").exit_code == 0
 
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
     layers = Index(repo).get_entry("model.safetensors")["layers"]
     layer_a = next(l for l in layers if l["name"] == "layer_a")
     layer_b = next(l for l in layers if l["name"] == "layer_b")
@@ -938,7 +938,7 @@ def test_fetch_all_prefetches_every_object_in_head_tree(repo, monkeypatch):
     invoke("add", "a.bin", "b.bin")
     invoke("commit", "-m", "v1")
 
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
     idx = Index(repo)
     ha, hb = idx.get_entry("a.bin")["hash"], idx.get_entry("b.bin")["hash"]
     objects = {}
@@ -962,7 +962,7 @@ def test_iter_project_commits_yields_rows_before_the_last_page_is_fetched():
     """V1.6.3: `av clone` consumes the listing as a generator and writes each commit as it
     arrives -- the first page's rows must be delivered before page 3 is even requested,
     which is only possible if nothing accumulates the whole history first."""
-    from python.av_cli import sync as sync_module
+    from python.av_engine import sync as sync_module
 
     h = lambda c: c * 64
     pages = {
@@ -1034,7 +1034,7 @@ def _selected(n):
 
 
 def test_download_selected_small_set_skips_probe_and_batch_check(tmp_path):
-    from python.av_cli import sync as sync_module
+    from python.av_engine import sync as sync_module
 
     selected = _selected(3)
     fake = _CountingFakeClient({e["hash"]: b"abc" for e in selected.values()})
@@ -1043,7 +1043,7 @@ def test_download_selected_small_set_skips_probe_and_batch_check(tmp_path):
 
 
 def test_download_selected_large_set_batch_checks_once_up_front(tmp_path):
-    from python.av_cli import sync as sync_module
+    from python.av_engine import sync as sync_module
 
     selected = _selected(sync_module._DIRECT_FETCH_MAX + 1)
     fake = _CountingFakeClient({e["hash"]: b"abc" for e in selected.values()})
@@ -1056,7 +1056,7 @@ def test_download_selected_large_set_batch_checks_once_up_front(tmp_path):
 
 
 def test_download_selected_failure_is_diagnosed_after_the_fact(tmp_path):
-    from python.av_cli import sync as sync_module
+    from python.av_engine import sync as sync_module
 
     selected = _selected(2)
     objects = {e["hash"]: b"abc" for e in selected.values()}

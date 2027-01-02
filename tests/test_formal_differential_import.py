@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import pytest
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_integrations.rules.health import health
 from av_integrations.rules.compose import join
 from av_integrations.rules.order import order

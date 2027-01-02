@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from python.av_cli import fsutil
+from python.av_engine import fsutil
 
 sys.path.append(str(Path(__file__).parent))  # the tests here import each other by file name
 

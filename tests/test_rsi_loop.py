@@ -45,7 +45,7 @@ class _FakeRegistry:
 
 
 def _install_fake(monkeypatch, reg: _FakeRegistry):
-    import av_cli.client as client_module
+    import av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):
@@ -171,7 +171,7 @@ def _install_fake(monkeypatch, reg: _FakeRegistry):
 
 
 def _register_canary_suite(repo_path):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     suite = {"kind": "canary_suite", "name": "core-capability",
              "checks": [{"name": "loss_ok", "metric": "val_loss", "op": "<=", "threshold": 0.6}]}

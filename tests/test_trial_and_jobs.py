@@ -7,8 +7,9 @@ import pytest
 
 from test_accounts import PASSWORD, api, bearer, deliver, inbox, sql  # noqa: F401
 from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
-from python.av_cli import device  # noqa: E402
-from python.av_server import jobs, plan_state, trials  # noqa: E402
+from python.av_engine import device  # noqa: E402
+from python.av_areas.accounts.server import trials  # noqa: E402
+from python.av_server import jobs, plan_state  # noqa: E402
 from python.av_server.database import system_session_factory  # noqa: E402
 from python.av_server.models import utcnow_naive  # noqa: E402
 
@@ -169,7 +170,7 @@ def test_the_real_jobs_run_against_the_database(cloud, monkeypatch):
 
 
 def test_pruning_old_audit_rows_keeps_the_chain_verifiable(db):  # noqa: F811
-    from python.av_cli.audit_chain_verify import verify_export
+    from python.av_areas.governance.rules import verify_export
     from python.av_server.models import DBAuditLog
     from python.av_server import gc_run
 

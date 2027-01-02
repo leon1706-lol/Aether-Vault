@@ -5,7 +5,7 @@ import shutil
 
 import pytest
 
-from av_cli import remotes_io
+from av_integrations import remotes_io
 from av_integrations import adapters
 from av_integrations.adapters import iceberg, tabletree
 from av_integrations.adapters.delta import DeltaSource, z85_uuid

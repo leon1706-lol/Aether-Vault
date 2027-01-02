@@ -2,15 +2,15 @@
 import subprocess
 
 
-from python.av_cli.sandbox.base import FAILED, RUNNING, JobSpec, Mount
-from python.av_cli.sandbox.drivers.docker import DockerDriver
-from python.av_cli.sandbox.drivers.kubernetes import KubernetesDriver, _build_pod_manifest
-from python.av_cli.sandbox.drivers.slurm import SlurmDriver
+from python.av_areas.sandbox.adapters.base import FAILED, RUNNING, JobSpec, Mount
+from python.av_areas.sandbox.adapters.docker import DockerDriver
+from python.av_areas.sandbox.adapters.kubernetes import KubernetesDriver, _build_pod_manifest
+from python.av_areas.sandbox.adapters.slurm import SlurmDriver
 
 MODULES = {
-    "docker": "python.av_cli.sandbox.drivers.docker",
-    "kubernetes": "python.av_cli.sandbox.drivers.kubernetes",
-    "slurm": "python.av_cli.sandbox.drivers.slurm",
+    "docker": "python.av_areas.sandbox.adapters.docker",
+    "kubernetes": "python.av_areas.sandbox.adapters.kubernetes",
+    "slurm": "python.av_areas.sandbox.adapters.slurm",
 }
 
 
@@ -116,3 +116,15 @@ def test_slurm_script_and_failures(tmp_path, monkeypatch):
     driver._output_path("j").unlink()
     driver._output_path("j").mkdir()
     assert driver.logs("j") == ""
+
+
+def test_a_report_the_registry_rejects_never_reaches_the_job(tmp_path, monkeypatch):
+    from av_areas.sandbox.service import jobs
+    from av_engine import remote
+
+    def broken(root):
+        raise RuntimeError("registry trouble")
+
+    monkeypatch.setattr(remote, "registry", broken)
+    assert jobs.report_job(tmp_path, "j1", "local", None, ["true"], "running") is None
+    assert jobs.report_status(tmp_path, "j1", "finished", 0) is None

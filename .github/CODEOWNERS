@@ -14,7 +14,9 @@
 # CLI: the single commit/restore paths (AGENTS.md non-negotiables #1/#2) and the
 # registry/signing commands.
 /python/av_cli/core.py                 @leon1706-lol
-/python/av_cli/cmd_registry.py         @leon1706-lol
+/python/av_engine/                     @leon1706-lol
+/python/av_areas/governance/            @leon1706-lol
+/python/av_areas/integrations/          @leon1706-lol
 /python/av_cli/cmd_auth.py             @leon1706-lol
 
 # Container build, compose topologies, k8s chart.

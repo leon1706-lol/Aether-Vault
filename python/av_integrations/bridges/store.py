@@ -7,7 +7,10 @@ import re
 from pathlib import Path
 from typing import Any
 
-from av_cli import core, journal, objstore, sync
+from av_engine import objstore
+from av_engine import journal
+from av_engine import sync
+from av_engine import commitpath, staging, treecommit
 from av_integrations.core import transfer
 
 _OID = re.compile(r"[0-9a-f]{64}")
@@ -26,7 +29,7 @@ def oid_name(oid: str) -> str:
 
 def digest_of(path: Path, algorithm: str = "sha256") -> str:
     if algorithm == "sha256":
-        return core.hash_file_safe(str(path))
+        return staging.hash_file_safe(str(path))
     with open(path, "rb") as handle:
         return transfer.stream_digest(handle, algorithm)
 
@@ -63,10 +66,10 @@ class Store:
     def _commit(self, branch: str, fallback: str | None, changes: dict[str, Any], message: str) -> None:
         for attempt in range(20):
             try:
-                core.commit_tree_changes(self.repo_root, base=self._tip(branch) or fallback, branch=branch, changes=changes,
+                treecommit.commit_tree_changes(self.repo_root, base=self._tip(branch) or fallback, branch=branch, changes=changes,
                                          message=message)
                 return
-            except core.BranchMovedError:
+            except commitpath.BranchMovedError:
                 if attempt == 19:
                     raise
 

@@ -365,7 +365,7 @@ def test_the_wait_a_registry_asks_for_travels_with_the_error(header, seconds, mo
     from contextlib import nullcontext
     from types import SimpleNamespace
 
-    from av_cli.client import VaultClient
+    from av_engine.client import VaultClient
     from av_sdk import storage
 
     answer = SimpleNamespace(status_code=429, headers={} if header is None else {"Retry-After": header})

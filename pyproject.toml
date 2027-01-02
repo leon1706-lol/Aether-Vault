@@ -135,17 +135,16 @@ target-version = "py311"
 extend-exclude = ["venv", "site", "formal/.lake", "build", "webui", "Aether-vault-Obsidian-Vault", "*_pb2.py", "*_pb2_grpc.py"]
 
 [tool.ruff.lint]
-# Correctness rules only (syntax errors, pyflakes, bugbear). Star-imports in the CLI facade (F403/F405) and FastAPI's
-# `Depends()` defaults (B008) are the project's idiom, not defects.
+# Correctness rules only (syntax errors, pyflakes, bugbear). FastAPI's `Depends()` defaults (B008) are the project's
+# idiom, not defects.
 select = ["E9", "F", "B"]
 # B904/B905/B007/B017: style rules (exception chaining, zip strictness, loop variables, blind pytest.raises) the codebase deliberately doesn't follow.
-ignore = ["F403", "F405", "B008", "B904", "B905", "B007", "B017"]
+ignore = ["B008", "B904", "B905", "B007", "B017"]
 
 [tool.ruff.lint.per-file-ignores]
 # The CLI facade re-exports names for the command modules and for tests that monkeypatch `main.<name>` / `core.<name>`.
 "python/av_cli/main.py" = ["F401"]
 "python/av_cli/core.py" = ["F401", "F811"]
-"python/av_cli/cmd_maintenance.py" = ["F401"]
 # pytest fixtures are imported from the module that owns them and then named as parameters.
 "tests/lite/*" = ["F811"]
 
@@ -193,7 +192,7 @@ relative_files = true
 patch = ["subprocess"]
 omit = [
     "python/av_server/migrations/versions/*",
-    "python/av_cli/_version.py",
+    "python/av_core/_version.py",
     "*_version.py",
     "*_pb2.py",
     "*_pb2_grpc.py",
@@ -219,18 +218,19 @@ exclude_lines = [
 ]
 # Lines and branches together, measured on the combined Linux, Windows and macOS data. Raise it, never lower it.
 precision = 1
-fail_under = 99.5
+fail_under = 99.6
 
 [tool.setuptools]
 include-package-data = true
 
 [tool.setuptools.package-data]
 av_cli = ["docker/*.yml"]
-av_server = ["plans.json", "license_keys.json", "mail_templates/*.txt"]
+av_server = ["mail_templates/*.txt"]
+av_core = ["plans.json", "license_keys.json"]
 av_integrations = ["plugins/store_key.pub"]
 
 [tool.setuptools_scm]
-write_to = "python/av_cli/_version.py"
+write_to = "python/av_core/_version.py"
 fallback_version = "0.0.0.dev0"
 # `driver-v*` tags belong to AV Driver and must never become Aether-Vault's version.
 git_describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*"]

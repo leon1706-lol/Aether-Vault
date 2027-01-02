@@ -6,8 +6,9 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import core
-from python.av_cli.integrity import check
+from python.av_engine.integrity import check
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
 
 MIG = "mig_0123abcd"
 
@@ -44,7 +45,7 @@ def history(tmp_path, count=5):
 
 
 def read(repo, commit_hash):
-    from python.av_cli import sync
+    from python.av_engine import sync
 
     return sync.load_local_commit(repo, commit_hash)
 
@@ -80,7 +81,7 @@ def test_history_arrives_with_its_shape_and_nothing_else_moves(repo, tmp_path):
 
 
 def test_the_same_input_gives_the_same_hashes(repo, tmp_path, monkeypatch):
-    monkeypatch.setattr(core, "IMPORT_BATCH", 2)
+    patch_engine(monkeypatch, "IMPORT_BATCH", 2)
     revisions = history(tmp_path, 40)  # more trees than are kept in memory
     revisions.append(revision("late", ["c0"], {"n": file(tmp_path, "n", b"n")}))
     first = core.import_history(repo, revisions, migration_id=MIG)
@@ -104,7 +105,8 @@ import os, sys
 sys.path[:0] = {path!r}
 from pathlib import Path
 from python.av_cli import core
-core.IMPORT_BATCH = 2
+from av_engine import importhistory
+importhistory.IMPORT_BATCH = 2
 repo, where = Path(sys.argv[1]), sys.argv[2]
 files = Path(sys.argv[3])
 def revisions():
@@ -118,7 +120,7 @@ def revisions():
         previous = (str(number),)
 if where in ("after-batch-file", "before-settle"):
     name = "_write_imported" if where == "after-batch-file" else "_settle_imported"
-    setattr(core, name, lambda *a: os._exit(9))
+    setattr(importhistory, name, lambda *a: os._exit(9))
 for k, v in core.import_history(repo, revisions(), migration_id="mig_0123abcd").items():
     print(k, v)
 """
@@ -144,7 +146,7 @@ def test_stopped_anywhere_a_rerun_gives_the_same_commits(repo, tmp_path, where):
 
 def test_a_torn_commit_file_is_written_again(repo, tmp_path, monkeypatch):
     revisions = history(tmp_path, 3)
-    monkeypatch.setattr(core, "_settle_imported", lambda *a: None)
+    patch_engine(monkeypatch, "_settle_imported", lambda *a: None)
     hashes = core.import_history(repo, revisions, migration_id=MIG)
     target = repo / ".av" / "commits" / f"{hashes['c2']}.json"
     target.write_bytes(b"\0\0")
@@ -159,7 +161,7 @@ def test_a_torn_commit_file_is_written_again(repo, tmp_path, monkeypatch):
 
 def test_wrong_input_is_refused(repo, tmp_path):
     one = file(tmp_path, "one", b"1")
-    from python.av_cli import pointer
+    from python.av_engine import pointer
 
     stub = file(tmp_path, "stub", pointer._POINTER_MAGIC + b"...")
     for bad, needle in [
@@ -191,7 +193,7 @@ def test_a_migration_ref_is_a_root(repo, tmp_path):
 
 def test_the_registry_payload_keeps_where_a_commit_came_from(repo, tmp_path):
     from av_server import server
-    from python.av_cli import sync
+    from python.av_engine import sync
 
     commit = read(repo, core.import_history(repo, history(tmp_path, 1), migration_id=MIG)["c0"])
     row = {"hash": commit["hash"], "payload": server._payload_out(server._commit_payload(commit, commit["hash"]))}
@@ -201,7 +203,7 @@ def test_the_registry_payload_keeps_where_a_commit_came_from(repo, tmp_path):
 
 def test_verify_says_the_importer_signed_not_the_author(repo, tmp_path, monkeypatch):
     pytest.importorskip("cryptography")
-    from python.av_cli import signing
+    from python.av_core import signing
 
     signing.generate_keypair(repo)
     commit = core.import_history(repo, history(tmp_path, 1), migration_id=MIG)["c0"]

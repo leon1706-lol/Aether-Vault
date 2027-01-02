@@ -126,7 +126,7 @@ def _wandb(name: str, target: Target) -> Iterator[dict[str, Any]]:
 
 def _bucket(address: str, target: Target) -> Iterator[dict[str, Any]]:
     """The top folders of a bucket or container, with their sizes."""
-    from av_cli import remotes_io
+    from av_integrations import remotes_io
 
     scheme = urlsplit(address).scheme
     environment = dict(os.environ)

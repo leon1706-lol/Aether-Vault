@@ -1,4 +1,4 @@
-"""python/av_cli/casobj.py — content-addressed CAS objects for non-file RSI artifacts.
+"""python/av_engine/casobj.py — content-addressed CAS objects for non-file RSI artifacts.
 
 Pure-logic + filesystem tests, no server needed. Signing round-trips are skipped without
 the `[sign]` extra, same convention as tests/test_signing.py.
@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from python.av_cli import casobj
+from python.av_engine import casobj
 
 
 def test_canonical_bytes_is_sorted_keys_json_excluding_signature():
@@ -101,7 +101,7 @@ def test_verify_object_unsupported_algo():
 @pytest.mark.parametrize("has_crypto", [True])
 def test_sign_and_verify_round_trip(tmp_path, has_crypto):
     pytest.importorskip("cryptography", reason="requires the [sign] extra")
-    from python.av_cli import signing
+    from python.av_core import signing
 
     (tmp_path / ".av").mkdir()
     signing.generate_keypair(tmp_path)
@@ -119,7 +119,7 @@ def test_sign_and_verify_round_trip(tmp_path, has_crypto):
 
 def test_sign_object_tamper_detected(tmp_path):
     pytest.importorskip("cryptography", reason="requires the [sign] extra")
-    from python.av_cli import signing
+    from python.av_core import signing
 
     (tmp_path / ".av").mkdir()
     signing.generate_keypair(tmp_path)
@@ -144,10 +144,20 @@ def test_canonical_commit_bytes_delegates_and_is_unchanged(tmp_path):
     casobj.canonical_bytes() internally — this pins the output byte-identical to the
     pre-refactor inline implementation (also covered by tests/test_signing.py's own
     golden fixtures)."""
-    from python.av_cli import signing
+    from python.av_core import signing
 
     commit = {"hash": "abc", "message": "m", "timestamp": "2026-01-01T00:00:00+00:00",
               "tree": {}}
     out = signing.canonical_commit_bytes(commit)
     expected = json.dumps(commit, sort_keys=True).encode("utf-8")
     assert out == expected
+
+
+def test_verify_says_why_when_the_crypto_library_is_missing(monkeypatch):
+    from av_core import signing
+
+    def missing():
+        raise signing.SigningUnavailable("install aether-vault[sign]")
+
+    monkeypatch.setattr(signing, "_crypto", missing)
+    assert casobj.verify_object({"signature": {"algo": signing.ALGO}}) == (False, "install aether-vault[sign]")

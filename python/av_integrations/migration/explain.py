@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from av_cli.integrity import ref_targets
+from av_engine.integrity import ref_targets
 
 from ..rules.refnames import flat_names
 from . import dependencies as needs

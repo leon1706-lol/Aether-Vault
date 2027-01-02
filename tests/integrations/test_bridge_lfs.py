@@ -10,10 +10,14 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from av_cli import cmd_bridge, core
+from av_areas.integrations.command import bridge as cmd_bridge
+from av_areas.integrations.service import bridges
+from av_cli import core
 from av_cli.main import cli
+from av_core.errors import AVError
 from av_integrations.bridges import lfs
 from av_integrations.bridges.store import BridgeError, Store, oid_name
+from _engine_patch import patch_engine  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not shutil.which("git-lfs"), reason="needs git-lfs")
 
@@ -108,17 +112,17 @@ def test_where_it_cannot_work(tmp_path, project, monkeypatch):
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
     assert "inside the Git project" in run(outside, monkeypatch, "bridge", "setup", "git-lfs", "--yes").output
     assert "not bridged" in run(outside, monkeypatch, "bridge", "status").output
-    monkeypatch.setattr(cmd_bridge.shutil, "which", lambda name: None if name == "git-lfs" else name)
+    monkeypatch.setattr(bridges.shutil, "which", lambda name: None if name == "git-lfs" else name)
     assert "git-lfs is not installed" in run(work, monkeypatch, "bridge", "setup", "git-lfs", "--yes").output
-    monkeypatch.setattr(cmd_bridge.shutil, "which", lambda name: None)
+    monkeypatch.setattr(bridges.shutil, "which", lambda name: None)
     assert "git is not installed" in run(work, monkeypatch, "bridge", "setup", "git-lfs", "--yes").output
 
 
 def test_a_failing_git_command_is_reported(project, monkeypatch):
     _, work = project
     monkeypatch.chdir(work)
-    with pytest.raises(SystemExit):
-        cmd_bridge._git(work, "no-such-command")
+    with pytest.raises(AVError, match="git no-such-command failed"):
+        bridges._git(work, "no-such-command")
 
 
 @pytest.fixture
@@ -183,10 +187,10 @@ def test_damage_and_a_moved_branch(vault, tmp_path, monkeypatch):
             raise core.BranchMovedError("moved")
         return real(*args, **kwargs)
 
-    monkeypatch.setattr(core, "commit_tree_changes", moved)
+    patch_engine(monkeypatch, "commit_tree_changes", moved)
     store.add(oid_name(oid), path, expected=oid)
     assert len(calls) == 2
-    monkeypatch.setattr(core, "commit_tree_changes", lambda *a, **k: (_ for _ in ()).throw(core.BranchMovedError("moved")))
+    patch_engine(monkeypatch, "commit_tree_changes", lambda *a, **k: (_ for _ in ()).throw(core.BranchMovedError("moved")))
     other, other_path = blob(tmp_path, "y", b"other")
     with pytest.raises(core.BranchMovedError):
         store.add(oid_name(other), other_path, expected=other)

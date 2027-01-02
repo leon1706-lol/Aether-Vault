@@ -3,12 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import CommandsPage from "../commands/page";
-import RepositoryPage from "../repo/page";
+import RepositoryPage from "@/areas/vault/RepoScreen";
 import { EditionGate } from "@/components/EditionGate";
 import { InstallPanel } from "@/components/InstallPanel";
-import { DiffView, bytes } from "@/components/repo/Diff";
-import { MainUpgrade } from "@/components/repo/MainUpgrade";
-import { Page } from "@/components/ui";
+import { DiffView, bytes } from "@/areas/vault/Diff";
+import { MainUpgrade } from "@/components/MainUpgrade";
+import { Page } from "@/components/Page";
 import { detectEdition } from "@/lib/edition";
 import { browser, desktop, envelope } from "../../components/__tests__/helpers";
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from . import pricing
+from av_core import pricing
 
 ACTIVE, GRACE, READ_ONLY, EXPIRED = "active", "grace", "read_only", "expired"
 STATES = (ACTIVE, GRACE, READ_ONLY, EXPIRED)

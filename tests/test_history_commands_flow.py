@@ -5,7 +5,7 @@ import os
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import sync
+from python.av_engine import sync
 from python.av_cli.main import cli
 
 
@@ -22,7 +22,7 @@ def data(result):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0

@@ -157,7 +157,7 @@ def test_check_record_commits_measured_values(repo):
     bad = write_spec(repo / "s.json", [{"type": "bounds", "field": "p", "max": 2}])
     result, env = run_json("physics", "check", data, "--spec", bad, "--record")
     assert result.exit_code == 15                                            # a failing run is still recorded
-    from python.av_cli.history import collect_all_commits
+    from python.av_engine.history import collect_all_commits
 
     newest = collect_all_commits(repo, 1)[0]
     assert newest["metrics"]["physics.checks.failed"] == 1 and "physics:check" in newest["tags"]

@@ -13,7 +13,10 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, BinaryIO, ClassVar
 
-from av_cli import backup_security, casobj, core, signing
+from av_core import signing
+from av_engine import casobj
+from av_core import sealing
+from av_engine import staging
 from av_plugin_sdk.base import Source
 from av_plugin_sdk.errors import Damaged, NotFound, Unsupported
 from av_plugin_sdk.mapping import Field
@@ -62,8 +65,8 @@ class PackageSource(Source):
         if not path.is_file():
             return None
         with open(path, "rb") as handle:
-            head = handle.read(len(backup_security.MAGIC))
-        found = head == backup_security.MAGIC and ".avpkg" in path.name
+            head = handle.read(len(sealing.MAGIC))
+        found = head == sealing.MAGIC and ".avpkg" in path.name
         if not found and head.startswith(b"PK"):
             with contextlib.suppress(zipfile.BadZipFile, OSError), zipfile.ZipFile(path) as archive:
                 found = INDEX in archive.namelist()
@@ -85,13 +88,13 @@ class PackageSource(Source):
                     with open(piece, "rb") as handle:
                         shutil.copyfileobj(handle, out)
         with open(whole, "rb") as handle:
-            encrypted = handle.read(len(backup_security.MAGIC)) == backup_security.MAGIC
+            encrypted = handle.read(len(sealing.MAGIC)) == sealing.MAGIC
         if encrypted:
             clear = self._work / "clear"
             try:
-                backup_security.decrypt_file(whole, clear, backup_security.passphrase())
-            except backup_security.BackupSecurityError as error:
-                raise Unsupported(str(error), next_step=f"Set ${backup_security.ENCRYPTION_ENV_VAR} and try again.") from error
+                sealing.decrypt_file(whole, clear, sealing.passphrase())
+            except sealing.BackupSecurityError as error:
+                raise Unsupported(str(error), next_step=f"Set ${sealing.ENCRYPTION_ENV_VAR} and try again.") from error
             whole = clear
         try:
             self._zip = zipfile.ZipFile(whole)
@@ -143,7 +146,7 @@ class PackageSource(Source):
                     shutil.copyfileobj(data, out)
             except (KeyError, zipfile.BadZipFile) as error:
                 raise Damaged(f"the package lacks or damages {item.path}") from error
-            if core.hash_file_safe(str(kept.with_name(digest + ".part"))) != digest:
+            if staging.hash_file_safe(str(kept.with_name(digest + ".part"))) != digest:
                 raise Damaged(f"{item.path} in the package differs from what was signed")
             kept.with_name(digest + ".part").replace(kept)
         stream = open(kept, "rb")

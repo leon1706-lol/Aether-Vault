@@ -8,15 +8,16 @@ from click.testing import CliRunner
 
 from python.av_cli import (cmd_token, cmd_user, exceptions, fsutil, history, perfprofile, remotes,
                            revparse, signing)
-from python.av_cli.graph import CodeVisitor
+from python.av_areas.system.service.graph import CodeVisitor
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0
     return tmp_path
 
@@ -35,7 +36,7 @@ def _fake_client(status):
 
 @pytest.mark.parametrize("module,args", [(cmd_user, ["user", "create", "bob"]), (cmd_token, ["token", "create", "ci"])])
 def test_remote_admin_commands_report_a_rejected_credential(repo, monkeypatch, module, args):
-    monkeypatch.setattr(module, "_client", lambda _root: _fake_client(401))
+    monkeypatch.setattr(remote, "registry", lambda _root: _fake_client(401))
     result = CliRunner().invoke(cli, ["--output", "json", *args])
     assert result.exit_code == 12
     assert json.loads(result.output)["error"]["code"] == "auth_failed"

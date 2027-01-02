@@ -5,6 +5,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 class FakeResp:
@@ -37,7 +38,6 @@ def repo(tmp_path, monkeypatch):
 
 
 def _fake_client(monkeypatch, responses):
-    from python.av_cli import cmd_webhooks
 
     sess = FakeSession(responses)
 
@@ -45,7 +45,7 @@ def _fake_client(monkeypatch, responses):
         server_url = "http://localhost:8000"
         session = sess  # noqa: A001 — attribute name mirrors VaultClient's
 
-    monkeypatch.setattr(cmd_webhooks, "_client", lambda repo_root: FC())
+    monkeypatch.setattr(remote, "registry", lambda repo_root: FC())
     return sess
 
 

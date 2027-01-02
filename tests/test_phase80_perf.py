@@ -3,7 +3,10 @@ import hashlib
 import sys
 
 
-from python.av_cli import core, daemon, daemon_client, pointer, ui
+from python.av_engine import pointer
+from python.av_engine import daemon_client
+from python.av_cli import core, daemon, ui
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def _obj(repo, digest):
@@ -25,7 +28,7 @@ def test_publish_inline_stores_small_file_once(tmp_path):
 
 def test_publish_inline_defers_large_files(tmp_path, monkeypatch):
     (tmp_path / ".av" / "objects").mkdir(parents=True)
-    monkeypatch.setattr(core, "_INLINE_PUBLISH_MAX_BYTES", 4)
+    patch_engine(monkeypatch, "_INLINE_PUBLISH_MAX_BYTES", 4)
     f = tmp_path / "big.bin"
     f.write_bytes(b"12345")
     assert core._publish_inline(tmp_path, f) is None
@@ -88,6 +91,6 @@ def test_read_status_dead_endpoint_returns_none(tmp_path, monkeypatch):
 
 
 def test_gc_is_a_daemon_command():
-    from python.av_cli import daemon_common
+    from python.av_engine import daemon_common
 
     assert "gc" in daemon_common.ALLOWED_COMMANDS

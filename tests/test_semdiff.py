@@ -1,5 +1,7 @@
 """Semantic diff engine tests — pure functions over synthetic trees (v1.2.0)."""
-from python.av_cli.semdiff import diff_trees, human_summary
+import time
+
+from python.av_engine.semdiff import diff_trees, human_summary
 
 
 def _entry(h="a" * 64, size=100, type_="artifact", layers=None, chunks=None):
@@ -151,3 +153,11 @@ def test_the_dedup_block_is_always_present_with_a_stable_key_set():
     assert measured["dedup_efficiency_bytes"] == 0.5
     for old, new in ((None, None), ({}, {"x.py": _entry()}), ({"x.py": _entry()}, {})):
         assert set(diff_trees(old, new)["chunks"]) == DEDUP_KEYS
+
+
+def test_a_first_commit_of_many_files_does_not_take_quadratic_time():
+    tree = {f"data/{number}.csv": _entry(size=1) for number in range(100_000)}
+    start = time.perf_counter()
+    sd = diff_trees(None, tree)
+    assert time.perf_counter() - start < 20  # about a second; a list lookup per file takes minutes
+    assert len(sd["files"]["added"]) == 100_000 and sd["datasets"] == []

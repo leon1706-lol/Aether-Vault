@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from av_server import objcodec
-from python.av_cli import objstore
+from av_core import codec as objcodec
+from python.av_engine import objstore
 from python.av_cli.main import cli
 
 
@@ -160,7 +160,7 @@ class FakeRegistry:
 
 @pytest.mark.parametrize("encodings, sent_compressed", [(["avz1"], True), ([], False)])
 def test_upload_sends_the_compressed_bytes_only_to_a_registry_that_accepts_them(repo, big, encodings, sent_compressed):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     commit(repo, "w.bin", big)
     path = stored(repo, big)
@@ -175,7 +175,7 @@ def test_upload_sends_the_compressed_bytes_only_to_a_registry_that_accepts_them(
 
 
 def test_download_helper_compresses_after_a_verified_fetch(repo, big):
-    from python.av_cli import sync
+    from python.av_engine import sync
 
     digest = hashlib.sha256(big).hexdigest()
 
@@ -238,7 +238,7 @@ def test_compression_is_off_by_default_outside_a_repository(monkeypatch):
 
 
 def test_a_fetched_object_is_left_raw_when_compression_is_off(repo, big, monkeypatch):
-    from av_cli import sync
+    from av_engine import sync
 
     monkeypatch.setenv("AV_COMPRESS", "0")
     digest = hashlib.sha256(big).hexdigest()

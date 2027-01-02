@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_admin
+from python.av_areas.governance.server.service import backup as backup_service
 from python.av_cli.main import cli
 
 URL = "postgresql+asyncpg://u:p@h/db"
@@ -47,8 +47,8 @@ class Fake:
 @pytest.fixture
 def fake(tmp_path, monkeypatch):
     f = Fake(tmp_path)
-    monkeypatch.setattr(cmd_admin.subprocess, "run", f.run)
-    monkeypatch.setattr(cmd_admin.shutil, "which", lambda name: f"/bin/{name}")
+    monkeypatch.setattr(backup_service.subprocess, "run", f.run)
+    monkeypatch.setattr(backup_service.shutil, "which", lambda name: f"/bin/{name}")
     monkeypatch.setenv("AV_AUDIT_SIGNING_KEY_PATH", str(_signing_key(tmp_path)))
     monkeypatch.delenv("AV_BACKUP_PASSPHRASE", raising=False)
     return f
@@ -111,7 +111,7 @@ def test_create_validation_failures(tmp_path, monkeypatch, fake):
     missing = run("admin", "backup", "create", str(tmp_path / "a"), "--database-url", URL,
                   "--data-dir", str(tmp_path / "nope"))
     assert missing.exit_code == 15
-    monkeypatch.setattr(cmd_admin.shutil, "which", lambda name: None)
+    monkeypatch.setattr(backup_service.shutil, "which", lambda name: None)
     nodump = run("admin", "backup", "create", str(tmp_path / "a"), "--database-url", URL,
                  "--data-dir", str(make_data(tmp_path)))
     assert nodump.exit_code == 15
@@ -218,7 +218,7 @@ def test_restore_validation_failures(tmp_path, monkeypatch, fake, healed):
     empty = tmp_path / "empty"
     empty.mkdir()
     assert run("admin", "backup", "restore", str(empty), "--database-url", URL, "--data-dir", str(tmp_path / "r")).exit_code == 15
-    monkeypatch.setattr(cmd_admin.shutil, "which", lambda name: None)
+    monkeypatch.setattr(backup_service.shutil, "which", lambda name: None)
     assert run("admin", "backup", "restore", str(out), "--database-url", URL, "--data-dir", str(tmp_path / "r"),
                "--force").exit_code == 15
 
@@ -231,7 +231,7 @@ def test_restore_without_data_filter_rejects_traversal(tmp_path, monkeypatch, fa
                 raise AttributeError(name)
             return getattr(tarfile, name)
 
-    monkeypatch.setattr(cmd_admin, "tarfile", NoFilter())
+    monkeypatch.setattr(backup_service, "tarfile", NoFilter())
     target = tmp_path / "plain"
     ok = run("admin", "backup", "restore", str(out), "--database-url", URL, "--data-dir", str(target), "--force")
     assert ok.exit_code == 0, ok.output
@@ -241,7 +241,7 @@ def test_restore_without_data_filter_rejects_traversal(tmp_path, monkeypatch, fa
         payload.write_bytes(b"x")
         tf.add(payload, arcname="../escape")
     manifest = json.loads((out / "manifest.json").read_text())
-    manifest["objects"]["sha256"] = cmd_admin._sha256_file(evil)
+    manifest["objects"]["sha256"] = backup_service.sha256_file(evil)
     (out / "manifest.json").write_text(json.dumps(manifest))
     bad = run("admin", "backup", "restore", str(out), "--database-url", URL, "--data-dir", str(tmp_path / "t2"), "--force",
               "--allow-unsigned")
@@ -252,5 +252,5 @@ def test_av_version_falls_back(monkeypatch):
     import python.av_cli._version as v
 
     monkeypatch.delattr(v, "__version__", raising=False)
-    assert cmd_admin._av_version() == "dev"
-    assert cmd_admin._now_iso().endswith("Z")
+    assert backup_service._av_version() == "dev"
+    assert backup_service._now_iso().endswith("Z")

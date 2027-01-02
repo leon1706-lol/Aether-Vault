@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import BinaryIO
 
-from av_cli import remotes_io
+from av_integrations import remotes_io
 from av_plugin_sdk.context import Context
 from av_plugin_sdk.errors import Damaged, NotFound, PluginError
 from av_plugin_sdk.testing import safe_path

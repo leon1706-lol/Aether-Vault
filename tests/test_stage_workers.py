@@ -4,13 +4,14 @@ gets an explicit, cgroup-aware thread count instead of C++'s raw hardware_concur
 import pytest
 
 from python.av_cli import core
+from _engine_patch import patch_engine  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
     for name in ("AV_STAGE_WORKERS_MAX", "AV_STAGE_RESERVE_MB", "AV_STAGE_BUFFER_MB", "AV_THREADS"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(core, "cpu_count_for_threading", lambda: 8)
+    patch_engine(monkeypatch, "cpu_count_for_threading", lambda: 8)
 
 
 def test_worker_budget_follows_the_buffer_cap(monkeypatch):
@@ -48,7 +49,7 @@ def test_hard_max_caps_below_the_ram_cap(monkeypatch):
 
 
 def test_no_probe_means_no_ram_cap(monkeypatch):
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     monkeypatch.setattr(sysres, "available_mb", lambda: None)
     assert core.effective_stage_workers(0) == core.python_pool_size(0)
@@ -71,9 +72,9 @@ def test_configure_native_threads_passes_cgroup_aware_count(monkeypatch):
         def set_max_threads(n):
             calls.append(n)
 
-    monkeypatch.setattr(core, "_get_aether_core", lambda: _FakeCore)
-    monkeypatch.setattr(core, "cpu_count_for_threading", lambda: 3)
-    monkeypatch.setattr(core, "_native_threads_configured", False)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: _FakeCore)
+    patch_engine(monkeypatch, "cpu_count_for_threading", lambda: 3)
+    patch_engine(monkeypatch, "_native_threads_configured", False)
     assert core.configure_native_threads(None, None) == 0  # 0 = "auto" for the Python pool
     assert calls == [3]  # ...but the C++ pool got the real, quota-aware number
 
@@ -86,9 +87,9 @@ def test_configure_native_threads_caps_the_auto_count_at_the_cpp_pool_max(monkey
         def set_max_threads(n):
             calls.append(n)
 
-    monkeypatch.setattr(core, "_get_aether_core", lambda: _FakeCore)
-    monkeypatch.setattr(core, "cpu_count_for_threading", lambda: 64)
-    monkeypatch.setattr(core, "_native_threads_configured", False)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: _FakeCore)
+    patch_engine(monkeypatch, "cpu_count_for_threading", lambda: 64)
+    patch_engine(monkeypatch, "_native_threads_configured", False)
     core.configure_native_threads(None, None)
     assert calls == [16]
 
@@ -101,13 +102,13 @@ def test_configure_native_threads_forwards_an_explicit_override(monkeypatch):
         def set_max_threads(n):
             calls.append(n)
 
-    monkeypatch.setattr(core, "_get_aether_core", lambda: _FakeCore)
-    monkeypatch.setattr(core, "_native_threads_configured", False)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: _FakeCore)
+    patch_engine(monkeypatch, "_native_threads_configured", False)
     monkeypatch.setenv("AV_THREADS", "5")
     assert core.configure_native_threads(None, None) == 5
     assert calls == [5]
 
 
 def test_release_native_pool_is_a_no_op_without_the_extension(monkeypatch):
-    monkeypatch.setattr(core, "_get_aether_core", lambda: None)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: None)
     core.release_native_pool()  # must not raise

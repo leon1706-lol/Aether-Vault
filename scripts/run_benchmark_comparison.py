@@ -17,9 +17,9 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
-from av_cli import speedcheck  # noqa: E402 — needs the sys.path tweak above
+from av_areas.system.service import speedcheck  # noqa: E402 — needs the sys.path tweak above
 
-# Shared with av_cli.speedcheck.run_av_cli_probes so the av column and the internal
+# Shared with av_areas.system.service.speedcheck.run_av_cli_probes so the av column and the internal
 # "av CLI, end-to-end" section of `av test --speed` always benchmark the same fixture.
 CODE_FILE_COUNT = speedcheck.CLI_CODE_FILE_COUNT
 CODE_FILE_SIZE = speedcheck.CLI_CODE_FILE_SIZE

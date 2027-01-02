@@ -8,7 +8,7 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
-from av_cli.cards import DATA_EXTS, MODEL_EXTS
+from av_areas.runs.service.cards import DATA_EXTS, MODEL_EXTS
 from av_plugin_sdk.errors import PluginError
 
 from ..core.yamlfile import load_yaml

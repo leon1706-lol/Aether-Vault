@@ -2,7 +2,7 @@ import Mathlib.Data.List.Basic
 import Mathlib.Data.List.Nodup
 
 /-!
-# `core._EXIT_CODES`: the error-code to exit-code table is a function and an injection
+# `errors.EXIT_CODES`: the error-code to exit-code table is a function and an injection
 -/
 
 namespace AetherVaultFormal.ExitCodes
@@ -15,7 +15,7 @@ def table : List (String × Nat) :=
    ("edition_required", 27), ("driver_required", 28), ("mount_failed", 29),
    ("migration_incomplete", 30), ("plugin_refused", 31)]
 
-/-- `_EXIT_CODES.get(code, EXIT_VALIDATION)`. -/
+/-- `errors.exit_code(code)`. -/
 def exitCode (name : String) : Nat :=
   match table.lookup name with
   | some c => c

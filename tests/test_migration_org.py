@@ -14,7 +14,7 @@ from test_server import client, db  # noqa: F401
 from test_trash import av, repo  # noqa: F401
 
 from python.av_cli.main import cli
-from python.av_server import migration_policy
+from python.av_integrations.rules import company as migration_policy
 
 PLAN = {"bytes": 100, "verify": "full", "regions": {"source": "eu", "target": "eu"}, "conversions": ["lfs"],
         "data_classes": ["internal"], "retention_days": 5, "encrypted": True, "on_secret": "exclude"}
@@ -234,7 +234,7 @@ def test_from_the_command_line(db, repo, clock, tmp_path, monkeypatch):
 def test_an_admin_is_offered_only_what_they_may_grant(db, clock):
     from types import SimpleNamespace
 
-    from python.av_server import migration_routes
+    from python.av_areas.integrations.server.routes import migration_admin
     from python.av_server.database import system_session_factory
     from python.av_server.models import DBMigrationJob
 
@@ -245,7 +245,7 @@ def test_an_admin_is_offered_only_what_they_may_grant(db, clock):
             session.info["bypass_rls"] = True
             found = await session.get(DBMigrationJob, job_id)
             request = SimpleNamespace(state=SimpleNamespace(scopes=scopes))
-            return await migration_routes._suggestions(session, request, found)
+            return await migration_admin._suggestions(session, request, found)
 
     role = lambda scopes: db.portal.call(suggest, scopes)[0]["role"]  # noqa: E731
     assert role(["improver:write", "scorer", "user:write"]) == "trainer"
@@ -274,7 +274,7 @@ def test_certificates_from_the_command_line(db, repo, clock, tmp_path, monkeypat
 
 def test_whoever_rewrote_the_plan_may_not_approve_it_either(db, clock, monkeypatch):
     set_rules(db, {"require_approval": True})
-    from python.av_server import migration_routes
+    from python.av_areas.integrations.server.routes import migration as migration_routes
 
     monkeypatch.setattr(migration_routes, "_allowed", lambda request, scope="": ("00000000-0000-0000-0000-000000000001", request.headers["who"]))
     mine = job(db, batch(db, {"who": "ada"}), headers={"who": "ada"}, approve=False)
@@ -337,9 +337,10 @@ def test_whoever_approved_a_restricted_job_does_not_run_it(db, clock):
 
 
 def test_what_stays_behind_is_named_in_the_summary_and_the_dry_run(monkeypatch):
-    from python.av_cli import cmd_migrate_org, core
+    from python.av_areas.integrations.command import migrate_org as cmd_migrate_org
+    from python.av_core import outputmode
 
-    monkeypatch.setattr(core, "_OUTPUT_MODE", "text")  # an earlier test's `--output json` stays set
+    monkeypatch.setattr(outputmode, "_OUTPUT_MODE", "text")  # an earlier test's `--output json` stays set
     row = {"order": 1, "id": "job-1", "target_project": "p", "bytes": None, "seconds": 3, "owner": "ann",
            "users": [], "region": None, "secrets": "asks", "stays_behind": ["issues"], "refusals": []}
     answers = {"dry-run": {"jobs": [row], "bytes": 0, "size_unknown": 1, "seconds": 3, "time_unknown": 0, "users": 0,
@@ -348,6 +349,7 @@ def test_what_stays_behind_is_named_in_the_summary_and_the_dry_run(monkeypatch):
                            "failed": 0, "unsupported": 0, "open": 0, "estimated_savings_bytes": 0,
                            "duplicate_files_across_jobs": 0, "remaining_external": 0,
                            "unsupported_metadata": ["wikis"]}}
-    monkeypatch.setattr(cmd_migrate_org, "_call", lambda what, *args, **kwargs: answers[what])
+    monkeypatch.setattr("av_areas.integrations.service.organisation._call",
+                        lambda context, what, *args, **kwargs: answers[what])
     assert "Not carried over: wikis" in CliRunner().invoke(cmd_migrate_org.org, ["summary"]).output
     assert "stays behind: issues" in CliRunner().invoke(cmd_migrate_org.org, ["dry-run"]).output

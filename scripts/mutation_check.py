@@ -7,7 +7,7 @@ kills it, or a written reason it changes nothing (an equivalent mutant). It samp
 It mutates a temporary copy of the checkout, never the real files: a killed run cannot leave a changed module behind. The copy holds the
 tracked and untracked (not ignored) files plus the compiled C++ module.
 
-    python scripts/mutation_check.py --out development/mutation-report.json [--max-per-file 40] [--only python/av_cli/merge.py]
+    python scripts/mutation_check.py --out development/mutation-report.json [--max-per-file 40] [--only python/av_engine/merge.py]
 """
 
 from __future__ import annotations
@@ -29,46 +29,50 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 TARGETS: dict[str, tuple[str, ...]] = {
-    "python/av_cli/merge.py": ("tests/test_merge.py", "tests/test_properties_merge.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_merge.py", "tests/test_formal_differential_merge_base.py"),
-    "python/av_cli/policy_gate.py": ("tests/test_boundaries_gates.py", "tests/test_policy_pack.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_policy_gate.py"),
-    "python/av_cli/freeze_gate.py": ("tests/test_boundaries_gates.py", "tests/test_freeze.py", "tests/test_formal_differential_freeze_gate.py"),
-    "python/av_cli/review_gate.py": ("tests/test_boundaries_gates.py", "tests/test_review.py", "tests/test_formal_differential_review_gate.py"),
-    "python/av_server/budget_rules.py": ("tests/test_boundaries_gates.py", "tests/test_plan_budget.py", "tests/test_formal_differential_budget.py"),
+    "python/av_engine/merge.py": ("tests/test_merge.py", "tests/test_properties_merge.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_merge.py", "tests/test_formal_differential_merge_base.py"),
+    "python/av_areas/evaluation/rules.py": ("tests/test_boundaries_gates.py", "tests/test_policy_pack.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_policy_gate.py",
+                                           "tests/test_plan_budget.py", "tests/test_formal_differential_budget.py"),
+    "python/av_core/freeze_gate.py": ("tests/test_boundaries_gates.py", "tests/test_freeze.py", "tests/test_formal_differential_freeze_gate.py"),
+    "python/av_core/review_gate.py": ("tests/test_boundaries_gates.py", "tests/test_review.py", "tests/test_formal_differential_review_gate.py"),
     "python/av_server/authz.py": ("tests/test_authz_refnames.py", "tests/test_properties_core.py", "tests/test_scopes.py", "tests/test_tenancy_coverage.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_authorize.py"),
-    "python/av_server/refnames.py": ("tests/test_authz_refnames.py", "tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_ref_names.py"),
-    "python/av_cli/revparse.py": ("tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_rev_parse.py"),
+    "python/av_core/refnames.py": ("tests/test_authz_refnames.py", "tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_ref_names.py"),
+    "python/av_engine/revparse.py": ("tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_rev_parse.py"),
     "python/av_server/rate_limit.py": ("tests/test_rate_limit.py", "tests/test_boundaries_server.py", "tests/test_formal_differential_rate_limit.py"),
     "python/av_server/gc_mark.py": ("tests/test_gc_mark.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_gc_mark.py"),
-    "python/av_server/relpath.py": ("tests/test_audit_paths.py", "tests/test_audit_commit_integrity.py", "tests/test_formal_differential_path_safe.py"),
-    "python/av_cli/pathsafe.py": ("tests/test_audit_paths.py",),
-    "python/av_cli/casobj.py": ("tests/test_audit_cas.py", "tests/test_casobj.py"),
-    "python/av_cli/sandbox/ids.py": ("tests/test_audit_sandbox.py",),
-    "python/av_cli/sandbox/replay_policy.py": ("tests/test_audit_sandbox.py",),
-    "python/av_cli/signing.py": ("tests/test_signing.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_signing_canonical.py"),
-    "python/av_server/audit_chain.py": ("tests/test_audit_coverage.py", "tests/test_fuzz_targets.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_audit_chain.py"),
-    "python/av_cli/audit_chain_verify.py": ("tests/test_audit_coverage.py", "tests/test_fuzz_targets.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_audit_chain.py"),
+    "python/av_core/relpath.py": ("tests/test_audit_paths.py", "tests/test_audit_commit_integrity.py", "tests/test_formal_differential_path_safe.py",
+                                  "tests/test_formal_differential_import.py"),
+    "python/av_engine/pathsafe.py": ("tests/test_audit_paths.py",),
+    "python/av_engine/casobj.py": ("tests/test_audit_cas.py", "tests/test_casobj.py"),
+    "python/av_core/canonical.py": ("tests/test_audit_cas.py", "tests/test_casobj.py", "tests/test_formal_differential_cas_object.py"),
+    "python/av_areas/sandbox/service/ids.py": ("tests/test_audit_sandbox.py",),
+    "python/av_areas/sandbox/service/replay_policy.py": ("tests/test_audit_sandbox.py",),
+    "python/av_core/signing.py": ("tests/test_signing.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_signing_canonical.py",
+                                   "tests/test_audit_cas.py", "tests/test_casobj.py", "tests/test_formal_differential_cas_object.py"),
+    "python/av_core/audit_chain.py": ("tests/test_audit_coverage.py", "tests/test_fuzz_targets.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_audit_chain.py"),
+    "python/av_areas/governance/rules.py": ("tests/test_audit_coverage.py", "tests/test_fuzz_targets.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_audit_chain.py"),
     "python/av_server/plan_rules.py": ("tests/test_plan_pricing.py", "tests/test_formal_differential_plans.py"),
-    "python/av_server/pricing.py": ("tests/test_plan_pricing.py",),
-    "python/av_server/license_check.py": ("tests/test_license_check.py",),
-    "python/av_server/licenses.py": ("tests/test_boundaries_money.py", "tests/test_licenses.py"),
-    "python/av_server/trials.py": ("tests/test_boundaries_money.py", "tests/test_trial_and_jobs.py"),
-    "python/av_server/billing/service.py": ("tests/test_boundaries_money.py", "tests/test_billing.py", "tests/test_gap_billing.py"),
-    "python/av_server/accounts.py": ("tests/test_boundaries_money.py", "tests/test_accounts.py", "tests/test_gap_accounts_server.py"),
-    "python/av_cli/core.py": ("tests/test_ignore_rules.py", "tests/test_formal_differential_ignore_rules.py"),
-    "python/av_server/migration_rules.py": ("tests/test_formal_differential_migration_center.py",),
+    "python/av_core/pricing.py": ("tests/test_plan_pricing.py",),
+    "python/av_core/license_check.py": ("tests/test_license_check.py",),
+    "python/av_areas/accounts/server/licenses.py": ("tests/test_boundaries_money.py", "tests/test_licenses.py"),
+    "python/av_areas/accounts/server/trials.py": ("tests/test_boundaries_money.py", "tests/test_trial_and_jobs.py"),
+    "python/av_areas/accounts/server/billing/service.py": ("tests/test_boundaries_money.py", "tests/test_billing.py", "tests/test_gap_billing.py"),
+    **{f"python/av_areas/accounts/server/accounts/{part}.py": ("tests/test_boundaries_money.py", "tests/test_accounts.py", "tests/test_gap_accounts_server.py")
+       for part in ("base", "registration", "signin", "teams", "data")},
+    "python/av_engine/ignore.py": ("tests/test_ignore_rules.py", "tests/test_formal_differential_ignore_rules.py"),
+    "python/av_integrations/rules/organisation.py": ("tests/test_formal_differential_migration_center.py",),
     "python/av_server/holds_rules.py": ("tests/test_formal_differential_legal_hold.py",),
     "python/av_server/workload_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
     "python/av_sdk/storage.py": ("tests/test_formal_differential_driver.py", "tests/driver/core/test_storage_contract.py"),
     **{f"packaging/aether-vault-driver/av_driver/rules/{name}.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal")
        for name in ("readplan", "hydration", "names", "lifecycle", "ipcauth", "config", "capability", "retry", "connections", "bandwidth", "admission", "coalesce", "eviction", "grants", "blocks", "verifylevel", "cacheindex", "protect", "hotcopy", "readahead", "mountstate", "overlay", "ovjournal", "gguflayout", "tensorview", "tune", "cpuplan", "history", "receipt", "checkpoint", "replay", "restorepoint", "safemode", "repair", "ring", "gpubatch", "swap", "save", "share", "layouts", "urls", "guarantee", "difftree", "provenance", "hints", "agents", "archive", "seal", "policy", "pairing", "peer", "fabric", "writeback", "lake", "kernelpath", "lazyblocks", "refresh", "fastpath", "leftovers", "mountindex", "trace", "window", "handover")},
     **{f"python/av_integrations/rules/{name}.py": ("tests/test_formal_differential_import.py", "tests/integrations/test_rules_history.py")
-       for name in ("history", "refnames", "paths", "plugins", "journal", "compose", "health", "order", "sync")},
+       for name in ("history", "refnames", "plugins", "journal", "compose", "health", "order", "sync")},
     "python/av_integrations/rules/manifest.py": ("tests/test_formal_differential_migration_certificate.py", "tests/migration/test_certificate.py"),
-    "python/av_cli/quiet_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
+    "python/av_engine/quiet_rules.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal"),
 }
-# core.py is large; only its ignore-rule functions are in scope.
+# only the ignore-rule functions of the walk are in scope.
 ONLY_FUNCTIONS: dict[str, frozenset[str]] = {
-    "python/av_cli/core.py": frozenset({"_strip_ignore_trailing_spaces", "_fn_match", "_glob_segments_match", "_parse_gitignore_lines",
+    "python/av_engine/ignore.py": frozenset({"_strip_ignore_trailing_spaces", "_fn_match", "_glob_segments_match", "_parse_gitignore_lines",
                                         "_gitignore_rule_matches", "_is_gitignored", "_matches_avignore"}),
     "python/av_sdk/storage.py": frozenset({"cover_problem"}),
 }
@@ -144,7 +148,7 @@ def sample(found: list[Site], limit: int, seed: int) -> list[Site]:
 
 
 #: Git-ignored files a test run still needs.
-BUILT_FILES = ("python/aether_core*.pyd", "python/aether_core*.so", "python/av_cli/_version.py")
+BUILT_FILES = ("python/aether_core*.pyd", "python/aether_core*.so", "python/av_core/_version.py")
 
 
 def snapshot_files(root: Path) -> list[str]:

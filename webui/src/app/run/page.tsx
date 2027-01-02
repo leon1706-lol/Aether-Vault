@@ -2,9 +2,9 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { RunsPanel } from "@/components/RunsPanel";
-import { EmptyState } from "@/components/States";
-import { Page } from "@/components/ui";
+import { RunsPanel } from "@/areas/runs/RunsPanel";
+import { EmptyState } from "@/ui/States";
+import { Page } from "@/components/Page";
 
 // A query-param route (/run?id=<run id>) rather than /run/<id>, so it also works in the static export the desktop app uses.
 function RunView() {

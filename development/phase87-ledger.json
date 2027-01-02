@@ -5320,7 +5320,7 @@
    "evidence": "the state holds names, never a secret; connection secrets are sealed on this computer and encrypted on the server; an offline package can be encrypted",
    "paths": [
     "python/av_integrations/migration/state.py",
-    "python/av_cli/accounts_store.py",
+    "python/av_engine/accounts_store.py",
     "python/av_server/migration_routes.py",
     "tests/migration/test_package.py"
    ],

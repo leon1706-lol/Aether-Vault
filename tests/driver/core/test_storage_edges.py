@@ -7,6 +7,7 @@ import types
 import pytest
 
 from av_sdk import storage
+from _engine_patch import patch_engine  # noqa: E402
 
 
 class Response:
@@ -44,13 +45,13 @@ def test_a_gguf_header_with_a_crooked_alignment_is_refused(monkeypatch):
 
 
 def test_a_lost_object_is_asked_of_the_registry(tmp_path, monkeypatch):
-    from av_cli import core, sync
+    from av_engine import sync
 
     digest = "a" * 64
     target = tmp_path / "object"
-    monkeypatch.setattr(core, "resolve_remote", lambda root: (None, None))
+    patch_engine(monkeypatch, "resolve_remote", lambda root: (None, None))
     assert storage._fetch_from_registry(tmp_path, digest, target) is False
-    monkeypatch.setattr(core, "resolve_remote", lambda root: ("http://r", "t"))
+    patch_engine(monkeypatch, "resolve_remote", lambda root: ("http://r", "t"))
     monkeypatch.setattr(sync, "_download_and_pack", lambda client, root, wanted: target.write_bytes(b"wrong"))
     assert storage._fetch_from_registry(tmp_path, digest, target) is False and not target.exists()
     monkeypatch.setattr(storage.integrity, "object_is_sound", lambda root, wanted, path: True)
@@ -60,7 +61,7 @@ def test_a_lost_object_is_asked_of_the_registry(tmp_path, monkeypatch):
 
 
 def test_a_word_that_is_no_address_is_refused(monkeypatch):
-    from av_cli import driver_repo
+    from av_sdk import driver_repo
 
     monkeypatch.setattr(driver_repo, "remote_spec", lambda spec, root: None)
     with pytest.raises(storage.StorageError, match="not a remote://"):
@@ -116,7 +117,7 @@ def test_a_registry_that_does_not_answer_is_reported():
 
 
 def test_what_a_reachable_registry_says(monkeypatch):
-    from av_cli import signing
+    from av_core import signing
 
     client = _client(list_commits=lambda project, limit: [{"hash": "a" * 64}, {"commit_hash": "b" * 64}],
                      list_refs=lambda project_id: {"p/main": "a" * 64, "p/tags/v1": "b" * 64, "other/main": "c" * 64},

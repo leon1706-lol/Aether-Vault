@@ -27,7 +27,7 @@ Setting and releasing need the scope `hold:manage`. Both take a reason, and both
 | Moving files to another storage place | The old copies are kept |
 
 A refused request gets `policy_denied` (exit code 16) with the reason `legal hold`, and the refusal is recorded.
-Garbage collection needs no special case: it only removes files that no commit refers to, and a held project keeps
+Garbage collection needs no special case: it only removes files that no commit and no record refers to, and a held project keeps
 all its commits. New commits can still be pushed.
 
 With `AV_MIGRATION_FOUR_EYES=1` the person who set a hold cannot release it; a second person has to.

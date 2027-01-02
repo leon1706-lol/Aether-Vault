@@ -1,7 +1,7 @@
 import Mathlib.Data.List.Basic
 
 /-!
-# `audit_chain.compute_chain_hash` and `audit_chain_verify.verify_export`
+# `audit_chain.compute_chain_hash` and `governance.rules.verify_export`
 
 A row carries a payload and a chain hash `H(prev, payload)`. `H` is abstract; the tamper theorems assume it is
 collision free (`hinj`) and never returns its own `prev` (`hfresh`), as sha256 does for all practical purposes.

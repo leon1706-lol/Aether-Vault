@@ -100,3 +100,23 @@ def test_the_plugin_sdk_stays_small_and_required(tmp_path, capsys):
     found = "\n".join(check_dists.problems(tmp_path))
     for needle in ("does not require aether-vault-plugin-sdk>=1.0,<2", "has requirements", "installs more than av_plugin_sdk"):
         assert needle in found
+
+
+def test_main_only_area_folders_belong_to_the_main_wheel(tmp_path, monkeypatch):
+    registry = tmp_path / "python" / "av_areas" / "registry.py"
+    registry.parent.mkdir(parents=True)
+    registry.write_text("MAIN_ONLY = (\n    'av_areas.fleet',\n)\n", encoding="utf-8")
+    monkeypatch.setattr(check_dists, "ROOT", tmp_path)
+    assert check_dists.main_only_folders() == ("av_areas/fleet/",)
+    requires = ["aether-vault-lite==1.0.0", "aether-vault-driver>=1,<2"]
+    lite = ["click", "aether-vault-plugin-sdk<2,>=1.0"]
+    wheel(tmp_path, "aether-vault-lite", "1.0.0", lite, {"av_cli/main.py": "", "av_areas/fleet/area.py": ""})
+    wheel(tmp_path, "aether-vault", "1.0.0", requires, {"av_main/__init__.py": ""})
+    sdists(tmp_path)
+    found = " | ".join(check_dists.problems(tmp_path))
+    assert "lacks the areas only it carries" in found and "carries folders of AV Main" in found
+    wheel(tmp_path, "aether-vault-lite", "1.0.0", lite, {"av_cli/main.py": ""})
+    wheel(tmp_path, "aether-vault", "1.0.0", requires, {"av_main/__init__.py": "", "av_areas/fleet/area.py": ""})
+    assert check_dists.problems(tmp_path) == []
+    registry.write_text("AREAS = {}\n", encoding="utf-8")
+    assert check_dists.main_only_folders() == ()

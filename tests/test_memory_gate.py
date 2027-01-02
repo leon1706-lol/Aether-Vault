@@ -7,7 +7,7 @@ machine-dependent number sits on the hard CI path. The `memory-budget` CI job ru
 
 Same evidence rule as the perf gate: median of the kept samples over budget AND at least
 _MIN_SAMPLES_OVER_BUDGET individual samples over, never a single freak run. Budgets live in
-python/av_cli/speedcheck.py::_MEMORY_BUDGETS_MB (measured values x1.25, see
+python/av_areas/system/service/speedcheck.py::_MEMORY_BUDGETS_MB (measured values x1.25, see
 development/MEMORY.md); AV_MEMORY_BUDGET_MULTIPLIER (default 1.5) scales them all.
 """
 import importlib.util
@@ -18,7 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from python.av_cli import speedcheck, sysres
+from python.av_engine import sysres
+from python.av_areas.system.service import speedcheck
 
 SAMPLES = 3  # first is discarded as warm-up
 _MIN_SAMPLES_OVER_BUDGET = 2

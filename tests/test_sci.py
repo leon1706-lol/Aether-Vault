@@ -11,7 +11,7 @@ from click.testing import CliRunner
 np = pytest.importorskip("numpy")
 
 from python.av_cli.main import cli  # noqa: E402
-from python.av_cli.sci import arrays, device, formats, notebook, units  # noqa: E402
+from python.av_engine.sci import arrays, device, formats, notebook, units  # noqa: E402
 
 
 def run(*args):
@@ -433,7 +433,7 @@ def test_cli_units(repo):
 def test_malformed_safetensors_header_is_a_sci_error(tmp_path, header):
     import struct
 
-    from av_cli.sci import formats
+    from av_engine.sci import formats
 
     path = tmp_path / "m.safetensors"
     path.write_bytes(struct.pack("<Q", len(header)) + header)

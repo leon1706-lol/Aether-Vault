@@ -11,7 +11,7 @@
       "tried": 5,
       "survivors": []
     },
-    "python/av_server/migration_rules.py": {
+    "python/av_integrations/rules/organisation.py": {
       "tried": 27,
       "survivors": []
     },
@@ -27,47 +27,39 @@
       "tried": 5,
       "survivors": []
     },
-    "python/av_integrations/rules/paths.py": {
-      "tried": 2,
-      "survivors": []
-    },
     "python/av_integrations/rules/plugins.py": {
       "tried": 7,
       "survivors": []
     },
-    "python/av_cli/quiet_rules.py": {
+    "python/av_engine/quiet_rules.py": {
       "tried": 15,
       "survivors": []
     },
-    "python/av_cli/merge.py": {
+    "python/av_engine/merge.py": {
       "tried": 10,
       "survivors": []
     },
-    "python/av_cli/policy_gate.py": {
-      "tried": 18,
+    "python/av_areas/evaluation/rules.py": {
+      "tried": 24,
       "survivors": []
     },
-    "python/av_cli/freeze_gate.py": {
+    "python/av_core/freeze_gate.py": {
       "tried": 1,
       "survivors": []
     },
-    "python/av_cli/review_gate.py": {
+    "python/av_core/review_gate.py": {
       "tried": 5,
-      "survivors": []
-    },
-    "python/av_server/budget_rules.py": {
-      "tried": 6,
       "survivors": []
     },
     "python/av_server/authz.py": {
       "tried": 13,
       "survivors": []
     },
-    "python/av_server/refnames.py": {
+    "python/av_core/refnames.py": {
       "tried": 11,
       "survivors": []
     },
-    "python/av_cli/revparse.py": {
+    "python/av_engine/revparse.py": {
       "tried": 15,
       "survivors": []
     },
@@ -85,8 +77,8 @@
       "tried": 6,
       "survivors": []
     },
-    "python/av_cli/signing.py": {
-      "tried": 39,
+    "python/av_core/signing.py": {
+      "tried": 40,
       "survivors": [
         {
           "kind": "int",
@@ -95,15 +87,15 @@
         }
       ]
     },
-    "python/av_server/audit_chain.py": {
+    "python/av_core/audit_chain.py": {
       "tried": 1,
       "survivors": []
     },
-    "python/av_cli/audit_chain_verify.py": {
+    "python/av_areas/governance/rules.py": {
       "tried": 5,
       "survivors": []
     },
-    "python/av_cli/core.py": {
+    "python/av_engine/ignore.py": {
       "tried": 20,
       "survivors": []
     },
@@ -111,15 +103,15 @@
       "tried": 10,
       "survivors": []
     },
-    "python/av_server/pricing.py": {
+    "python/av_core/pricing.py": {
       "tried": 32,
       "survivors": []
     },
-    "python/av_server/license_check.py": {
+    "python/av_core/license_check.py": {
       "tried": 19,
       "survivors": []
     },
-    "python/av_server/licenses.py": {
+    "python/av_areas/accounts/server/licenses.py": {
       "tried": 40,
       "survivors": [
         {
@@ -129,11 +121,11 @@
         }
       ]
     },
-    "python/av_server/trials.py": {
+    "python/av_areas/accounts/server/trials.py": {
       "tried": 40,
       "survivors": []
     },
-    "python/av_server/billing/service.py": {
+    "python/av_areas/accounts/server/billing/service.py": {
       "tried": 40,
       "survivors": [
         {
@@ -148,17 +140,27 @@
         }
       ]
     },
-    "python/av_server/accounts.py": {
+    "python/av_areas/accounts/server/accounts/base.py": {
       "tried": 40,
-      "survivors": [
-        {
-          "kind": "compare",
-          "count": 1,
-          "reason": "An invite expiring at exactly this microsecond counts as usable or not: no observable difference."
-        }
-      ]
+      "survivors": []
     },
-    "python/av_server/relpath.py": {
+    "python/av_areas/accounts/server/accounts/registration.py": {
+      "tried": 40,
+      "survivors": []
+    },
+    "python/av_areas/accounts/server/accounts/signin.py": {
+      "tried": 40,
+      "survivors": []
+    },
+    "python/av_areas/accounts/server/accounts/teams.py": {
+      "tried": 40,
+      "survivors": []
+    },
+    "python/av_areas/accounts/server/accounts/data.py": {
+      "tried": 22,
+      "survivors": []
+    },
+    "python/av_core/relpath.py": {
       "tried": 19,
       "survivors": [
         {
@@ -173,7 +175,7 @@
         }
       ]
     },
-    "python/av_cli/pathsafe.py": {
+    "python/av_engine/pathsafe.py": {
       "tried": 19,
       "survivors": [
         {
@@ -203,17 +205,15 @@
         }
       ]
     },
-    "python/av_cli/casobj.py": {
-      "tried": 23,
-      "survivors": [
-        {
-          "kind": "bool",
-          "count": 1,
-          "reason": "Unreachable in the test environment: the branch is taken only when the cryptography package is missing."
-        }
-      ]
+    "python/av_engine/casobj.py": {
+      "tried": 11,
+      "survivors": []
     },
-    "python/av_cli/sandbox/ids.py": {
+    "python/av_core/canonical.py": {
+      "tried": 1,
+      "survivors": []
+    },
+    "python/av_areas/sandbox/service/ids.py": {
       "tried": 4,
       "survivors": [
         {
@@ -223,7 +223,7 @@
         }
       ]
     },
-    "python/av_cli/sandbox/replay_policy.py": {
+    "python/av_areas/sandbox/service/replay_policy.py": {
       "tried": 10,
       "survivors": []
     },

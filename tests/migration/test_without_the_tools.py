@@ -7,7 +7,8 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
 import pytest
-from av_cli import accounts_store, journal
+from av_engine import accounts_store
+from av_engine import journal
 from av_integrations import adapters
 from av_integrations.adapters import project
 from av_integrations.migration import export_remote, plan
@@ -63,10 +64,8 @@ def test_a_sign_in_lent_to_a_worker_has_no_address(monkeypatch):
 
 @needs_git
 def test_several_projects_are_pushed_when_asked(tmp_path, monkeypatch):
-    from av_sdk import Repo
-
     pushed = []
-    monkeypatch.setattr(Repo, "push", lambda self, *a, **k: pushed.append(str(self)))
+    monkeypatch.setattr("av_engine.sync.push_queued", lambda root, **_: pushed.append(str(root)))
     for name in ("one", "two"):
         (tmp_path / name).mkdir()
         (tmp_path / name / "a.txt").write_text(name)

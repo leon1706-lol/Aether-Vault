@@ -1,10 +1,10 @@
-"""`av_cli.lowmem_tests` -- the file-per-subprocess runner that makes the full suite
+"""`av_areas.system.service.lowmem` -- the file-per-subprocess runner that makes the full suite
 runnable on a memory-constrained box (V1.6.3). Exercised against a tiny fake test tree
 with REAL pytest subprocesses (no mocking of the thing being verified)."""
 import json
 from pathlib import Path
 
-from python.av_cli import lowmem_tests
+from python.av_areas.system.service import lowmem as lowmem_tests
 
 
 def _fake_suite(root: Path) -> Path:

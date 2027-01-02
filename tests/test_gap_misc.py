@@ -11,8 +11,19 @@ import requests
 from click.testing import CliRunner
 
 from test_server import client, db, server_module  # noqa: F401
-from python.av_cli import account_api, accounts_store, cmd_owner, cmd_owner_price, fsutil, owner_key, sweeps
+from python.av_engine import fsutil
+from python.av_engine import accounts_store
+from python.av_areas.runs.service import sweeps
+from python.av_areas.accounts.command import owner as cmd_owner
+from python.av_areas.accounts.command import price as cmd_owner_price
+from python.av_areas.accounts.service import owner_key
+from python.av_engine import account_api
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
+from av_engine import remote
+from av_areas.accounts.service import owner as owner_service
+from av_areas.accounts.service import prices
+from av_core.errors import AVError
 
 NOW = datetime(2026, 12, 1)
 URL = "http://cloud.test"
@@ -75,9 +86,9 @@ def test_keys_addresses_and_prompts(home, monkeypatch):
     monkeypatch.setattr(cmd_owner.click, "prompt", lambda *a, **k: "12345678")
     assert cmd_owner._new_key(True, "owner init") == "12345678"
     assert cmd_owner._ask("AV_NOT_SET", "Code") == "12345678"
-    assert cmd_owner._url(None) == "http://localhost:8000"
+    assert owner_service.server_url(None) == "http://localhost:8000"
     accounts_store.add("boss", "server", URL, tokens={"access": "a"})
-    assert cmd_owner._url(None) == URL
+    assert owner_service.server_url(None) == URL
 
 
 def test_an_owner_route_that_cannot_be_used(home, monkeypatch):
@@ -85,13 +96,13 @@ def test_an_owner_route_that_cannot_be_used(home, monkeypatch):
         raise requests.ConnectionError
 
     monkeypatch.setattr(requests, "post", down)
-    with pytest.raises(SystemExit) as stopped:
-        cmd_owner._post(URL, "/x", {}, "owner login")
-    assert stopped.value.code == 13
+    with pytest.raises(AVError) as stopped:
+        owner_service._post(URL, "/x", {})
+    assert stopped.value.exit_code == 13
     monkeypatch.setattr(requests, "post", lambda *a, **k: SimpleNamespace(status_code=404, json=lambda: {}))
-    with pytest.raises(SystemExit) as stopped:
-        cmd_owner._post(URL, "/x", {}, "owner login")
-    assert stopped.value.code == 15
+    with pytest.raises(AVError) as stopped:
+        owner_service._post(URL, "/x", {})
+    assert stopped.value.exit_code == 15
 
 
 def test_login_needs_a_key_and_sends_the_two_step_code(home, monkeypatch):
@@ -101,15 +112,15 @@ def test_login_needs_a_key_and_sends_the_two_step_code(home, monkeypatch):
     sent = []
     monkeypatch.setenv("AV_OWNER_KEY", "k" * 24)
     monkeypatch.setenv("AV_TOTP", "123456")
-    monkeypatch.setattr(cmd_owner, "_post", lambda url, path, body, command: sent.append(body) or (401, {}))
+    monkeypatch.setattr(owner_service, "_post", lambda url, path, body: sent.append(body) or (401, {}))
     av("owner", "login", "--email", "a@example.org", "--url", URL, code=12)
     assert sent[0]["totp"] == "123456"
 
 
 def test_reset_waits_for_the_button_in_the_mail(home, monkeypatch):
     answers = iter([(200, {"reset_id": "r"}), (401, {"detail": {"error": "approval_required"}}), (200, {})])
-    monkeypatch.setattr(cmd_owner, "_post", lambda *a: next(answers))
-    monkeypatch.setattr(cmd_owner.time, "sleep", lambda s: None)
+    monkeypatch.setattr(owner_service, "_post", lambda *a: next(answers))
+    monkeypatch.setattr(owner_service.time, "sleep", lambda s: None)
     monkeypatch.setattr(owner_key, "save", lambda path, email, key: Path("key.txt"))
     av("owner", "reset-key", "--email", "a@example.org", "--url", URL, "--wait-approval")
 
@@ -124,14 +135,14 @@ def test_granting_and_removing_a_role(home, monkeypatch):
 def test_price_changes_on_the_server_are_shown_and_confirmed(home, monkeypatch):
     accounts_store.add("boss", "server", URL, tokens={"access": "a", "expires_at": 4e9})
     monkeypatch.setattr(account_api, "call", lambda *a, **k: {"ok": 1})
-    assert cmd_owner_price._server("owner price list", "GET", "/x") == {"ok": 1}
+    assert prices.server_call("owner price list", "GET", "/x") == {"ok": 1}
     lines = cmd_owner_price._describe({"changes": [], "warnings": [], "currency": "EUR", "affected_customers": 2,
                                        "monthly_difference_cents": 500})
     assert "Paying customers affected: 2" in lines[0]
     change = {"changes": [{"key": "plan:pro", "old": {"base": 800}, "new": {"base": 900}}], "warnings": [],
               "currency": "EUR"}
-    monkeypatch.setattr(cmd_owner_price, "_source", lambda server: None)
-    monkeypatch.setattr(cmd_owner_price, "_server", lambda *a, **k: change)
+    monkeypatch.setattr(prices, "source", lambda context, server: None)
+    monkeypatch.setattr(prices, "server_call", lambda *a, **k: change)
     monkeypatch.setattr(cmd_owner_price, "current_output_mode", lambda: "text")
     monkeypatch.setattr(cmd_owner_price.sys, "stdin", SimpleNamespace(isatty=lambda: True))
 
@@ -140,7 +151,7 @@ def test_price_changes_on_the_server_are_shown_and_confirmed(home, monkeypatch):
 
     monkeypatch.setattr(cmd_owner_price.click, "confirm", no)
     with pytest.raises(click.Abort):
-        cmd_owner_price._apply("owner price set", True, {}, None, False, False)
+        cmd_owner_price._apply("owner price set", True, {}, False, False)
 
 
 # --- other client corners --------------------------------------------------------------------------
@@ -149,14 +160,9 @@ def test_a_sweep_and_a_registry_helper_reach_the_registry(home, monkeypatch):
     posted = []
     fake = SimpleNamespace(locked=False, server_available=lambda: True, server_url=URL,
                            session=SimpleNamespace(post=lambda url, **k: posted.append(url)))
-    monkeypatch.setattr("python.av_cli.cmd_run._client", lambda root: fake)
+    monkeypatch.setattr(remote, "registry", lambda root: fake)
     sweeps._finish_remote(home, "r1", True, {"loss": 1})
     assert posted == [f"{URL}/api/runs/r1/complete"]
-    from python.av_cli import client as client_module, cmd_registry
-
-    monkeypatch.setattr(client_module, "VaultClient", lambda *a: a)
-    monkeypatch.setattr(cmd_registry, "resolve_remote", lambda root: (URL, "t"))
-    assert cmd_registry._client(home) == (URL, "t")
 
 
 def test_a_finished_run_that_the_registry_drops(home, monkeypatch):
@@ -165,7 +171,7 @@ def test_a_finished_run_that_the_registry_drops(home, monkeypatch):
 
     fake = SimpleNamespace(locked=False, server_available=lambda: True, server_url=URL,
                            session=SimpleNamespace(post=down))
-    monkeypatch.setattr("python.av_cli.cmd_run._client", lambda root: fake)
+    monkeypatch.setattr(remote, "registry", lambda root: fake)
     av("run", "start", "trial")
     av("run", "finish")
 
@@ -173,9 +179,9 @@ def test_a_finished_run_that_the_registry_drops(home, monkeypatch):
 def test_push_reports_what_still_waits_for_the_cloud(home, monkeypatch):
     base = {"remote": "origin", "reachable": True, "drained": 0, "tags_pushed": 0, "tag_conflicts": [],
             "still_queued": 0, "tags_queued": 0}
-    monkeypatch.setattr("python.av_cli.sync.push_queued",
+    monkeypatch.setattr("python.av_engine.sync.push_queued",
                         lambda root, remote=None, **k: {**base, "still_queued": 2 if remote == "cloud" else 0})
-    monkeypatch.setattr("python.av_cli.cmd_history._cloud_sync_on", lambda root: True)
+    monkeypatch.setattr("av_areas.vault.service.publish._cloud_sync_on", lambda root: True)
     assert "2 commit(s) still waiting for the cloud" in av("push")
 
 
@@ -192,15 +198,15 @@ def test_sdk_refusals_keep_their_type(home, monkeypatch):
         raise RuntimeError("other")
 
     repo = sdk.Repo(home)
-    monkeypatch.setattr("av_cli.sync.push_queued", locked)
+    monkeypatch.setattr("av_engine.sync.push_queued", locked)
     with pytest.raises(Exception) as stopped:
         repo.push()
     assert type(stopped.value).__name__ == "AccountLockedError"
-    monkeypatch.setattr("av_cli.sync.push_queued", broken)
+    monkeypatch.setattr("av_engine.sync.push_queued", broken)
     with pytest.raises(RuntimeError):
         repo.push()
-    monkeypatch.setattr("av_cli.sync.resolve_fetch_targets", broken)
-    monkeypatch.setattr("av_cli.core.resolve_head_tree", lambda path: {})
+    monkeypatch.setattr("av_engine.sync.resolve_fetch_targets", broken)
+    patch_engine(monkeypatch, "resolve_head_tree", lambda path: {})
     with pytest.raises(RuntimeError):
         repo.fetch(fetch_all=True)
 
@@ -225,7 +231,12 @@ def test_the_manifest_reads_a_counting_flag():
 # --- the server ------------------------------------------------------------------------------------
 
 def test_who_may_call_what(monkeypatch):
-    from python.av_server import compliance, licenses, org_rules, own_storage, public_pages, support, trash, trials
+    from python.av_areas.governance.server.routes import compliance
+    from python.av_areas.governance.server.routes import trash as trash_routes
+    from python.av_areas.accounts.server import licenses
+    from python.av_areas.accounts.server import support
+    from python.av_areas.accounts.server import trials
+    from python.av_server import org_rules, own_storage, public_pages
 
     someone = SimpleNamespace(username="u", tenant_id="t", platform_role=None)
     assert "scope_denied" in refused(licenses._workspace, request())
@@ -234,14 +245,16 @@ def test_who_may_call_what(monkeypatch):
     assert "scope_denied" in refused(org_rules._manage, None, request(principal=someone))
     assert "scope_denied" in refused(own_storage._admin, None, request(principal=someone))
     assert "scope_denied" in refused(public_pages._owner, None, request(principal=someone))
-    assert "scope_denied" in refused(trash._require, request(), "admin")
+    assert "scope_denied" in refused(trash_routes._require, request(), "admin")
     assert "scope_denied" in refused(trials._owns, request(), None)
     assert "scope_denied" in refused(compliance.export, request(principal=someone), None)
     run(licenses._require_verified_account(request(headers={}), None))
 
 
 def test_alerts_and_passwords_and_licences_say_no(monkeypatch):
-    from python.av_server import alerts, identity, license_check, passwords, trash
+    from python.av_core import license_check
+    from python.av_core import passwords
+    from python.av_server import alerts, identity, trash
 
     class Session:
         def __init__(self):
@@ -271,7 +284,7 @@ def test_a_license_with_a_wrong_field_type_is_malformed():
     import base64
     import json
 
-    from python.av_server import license_check
+    from python.av_core import license_check
 
     def part(value):
         return base64.urlsafe_b64encode(value).decode().rstrip("=")
@@ -306,8 +319,8 @@ def test_the_job_loop_survives_a_failure(monkeypatch):
     with pytest.raises(asyncio.CancelledError):
         run(jobs.run_forever({}, tick=0))
     monkeypatch.setattr(jobs.billing_service, "hourly", later())
-    monkeypatch.setattr("python.av_server.billing.programs.hourly", later())
-    monkeypatch.setattr("python.av_server.price_book.apply_to_subscriptions", later())
+    monkeypatch.setattr("python.av_areas.accounts.server.billing.programs.hourly", later())
+    monkeypatch.setattr("python.av_areas.accounts.server.price_book.apply_to_subscriptions", later())
     monkeypatch.setattr(jobs.billing_base, "mode", lambda: "sandbox")
     run(jobs._billing_hourly(None, {}, NOW))
 

@@ -164,7 +164,7 @@ def test_agent_and_access_commands(home):  # noqa: F811
 
 
 def test_an_agent_of_an_improver_writes_only_where_its_tool_manifest_allows(home, repo, tmp_path_factory):  # noqa: F811
-    from av_cli.sandbox.manifest import save_manifest
+    from av_areas.agents.service.manifest import save_manifest
 
     out = tmp_path_factory.mktemp("mounts")
     made = access.create("builder", improver="imp-1")

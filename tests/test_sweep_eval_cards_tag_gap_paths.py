@@ -4,11 +4,16 @@ import subprocess
 import sys
 import types
 
+from av_cli import output
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cards, cmd_eval, cmd_tag
+from python.av_areas.runs.service import cards
+from python.av_areas.evaluation.command import eval as cmd_eval
+from python.av_cli import cmd_tag
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
+from av_engine import remote
 
 
 def av(*args):
@@ -19,7 +24,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     return tmp_path
 
@@ -39,10 +44,11 @@ def test_sweep_cli_text_output(repo, monkeypatch):
     bad = repo / "bad.json"
     bad.write_text("{}")
     assert av("sweep", "create", "--name", "x", "--spec", str(bad)).exit_code == 15
+    assert av("sweep", "run", sweep_id, "--parallel", "many").exit_code == 2
     dry = av("sweep", "run", sweep_id, "--dry-run")
     assert "#0  " in dry.output
     assert sweep_id in av("sweep", "list").output
-    import python.av_cli.sweeps as sweeps
+    import python.av_areas.runs.service.sweeps as sweeps
 
     outcome = {"sweep": sweep_id, "completed": 1, "failed": 1, "status": "partial", "best": {"index": 0, "params": {"a": 1}}}
     monkeypatch.setattr(sweeps, "run_sweep", lambda *a, **k: outcome)
@@ -82,7 +88,7 @@ class Client:
 
 def use(monkeypatch, routes, uploads=True):
     fake = Client(routes, uploads)
-    monkeypatch.setattr(cmd_eval, "_client", lambda root: fake)
+    monkeypatch.setattr(remote, "registry", lambda root: fake)
     return fake
 
 
@@ -132,7 +138,7 @@ def test_eval_reveal_and_adapter_runs(repo, monkeypatch):
 
 def test_tag_signature_status_and_show_output(repo, monkeypatch):
     assert cmd_tag._signature_status(None) == "unsigned"
-    import python.av_cli.signing as signing
+    import python.av_core.signing as signing
 
     class Unavailable(Exception):
         pass
@@ -162,18 +168,18 @@ def test_cards_render_run_parents_unreadable_files_and_environment(repo, monkeyp
     monkeypatch.setattr(cards, "_inspect_file", lambda root, rel, entry, temp: (
         {"error": "bad"} if rel.startswith("m") else {"format": "csv", "arrays": 2, "elements": 20, "rows": 10,
                                                       "dtypes": ["f8"], "shapes": {}}))
-    monkeypatch.setattr("python.av_cli.core.load_env_snapshot", lambda root: ("s" * 20, {"python": "3.12", "platform": "x", "pins": {"numpy": "2"}}))
-    monkeypatch.setattr("python.av_cli.core.capture_code_pointer", lambda root: {"git_sha": "c" * 40, "git_remote": "origin", "dirty": True})
+    patch_engine(monkeypatch, "load_env_snapshot", lambda root: ("s" * 20, {"python": "3.12", "platform": "x", "pins": {"numpy": "2"}}))
+    patch_engine(monkeypatch, "capture_code_pointer", lambda root: {"git_sha": "c" * 40, "git_remote": "origin", "dirty": True})
     model, _ = cards.build_card(repo, "model", commit)
     assert "Run:" in model and "Parent:" in model and "unreadable (bad)" in model and "numpy 2" in model
     assert "uncommitted changes" in model and "| loss | 1 nats |" in model
     data, _ = cards.build_card(repo, "data", commit)
     assert "10 rows, 2 column(s)/array(s), 20 values" in data
-    assert cards._human(5 * 1024 ** 4).endswith("GB") and sys is not None
+    assert output.size_text(5 * 1024 ** 4).endswith("TB") and sys is not None
 
 
 def test_inspecting_an_unreadable_file_returns_its_error(repo, tmp_path):
     out = cards._inspect_file(repo, "d.csv", {"hash": "0" * 64, "size": 1}, tmp_path / "t")
     assert "error" in out
     assert cards._inspect_file(repo, "x.txt", {}, tmp_path / "t") is None
-    assert [cards._human(n) for n in (5, 2048, 3 * 1024 ** 2, 5 * 1024 ** 4)] == ["5 B", "2.0 KB", "3.0 MB", "5120.0 GB"]
+    assert [output.size_text(n) for n in (5, 2048, 3 * 1024 ** 2, 5 * 1024 ** 4)] == ["5 B", "2.0 KB", "3.0 MB", "5.0 TB"]

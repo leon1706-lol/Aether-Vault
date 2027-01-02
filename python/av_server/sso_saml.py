@@ -6,7 +6,6 @@ issuance, JIT provisioning, and group→role mapping exist ONCE across both prot
 """
 from __future__ import annotations
 
-import itertools
 import os
 
 from fastapi import APIRouter, HTTPException, Request
@@ -18,7 +17,8 @@ from saml2.metadata import entity_descriptor
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import DBAuditLog, DBSsoProvider
+from .audit import request_audit as _audit
+from .models import DBSsoProvider
 from .redis_cache import cache
 from .sso_common import SsoProvisioningError, safe_redirect_target, issue_session, upsert_user_from_claims
 from .sso_crypto import decrypt_config
@@ -27,22 +27,6 @@ router = APIRouter()
 
 _REPLAY_KEY_PREFIX = "av:saml:assertion:"
 _REPLAY_TTL_SECS = 24 * 3600  # comfortably longer than any real assertion's validity window
-
-# Same shape as server.py's own `AUDIT_ENABLED`/`_audit()` -- duplicated, not imported,
-# to avoid a load-time circular import (server.py imports THIS module).
-AUDIT_ENABLED = os.environ.get("AV_AUDIT_LOG", "1") not in ("", "0", "false")
-_audit_seq_counter = itertools.count()
-
-
-def _audit(db: AsyncSession, username: str | None, action: str,
-           project_id: str | None, details: dict | None = None,
-           status_code: int | None = None) -> None:
-    if AUDIT_ENABLED:
-        row = DBAuditLog(username=username, action=action, project_id=project_id,
-                         details=details, status_code=status_code)
-        row._chain_seq = next(_audit_seq_counter)
-        db.add(row)
-
 
 def _base_url(request: Request) -> str:
     return os.environ.get("AV_PUBLIC_URL") or str(request.base_url).rstrip("/")

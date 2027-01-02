@@ -2,11 +2,11 @@ import json
 import pytest
 from pathlib import Path
 
-from python.av_cli.pointer import create_pointer, parse_pointer, is_pointer_file
-from python.av_cli.index import Index
-from python.av_cli.handoff import classify_lineage, diff_model_weights, generate_handoff, load_commit
-from python.av_cli.fsutil import find_commit_file
-from python.av_cli.exceptions import AmbiguousCommitHash
+from python.av_engine.pointer import create_pointer, parse_pointer, is_pointer_file
+from python.av_engine.index import Index
+from python.av_engine.handoff import classify_lineage, diff_model_weights, generate_handoff, load_commit
+from python.av_engine.fsutil import find_commit_file
+from python.av_engine.exceptions import AmbiguousCommitHash
 
 def test_create_and_parse_pointer(tmp_path):
     p = tmp_path / "model.pt"
@@ -156,7 +156,7 @@ def test_diff_model_weights_layers():
             }
         }
 
-    import python.av_cli.handoff as handoff_module
+    import python.av_engine.handoff as handoff_module
     orig = handoff_module.load_commit
     handoff_module.load_commit = fake_load_commit
     try:

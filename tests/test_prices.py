@@ -14,10 +14,15 @@ from test_billing import buy, checkout, shop, status  # noqa: F401
 from test_owner_support import owner_login, set_owner, two_step
 from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trial_and_jobs import cloud, member, on_clock  # noqa: F401
-from python.av_cli import cmd_owner_price, docs_sync, fsutil  # noqa: E402
+from python.av_engine import fsutil  # noqa: E402
+from python.av_areas.accounts.command import price as cmd_owner_price
+from python.av_areas.system.service import docs_sync
 from python.av_cli.main import cli  # noqa: E402
-from python.av_server import price_book, price_rules, pricing  # noqa: E402
-from python.av_server.billing import base  # noqa: E402
+from python.av_core import pricing  # noqa: E402
+from python.av_areas.accounts.server import price_book  # noqa: E402
+from python.av_areas.accounts.server.billing import base  # noqa: E402
+from av_areas.accounts.service import prices
+from av_core import operations, price_rules
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -199,9 +204,9 @@ def test_developers_see_prices_and_cannot_change_them(cloud, inbox):  # noqa: F8
 @pytest.fixture
 def checkout_copy(tmp_path, monkeypatch):
     """A tiny source checkout holding only plans.json."""
-    target = tmp_path / "repo" / "python" / "av_server"
+    target = tmp_path / "repo" / "python" / "av_core"
     target.mkdir(parents=True)
-    shutil.copy(ROOT / "python" / "av_server" / "plans.json", target / "plans.json")
+    shutil.copy(ROOT / "python" / "av_core" / "plans.json", target / "plans.json")
     root = tmp_path / "repo"
     monkeypatch.setattr(docs_sync, "find_root", lambda *a, **k: root)
     monkeypatch.setattr(docs_sync, "sync", lambda root, write=True: {"changed": ["README.md"], "stale": []})
@@ -216,11 +221,11 @@ def av(*args, code=0):
 
 
 def plans(root):
-    return pricing.shipped_catalog(root / "python" / "av_server" / "plans.json")
+    return pricing.shipped_catalog(root / "python" / "av_core" / "plans.json")
 
 
 def test_before_the_launch_the_command_edits_the_checkout(checkout_copy):
-    text = (checkout_copy / "python" / "av_server" / "plans.json").read_text(encoding="utf-8")
+    text = (checkout_copy / "python" / "av_core" / "plans.json").read_text(encoding="utf-8")
     assert av("list")["data"]["plans"]["pro"]["base"] == 800
     assert av("history")["data"]["changes"] == []
     av("set", "enterprise", "--base=549", "--per-user=32", "--dry-run")
@@ -232,7 +237,7 @@ def test_before_the_launch_the_command_edits_the_checkout(checkout_copy):
     assert done["applied"] and done["docs_refreshed"] == 1
     new = plans(checkout_copy)
     assert new["plans"]["enterprise"]["base"] == 54900 and new["plans"]["enterprise"]["per_user"] == 3200
-    changed = (checkout_copy / "python" / "av_server" / "plans.json").read_text(encoding="utf-8")
+    changed = (checkout_copy / "python" / "av_core" / "plans.json").read_text(encoding="utf-8")
     assert changed.count("\n") == text.count("\n")  # only the numbers moved
     assert av("set", "enterprise", "--base=549", "--yes")["data"]["applied"] is False
     av("set", "discount:founding", "--percent=25", "--limit=100", "--yes")
@@ -246,7 +251,7 @@ def test_before_the_launch_the_command_edits_the_checkout(checkout_copy):
     for _ in range(5):
         av("undo")
     av("undo", code=15)
-    assert (checkout_copy / "python" / "av_server" / "plans.json").read_text(encoding="utf-8") == text
+    assert (checkout_copy / "python" / "av_core" / "plans.json").read_text(encoding="utf-8") == text
 
 
 def test_the_command_asks_and_prints_for_people(checkout_copy, monkeypatch):
@@ -266,9 +271,10 @@ def test_a_live_cloud_or_server_flag_uses_the_server(checkout_copy, monkeypatch)
     (checkout_copy / "website").mkdir()
     config = checkout_copy / "website" / "site.config.json"
     config.write_text('{"cloud_live": false}', encoding="utf-8")
-    assert cmd_owner_price._source(False) == checkout_copy and cmd_owner_price._source(True) is None
+    looking = operations.Context(extra={"checkout": cmd_owner_price._checkout})
+    assert prices.source(looking, False) == checkout_copy and prices.source(looking, True) is None
     config.write_text('{"cloud_live": true}', encoding="utf-8")
-    assert cmd_owner_price._source(False) is None
+    assert prices.source(looking, False) is None
 
     calls = []
     answers = {"/api/platform/prices/preview": {"changes": [{"key": "plan:pro", "old": {"base": 800}, "new": {"base": 900}}],
@@ -285,7 +291,7 @@ def test_a_live_cloud_or_server_flag_uses_the_server(checkout_copy, monkeypatch)
             return {**pricing.shipped_catalog(), "not_accepted": []}
         return answers[path]
 
-    monkeypatch.setattr(cmd_owner_price, "_server", server)
+    monkeypatch.setattr(prices, "server_call", server)
     assert av("set", "pro", "--base=9", "--yes")["data"]["applied"] is True
     assert av("list")["data"]["not_accepted"] == []
     assert av("history")["data"]["changes"][0]["undone"] is True
@@ -296,9 +302,9 @@ def test_a_live_cloud_or_server_flag_uses_the_server(checkout_copy, monkeypatch)
 
 def test_the_text_editor_refuses_what_it_cannot_change(monkeypatch):
     text = '{"plans": {"pro": {"title": "Pro", "base": 800}}}'
-    with pytest.raises(cmd_owner_price.price_rules.PriceError):
-        cmd_owner_price.edit_catalog_text(text, [{"key": "plan:pro", "new": {"per_user": 1}}])
-    with pytest.raises(cmd_owner_price.price_rules.PriceError):
-        cmd_owner_price.edit_catalog_text('{"plans": {"pro": {"base": 1', [{"key": "plan:pro", "new": {"base": 2}}])
+    with pytest.raises(price_rules.PriceError):
+        prices.edit_catalog_text(text, [{"key": "plan:pro", "new": {"per_user": 1}}])
+    with pytest.raises(price_rules.PriceError):
+        prices.edit_catalog_text('{"plans": {"pro": {"base": 1', [{"key": "plan:pro", "new": {"base": 2}}])
     monkeypatch.chdir(ROOT)  # it looks up from the current folder, which an earlier test may have left
     assert cmd_owner_price._checkout() is not None

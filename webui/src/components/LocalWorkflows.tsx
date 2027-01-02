@@ -3,7 +3,7 @@
 // The AV Main actions of the registry screens. Each one runs in the open local folder through `LocalActions`.
 import { useState } from "react";
 import { LocalActions } from "@/components/LocalActions";
-import type { Repo } from "@/components/repo/useRepo";
+import type { Repo } from "./useRepo";
 
 const metricFlags = (text: string) =>
   text.split(/[\s,]+/).filter((entry) => entry.includes("=")).map((entry) => `--metric=${entry}`);

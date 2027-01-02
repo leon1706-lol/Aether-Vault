@@ -6,8 +6,9 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import handoff
+from python.av_engine import handoff
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
 
 
 @pytest.fixture
@@ -39,12 +40,12 @@ def test_code_pointer_variants(repo, monkeypatch):
 
 def test_small_readers(repo):
     av = repo / ".av"
-    assert handoff._current_improver_id(repo) is None
+    assert handoff.current_improver_id(repo) is None
     (av / "improver").mkdir()
     (av / "improver" / "current").write_text("imp-1\n")
-    assert handoff._current_improver_id(repo) == "imp-1"
+    assert handoff.current_improver_id(repo) == "imp-1"
     (av / "improver" / "current").write_text("  \n")
-    assert handoff._current_improver_id(repo) is None
+    assert handoff.current_improver_id(repo) is None
     assert handoff._load_run_state(repo) == {}
     (av / "run.json").write_text("{broken")
     assert handoff._load_run_state(repo) == {}
@@ -92,10 +93,9 @@ def test_build_dict_replay_and_run(repo):
 
 
 def test_replay_id_type_error_is_ignored(repo, monkeypatch):
-    import python.av_cli.core as core
 
     (repo / ".av" / "env_snapshot.json").write_text("{}")
-    monkeypatch.setattr(core, "env_snapshot_id", lambda snap: (_ for _ in ()).throw(TypeError()))
+    patch_engine(monkeypatch, "env_snapshot_id", lambda snap: (_ for _ in ()).throw(TypeError()))
     assert "snapshot_id" not in handoff.build_handoff_dict(repo, None)["replay"]
 
 
@@ -135,7 +135,7 @@ def test_generate_handoff_end_to_end(repo):
     avh, note = handoff.generate_handoff(repo, diff_weights=True, agent_instructions="go")
     text = note.read_text(encoding="utf-8")
     assert "## Weight Changes" in text and "## Model Paths" in text and "## Dataset Lineage" in text
-    from python.av_cli.exceptions import ValidationError
+    from python.av_engine.exceptions import ValidationError
 
     with pytest.raises(ValidationError, match="already exists"):
         handoff.generate_handoff(repo)
@@ -145,7 +145,7 @@ def test_generate_handoff_end_to_end(repo):
 
 
 def test_generate_rejects_invalid_document(repo, monkeypatch):
-    from python.av_cli.exceptions import ValidationError
+    from python.av_engine.exceptions import ValidationError
 
     monkeypatch.setattr(handoff, "validate_handoff", lambda doc: ["boom"])
     with pytest.raises(ValidationError, match="failed validation"):
@@ -158,7 +158,7 @@ def test_note_with_no_models_and_no_diff(repo):
 
 
 def test_the_avh_semantic_summary_always_carries_the_dedup_block(repo, monkeypatch):
-    from python.av_cli import handoff
+    from python.av_engine import handoff
 
     commit = {"hash": "c" * 64, "tree": {"m.pt": {"hash": "n" * 64, "size": 5, "type": "artifact", "layers": [],
                                                   "chunks": [{"hash": "a" * 64, "size": 5}]}}, "parents": []}

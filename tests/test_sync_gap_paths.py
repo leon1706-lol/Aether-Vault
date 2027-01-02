@@ -1,11 +1,11 @@
-"""av_cli.sync helpers: project resolution errors, paging, tree walking, ancestry, history queueing and tag reception."""
+"""av_engine.sync helpers: project resolution errors, paging, tree walking, ancestry, history queueing and tag reception."""
 import json
 
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import sync
-from python.av_cli.exceptions import ValidationError
+from python.av_engine import sync
+from python.av_engine.exceptions import ValidationError
 from python.av_cli.main import cli
 
 
@@ -89,7 +89,7 @@ def test_is_ancestor_handles_missing_commits_and_none_parents():
 
 @pytest.fixture
 def two_branch_repo(repo, monkeypatch):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     monkeypatch.setattr(client_module.VaultClient, "server_available", lambda self: False)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
@@ -108,7 +108,7 @@ def two_branch_repo(repo, monkeypatch):
 
 def test_queue_history_for_remote_and_push_queued_with_tags(two_branch_repo):
     from python.av_cli.core import load_pending_push
-    from python.av_cli.tags_sync import load_pending_tags
+    from python.av_engine.tags_sync import load_pending_tags
 
     repo = two_branch_repo
     cfg_path = repo / ".av" / "config"

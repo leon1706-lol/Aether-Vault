@@ -1,8 +1,8 @@
 """`review_gate.review_decision` against its Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
-from av_cli.review_gate import review_decision
+from av_areas.system.service.formal import load_cases
+from av_core.review_gate import review_decision
 
 
 def test_python_matches_the_lean_model():

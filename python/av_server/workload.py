@@ -15,6 +15,8 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import delete, select
 
+from .audit import audit as _audit
+from .callers import caller as _caller
 from . import authz, netguard, org_rules, rate_limit, workload_rules
 from .database import get_session, system_session_factory
 from .identity import Principal, hash_token
@@ -38,22 +40,11 @@ _reachable: OrderedDict[str, frozenset[str]] = OrderedDict()
 
 # -- the credential ----------------------------------------------------------------------------------------------------
 
-def _caller(request: Request) -> tuple[Any, str, str]:
-    principal = getattr(request.state, "principal", None)
-    tenant_id = principal.tenant_id if principal and principal.tenant_id else DEFAULT_TENANT_ID
-    return principal, tenant_id, principal.username if principal and principal.username else "anonymous"
-
-
 def _admin(request: Request) -> tuple[str, str]:
     _, tenant_id, who = _caller(request)
     if not authz.has_scope(getattr(request.state, "scopes", None), "admin"):
         raise HTTPException(status_code=403, detail="scope_denied: admin is required")
     return tenant_id, who
-
-
-def _audit(db, who: str, action: str, tenant_id: str, details: dict | None = None, status_code: int = 200) -> None:
-    db.add(DBAuditLog(username=who, action=action, details=details, status_code=status_code, tenant_id=tenant_id,
-                      ts=utcnow_naive()))
 
 
 def _system():

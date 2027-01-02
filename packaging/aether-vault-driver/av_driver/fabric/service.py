@@ -143,7 +143,7 @@ def keep_copy(digest: str, blocks: Iterator[bytes]) -> None:
         cache.close()
 
 
-class Host:
+class Host(server.Hosting):
     """Listens and reports while this computer is in a group and the module is on."""
 
     def __init__(self) -> None:
@@ -186,9 +186,3 @@ class Host:
             self.problem = ""
         except (DriverError, storage.StorageError, OSError) as error:
             self.problem = str(error)
-
-    def stop(self) -> None:
-        if self.server is not None:
-            self.server.stop()
-            self.server = None
-        self.address = ""

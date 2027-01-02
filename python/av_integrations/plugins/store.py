@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
-from av_cli import fsutil
+from av_engine import fsutil
 
 from ..rules.plugins import index_verdict
 from . import PluginRefused, trust

@@ -8,8 +8,8 @@ import os
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_registry
 from python.av_cli.main import cli
+from av_engine import remote
 
 pytestmark = pytest.mark.usefixtures("export_signing_key")
 
@@ -88,7 +88,7 @@ def _fake_registry(monkeypatch):
         "/api/runs": {"runs": []},
     }
     client = _FakeClient(routes, {h: blob})
-    monkeypatch.setattr(cmd_registry, "_client", lambda repo_root: client)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: client)
     return client, h, blob
 
 
@@ -130,12 +130,6 @@ def test_restore_skips_a_corrupt_shard_without_reading_it_whole(repo, monkeypatc
     assert json.loads(res.output)["data"]["failed"] == 1
 
 
-def test_sha256_streamed_matches_hashlib(tmp_path):
-    p = tmp_path / "x.bin"
-    payload = os.urandom(3 * 1024 * 1024 + 17)
-    p.write_bytes(payload)
-    assert cmd_registry._sha256_streamed(p) == hashlib.sha256(payload).hexdigest()
-
 
 def test_export_and_restore_carry_tags(repo, monkeypatch, tmp_path):
     blob = b"x" * 64
@@ -153,7 +147,7 @@ def test_export_and_restore_carry_tags(repo, monkeypatch, tmp_path):
     client = _FakeClient(routes, {h: blob})
     puts = []
     client.session.put = lambda url, **kw: (puts.append((url, kw["json"])), _Resp(200, None))[1]
-    monkeypatch.setattr(cmd_registry, "_client", lambda repo_root: client)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: client)
     out = tmp_path / "out"
     result = CliRunner().invoke(cli, ["--output", "json", "registry", "export", str(out)])
     assert json.loads(result.output)["data"]["tags"] == 1

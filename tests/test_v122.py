@@ -15,11 +15,11 @@ import pytest
 
 from click.testing import CliRunner
 
-from python.av_cli import cmd_audit
-from python.av_cli.attributes import load_attributes  # noqa: F401 (parity with core use)
-from python.av_cli.handoff import build_handoff_dict, validate_handoff
-from python.av_cli.semdiff import diff_trees
+from python.av_engine.attributes import load_attributes  # noqa: F401 (parity with core use)
+from python.av_engine.handoff import build_handoff_dict, validate_handoff
+from python.av_engine.semdiff import diff_trees
 from python.av_cli.main import cli
+from av_engine import remote
 
 _SCHEMA_PATH = Path(__file__).resolve().parents[1] / "python" / "av_cli" / "schemas" / "avh-2.0.schema.json"
 
@@ -35,7 +35,7 @@ def _commit_tree(repo_root, tree: dict, message: str):
     """Commits a synthetic flat tree via the real single writer. tree entries are full
     index-entry dicts."""
     from python.av_cli.core import commit_staged
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     idx = Index(repo_root)
     idx.entries.update(tree)
@@ -191,7 +191,7 @@ class _FakeClient:
 
 def test_audit_list_builds_filters_and_defaults(monkeypatch, tmp_path):
     fake = _FakeClient()
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
 
     res = CliRunner().invoke(cli, ["audit", "list"], standalone_mode=False)
@@ -204,7 +204,7 @@ def test_audit_list_builds_filters_and_defaults(monkeypatch, tmp_path):
 
 def test_audit_list_passes_every_filter_through(monkeypatch, tmp_path):
     fake = _FakeClient()
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
 
     res = CliRunner().invoke(cli, [
@@ -229,7 +229,7 @@ def test_audit_list_json_envelope_shape(monkeypatch, tmp_path):
     }]
     fake = _FakeClient(responder=lambda url, params: _FakeResponse(
         {"entries": entries, "total": 1}))
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
 
     res = CliRunner().invoke(cli, ["--output", "json", "audit", "list"],
@@ -246,7 +246,7 @@ def test_audit_list_json_envelope_shape(monkeypatch, tmp_path):
 
 def test_audit_list_passes_new_filters_through(monkeypatch, tmp_path):
     fake = _FakeClient()
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
 
     res = CliRunner().invoke(cli, [
@@ -265,7 +265,7 @@ def test_audit_list_cursor_and_offset_are_mutually_exclusive_client_side(monkeyp
     """--cursor replaces --offset in the outgoing request rather than sending both —
     the server itself also 422s a request carrying both, but the CLI shouldn't even try."""
     fake = _FakeClient()
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
 
     res = CliRunner().invoke(cli, ["audit", "list", "--cursor", "abc123"], standalone_mode=False)
@@ -278,7 +278,7 @@ def test_audit_list_cursor_and_offset_are_mutually_exclusive_client_side(monkeyp
 def test_audit_export_builds_filters_and_format(monkeypatch, tmp_path):
     fake = _FakeClient(responder=lambda url, params: _FakeResponse(
         {}, content=b"id,ts\n1,2026-01-01\n"))
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
 
     res = CliRunner().invoke(cli, [
@@ -295,7 +295,7 @@ def test_audit_export_builds_filters_and_format(monkeypatch, tmp_path):
 def test_audit_export_writes_to_file(monkeypatch, tmp_path):
     fake = _FakeClient(responder=lambda url, params: _FakeResponse(
         {}, content=b'{"id": 1}\n'))
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
     out_file = tmp_path / "audit.jsonl"
 
@@ -307,7 +307,7 @@ def test_audit_export_writes_to_file(monkeypatch, tmp_path):
 
 def test_audit_prune_confirms_by_default_and_skips_with_yes(monkeypatch, tmp_path):
     fake = _FakeClient(delete_responder=lambda url, params: _FakeResponse({"deleted": 3}))
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
 
     # Declining the prompt prunes nothing.
@@ -327,7 +327,7 @@ def test_audit_prune_confirms_by_default_and_skips_with_yes(monkeypatch, tmp_pat
 
 def test_audit_prune_json_mode_skips_prompt(monkeypatch, tmp_path):
     fake = _FakeClient(delete_responder=lambda url, params: _FakeResponse({"deleted": 0}))
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
 
     res = CliRunner().invoke(cli, ["--output", "json", "audit", "prune"], standalone_mode=False)
@@ -342,7 +342,7 @@ def test_audit_prune_dry_run_deletes_nothing_and_skips_the_prompt(monkeypatch, t
     # confirm — it can't destroy anything) and without deleting anything server-side.
     fake = _FakeClient(delete_responder=lambda url, params: _FakeResponse(
         {"deleted": 0, "would_delete": 7, "dry_run": True}))
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
 
     res = CliRunner().invoke(cli, ["audit", "prune", "--before-days", "30", "--dry-run"],
@@ -356,7 +356,7 @@ def test_audit_prune_dry_run_deletes_nothing_and_skips_the_prompt(monkeypatch, t
 def test_audit_prune_dry_run_json_mode(monkeypatch, tmp_path):
     fake = _FakeClient(delete_responder=lambda url, params: _FakeResponse(
         {"deleted": 0, "would_delete": 12, "dry_run": True}))
-    monkeypatch.setattr(cmd_audit, "_client", lambda repo_root: fake)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: fake)
     _init_repo(tmp_path, monkeypatch)
 
     res = CliRunner().invoke(cli, ["--output", "json", "audit", "prune", "--dry-run"],

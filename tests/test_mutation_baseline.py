@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from av_core.moved import MOVED
+
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE_PATH = ROOT / "development" / "mutation-baseline.json"
 BASELINE = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
@@ -16,6 +18,32 @@ BASELINE = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
 
 def _allowed(baseline) -> Counter:
     return Counter({(f, s["kind"]): s["count"] for f, v in baseline["files"].items() for s in v["survivors"]})
+
+
+def _where_now(path: str) -> str:
+    """A moved module is listed in `av_core/moved.py`: its tolerated survivors moved with it."""
+    moved = MOVED.get(path.removeprefix("python/").removesuffix(".py").replace("/", "."))
+    if moved is None:
+        return path
+    target = f"python/{moved.replace('.', '/')}"
+    return f"{target}.py" if (ROOT / f"{target}.py").is_file() else f"{target}/__init__.py"
+
+
+def _before_the_split(path: str, known: set[str]) -> str:
+    """A module split into a folder: its parts share what the whole file tolerated."""
+    whole = f"{path.rpartition('/')[0]}.py"
+    return whole if whole in known else path
+
+
+def test_a_split_module_shares_its_tolerated_survivors():
+    assert _before_the_split("python/a/accounts/signup.py", {"python/a/accounts.py"}) == "python/a/accounts.py"
+    assert _before_the_split("python/a/accounts/signup.py", {"python/a/other.py"}) == "python/a/accounts/signup.py"
+
+
+def test_a_moved_module_keeps_its_tolerated_survivors():
+    assert _where_now("python/av_cli/signing.py") == "python/av_core/signing.py"
+    assert _where_now("python/av_core/signing.py") == "python/av_core/signing.py"
+    assert _where_now("python/av_server/billing/service.py") == "python/av_areas/accounts/server/billing/service.py"
 
 
 def test_every_tolerated_survivor_has_a_reason():
@@ -32,8 +60,11 @@ def test_baseline_never_grows_against_head():
         pytest.skip("git unavailable")
     if out.returncode != 0:
         pytest.skip("no committed baseline yet")
-    head = _allowed(json.loads(out.stdout))
-    now = _allowed(BASELINE)
+    head = Counter({(_where_now(f), kind): n for (f, kind), n in _allowed(json.loads(out.stdout)).items()})
+    known = {f for f, _ in head}
+    now = Counter()
+    for (f, kind), n in _allowed(BASELINE).items():
+        now[_before_the_split(f, known), kind] += n
     grown = {k: (head.get(k, 0), n) for k, n in now.items() if n > head.get(k, 0)}
     assert not grown, f"the tolerated-survivor baseline may only shrink: {grown}"
 

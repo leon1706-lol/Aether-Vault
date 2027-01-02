@@ -1,6 +1,6 @@
 // The two things a person can be working in, each with its own storage key: a local folder and a registry project.
 import { REPO_STORAGE_KEY } from "@/lib/cli";
-import type { Project } from "@/lib/api";
+import type { Project } from "@/areas/vault/data";
 
 export const RECENT_STORAGE_KEY = "av.recentRepos";
 export const PROJECT_STORAGE_KEY = "aether-vault:selected-project";

@@ -23,6 +23,7 @@ from ..core.http import Http, stream_of
 from .mlflow import MlflowSource, _Server
 from .runsource import RunSource, series_of
 from .tabletree import Tree
+from ..core.service import Service
 
 _MAX = 100_000
 _SAGEMAKER = re.compile(r"sagemaker://([a-z]{2}(?:-[a-z]+)+-\d)/?")
@@ -137,7 +138,7 @@ def _folder(*parts: Any) -> str:
     return "/".join(re.sub(r"[^\w.=-]+", "_", str(p)).strip(".") or "_" for p in parts)
 
 
-class _Cloud(RunSource):
+class _Cloud(Service, RunSource):
     TESTED = "recorded"
     LEVEL = 2
     VERSION = "1.0.0"
@@ -146,7 +147,6 @@ class _Cloud(RunSource):
 
     cloud: CloudFiles
     match: re.Match[str]
-    _http: Any = None
 
     def detect(self, location: str) -> Detection | None:
         return Detection(self.PLATFORM, location, needs_auth=True) if self.ADDRESS.fullmatch(location) else None
@@ -158,20 +158,9 @@ class _Cloud(RunSource):
         self.match, self.cloud, self._http = match, CloudFiles(self.SIGNED), None
         return location
 
-    def _secret(self) -> str:
-        connection = self.context.connection
-        return connection.secret if connection else ""
-
-    def _option(self, name: str, default: str = "") -> str:
-        connection = self.context.connection
-        return connection.options.get(name, default) if connection else default
-
     def _web(self, base: str) -> Any:
-        secret = self._secret()
-        if not secret and self.context.http is None:
-            raise NotFound(f"{self.PLATFORM} needs a connection with a token (`av connection add`)")
-        return self.context.http or Http(self._option("url") or base, headers={"Authorization": f"Bearer {secret}"},
-                                         allow_private=self._option("allow_private") == "true")
+        self._need(self._secret(), f"{self.PLATFORM} needs a connection with a token (`av connection add`)")
+        return self._http_to(self._option("url") or base, {"Authorization": f"Bearer {self._secret()}"})
 
     def open(self, item: FileItem, offset: int = 0) -> BinaryIO:
         return self.cloud.open(item, offset)
@@ -320,10 +309,8 @@ class VertexSource(_Cloud):
         Field("endpoints and pipelines", kind="not-mapped"),
     )
 
-    def _client(self) -> Any:
-        if self._http is None:
-            self._http = self._web(f"https://{self.match[2]}-aiplatform.googleapis.com")
-        return self._http
+    def _new_client(self) -> Any:
+        return self._web(f"https://{self.match[2]}-aiplatform.googleapis.com")
 
     def _get(self, path: str, field: str, **params: Any) -> Iterator[dict[str, Any]]:
         yield from _paged(lambda extra: self._client().json(f"v1/{path}", params={"pageSize": 100, **params, **extra}), field)

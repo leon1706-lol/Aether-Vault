@@ -1,5 +1,5 @@
 /-!
-# `av_server.migration_rules.lease`: a live job has one holder, and only an expired lease changes hands
+# `av_integrations.rules.organisation.lease`: a live job has one holder, and only an expired lease changes hands
 -/
 
 namespace AetherVaultFormal.MigrationLease

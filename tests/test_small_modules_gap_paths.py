@@ -18,10 +18,10 @@ def torch_module(saved, load):
 
 def test_pytorch_plugin_requires_torch(monkeypatch):
     monkeypatch.setitem(sys.modules, "torch", None)
-    sys.modules.pop("python.av_plugins.pytorch", None)
+    sys.modules.pop("av_plugins.pytorch", None)
     with pytest.raises(ImportError, match=r"aether-vault\[pytorch\]"):
-        importlib.import_module("python.av_plugins.pytorch")
-    sys.modules.pop("python.av_plugins.pytorch", None)
+        importlib.import_module("av_plugins.pytorch")
+    sys.modules.pop("av_plugins.pytorch", None)
 
 
 def test_pytorch_extra_payload_and_unsafe_checkpoint_fallback(monkeypatch, tmp_path):
@@ -46,7 +46,7 @@ def test_pytorch_extra_payload_and_unsafe_checkpoint_fallback(monkeypatch, tmp_p
     monkeypatch.setattr(module, "load_checkpoint", lambda path: (_ for _ in ()).throw(RuntimeError("corrupt")))
     module.import_checkpoint(str(ckpt), repo_root=tmp_path)
     assert rec.commits[-1][3]["metrics"] == {}
-    sys.modules.pop("python.av_plugins.pytorch", None)
+    sys.modules.pop("av_plugins.pytorch", None)
 
 
 class FakeMlflow:
@@ -73,8 +73,8 @@ def load_mlflow(monkeypatch, client):
         module = types.ModuleType(name)
         module.__dict__.update(attrs)
         monkeypatch.setitem(sys.modules, name, module)
-    sys.modules.pop("python.av_plugins.mlflow", None)
-    plugin = importlib.import_module("python.av_plugins.mlflow")
+    sys.modules.pop("av_plugins.mlflow", None)
+    plugin = importlib.import_module("av_plugins.mlflow")
     commits = []
     monkeypatch.setattr(plugin, "commit_scoped", lambda root, paths, message, **kw: commits.append((root, paths, message, kw)))
     monkeypatch.setattr(plugin, "resolve_repo_root", lambda p: Path(p))
@@ -91,20 +91,20 @@ def test_mlflow_import_run_paths(monkeypatch, tmp_path):
     module, _ = load_mlflow(monkeypatch, FakeMlflow(["a"], []))
     with pytest.raises(Exception, match="has no artifacts"):
         module.import_run("r2", tmp_path)
-    sys.modules.pop("python.av_plugins.mlflow", None)
+    sys.modules.pop("av_plugins.mlflow", None)
 
 
 def test_mlflow_plugin_requires_mlflow(monkeypatch):
     monkeypatch.setitem(sys.modules, "mlflow", None)
     monkeypatch.setitem(sys.modules, "mlflow.tracking", None)
-    sys.modules.pop("python.av_plugins.mlflow", None)
+    sys.modules.pop("av_plugins.mlflow", None)
     with pytest.raises(ImportError, match=r"aether-vault\[mlflow\]"):
-        importlib.import_module("python.av_plugins.mlflow")
-    sys.modules.pop("python.av_plugins.mlflow", None)
+        importlib.import_module("av_plugins.mlflow")
+    sys.modules.pop("av_plugins.mlflow", None)
 
 
 def test_pointer_inputs_are_validated():
-    from python.av_cli import pointer
+    from python.av_engine import pointer
 
     path = Path("f.bin")
     with pytest.raises(ValueError, match="Invalid SHA256"):
@@ -116,8 +116,8 @@ def test_pointer_inputs_are_validated():
 
 
 def test_corrupt_index_is_refused_not_overwritten(tmp_path):
-    from python.av_cli.exceptions import CorruptStateError
-    from python.av_cli.index import Index
+    from python.av_engine.exceptions import CorruptStateError
+    from python.av_engine.index import Index
 
     (tmp_path / ".av").mkdir()
     (tmp_path / ".av" / "index").write_text(json.dumps({"entries": [], "removed": []}))
@@ -129,14 +129,14 @@ def test_corrupt_index_is_refused_not_overwritten(tmp_path):
 
 
 def test_unreadable_attribute_files_are_ignored(tmp_path):
-    from python.av_cli import attributes
+    from python.av_engine import attributes
 
     (tmp_path / ".avattributes").mkdir()
     assert attributes.load_attributes(tmp_path) == []
 
 
 def test_notebook_formats_and_removals(tmp_path):
-    from python.av_cli.sci import notebook
+    from python.av_engine.sci import notebook
 
     old = tmp_path / "o.ipynb"
     old.write_text(json.dumps({"worksheets": [{"cells": [{"cell_type": "code", "input": ["a = 1\n"]}, {"cell_type": "code", "input": "b = 2"}]}]}))
@@ -147,7 +147,7 @@ def test_notebook_formats_and_removals(tmp_path):
 
 
 def test_units_without_pint_and_non_numeric_values(monkeypatch):
-    from python.av_cli.sci import formats, units
+    from python.av_engine.sci import formats, units
 
     monkeypatch.setitem(sys.modules, "pint", None)
     monkeypatch.setattr(units, "_registry", {})
@@ -162,7 +162,9 @@ def test_units_without_pint_and_non_numeric_values(monkeypatch):
 
 
 def test_launcher_spawn_failures_never_fail_the_command(tmp_path, monkeypatch):
-    from python.av_cli import daemon_client, daemon_common, launcher
+    from python.av_engine import daemon_common
+    from python.av_engine import daemon_client
+    from python.av_cli import launcher
 
     (tmp_path / ".av").mkdir()
     monkeypatch.setattr(launcher, "_repo_root_or_none", lambda: tmp_path)

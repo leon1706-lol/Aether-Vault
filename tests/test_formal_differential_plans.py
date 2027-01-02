@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_server.plan_rules import Source, access_state, effective_plan
 
 ORIGIN = datetime(2027, 1, 1)

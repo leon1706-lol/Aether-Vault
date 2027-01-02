@@ -6,10 +6,12 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from av_cli import client as client_mod
-from av_cli import core, merge, sync
+from av_engine import client as client_mod
+from av_engine import merge
+from av_engine import sync
 from av_cli.main import cli
 from av_sdk import storage
+from _engine_patch import patch_engine  # noqa: E402
 
 TIP = "a" * 64
 
@@ -45,7 +47,7 @@ def test_a_registry_that_answers_wrongly(repository, monkeypatch):
     def refused(*args):
         raise ConnectionError("reset")
 
-    monkeypatch.setattr(core, "flush_pending_push", refused)
+    patch_engine(monkeypatch, "flush_pending_push", refused)
     with pytest.raises(storage.StorageError):
         repository.push_queued()
 
@@ -68,9 +70,9 @@ def test_a_replay_that_cannot_be_committed_keeps_our_side(repository, monkeypatc
     monkeypatch.setattr(sync, "is_ancestor", lambda load, a, b: False)
     monkeypatch.setattr(sync, "load_local_commit", lambda root, commit: {"parents": [], "tree": {}})
     monkeypatch.setattr(merge, "find_merge_base", lambda load, a, b: None)
-    monkeypatch.setattr(core, "load_pending_push", lambda root: list(queued))
-    monkeypatch.setattr(core, "remove_pending_push", lambda root, gone: queued.clear())
-    monkeypatch.setattr(core, "queue_pending_push", lambda root, commit, ref: queued.append({"commit_hash": commit}))
+    patch_engine(monkeypatch, "load_pending_push", lambda root: list(queued))
+    patch_engine(monkeypatch, "remove_pending_push", lambda root, gone: queued.clear())
+    patch_engine(monkeypatch, "queue_pending_push", lambda root, commit, ref: queued.append({"commit_hash": commit}))
     monkeypatch.setattr(type(repository), "_point", lambda self, branch, commit: pointed.append(commit))
 
     def fail(*args, **kwargs):
@@ -86,5 +88,5 @@ def test_a_replay_that_cannot_be_committed_keeps_our_side(repository, monkeypatc
 
 
 def test_a_repository_without_a_registry_has_no_company_rules(repository, monkeypatch):
-    monkeypatch.setattr(core, "configured_remote", lambda config: None)
+    patch_engine(monkeypatch, "configured_remote", lambda config: None)
     assert repository.driver_policy() == {}

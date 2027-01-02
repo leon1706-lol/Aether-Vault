@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from python.av_cli import editions
+from python.av_engine import editions
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGES = sorted((ROOT / "docs" / "lite").glob("*.md"))

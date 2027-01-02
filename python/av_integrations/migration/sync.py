@@ -8,10 +8,11 @@ import time
 from pathlib import Path
 from typing import Any
 
-from av_cli import core, refs
-from av_cli import sync as av_sync
-from av_cli.client import VaultClient
-from av_cli.index import Index
+from av_engine import refs
+from av_engine import ignore, importhistory, materialize, repo
+from av_engine import sync as av_sync
+from av_engine.client import VaultClient
+from av_engine.index import Index
 from av_integrations.rules.refnames import flat_names
 from av_integrations.rules.sync import POLICIES, Outcome, step
 
@@ -83,12 +84,12 @@ class _Round:
             index = Index(self.repo_root)
             ours, theirs = _tree(self.repo_root, old), _tree(self.repo_root, new)
             if index.entries:  # else nothing was ever checked out here, and only the branch moves
-                blocked, keep = core.merge_blockers(self.repo_root, index, ours, theirs, theirs)
+                blocked, keep = materialize.merge_blockers(self.repo_root, index, ours, theirs, theirs)
                 if blocked:
                     self.note(name, "blocked", paths=blocked[:20])
                     return False
-                client = VaultClient(*core.resolve_remote(self.repo_root, core.load_config(self.repo_root)))
-                core._materialize_tree(self.repo_root, client, theirs, index, keep=keep)
+                client = VaultClient(*repo.resolve_remote(self.repo_root, repo.load_config(self.repo_root)))
+                materialize._materialize_tree(self.repo_root, client, theirs, index, keep=keep)
         refs.write_ref(self.repo_root, ref, new, f"sync {self.state.id}")
         return True
 
@@ -166,10 +167,10 @@ class _Round:
         """A commit on `parent` (and `other`) with tree entries taken over as they are."""
         source_id = f"merge-{self.stamp}-{ref}"
         parents = tuple(p for p in (parent, other) if p)
-        imported = core.ImportedCommit(source_id, parents, changes, core.commit_author(core.load_config(self.repo_root)),
+        imported = importhistory.ImportedCommit(source_id, parents, changes, repo.commit_author(repo.load_config(self.repo_root)),
                                        time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()), message,
                                        {"platform": "av", "revision": source_id})
-        made = core.import_history(self.repo_root, [*(core.ImportedCommit(p, (), {}, "", "", "", {}) for p in parents),
+        made = importhistory.import_history(self.repo_root, [*(importhistory.ImportedCommit(p, (), {}, "", "", "", {}) for p in parents),
                                                     imported], migration_id=self.state.id,
                                    known={p: p for p in parents})[source_id]
         self.made.append(made)
@@ -249,7 +250,7 @@ def _pointing(repo_root: Path, location: str, most: int = 1 << 20) -> list[str]:
     """Small text files of this folder that still name the old place."""
     wanted = {location, location.replace("\\", "/")}
     found = []
-    for path in core.iter_working_files(repo_root):
+    for path in ignore.iter_working_files(repo_root):
         with contextlib.suppress(OSError, UnicodeDecodeError):
             if path.stat().st_size <= most:
                 text = path.read_text(encoding="utf-8")

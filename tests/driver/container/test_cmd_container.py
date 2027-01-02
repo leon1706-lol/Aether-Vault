@@ -7,10 +7,10 @@ import subprocess
 import pytest
 from click.testing import CliRunner
 
-from av_cli import cmd_driver
 from av_cli.main import cli
 from av_driver.container import runtime
 from av_driver.core import state
+from av_areas.system.command.driver import base as driver_base
 
 
 def av(*args, code=0):
@@ -61,7 +61,7 @@ def test_run_passes_everything_and_keeps_the_exit_code(boxes, repo):
 
 
 def test_a_registry_repository_is_resolved_by_the_command_line(boxes, monkeypatch):
-    monkeypatch.setattr("av_cli.driver_repo.remote_spec", lambda repo, root: {"kind": "remote", "named": repo})
+    monkeypatch.setattr("av_sdk.driver_repo.remote_spec", lambda repo, root: {"kind": "remote", "named": repo})
     av("driver", "container", "run", "--image", "i", "--repo", "remote://m", "--at", "/d", code=5)
     assert boxes.calls[1][0] == {"kind": "remote", "named": "remote://m"}
 
@@ -95,7 +95,7 @@ def test_status_reads_the_cluster(repo, monkeypatch):
             raise answer
         return subprocess.CompletedProcess(command, *answer)
 
-    monkeypatch.setattr(cmd_driver.subprocess, "run", kubectl)
+    monkeypatch.setattr(driver_base.subprocess, "run", kubectl)
     assert "av-csi/av-csi-node-x  Running  n1" in av("driver", "kubernetes", "status", "--context", "kind-x").output
     assert "not installed" in av("driver", "kubernetes", "status").output
     assert "no such context" in av("driver", "kubernetes", "status", code=15).output

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from av_cli.integrity import check
+from av_engine.integrity import check
 from av_integrations.migration import engine, explain, state
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,11 +17,12 @@ ROOT = Path(__file__).resolve().parents[2]
 #: runs a folder import in its own process and leaves it, without any clean-up, at the named function
 DIES = """
 import os, sys
-from av_cli import core, fsutil
+from av_engine import fsutil
+from av_engine import importhistory
 from av_integrations.migration import engine
 fsutil.USER_CONFIG_DIR = __import__("pathlib").Path(sys.argv[3])
 module, name, after = sys.argv[4].split(":")
-target = {"core": core, "engine": engine, "refs": engine.refs, "fsutil": fsutil}[module]
+target = {"history": importhistory, "engine": engine, "refs": engine.refs, "fsutil": fsutil}[module]
 real, calls = getattr(target, name), []
 def dies(*a, **k):
     calls.append(1)
@@ -52,7 +53,7 @@ def project(tmp_path: Path, name: str, like: Path | None = None) -> tuple[Path, 
 
 
 @pytest.mark.parametrize("point", [
-    "engine:_write_report:0", "core:_flush_imported:0", "core:_write_imported:0", "core:_settle_imported:0",
+    "engine:_write_report:0", "history:_flush_imported:0", "history:_write_imported:0", "history:_settle_imported:0",
     "refs:write_ref:0", "engine:_keep_record:0",
 ])
 def test_killed_then_run_again(tmp_path, point, monkeypatch):
@@ -72,7 +73,7 @@ def test_killed_then_run_again(tmp_path, point, monkeypatch):
 
 
 #: one place to die inside every step the journal writes down
-INSIDE = {"transfer": "core:_flush_imported:0", "finalise": "engine:_keep_record:0", "rollback": "engine:_remove_commits:0"}
+INSIDE = {"transfer": "history:_flush_imported:0", "finalise": "engine:_keep_record:0", "rollback": "engine:_remove_commits:0"}
 
 
 def test_every_journal_step_has_a_kill_test():
@@ -119,7 +120,7 @@ os._exit = cut
 """ + DIES
 
 
-@pytest.mark.parametrize("point", ["core:_settle_imported:0", "refs:write_ref:0", "engine:_keep_record:0"])
+@pytest.mark.parametrize("point", ["history:_settle_imported:0", "refs:write_ref:0", "engine:_keep_record:0"])
 def test_a_power_cut_loses_no_commit(tmp_path, point, monkeypatch):
     monkeypatch.setenv("AV_AUTHOR", "Ada")
     into, identifier = project(tmp_path, "cut")

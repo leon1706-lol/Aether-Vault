@@ -12,7 +12,7 @@ import sys
 
 import click
 
-from .fsutil import get_version as _get_version  # re-exported for existing callers
+from av_engine.fsutil import get_version as _get_version  # re-exported for existing callers
 
 # An environment whose install predates these deps would otherwise hit a raw
 # ModuleNotFoundError partway through this file's imports -- lists every missing package
@@ -141,6 +141,10 @@ def _questionary():
     import questionary
 
     return questionary
+
+
+def confirm(question: str) -> bool | None:
+    return _questionary().confirm(question, default=False).ask()
 
 
 def select_protection_mode() -> str:

@@ -1,8 +1,8 @@
 """`relpath.rel_path_problem` (registry rules) against its Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
-from av_server.relpath import rel_path_problem
+from av_areas.system.service.formal import load_cases
+from av_core.relpath import rel_path_problem
 
 
 def test_python_matches_the_lean_model():

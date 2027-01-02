@@ -6,8 +6,10 @@ import sys
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import speedcheck, sweeps
+from python.av_areas.runs.service import sweeps
+from python.av_areas.system.service import speedcheck
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 @pytest.fixture
@@ -15,7 +17,7 @@ def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
     assert CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     return tmp_path
 
 
@@ -83,9 +85,8 @@ def test_trial_failures_timeouts_missing_programs_and_sandbox_wrapping(repo, mon
 
 
 def test_finish_remote_never_raises(repo, monkeypatch):
-    import python.av_cli.cmd_run as cmd_run
 
-    monkeypatch.setattr(cmd_run, "_client", lambda root: (_ for _ in ()).throw(RuntimeError("down")))
+    monkeypatch.setattr(remote, "registry", lambda root: (_ for _ in ()).throw(RuntimeError("down")))
     sweeps._finish_remote(repo, "rid", True, {"a": 1})
 
 

@@ -61,7 +61,7 @@
     "packaging/aether-vault-driver/av_driver/fs/learn.py",
     "packaging/aether-vault-driver/av_driver/fs/receipts.py",
     "packaging/aether-vault-driver/av_driver/fs/checkpoints.py",
-    "webui/src/components/driver/Tools.tsx"
+    "webui/src/areas/system/driver/Tools.tsx"
    ],
    "date": "2026-12-25"
   },

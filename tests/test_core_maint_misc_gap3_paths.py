@@ -11,7 +11,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_doctor_flows import Remote, av, make_artifact, messages, repo, report  # noqa: E402,F401,F811
 
-from python.av_cli import cmd_devtools, cmd_maintenance, machine  # noqa: E402
+from python.av_engine import machine  # noqa: E402
+from python.av_areas.system.service import doctor as doctor_service  # noqa: E402
+from python.av_cli import cmd_devtools  # noqa: E402
 from python.av_cli import main as main_module  # noqa: E402
 
 
@@ -77,13 +79,14 @@ def test_doctor_relinks_a_stale_pointer_whose_object_only_the_remote_has(repo):
 
 
 def _quiet_environment(monkeypatch):
-    from python.av_cli import cmd_edition, launcher_check
+    from python.av_areas.system.service import edition as cmd_edition
+    from python.av_areas.system.service import launcher_check
 
     # An editable checkout can carry two packages installed at different commits.
     monkeypatch.setattr(cmd_edition, "package_versions", lambda: {"aether-vault-lite": "1.0.0", "aether-vault": "1.0.0"})
     monkeypatch.setattr(launcher_check, "foreign_launchers", lambda: [])
     monkeypatch.setattr(launcher_check, "stale_native_launcher", lambda version: None)
-    monkeypatch.setattr(cmd_maintenance, "_get_aether_core", lambda: types.SimpleNamespace())
+    monkeypatch.setattr(doctor_service, "_get_aether_core", lambda: types.SimpleNamespace())
     Remote.up = True
 
 
@@ -104,10 +107,10 @@ def test_doctor_summary_with_fixes_and_no_warnings_left(repo, monkeypatch):
 
 
 def test_multi_file_add_releases_the_native_pool_under_the_daemon(repo, monkeypatch):
-    from python.av_cli import cmd_staging
+    from av_areas.vault.service import staging
 
     released = []
-    monkeypatch.setattr(cmd_staging, "release_native_pool", lambda: released.append(1))
+    monkeypatch.setattr(staging, "release_native_pool", lambda: released.append(1))
     monkeypatch.setenv("AV_DAEMON_SERVING", "1")
     monkeypatch.setenv("AV_THREADS", "2")
     (repo / "a.txt").write_text("a")
@@ -153,7 +156,7 @@ def test_readme_sync_refreshes_the_docs_facts(tmp_path, monkeypatch):
 
 
 def test_lowmem_run_echoes_progress_in_text_mode(tmp_path, monkeypatch, capsys):
-    from python.av_cli import lowmem_tests
+    from python.av_areas.system.service import lowmem as lowmem_tests
 
     summary = types.SimpleNamespace(passed=1, failed=0, errors=0, ok=True)
     monkeypatch.setattr(lowmem_tests, "run_lowmem", lambda *a, **k: (k["echo"]("file a: ok"), summary)[1])
@@ -193,3 +196,16 @@ def test_export_logs_progress_every_500_files(tmp_path):
     out = machine.export_transfer(root, dest, run=run, home=tmp_path / "home", include_claude=False,
                                   log=logs.append)
     assert out["files"] == 500 and "500/500 files" in logs
+
+
+def test_a_readme_that_already_says_the_measured_ratio_is_left_alone(tmp_path):
+    from python.av_areas.system.service import readme_sync
+
+    row = types.SimpleNamespace(operation="re-add unchanged", values={"av": 10.0, "git-lfs": 100.0})
+    results = [types.SimpleNamespace(name="noop_status_speed", rows=[row])]
+    readme = tmp_path / "README.md"
+    readme.write_text("| No-Op | ~2x slower than Git LFS |\n", encoding="utf-8")
+    assert readme_sync.sync_perf_ratio(tmp_path, results)
+    assert "10x faster than Git LFS" in readme.read_text(encoding="utf-8")
+    assert readme_sync.sync_perf_ratio(tmp_path, results) == []
+

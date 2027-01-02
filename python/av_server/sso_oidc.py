@@ -21,6 +21,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .audit import audit
 from . import edition, netguard
 from .models import DBSsoProvider
 from .sso_common import SsoProvisioningError, issue_session, upsert_user_from_claims
@@ -252,13 +253,11 @@ async def oidc_callback(provider_id: str, request: Request,
 
             await device_flow.approve(device_user_code, session_token)
 
-        from .models import DBAuditLog
 
         # This route is GET (an OAuth callback, per spec), so the audit sweep doesn't
         # require it, but a real login is audited anyway on the merits.
-        db.add(DBAuditLog(username=user.username, action="auth.oidc_login", project_id=None,
-                          details={"provider_id": provider.id, "user_id": user.id,
-                                   "device_flow": bool(device_user_code)}, status_code=200))
+        audit(db, user.username, "auth.oidc_login",
+              details={"provider_id": provider.id, "user_id": user.id, "device_flow": bool(device_user_code)})
         await db.commit()
 
     webui_url = os.environ.get("AV_WEBUI_URL", "http://localhost:3000")

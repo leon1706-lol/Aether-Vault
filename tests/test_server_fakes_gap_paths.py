@@ -245,7 +245,7 @@ def test_audit_verification_rejects_an_unknown_starting_row():
 
 
 def test_audit_chain_walk_resumes_from_a_stored_row_and_flags_bad_signatures(monkeypatch):
-    from python.av_server import audit_chain
+    from python.av_core import audit_chain
 
     class Stream:
         def __init__(self, rows):

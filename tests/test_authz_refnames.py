@@ -2,7 +2,7 @@
 import pytest
 
 from python.av_server import authz
-from python.av_server.refnames import ref_name_problem
+from python.av_core.refnames import ref_name_problem
 
 
 @pytest.mark.parametrize("name", ["main", "release/1.0", "v1.2.3", "a_b-c"])

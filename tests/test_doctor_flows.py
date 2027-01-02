@@ -4,7 +4,7 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import client as client_mod
+from python.av_engine import client as client_mod
 from python.av_cli.main import cli
 
 
@@ -75,7 +75,7 @@ def test_structure_and_resources_and_speed(repo, monkeypatch):
 
     shutil.rmtree(repo / ".av" / "refs" / "heads")
     assert any("Missing repository structure" in m for m in messages(report(av("--output", "json", "doctor"))))
-    from python.av_cli import speedcheck
+    from python.av_areas.system.service import speedcheck
 
     monkeypatch.setattr(speedcheck, "run_real_repo_probes", lambda root, lc, iw: [("probe", 1.5)])
     data = report(av("--output", "json", "doctor", "--speed", "--resources"))
@@ -131,7 +131,7 @@ def test_stale_pointer_files(repo):
 
 
 def test_pending_queue_fix_modes(repo, monkeypatch):
-    from python.av_cli import cmd_maintenance
+    from python.av_areas.system.service import doctor as doctor_service
 
     (repo / "a.txt").write_text("1")
     av("add", "a.txt")
@@ -144,10 +144,10 @@ def test_pending_queue_fix_modes(repo, monkeypatch):
     Remote.up = True
     reachable = av("doctor", "--fix", "--dry-run")
     assert "Would retry pushing 1 remaining pending commit(s)" in reachable.output
-    monkeypatch.setattr(cmd_maintenance, "flush_pending_push", lambda root, client: [])
+    monkeypatch.setattr(doctor_service, "flush_pending_push", lambda root, client: [])
     done = av("doctor", "--fix")
     assert "Cleared 1 unrecoverable" in done.output and "Retried pending push queue: pushed 1, 0 still pending" in done.output
-    monkeypatch.setattr(cmd_maintenance, "flush_pending_push", lambda root, client: list(entries))
+    monkeypatch.setattr(doctor_service, "flush_pending_push", lambda root, client: list(entries))
     (repo / ".av" / "pending_push").write_text(json.dumps(entries))
     still = av("doctor", "--fix")
     assert "1 commit(s) pending push" in still.output and "[FIXED] Retried" not in still.output
@@ -164,30 +164,30 @@ def test_pending_queue_fix_modes(repo, monkeypatch):
 def test_project_scoped_bindings_are_pointed_out(repo, monkeypatch):
     from types import SimpleNamespace
 
-    from python.av_cli import cmd_maintenance
+    from python.av_areas.system.service import doctor as doctor_service
 
     bindings = [{"scope_type": "project"}, {"scope_type": "tenant"}]
     answer = SimpleNamespace(status_code=200, json=lambda: {"bindings": bindings})
     client = SimpleNamespace(server_url="http://x", session=SimpleNamespace(get=lambda url, timeout: answer))
-    assert cmd_maintenance._project_bindings(client) == 1
+    assert doctor_service._project_bindings(client) == 1
     answer.status_code = 403
-    assert cmd_maintenance._project_bindings(client) == 0
-    assert cmd_maintenance._project_bindings(SimpleNamespace()) == 0
+    assert doctor_service._project_bindings(client) == 0
+    assert doctor_service._project_bindings(SimpleNamespace()) == 0
     Remote.up = True
-    monkeypatch.setattr(cmd_maintenance, "_project_bindings", lambda c: 2)
+    monkeypatch.setattr(doctor_service, "_project_bindings", lambda c: 2)
     assert any("limited to one project" in m for m in messages(report(av("--output", "json", "doctor"))))
 
 
 def test_loose_private_keys_are_reported_and_fixed(repo, monkeypatch):
-    from python.av_cli import cmd_maintenance
+    from python.av_areas.system.service import doctor as doctor_service
 
     keys = repo / ".av" / "keys"
     keys.mkdir(parents=True, exist_ok=True)
     (keys / "signing.pem").write_text("secret")
-    monkeypatch.setattr(cmd_maintenance, "_POSIX", True)
+    monkeypatch.setattr(doctor_service, "_POSIX", True)
     seen: list = []
-    monkeypatch.setattr(cmd_maintenance.os, "chmod", lambda path, mode: seen.append((path.name, mode)))
-    monkeypatch.setattr(cmd_maintenance, "_loose_private_keys", lambda directory: [keys / "signing.pem"])
+    monkeypatch.setattr(doctor_service.os, "chmod", lambda path, mode: seen.append((path.name, mode)))
+    monkeypatch.setattr(doctor_service, "_loose_private_keys", lambda directory: [keys / "signing.pem"])
 
     assert any("Private key(s) readable" in m for m in messages(report(av("--output", "json", "doctor"))))
     preview = messages(report(av("--output", "json", "doctor", "--fix", "--dry-run")))
@@ -199,17 +199,17 @@ def test_loose_private_keys_are_reported_and_fixed(repo, monkeypatch):
 def test_loose_private_key_detection_follows_the_mode_bits(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from python.av_cli import cmd_maintenance
+    from python.av_areas.system.service import doctor as doctor_service
 
     (tmp_path / "signing.pem").write_text("k")
-    monkeypatch.setattr(cmd_maintenance, "_POSIX", False)
-    assert cmd_maintenance._loose_private_keys(tmp_path) == []
-    monkeypatch.setattr(cmd_maintenance, "_POSIX", True)
-    assert cmd_maintenance._loose_private_keys(tmp_path / "absent") == []
+    monkeypatch.setattr(doctor_service, "_POSIX", False)
+    assert doctor_service._loose_private_keys(tmp_path) == []
+    monkeypatch.setattr(doctor_service, "_POSIX", True)
+    assert doctor_service._loose_private_keys(tmp_path / "absent") == []
     modes = iter([0o100600, 0o100601, 0o100640])
-    monkeypatch.setattr(cmd_maintenance.Path, "stat", lambda self, **kw: SimpleNamespace(st_mode=next(modes), st_size=1))
-    monkeypatch.setattr(cmd_maintenance.Path, "is_dir", lambda self: True)
-    monkeypatch.setattr(cmd_maintenance.Path, "rglob", lambda self, pattern: [tmp_path / "signing.pem"])
-    assert cmd_maintenance._loose_private_keys(tmp_path) == []
-    assert cmd_maintenance._loose_private_keys(tmp_path)
-    assert cmd_maintenance._loose_private_keys(tmp_path)
+    monkeypatch.setattr(doctor_service.Path, "stat", lambda self, **kw: SimpleNamespace(st_mode=next(modes), st_size=1))
+    monkeypatch.setattr(doctor_service.Path, "is_dir", lambda self: True)
+    monkeypatch.setattr(doctor_service.Path, "rglob", lambda self, pattern: [tmp_path / "signing.pem"])
+    assert doctor_service._loose_private_keys(tmp_path) == []
+    assert doctor_service._loose_private_keys(tmp_path)
+    assert doctor_service._loose_private_keys(tmp_path)

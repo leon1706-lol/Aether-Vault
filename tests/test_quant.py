@@ -7,9 +7,9 @@ from click.testing import CliRunner
 
 np = pytest.importorskip("numpy")
 
-from python.av_cli.domains import quant  # noqa: E402
+from python.av_areas.research.service import quant  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
-from python.av_cli.sci.formats import SciError  # noqa: E402
+from python.av_engine.sci.formats import SciError  # noqa: E402
 
 
 def run(*args):
@@ -107,7 +107,7 @@ def test_cli_metrics_file_record_and_errors(repo):
     assert "sharpe" in run("quant", "metrics", data, "--returns-col", "ret").output
     result, env = run_json("quant", "metrics", data, "--returns-col", "ret", "--record")
     assert result.exit_code == 0 and env["data"]["committed"]
-    from python.av_cli.history import collect_all_commits
+    from python.av_engine.history import collect_all_commits
 
     newest = collect_all_commits(repo, 1)[0]
     assert newest["metrics"]["quant.sharpe"] == pytest.approx(env["data"]["metrics"]["sharpe"]) and "quant:metrics" in newest["tags"]
@@ -234,7 +234,7 @@ def test_cli_cv_out_and_commit(repo):
     assert "purged-kfold" in run("quant", "cv", "--times", data, "--time-col", "ts").output
     result, env = run_json("quant", "cv", "--times", data, "--time-col", "ts", "--walk-forward", "--train", "10", "--test", "5", "--commit")
     assert result.exit_code == 0 and env["data"]["committed"] and (repo / "quant" / "cv-manifest.json").is_file()
-    from python.av_cli.history import collect_all_commits
+    from python.av_engine.history import collect_all_commits
 
     assert collect_all_commits(repo, 1)[0]["metrics"]["quant.cv.folds"] == len(env["data"]["folds"])
     assert run_json("quant", "cv", "--times", data, "--time-col", "nope")[0].exit_code == 15
@@ -298,7 +298,7 @@ def test_pbo_noise_versus_a_real_edge():
 
 
 def make_sweep(repo, sharpes, n=500):
-    from python.av_cli import sweeps
+    from python.av_areas.runs.service import sweeps
 
     spec = sweeps.validate_spec({"params": {"i": list(range(len(sharpes)))}, "command": "python x.py {i}", "metric": "sharpe_period"})
     sweep = sweeps.create_sweep(repo, "q", spec, random_k=None, seed=0)
@@ -364,7 +364,7 @@ def test_backtest_records_a_run_and_a_commit(repo):
     returns = equity[1:] / equity[:-1] - 1
     assert data["metrics"]["n"] == 249 and data["metrics"]["sharpe_period"] == pytest.approx(returns.mean() / returns.std(ddof=1))
     assert data["recorded_metrics"]["quant.win_rate"] == 0.7 and data["recorded_metrics"]["quant.trades"] == 10
-    from python.av_cli.history import collect_all_commits, load_commit_local
+    from python.av_engine.history import collect_all_commits, load_commit_local
 
     newest = collect_all_commits(repo, 1)[0]
     assert newest["hash"] == data["committed"] and f"run:{data['run_id']}" in newest["tags"] and "backtest" in newest["tags"]

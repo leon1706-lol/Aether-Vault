@@ -18,5 +18,6 @@ def isolated(tmp_path_factory, monkeypatch):
 
         for name in ("core", "cmd_repo", "cmd_sync"):  # the commands bound the name at import
             monkeypatch.setattr(importlib.import_module(f"{root}.{name}"), "_init_repo_structure", closed)
+        monkeypatch.setattr(importlib.import_module("av_engine.repo"), "_init_repo_structure", closed)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
     monkeypatch.setenv("AV_AUTHOR", "Ada Lovelace <ada@example.invalid>")

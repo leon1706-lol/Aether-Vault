@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Panels } from "@/components/driver/Panels";
+import { Panels } from "@/areas/system/driver/Panels";
 import { desktop, envelope } from "../../components/__tests__/helpers";
 
 const answers: Record<string, unknown> = {};

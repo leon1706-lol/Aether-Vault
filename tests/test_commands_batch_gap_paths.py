@@ -5,8 +5,9 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_strategy, cmd_tools, lowmem_tests
+from python.av_areas.system.service import lowmem as lowmem_tests
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 def av(*args):
@@ -17,7 +18,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     (tmp_path / "a.txt").write_text("1")
     av("add", "a.txt")
@@ -48,10 +49,10 @@ class Client:
 
 
 def test_strategy_show_offline_unknown_and_text(repo, monkeypatch):
-    monkeypatch.setattr(cmd_strategy, "_client", lambda root: Client(online=False))
+    monkeypatch.setattr(remote, "registry", lambda root: Client(online=False))
     assert av("strategy", "show", "e1").exit_code == 13
     entry = {"id": "e1", "technique": "warmup", "outcome": "helped"}
-    monkeypatch.setattr(cmd_strategy, "_client", lambda root: Client(reply=Resp(200, {"entries": [entry]})))
+    monkeypatch.setattr(remote, "registry", lambda root: Client(reply=Resp(200, {"entries": [entry]})))
     assert "warmup — helped" in av("strategy", "show", "e1").output
     assert av("strategy", "show", "nope").exit_code == 15
 
@@ -97,14 +98,14 @@ def test_backup_verify_flags_an_unknown_migration_head(repo, tmp_path):
 
 
 def test_tool_manifest_publishing_failures(repo, monkeypatch):
-    monkeypatch.setattr(cmd_tools, "_client", lambda root: Client(online=False))
+    monkeypatch.setattr(remote, "registry", lambda root: Client(online=False))
     assert "cannot publish" in av("tools", "manifest", "set", "imp-1", "--network", "none", "--publish").output
-    monkeypatch.setattr(cmd_tools, "_client", lambda root: Client(uploads=False))
+    monkeypatch.setattr(remote, "registry", lambda root: Client(uploads=False))
     assert "Failed to upload" in av("tools", "manifest", "set", "imp-1", "--gpu", "--publish").output
 
 
 def test_local_sandbox_ignores_a_corrupt_job_record(tmp_path):
-    from python.av_cli.sandbox.drivers.local import LocalDriver
+    from python.av_areas.sandbox.adapters.local import LocalDriver
 
     driver = LocalDriver(tmp_path)
     driver.jobs_dir.mkdir(parents=True, exist_ok=True)
@@ -128,10 +129,11 @@ def test_lowmem_runner_chunking_and_filters(tmp_path, monkeypatch):
 
 
 def test_incident_rollback_in_text_mode(repo, monkeypatch):
-    from python.av_cli import cmd_freeze, cmd_improver
+    from av_areas.agents.service import freeze, promotion
 
-    monkeypatch.setattr(cmd_freeze, "_set_freeze", lambda root, frozen, reason: None)
+    monkeypatch.setattr(freeze, "set_state", lambda request, context: {})
     invoked = []
-    monkeypatch.setattr(cmd_improver, "improver_rollback", __import__("click").Command("rb", callback=lambda target_id: invoked.append(target_id), params=[__import__("click").Option(["--target-id"], default=None)]))
-    av("incident", "rollback")
+    monkeypatch.setattr(promotion, "rollback",
+                        lambda request, context: invoked.append(request.target_id) or {"active_improver_id": "v1"})
+    assert "active improver version is now v1" in av("incident", "rollback").output
     assert invoked == [None]

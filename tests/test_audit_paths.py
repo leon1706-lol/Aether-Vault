@@ -8,10 +8,10 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import core
-from python.av_cli.exceptions import UnsafePathError
-from python.av_cli.index import Index
+from python.av_engine.exceptions import UnsafePathError
+from python.av_engine.index import Index
 from python.av_cli.main import cli
-from python.av_cli.pathsafe import ensure_parent_dirs, safe_repo_path, validate_rel_path, validate_tree_paths
+from python.av_engine.pathsafe import ensure_parent_dirs, safe_repo_path, validate_rel_path, validate_tree_paths
 
 BAD = ["../outside.txt", "a/../../outside.txt", "/etc/passwd", "C:/Windows/x.txt", "C:x", "a\\b", "a//b", "a/./b", "",
        "trailing/", ".av/config", ".AV/objects/x", "nul\x00byte", "a/\n/b", "x" * 300,
@@ -244,7 +244,7 @@ def test_accepted_paths_never_escape(rel):
 
 # ---- boundaries of the shared rule (killed mutants) --------------------------------------------------------------------
 
-from python.av_server.relpath import MAX_COMPONENT_LEN, MAX_DEPTH, MAX_PATH_LEN, rel_path_problem  # noqa: E402
+from python.av_core.relpath import MAX_COMPONENT_LEN, MAX_DEPTH, MAX_PATH_LEN, rel_path_problem  # noqa: E402
 
 
 def test_length_limits_are_inclusive_at_the_edge():
@@ -293,8 +293,8 @@ def test_absolute_and_drive_paths_report_their_own_reason(path, reason):
 
 
 def test_error_message_shortens_long_paths_but_not_short_ones():
-    from python.av_cli.exceptions import UnsafePathError
-    from python.av_cli.pathsafe import validate_rel_path
+    from python.av_engine.exceptions import UnsafePathError
+    from python.av_engine.pathsafe import validate_rel_path
 
     with pytest.raises(UnsafePathError) as short:
         validate_rel_path("../" + "a" * 36, windows=False)
@@ -305,14 +305,14 @@ def test_error_message_shortens_long_paths_but_not_short_ones():
 
 
 def test_ensure_parent_dirs_creates_a_missing_root_for_a_top_level_file(tmp_path):
-    from python.av_cli.pathsafe import ensure_parent_dirs
+    from python.av_engine.pathsafe import ensure_parent_dirs
 
     dest = ensure_parent_dirs(tmp_path / "not" / "yet", "f.txt")
     assert dest.parent.is_dir() and dest.name == "f.txt"
 
 
 def test_a_final_component_that_is_a_link_is_refused(tmp_path, monkeypatch):
-    from python.av_cli import pathsafe
+    from python.av_engine import pathsafe
 
     (tmp_path / "f.txt").write_text("x")
     monkeypatch.setattr(pathsafe, "_is_link", lambda st: True)
@@ -322,7 +322,7 @@ def test_a_final_component_that_is_a_link_is_refused(tmp_path, monkeypatch):
 
 
 def test_a_parent_that_resolves_outside_the_root_is_refused(tmp_path, monkeypatch):
-    from python.av_cli import pathsafe
+    from python.av_engine import pathsafe
 
     real = pathsafe.os.path.realpath
     monkeypatch.setattr(pathsafe.os.path, "realpath", lambda p: str(tmp_path / "elsewhere") if "sub" in str(p) else real(p))

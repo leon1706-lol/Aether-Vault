@@ -44,9 +44,9 @@ def _cli_leaf_count() -> int:
 
 def _lite_command_count() -> int:
     """Read from the source, like the other facts: importing av_cli is not needed."""
-    text = (ROOT / "python" / "av_cli" / "editions.py").read_text(encoding="utf-8")
-    block = re.search(r'LITE_COMMANDS = frozenset\("""(.*?)"""', text, re.S)
-    return len(block.group(1).split()) if block else 0
+    tree = ast.parse((ROOT / "python" / "av_areas" / "registry.py").read_text(encoding="utf-8"))
+    table = next(node.value for node in tree.body if isinstance(node, ast.Assign) and node.targets[0].id == "COMMANDS")
+    return sum(1 for entry in ast.literal_eval(table).values() if entry[2] == "lite")
 
 
 def _lean_specs() -> list[Path]:
@@ -69,7 +69,7 @@ def compute() -> dict[str, str]:
         "tests.files": str(len(list((ROOT / "tests").glob("test_*.py")))),
         "cli.commands": str(_cli_leaf_count()),
         "editions.lite_commands": str(_lite_command_count()),
-        "exit_codes.count": str(len(set(_assigned_dict_keys(ROOT / "python" / "av_cli" / "core.py", "_EXIT_CODES")))),
+        "exit_codes.count": str(len(set(_assigned_dict_keys(ROOT / "python" / "av_core" / "errors.py", "EXIT_CODES")))),
         "formal.specs": str(len(_lean_specs())),
         "formal.theorems": str(sum(len(_THEOREM.findall(p.read_text(encoding="utf-8"))) for p in _lean_specs())),
         "fuzz.targets": str(len([d for d in (ROOT / "fuzz" / "corpus").iterdir() if d.is_dir()])),

@@ -4,7 +4,7 @@ import logging
 import sqlalchemy as sa
 
 from python.av_server import database
-from python.av_server.audit_chain import compute_chain_hash
+from python.av_core.audit_chain import compute_chain_hash
 
 AUDIT = ("CREATE TABLE audit_log (id INTEGER PRIMARY KEY, ts TEXT, username TEXT, action TEXT, project_id TEXT,"
          " status_code INTEGER, details TEXT{extra})")

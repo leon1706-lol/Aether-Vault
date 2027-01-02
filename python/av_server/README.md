@@ -6,20 +6,15 @@ dashboard APIs, admin GC + audit, and the delivery ledger with its retry worker.
 Deployed inside the engine container (see `docker/README.md`) or bare-metal with a
 writable `AV_DATA_DIR`.
 
-- `server.py` - all routes (`/api/objects`, `/api/commits` incl.
-  `/api/commits/{a}/diff/{b}` (the same schema `av diff` produces client-side),
-  `/api/refs`, `/api/projects`, `/api/runs*` incl. `/api/runs/{id}/metrics` and
-  `/api/runs/{id}/lineage` (cursor-paginated full history/chain — `/summary`
-  keeps its capped inline copy) and `/api/runs/{id}/policy-outcome`, `/api/events`
-  (`run_id` filter + gap detection), `/api/webhooks*`, `/api/sync/*`,
-  `/api/admin/gc`, `/api/admin/audit` + prune (with `dry_run`),
-  `/api/admin/webhook-deliveries`, `/api/health` + `/api/ready` (liveness vs.
-  readiness — see `development/infrastructure.md`)), Merkle-tree construction,
-  retention sweeps, webhook fan-out ledger, optional shared-secret token middleware
-  with per-user expiry, CORS + rate limiting pipeline.
-- `models.py` - SQLAlchemy schema: `DBObject`, `DBTree` (per-layer + per-chunk
-  manifests), `DBCommit` (`extra_parents`, `signature`/`env_snapshot_id`),
-  `DBRef`, and `DBRun` (incl. `policy_outcome`)/`DBRunCommit`/`DBEvent`/`DBWebhook`/
+- `app.py` - the application: middleware (token, rate limit, CORS), the order of the routes, and the routes that write
+  no audit row. `server.py` is only the old name: `av_server.server:app` and every name it had still work.
+- `routes/` - what belongs to no single feature: `system` (health, pricing, metrics) and `events`. The routes of a
+  feature live with its area in `av_areas/<area>/server/`; objects, commits and refs are the area `vault`'s.
+- `services/` - what several routes share: `auth`, `events` (events, webhook delivery and retry), `trees`, `store`,
+  `limits`, `quota`, `cursors`, `background`, `settings`, `idle`.
+- `audit.py` - the one audit writer; `callers.py` - who is asking and what they may do.
+- `models/` - one name for every table; each area declares its own (`DBObject`, `DBTree`, `DBCommit` and `DBRef` in
+  `av_areas/vault/server/tables.py`), and here are `DBRun` (incl. `policy_outcome`)/`DBRunCommit`/`DBEvent`/`DBWebhook`/
   `DBAuditLog` (with `status_code`)/`DBWebhookDelivery`.
 - `storage.py` - `CASStorage` filesystem shards, hash-verified streaming writes;
   legacy fallback when the DB is empty.
@@ -43,7 +38,7 @@ writable `AV_DATA_DIR`.
 - `sso_oidc.py` / `sso_saml.py` - OIDC (PKCE) and SAML 2.0 SP protocol mechanics;
   `sso_common.py` holds the session-issuance/JIT-provisioning/group→role logic shared
   by both. `sso_crypto.py` encrypts provider client secrets at rest.
-- `scim.py` - SCIM 2.0 (RFC 7643/7644) provisioning under `/scim/v2`.
+- SCIM 2.0 provisioning (`/scim/v2`) is part of the accounts area (`av_areas/accounts/server/scim.py`).
 
 ## API notes
 
@@ -56,7 +51,11 @@ writable `AV_DATA_DIR`.
 
 ## Accounts, plans and selling (v1.11.0)
 
-`accounts.py`, `passwords.py`, `oauth_login.py`, `mailer.py` (sign-up and sign-in) · `plans.json`, `pricing.py`, `plan_rules.py`, `plan_state.py`
-(prices and what a workspace may do) · `billing/` (Stripe, Paddle, fake) · `licenses.py`, `license_check.py` · `trials.py`, `usage.py`, `jobs.py` ·
-`platform_admin.py`, `support.py`, `owner_tool.py`, `price_book.py`, `launch_check.py` (owner and admin) · `trash.py`, `collab.py`, `alerts.py`,
-`org_rules.py`, `compliance.py`, `own_storage.py`, `public_pages.py` (plan features).
+The routes and tables of sign-up, sign-in, workspaces, users, plans, licenses, trials, support and the owner's tools are
+in `av_areas/accounts/server/`. Here stay the parts other features use: `oauth_login.py`, `mailer.py`, `plan_state.py`,
+`plan_rules.py`, `entitlements.py`, `usage.py`, `jobs.py`, `owner_tool.py`, and `collab.py`, `alerts.py`, `org_rules.py`,
+`own_storage.py`, `public_pages.py` (plan features). The old module names still import.
+
+`holds.py` and `trash.py` are the checks every deletion path runs (a held project, a trashed one, what is due for purging);
+their routes, like the audit trail's and the evidence pack's, are in `av_areas/governance/server/`.
+Migrations and webhooks (routes and tables) are in `av_areas/integrations/server/`.

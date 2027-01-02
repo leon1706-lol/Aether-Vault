@@ -114,8 +114,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Garbage collection, test first: register a suite, plan, lessons, policy pack, improver, change set, tool manifest, action log and a published handoff; set grace to 0; run collection; read them back. E",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/test_gc_roots.py failed before the fix: every registered document was collected",
    "places": []
   },
   {
@@ -123,8 +123,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Fix: python/av_server/gc_roots.py with ROOTS: tuple[(Model, column), ...] and async def root_hashes(db) -> dict[tenant_id, set[str]]. Follow JSON objects up to 4 MB to the ids they name, as localgc.re",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "python/av_server/gc_roots.py; tests/test_gc_roots.py (7 tests), Probleme #432",
    "places": []
   },
   {
@@ -132,8 +132,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Read-only check of the owner's registry: list ids that rows name but storage no longer has. Tell the owner. Probleme.md entry.",
-   "state": "open",
-   "evidence": "",
+   "state": "blocked",
+   "evidence": "needs the owner's permission to read their registry",
    "places": []
   },
   {
@@ -141,8 +141,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Ledger extended from this plan (rows for A0, extra.txt, WP4A, WP18, 19.5; finished rows keep their state), branch, draft pull request, backup of the owner's registry (av admin backup).",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "branch phase-88-cleanup, draft #105, ledger rows; the backup of the owner's registry is taken before the install (24.6)",
    "places": []
   },
   {
@@ -150,8 +150,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Behaviour snapshot tests/golden/surface/: OpenAPI, CLI manifest, every --help, JSON envelopes of a scripted session, exit codes, database schema, SDK signatures. AV_UPDATE_GOLDEN=1 rewrites it.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/test_surface_golden.py, tests/golden/surface/ (help, session JSON, exit codes, SDK, OpenAPI, schema)",
    "places": []
   },
   {
@@ -159,8 +159,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Speed baseline: av start, status/add/commit/log on 1,000 and 100,000 files, requests per second, memory. Five runs each, median. Lite baseline: wheel size, required packages, start time, commands in -",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "development/phase88-speed.json (baseline). Part B result, old and new code measured in turns: start -8%, status -8%, log -5%, add at 100,000 files -20%, commit at 100,000 -10%, /api/health +1%, /api/refs -2%, /api/commits +1% (after routes moved onto the application). Missed: commit of 1,000 files +5.7% (0.224 to 0.236 s) against the 3% limit; cause: core.py is now about 20 modules, about 0.45 ms each to load on Windows.",
    "places": []
   },
   {
@@ -168,8 +168,8 @@
    "wp": "WP0",
    "source": "plan",
    "text": "Move safety: list of all module paths of 1.16, file list of both wheels, all places that name a module as text (trap in A3). scripts/move_module.py OLD NEW moves with git mv, leaves the alias, updates",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/golden/modules-1.16.txt and its import test, scripts/move_module.py (tests/test_move_module.py); tests see one module object per file (conftest). Wheel file lists are compared in 4A.12",
    "places": []
   },
   {
@@ -177,8 +177,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "python/av_core/: errors.py (codes, exit codes, fail), ids.py, codec.py (today av_server/objcodec.py, imported by casobj.py), hashing.py, signing.py, jsonfile.py, relpath.py, refnames.py, operations.py",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_core: codec, canonical, signing, relpath, refnames, netaddress, audit_chain, errors, area, operations; scripts/build_registry.py; tests/test_structure.py. Difference from the plan: ids.py comes with the lifecycle store (6.1), hashing.py with 3.4, jsonfile.py with 1.4. The server's remaining imports of av_cli (review gate and business rules) leave with their areas in 4A; they are listed in tests/golden/structure_debt.json.",
    "places": []
   },
   {
@@ -186,8 +186,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "python/av_engine/remote.py: registry(repo_root) -> VaultClient, require_online(repo_root, what) -> VaultClient, call(client, method, path, *, json=None, params=None, ok=(200, 201), command) -> Any: ad",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_engine/remote.py, av_cli/online.py, tests/test_remote.py; differences: the command name is handled by av_cli/online.py (the engine knows no click), and send() and look() exist besides call()",
    "places": []
   },
   {
@@ -195,8 +195,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "python/av_cli/output.py: finish(command, data, text) where text is a string or a function called only in text mode; size_text, table, progress.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_cli/output.py: finish() and size_text(), tests/test_output.py; difference: no table or progress helper, no repeated one exists today; the areas add them when they need them",
    "places": []
   },
   {
@@ -204,8 +204,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "Move all command files over in groups of about ten, snapshot test after each group. Remove the 27 _client, the _require_online, the raw calls, five size formatters and eight _done helpers.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "no _client, _require_online, _done or size formatter left; every registry request goes through av_engine.remote except the two generic helpers admin_http and cmd_webhooks; tests/test_surface_golden.py passes",
    "places": []
   },
   {
@@ -213,8 +213,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "One local JSON file helper for the four copies of _load_registry/load_policies; one _science helper for math, physics, quant.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_engine/fsutil.read_json for the four loaders, av_cli/science.py for aero, math, physics, quant; difference: av aero now reports an unreadable file as validation too; tests/test_science.py",
    "places": []
   },
   {
@@ -222,8 +222,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "av_integrations/core/service.py: one signed-in, paged, rate-limited base for the repeated _client, _call, _listing of the adapters. Http gets timeout, attempts, max_wait.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_integrations/core/service.py for eleven adapters, Http(timeout, attempts, max_wait), tests/integrations/test_core_service.py; difference: only the client and sign-in repeated. _call and _listing differ per service, paging and pace already live in Http. SageMaker (boto3) and ClearML (own login) keep theirs",
    "places": []
   },
   {
@@ -231,8 +231,8 @@
    "wp": "WP1",
    "source": "plan",
    "text": "One training callback base in av_plugins/_shared.py.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_plugins/_shared.TrainingPlugin in seven callbacks; LightGBM's is a function and stays",
    "places": []
   },
   {
@@ -240,8 +240,8 @@
    "wp": "WP2",
    "source": "plan",
    "text": "First extend tests/test_audit_coverage.py to all routers; a planted route without audit must fail.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/test_audit_coverage.py follows helpers in each route's module and fails for a planted route without audit",
    "places": []
   },
   {
@@ -249,8 +249,8 @@
    "wp": "WP2",
    "source": "plan",
    "text": "callers.py (caller(request) -> Caller(tenant_id, name, scopes, named), require(scope, named=False)), audit.py (one audit()), events.py (emit(), today _emit_event).",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_server/audit.py and callers.py replace the copies in sixteen modules, tests/test_audit_and_callers.py; difference: audit() plus request_audit() (the trail AV_AUDIT_LOG switches off), and every row is numbered, so rows of one flush chain in order. events.emit() comes with the split of server.py (2.3)",
    "places": []
   },
   {
@@ -258,8 +258,8 @@
    "wp": "WP2",
    "source": "plan",
    "text": "app.py (app, middleware, lifespan, loads the routes named in the generated registry), services/ for what belongs to no single feature (trees, limits, collection). The 149 routes move into server/route",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_server/app.py, routes/ (17 topics) and services/ (11), every file under 480 lines; tests/test_server_parts.py; events.emit() is services/events._emit_event. Difference: the routes move to their areas in WP4A. Four route tests saw only part of the server (Probleme #434)",
    "places": []
   },
   {
@@ -267,8 +267,8 @@
    "wp": "WP2",
    "source": "plan",
    "text": "server.py stays as a thin module, so av_server.server:app and existing imports and monkeypatches work. models.py becomes a package with the same names; the tables move to their areas in WP4A, one shar",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "server.py is a forwarding module (av_server.server:app, imports and monkeypatches work); models/ is a package with the same names; tests/golden/surface/schema.json unchanged",
    "places": []
   },
   {
@@ -276,8 +276,8 @@
    "wp": "WP3",
    "source": "plan",
    "text": "Move the vault's own modules out of av_cli (index, refs, merge, sync, transport, client, objstore, localgc, journal, statcache, integrity and the like) and split core.py there: repo.py, ignore.py, thr",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "python/av_engine/ and av_core/outputmode.py; old paths are aliases (tests/golden/module_paths_1_16.json); differences: the data source code went to av_integrations/remotes_io.py, not the engine; client.py is split into client.py, client_objects.py and refusals.py; load/save_policies is av_engine/policies.py",
    "places": []
   },
   {
@@ -285,8 +285,8 @@
    "wp": "WP3",
    "source": "plan",
    "text": "commit_staged() → _finalize_commit() and _materialize_tree() stay the only write paths and move unchanged. Update the paths in AGENTS.md.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "commitpath.py and materialize.py moved unchanged; paths updated in AGENTS.md",
    "places": []
   },
   {
@@ -294,8 +294,8 @@
    "wp": "WP3",
    "source": "plan",
    "text": "Remove all 87 star imports. About 100 tests patch names in core: point them at the new home without weakening them. Watch start time: lazy imports stay lazy.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/test_structure.py has no star import left; test patches use tests/_engine_patch.py",
    "places": []
   },
   {
@@ -303,8 +303,8 @@
    "wp": "WP3",
    "source": "plan",
    "text": "One hashing module over the C++ core. Copies that stay on purpose, with the reason at the top: av_server/sysres.py, and the migration verifier, which must stay independent of what it checks.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_core/hashing.py with tests/test_hashing.py; av_server/sysres.py and the migration verifier keep their own copy, reason at the top",
    "places": []
   },
   {
@@ -312,8 +312,8 @@
    "wp": "WP4",
    "source": "plan",
    "text": "In webui/src/ui/: useResource (load, live, error, empty, signed out), DataTable, Panel, StatTile, Drawer, one chart frame, one graph canvas (used later by Lineage and Workflow Studio); existing panels",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "webui/src/ui/ and areas/<area>/ with data.ts and index.ts; ESLint boundary rule proven by areas/__tests__/boundaries.test.ts; useResource, StatTile, ChartFrame, GraphCanvas, t() with en.json; 460 web tests, 13 browser tests, lines 100%, branches 93.47 to 93.91. Differences: web tests stay in __tests__ next to the code; the graph canvas is a plain SVG, the editable one comes with Workflow Studio (18.28)",
    "places": []
   },
   {
@@ -321,8 +321,8 @@
    "wp": "WP4",
    "source": "plan",
    "text": "Profile status, log, diff, ignore matching, tree merge and tree storage at 100,000 files. Move to src/ only what makes the whole command at least 1.5 times faster; Python stays as fallback and checker",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "Profiled at 100,000 files (add 89 s, commit 1,000 changed 0.87 s, status 1.09 s, log 0.88 s, diff 5.1 s, checkout 377 s, merge 1,000 files 23 s). Nothing moved to src/: status 1.09 to 0.75 s in Python (test_ignore_rules, test_core_gap_paths), where C++ could not reach 1.5x again (free file reads give 1.33x, more means a second copy of the ignore rules); checkout 377 to 10 s by writing only differing files (test_checkout_unchanged); merge time is Python presence checks, not the merge algorithm, so not moved; first-commit diff 32 to 1.6 s (test_semdiff).",
    "places": []
   },
   {
@@ -330,8 +330,8 @@
    "wp": "WP4",
    "source": "plan",
    "text": "Driver and engine share C++ helpers for paths and errors (src/common/), if both packages still build alone.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "src/common/win_text.h used by net_http.cpp, the launcher and driver win_path.h; engine, launcher and driver build; the driver sdist carries a copy (tests/driver/core/test_sdist.py).",
    "places": []
   },
   {
@@ -339,8 +339,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area runs:  run, sweep, repro, env, compare, card, inspect, units, stats",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "python/av_areas/runs (area.py with 27 operations, contracts, service, command, sdk.py, server routes and tables); surface snapshot unchanged; full suite green. Differences: SDK run_start/run_finish now equal the command (Probleme #441). Server routes keep their own sign-in, rights and audit: a client operation reaches them over HTTP, running them through operations.run too would audit twice.",
    "places": []
   },
   {
@@ -348,8 +348,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area research:  aero, physics, math, quant, sci/, domains/, lineage and search",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "python/av_areas/research (16 operations, contracts, service, command, sdk.py, /api/causal-links and /api/search/runs routes, causal_links table); old module names kept as aliases; surface snapshot unchanged. Differences: SDK quant_metrics writes the command's report, SDK lineage refusals use the command's texts; empty --file of math sympy refused (Probleme #442). Structure rule: a server part may use the server service of a needed area.",
    "places": []
   },
   {
@@ -357,8 +357,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area evaluation:  eval, canary, policy, review, budget",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_areas/evaluation (eval canary policy promote review budget): 30 operations, SDK, routes, 7 tables; critique split to cmd_critique until 4A.4; budget_rules merged into rules; current_improver_id moved to av_engine.repo. SDK refusals now carry the command's message. tests/areas/evaluation; full suite green; server routes covered by the server tests (3 optional-filter branches partial)",
    "places": []
   },
   {
@@ -366,8 +366,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area agents:  improver, task, plan, strategy, lessons, blackboard, critique, context, tools, freeze, incident",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_areas/agents (improver task plan strategy lessons blackboard critique context tools freeze incident): 44 operations, SDK, routes, 10 tables; freeze check in av_engine/freeze.py, gate in av_core, freeze_guard in av_cli/frame.py; callsite.py shared with evaluation; incident's branch move is a frame hook until 4A.10. SDK refusals carry the command's message; bad JSON in plan create / lessons update is validation. Noted, unchanged: 'av improver current' names the non-existent 'av improver init' in its empty answer. tests/areas/agents; full suite green; snapshot unchanged",
    "places": []
   },
   {
@@ -375,8 +375,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area sandbox:  sandbox, scheduler",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_areas/sandbox (sandbox replay-actions scheduler): 7 operations, drivers as adapters, SDK, jobs/action-log/queue routes, 2 tables; job data in av_core/jobs.py so agents' manifest check needs no area; run stop moved to the runs routes; models/research.py and routes sandbox/planning (new in this phase) deleted. tests/areas/sandbox, server tests for the moved routes, snapshot unchanged, real local-driver run",
    "places": []
   },
   {
@@ -384,8 +384,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area governance:  audit, compliance, hold, trash, admin, secrets, registry",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "av_areas/governance (audit compliance hold project trash admin secrets registry verify): 29 operations, services, commands, audit/hold/trash/compliance routes, legal_holds and trash tables. Deletion checks stay in av_server/holds.py and trash.py; backup sealing moved to av_core/sealing.py; one admin request helper in av_engine/remote.py. tests/areas/governance, DB server tests, snapshot unchanged, real runs. Noticed, unchanged: av registry attest names keygen, which makes no attestation key",
    "places": []
   },
   {
@@ -393,8 +393,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area integrations:  migrate, connection, bridge, plugin, webhooks, certificates",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "Area python/av_areas/integrations (migrate, connection, bridge, plugin, webhooks, certificates): operations, services, commands, routes, tables; av_cli.machine split into av_engine/hardware.py (inspect) and av_engine/machine.py (transfer) for the 600-line limit; migration push uses av_engine.sync.push_queued; structure rule: this area alone may import av_integrations (tested); tests areas 1865, root 5952, driver 1753, serial 45, database 202+1201+412+403; scratch-repo run of migrate, verify, certificate, export, rollback",
    "places": []
   },
   {
@@ -402,8 +402,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area accounts:  account, login, user, role, token, tenant, idp, scim, billing, trial, license, support, owner",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "a4d46932 (client: 93 operations) + 4601b9f5 (server: routes, tables, SCIM); server tests 2218 passed on the test database; account server lines 100%; surface snapshot unchanged, 353 routes none hidden. Decisions: services raise AVError; frame hooks in context.extra; av_engine.account_api and sso count as registry access; provider calls go through av_integrations.core.vendor (HTTPS only); av_server.owner_tool stays as the entry point older clients call. NOT DONE: the real-CLI run of the account commands in a scratch repository was refused by auto mode. NOT YET MEASURED: mutation survivors of the five new accounts parts (weekly mutation workflow).",
    "places": []
   },
   {
@@ -411,8 +411,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area system:  daemon, device, machine, backend, storage, docker, edition, upgrade, doctor, docs, shell, watch, driver commands",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "every command outside the vault is an area's (9 areas); graph, webui, test, benchmark, prove in system, handoff in agents, import-* in integrations (lite, work in service/backfill.py which the framework plugins share); test, benchmark and prove act on the source checkout, not on a vault, so they declare no operation and are exempt from the agent contract; behaviour difference: av import-* without its framework now answers validation (exit 15) instead of a traceback; tests/test_structure.py, test_surface_golden.py, test_contract_matrix.py green; combined coverage measured at the WP4A gate",
    "places": []
   },
   {
@@ -420,8 +420,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "area vault:  repo, staging, history, branches, tags, sync, files, diff, fsck, gc",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "every vault command, Repo method, route and table is in av_areas/vault; full combined coverage with the database: 10,509 passed, 1 test of the move fixed afterwards; SDK calls now do what the commands do (lock, list-meta, AV_COMMIT_UPLOAD, cloud sync, action log, typed errors)",
    "places": []
   },
   {
@@ -429,8 +429,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "Each area gets its operations for everything that exists. Checks that a command, the SDK and a route did three times happen once in operations.run; where they differed, the strictest one counts and th",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "Every command runs an operation except: status/add/commit/log (direct path, A0.4), improver init and daemon restart (call another command), test/benchmark/prove (act on the source checkout), shell completion/help (act on the command frame). Checks: rights, plan and audit were never done on the client (routes keep theirs, no route repeats a client check); the newer-repository refusal was done by the command frame and only the vault's SDK methods, now once in operations.run for every library call, strictest wins; dry runs still only read (SDK gc_local tested), the command 'av gc --local --dry-run' still refuses. Edition checks move with MAIN_SUBCOMMANDS in 4A.12. Small differences: moved commands report their own name in JSON meta, stash apply names 'stash pop/apply' on a merge in progress, av import-* without framework exits 15. Tests: test_area_system_driver.py, test_operations.py, test_sdk_repo_gap_paths.py",
    "places": []
   },
   {
@@ -438,8 +438,8 @@
    "wp": "WP4A",
    "source": "plan",
    "text": "Prepare the two packages. packaging/aether-vault contains only av_main today and gets everything else from Lite. Everything 1.16 has in the Lite wheel stays there, so no old import breaks. From part C",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "Main-only packaging (setup.py area_packages/main_only_packages, packaging/aether-vault), trial area on all surfaces; upgrade 1.16.0->1.17.0 keeps history and every 1.16 module path (6 need absent optional frameworks); old names in av_core/moved.py; server image built with all 277 API paths; AV Lite vs 1.16.0 (scripts/lite_limits.py, CI job lite-limits): wheel +8.5%, same required packages, 61 commands before and after, start +1.9% at most. Desktop engine not built separately here (CI and the install step cover it).",
    "places": []
   },
   {
@@ -447,8 +447,8 @@
    "wp": "WP5",
    "source": "plan",
    "text": "tests/test_structure.py with all rules of A0.6, without exceptions except generated files; each rule is proven by a planted violation.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "tests/test_structure.py: every A0.6 rule with a planted break, no debt list; areas whole (files, README, tests), needs name what is used, no circles. accounts now names system, sandbox names runs; system tests moved to tests/areas/system, vault operation tests added.",
    "places": []
   },
   {
@@ -456,8 +456,8 @@
    "wp": "WP5",
    "source": "plan",
    "text": "scripts/duplication_check.py: on all cores in seconds; CI fails on new copies.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "scripts/duplication_check.py (no accepted list: 0 copies), tests/test_duplication_check.py, CI step in checks; 5 copy groups shared (listener stop, worker stop, repository of a call, lake_env in av_core/lean.py, dead loader in av_cli/main.py). Runs in about 1 s.",
    "places": []
   },
   {
@@ -465,8 +465,8 @@
    "wp": "WP5",
    "source": "plan",
    "text": "new_area.py, new_operation.py, and docs/development/add-a-feature.md: one page that builds a small feature from start to end; CI runs its commands.",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "scripts/new_area.py and new_operation.py with tests/test_new_area.py; docs/development/add-a-feature.md, whose blocks tests/test_docs_add_a_feature.py runs in a copy of the project (mkdocs strict build passes).",
    "places": []
   },
   {
@@ -474,8 +474,8 @@
    "wp": "WP5",
    "source": "plan",
    "text": "development/architecture.md (A0 and the module map), folder READMEs, AGENTS.md (rule 7 and the table \"Where things live\"), CHANGELOG v1.17.0 (with \"Python 3.11 or newer is needed\" under Changed), grap",
-   "state": "open",
-   "evidence": "",
+   "state": "done",
+   "evidence": "development/architecture.md starts with chapter A0; AGENTS.md rule 7 and 'Where things live'; READMEs; CHANGELOG v1.17.0; code graph regenerated. Map difference from the plan: engine is av_engine plus av_integrations/core, av_plugins sits above the SDK.",
    "places": []
   },
   {

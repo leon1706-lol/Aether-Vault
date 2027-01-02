@@ -1,7 +1,7 @@
 """Performance regression gate (v1.2.1; strictened to 2x in v1.2.2, relaxed to 2.5x in
 v1.2.4; replaced with a median-of-N, per-class scheme in v1.2.5).
 
-The budgets themselves live in python/av_cli/speedcheck.py (_budget_for) and are tuned
+The budgets themselves live in python/av_areas/system/service/speedcheck.py (_budget_for) and are tuned
 for typical dev machines. History of the single global multiplier this gate used to apply
 on top of them: 3.0 (v1.2.1) -> 2.0 (v1.2.2, too tight -- a Windows Py3.14 runner hit 107ms
 on a 50ms load_config() budget) -> 2.5 (v1.2.4, commit 4df5c06). Loosening the same number
@@ -31,7 +31,7 @@ import os
 import platform
 
 
-from python.av_cli import speedcheck
+from python.av_areas.system.service import speedcheck
 from python.av_cli.main import iter_working_files, load_config
 
 CPU_MULTIPLIER = 2.0

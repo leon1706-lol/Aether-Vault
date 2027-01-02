@@ -2,8 +2,8 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import MigratePage from "../migrate/page";
-import { move, size } from "@/lib/migrate";
+import MigratePage from "@/areas/integrations/MigrateScreen";
+import { move, size } from "@/areas/integrations/migrate";
 import { browser, desktop, envelope } from "../../components/__tests__/helpers";
 import { fakeAv } from "../../components/__tests__/fakeAv";
 

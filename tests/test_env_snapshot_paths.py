@@ -5,9 +5,10 @@ import sys
 import types
 
 import pytest
+from av_core.errors import AVError
 from click.testing import CliRunner
 
-from python.av_cli import cmd_env
+from python.av_areas.runs.service import env as cmd_env
 from python.av_cli.core import env_snapshot_id
 from python.av_cli.main import cli
 
@@ -146,7 +147,7 @@ def test_resolve_replay_target_forms(repo, monkeypatch):
     body = json.dumps(snap).encode()
     client = Client({sid: Resp(200, body), "run-1": Resp(200, data={"env_snapshot_id": sid}),
                      "run-2": Resp(200, data={}), "run-3": Resp(500), "run-4": RuntimeError("down")})
-    import python.av_cli.client as client_mod
+    import python.av_engine.client as client_mod
 
     monkeypatch.setattr(client_mod, "VaultClient", lambda *a, **k: client)
     assert cmd_env.resolve_replay_target(repo, None) == (None, None)
@@ -166,7 +167,7 @@ def test_resolve_replay_target_from_commit(repo, monkeypatch):
     sid = env_snapshot_id(snap)
     (repo / ".av" / "objects" / sid[:2]).mkdir(parents=True, exist_ok=True)
     (repo / ".av" / "objects" / sid[:2] / sid[2:]).write_text(json.dumps(snap))
-    import python.av_cli.handoff as handoff
+    import python.av_engine.handoff as handoff
 
     monkeypatch.setattr(handoff, "load_commit", lambda root, target: {"env_snapshot_id": sid})
     assert cmd_env.resolve_replay_target(repo, "c" * 64)[1] == "commit " + "c" * 12
@@ -179,7 +180,7 @@ def test_pip_invocation_targets(repo, monkeypatch):
     made = []
     monkeypatch.setattr(venv, "create", lambda path, with_pip=True: made.append(str(path)))
     monkeypatch.setattr(shutil, "which", lambda name: None)
-    with pytest.raises(SystemExit):
+    with pytest.raises(AVError, match="conda"):
         cmd_env._resolve_pip_invocation(repo, "s", None, "myenv", False)
     monkeypatch.setattr(shutil, "which", lambda name: "/bin/conda")
     prefix, desc = cmd_env._resolve_pip_invocation(repo, "s", None, "myenv", False)

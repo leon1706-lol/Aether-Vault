@@ -12,7 +12,9 @@ import types
 
 import pytest
 
-from av_cli import blocklist, gguf_header, quiet
+from av_engine import gguf_header
+from av_engine import blocklist
+from av_engine import quiet
 from av_driver import api, kernel, kernel_windows
 from av_driver.core import metrics
 from av_driver.data import gguf
@@ -125,7 +127,7 @@ def test_a_gguf_header_that_names_its_alignment():
 
 
 def test_without_the_compiled_core_the_server_ungroups_in_python(monkeypatch):
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     monkeypatch.setitem(sys.modules, "aether_core", None)
     assert objcodec._native_ungroup() is None
@@ -168,7 +170,7 @@ def test_a_commit_holds_its_checksum_lists(vault, monkeypatch):  # noqa: F811
 
 
 def test_a_registry_repository_is_closed_after_a_plan_or_a_priority(vault, monkeypatch):  # noqa: F811
-    from av_cli import driver_repo
+    from av_sdk import driver_repo
 
     closed = []
     real = driver_repo.open_spec

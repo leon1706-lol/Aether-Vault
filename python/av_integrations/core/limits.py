@@ -7,9 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from av_plugin_sdk.errors import Damaged
-from av_server.relpath import rel_path_problem
-
-from ..rules.paths import case_twins
+from av_core.relpath import case_twins, rel_path_problem
 
 
 @dataclass(frozen=True)

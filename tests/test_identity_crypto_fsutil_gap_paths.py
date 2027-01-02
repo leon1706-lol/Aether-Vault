@@ -6,8 +6,12 @@ import types
 
 import pytest
 
-from python.av_cli import casobj, fsutil, runtable, signing
+from python.av_core import signing
+from python.av_engine import fsutil
+from python.av_engine import casobj
+from python.av_areas.runs.service import runtable
 from python.av_server import audit_signing, device_flow, identity, sso_crypto
+from av_engine import remote
 
 
 def run(coro):
@@ -94,7 +98,7 @@ def test_secret_encryption_refuses_when_it_cannot_protect_the_value(monkeypatch)
 
 
 def test_run_metrics_skip_bad_sweeps_and_a_failing_registry(tmp_path, monkeypatch):
-    from python.av_cli import cmd_run, sweeps
+    from python.av_areas.runs.service import sweeps
 
     sweeps_dir = tmp_path / "sw"
     sweeps_dir.mkdir()
@@ -103,15 +107,17 @@ def test_run_metrics_skip_bad_sweeps_and_a_failing_registry(tmp_path, monkeypatc
     monkeypatch.setattr(runtable, "commit_metrics_for_run", lambda root, run_id: None)
     client = types.SimpleNamespace(server_url="http://r", server_available=lambda: True,
                                    session=types.SimpleNamespace(get=lambda url: types.SimpleNamespace(json=lambda: {"metrics_summary": {"loss": 1}})))
-    monkeypatch.setattr(cmd_run, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     assert runtable.run_metrics(tmp_path, "r1") == ({"loss": 1}, "registry")
-    monkeypatch.setattr(cmd_run, "_client", lambda root: (_ for _ in ()).throw(RuntimeError("down")))
+    monkeypatch.setattr(remote, "registry", lambda root: (_ for _ in ()).throw(RuntimeError("down")))
     assert runtable.run_metrics(tmp_path, "r1")[0] == {}
 
 
 def test_version_falls_back_to_package_metadata_then_dev(monkeypatch):
-    monkeypatch.setitem(sys.modules, "python.av_cli._version", None)
-    monkeypatch.setitem(sys.modules, "av_cli._version", None)
+    import av_core
+
+    monkeypatch.delattr(av_core, "_version", raising=False)
+    monkeypatch.setitem(sys.modules, "av_core._version", None)
     import importlib.metadata as metadata
 
     monkeypatch.setattr(metadata, "version", lambda name: "9.9.9")

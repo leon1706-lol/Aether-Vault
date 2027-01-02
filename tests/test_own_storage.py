@@ -264,7 +264,7 @@ def test_only_unneeded_file_data_goes_cold_and_comes_back(db, bucket, repo):
 
 
 def test_the_client_says_when_a_file_is_being_restored(tmp_path, capsys, monkeypatch):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     class Answer:
         status_code, detail = 503, {"error": "restoring", "retry_after": 3600}

@@ -19,7 +19,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_launcher_native import LAUNCHER, _clean_env, _info, native_repo  # noqa: E402,F401
-from python.av_cli import daemon_common  # noqa: E402
+from python.av_engine import daemon_common  # noqa: E402
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32" or LAUNCHER is None, reason="POSIX native launcher only")
 

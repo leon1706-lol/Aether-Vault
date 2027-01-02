@@ -5,8 +5,12 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_canary, cmd_inspect, cmd_plan, cmd_sandbox
+from av_areas.agents.rules import PLAN_KEYS
+from python.av_areas.runs.service import reports as report_service
+from python.av_areas.evaluation.command import canary as cmd_canary
+from python.av_cli import cmd_plan, cmd_sandbox
 from python.av_cli.main import cli
+from av_engine import remote
 
 np = pytest.importorskip("numpy")
 
@@ -19,7 +23,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     return tmp_path
 
@@ -63,15 +67,15 @@ class Client:
 
 
 def patch(monkeypatch, module, client):
-    monkeypatch.setattr(module, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     return client
 
 
 def test_canary_registry_file_and_listing(repo, monkeypatch):
-    path = cmd_canary._registry_path(repo)
+    path = cmd_canary.registry_path(repo)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("{broken")
-    assert cmd_canary._load_registry(repo) == {}
+    assert cmd_canary.load_registry(repo) == {}
     suite = repo / "suite.json"
     suite.write_text("{broken")
     assert "not valid JSON" in av("canary", "register", "c", str(suite)).output
@@ -93,7 +97,7 @@ def test_canary_run_reports_results_and_exits_nonzero_on_failure(repo, monkeypat
     assert client.posted and client.posted[0][1]["passed"] is False
     client.uploads = False
     assert av("canary", "run", "c", "--improver", "imp-1").exit_code == 15
-    import python.av_cli.casobj as casobj
+    import python.av_engine.casobj as casobj
 
     monkeypatch.setattr(casobj, "read_object", lambda root, oid: None)
     assert "missing locally" in av("canary", "run", "c").output
@@ -114,7 +118,7 @@ def test_canary_status_and_the_promotion_gate(repo, monkeypatch):
 def test_sandbox_mount_parsing_and_cancel_reporting(repo, monkeypatch):
     with pytest.raises(SystemExit):
         cmd_sandbox._parse_mount("/a:/b:zz")
-    from python.av_cli.sandbox import base
+    from python.av_areas.sandbox.adapters import base
 
     class Driver:
         def cancel(self, job_id):
@@ -127,7 +131,7 @@ def test_sandbox_mount_parsing_and_cancel_reporting(repo, monkeypatch):
 
 
 def test_replay_actions_prints_the_log_and_its_replay_results(repo, monkeypatch):
-    import python.av_cli.casobj as casobj
+    import python.av_engine.casobj as casobj
 
     doc = {"actions": [{"action": "train", "actor": "agent", "ts": "t0", "command": ["echo", "1"]},
                        {"action": "think", "actor": "agent"}]}
@@ -136,7 +140,8 @@ def test_replay_actions_prints_the_log_and_its_replay_results(repo, monkeypatch)
     patch(monkeypatch, cmd_sandbox, Client(routes))
     from types import SimpleNamespace
 
-    from python.av_cli.sandbox import base, replay_policy
+    from python.av_areas.sandbox.adapters import base
+    from python.av_areas.sandbox.service import replay_policy
 
     monkeypatch.setattr(replay_policy, "log_signer_problem", lambda doc, root: None)
     monkeypatch.setattr(base, "get_driver", lambda name, root: SimpleNamespace(
@@ -153,7 +158,7 @@ def test_plan_validation_text_and_registry_failures(repo, monkeypatch):
     assert "Issues:" in out and "'hypotheses' must be a list" in out and "'stop_rules' must be a list" in out
     doc.write_text("[1]")
     assert "plan document must be a JSON object" in av("plan", "validate", str(doc)).output
-    doc.write_text(json.dumps({k: [] for k in cmd_plan._EXPECTED_KEYS}))
+    doc.write_text(json.dumps({k: [] for k in PLAN_KEYS}))
     assert "looks complete" in av("plan", "validate", str(doc)).output
     doc.write_text("{broken")
     assert "not valid JSON" in av("plan", "validate", str(doc)).output
@@ -167,7 +172,7 @@ def test_plan_validation_text_and_registry_failures(repo, monkeypatch):
 
 
 def test_plan_show_downloads_a_missing_document(repo, monkeypatch):
-    import python.av_cli.casobj as casobj
+    import python.av_engine.casobj as casobj
 
     calls = []
 
@@ -182,7 +187,7 @@ def test_plan_show_downloads_a_missing_document(repo, monkeypatch):
 
 
 def test_inspect_text_rows_units_and_truncation(repo, monkeypatch):
-    from python.av_cli.sci import arrays, formats, units
+    from python.av_engine.sci import arrays, formats, units
 
     np.savez(repo / "d.npz", a=np.arange(4.0), b=np.arange(4.0), c=np.arange(4.0))
     rows = iter([
@@ -209,6 +214,6 @@ def test_inspect_cleans_up_when_a_committed_file_cannot_be_restored(repo, monkey
     (repo / "a.npz").write_bytes(b"x")
     av("add", "a.npz")
     av("commit", "-m", "m", "--no-upload")
-    monkeypatch.setattr(cmd_inspect, "read_committed_to_temp", lambda *a: (_ for _ in ()).throw(RuntimeError("restore failed")))
+    monkeypatch.setattr(report_service, "read_committed_to_temp", lambda *a: (_ for _ in ()).throw(RuntimeError("restore failed")))
     result = av("inspect", "HEAD:a.npz")
     assert result.exit_code != 0 and "restore failed" in str(result.exception)

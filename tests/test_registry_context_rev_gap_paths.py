@@ -6,8 +6,8 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_registry
 from python.av_cli.main import cli
+from av_engine import remote
 
 pytestmark = pytest.mark.usefixtures("export_signing_key")
 
@@ -20,7 +20,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     (tmp_path / "a.txt").write_text("1")
     av("add", "a.txt")
@@ -80,7 +80,7 @@ def test_export_walks_every_page_of_commits_refs_and_tags(repo, monkeypatch):
 
     server = Server({"/api/commits": commit_page, "/api/refs?": ref_page, "/api/refs/": {"meta": None},
                      "/api/runs": lambda p: (_ for _ in ()).throw(RuntimeError("no runs"))})
-    monkeypatch.setattr(cmd_registry, "_client", lambda root: server)
+    monkeypatch.setattr(remote, "registry", lambda root: server)
     result = av("--output", "json", "registry", "export", str(repo / "out"))
     assert result.exit_code == 0, result.output
     data = json.loads(result.output)["data"]
@@ -98,13 +98,13 @@ def test_restore_skips_corrupt_shards(repo, monkeypatch):
     (archive / "manifest.json").write_text(json.dumps({"objects": [{"hash": h_good}, {"hash": h_bad}, {"hash": "e" * 64}],
                                                        "commits": [], "refs": {}}))
     server = Server({}, post_status=409)
-    monkeypatch.setattr(cmd_registry, "_client", lambda root: server)
+    monkeypatch.setattr(remote, "registry", lambda root: server)
     result = av("registry", "restore", str(archive), "--allow-unsigned")
     assert "CORRUPT archive shard" in result.output and "missing shard" in result.output
 
 
 def test_attest_and_verify_failure_modes(repo, monkeypatch):
-    from python.av_cli import signing
+    from python.av_core import signing
 
     assert "No attestation key" in av("registry", "attest", "abc").output
     cfg = json.loads((repo / ".av" / "config").read_text())
@@ -137,9 +137,9 @@ def test_context_diff_export_markdown_and_errors(repo, monkeypatch):
     written = json.loads(av("--output", "json", "context", "export", "--out", str(repo / "d.json")).output)
     assert written["data"]["written"].endswith("d.json")
     assert "# Aether-Vault Context" in av("context", "export", "--format", "md").output
-    from python.av_cli import handoff
+    from av_areas.agents.service import context as context_service
 
-    monkeypatch.setattr(handoff, "validate_handoff", lambda doc: ["broken"])
+    monkeypatch.setattr(context_service, "validate_handoff", lambda doc: ["broken"])
     assert "failed validation" in av("context", "export").output
     monkeypatch.undo()
 

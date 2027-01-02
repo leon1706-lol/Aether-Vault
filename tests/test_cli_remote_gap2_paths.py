@@ -5,15 +5,19 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_rev, cmd_scheduler, handoff
+from av_areas.vault.service import history_view
+from av_core.errors import AVError
+from python.av_engine import handoff
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
+from av_engine import remote
 
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0
     return tmp_path
 
@@ -23,7 +27,7 @@ def test_scheduler_queue_lists_running_runs(repo, monkeypatch):
     resp = types.SimpleNamespace(status_code=200, json=lambda: {"queue": rows})
     client = types.SimpleNamespace(server_url="http://x", server_available=lambda: True,
                                    session=types.SimpleNamespace(get=lambda *_a, **_k: resp))
-    monkeypatch.setattr(cmd_scheduler, "_client", lambda _r: client)
+    monkeypatch.setattr(remote, "registry", lambda _r: client)
     result = CliRunner().invoke(cli, ["scheduler", "queue"])
     assert result.exit_code == 0
     assert "abcdef12" in result.output and "loss=0.5" in result.output
@@ -36,15 +40,15 @@ def test_blackboard_requires_a_reachable_registry(repo):
 
 
 def test_commit_of_rejects_a_revision_that_is_not_stored(repo, monkeypatch):
-    monkeypatch.setattr(cmd_rev, "resolve_rev", lambda _r, rev: rev)
+    monkeypatch.setattr(history_view, "resolve_rev", lambda _r, rev: rev)
     monkeypatch.setattr(handoff, "load_commit", lambda _r, _h: None)
-    with pytest.raises(SystemExit) as exc:
-        cmd_rev._commit_of(repo, "deadbeef")
-    assert exc.value.code == 15
+    with pytest.raises(AVError) as exc:
+        history_view.commit_of(repo, "deadbeef")
+    assert exc.value.code == "validation"
 
 
 def test_diff_rejects_an_unknown_commit(repo, monkeypatch):
-    monkeypatch.setattr("python.av_cli.core.resolve_rev", lambda _r, rev: rev)
+    patch_engine(monkeypatch, "resolve_rev", lambda _r, rev: rev)
     monkeypatch.setattr(handoff, "load_commit", lambda _r, _h: None)
     result = CliRunner().invoke(cli, ["--output", "json", "diff", "deadbeef", "--from", "cafebabe"])
     assert result.exit_code == 15

@@ -17,7 +17,7 @@ def invoke_json(*args):
 
 
 def _fake_client(monkeypatch, get_map=None, post_map=None):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):
@@ -80,7 +80,7 @@ def test_sandbox_run_local_failure_exits_validation(repo):
 
 
 def test_sandbox_run_rejects_mount_outside_manifest(repo, tmp_path):
-    from python.av_cli.sandbox.manifest import save_manifest
+    from python.av_areas.agents.service.manifest import save_manifest
 
     save_manifest(repo, "imp-1", {"writable_paths": ["/allowed/*"]})
     result = invoke("sandbox", "run", "--driver", "local", "--improver", "imp-1",
@@ -90,7 +90,7 @@ def test_sandbox_run_rejects_mount_outside_manifest(repo, tmp_path):
 
 
 def test_sandbox_run_allows_mount_matching_manifest(repo):
-    from python.av_cli.sandbox.manifest import save_manifest
+    from python.av_areas.agents.service.manifest import save_manifest
 
     save_manifest(repo, "imp-2", {"writable_paths": ["/allowed/*"]})
     result = invoke_json("sandbox", "run", "--driver", "local", "--improver", "imp-2",
@@ -195,7 +195,7 @@ def test_tools_manifest_verify_denied(repo):
 # ---------------------------------------------------------------------------
 
 def test_log_action_appends_jsonl(repo):
-    from python.av_cli.actionlog import log_action, read_actions
+    from python.av_engine.actionlog import log_action, read_actions
 
     log_action(repo, "proposed_change", details={"risk": "low"})
     log_action(repo, "applied_change", command=["echo", "hi"])
@@ -206,13 +206,13 @@ def test_log_action_appends_jsonl(repo):
 
 
 def test_read_actions_empty_when_no_log(repo):
-    from python.av_cli.actionlog import read_actions
+    from python.av_engine.actionlog import read_actions
 
     assert read_actions(repo) == []
 
 
 def test_read_actions_tolerates_corrupt_trailing_line(repo):
-    from python.av_cli.actionlog import log_action, read_actions
+    from python.av_engine.actionlog import log_action, read_actions
 
     log_action(repo, "good_action")
     (repo / ".av" / "actions.jsonl").open("a", encoding="utf-8").write("not json\n")
@@ -226,7 +226,7 @@ def test_replay_actions_without_server_queues(repo, unreachable_client):
 
 
 def test_replay_actions_prints_sequence(repo, monkeypatch):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     doc = {"kind": "action_log", "actions": [
         {"ts": "2026-01-01T00:00:00Z", "actor": "agent", "action": "proposed", "details": {}},
@@ -243,7 +243,7 @@ def test_replay_actions_prints_sequence(repo, monkeypatch):
 
 
 def test_replay_actions_falls_back_to_run_id_lookup(repo, monkeypatch):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     doc = {"kind": "action_log", "actions": []}
     object_id = casobj.write_object(repo, doc)
@@ -264,7 +264,7 @@ def test_replay_actions_unknown_target_fails(repo, monkeypatch):
 
 
 def test_replay_actions_execute_reruns_commands(repo, monkeypatch):
-    from python.av_cli import casobj
+    from python.av_engine import casobj
 
     doc = {"kind": "action_log", "actions": [
         {"ts": "t", "actor": "agent", "action": "ran_check",

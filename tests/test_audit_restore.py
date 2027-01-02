@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from python.av_cli import core
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def digest(data):
@@ -155,8 +156,8 @@ def test_restore_disk_full_or_oserror_preserves_existing_destination(root, monke
             raise OSError(err, "write failed")
         return real(f_out, src, whole)
 
-    monkeypatch.setattr(core, "_stream_piece", boom)
-    monkeypatch.setattr(core, "_assemble_natively", lambda *args: False)  # the Python writer; C++: test_native_core
+    patch_engine(monkeypatch, "_stream_piece", boom)
+    patch_engine(monkeypatch, "_assemble_natively", lambda *args: False)  # the Python writer; C++: test_native_core
     with pytest.raises(OSError):
         core.materialize_file(root, Remote(), "m.bin", digest(b"".join(PARTS)), layers=pieces)
     assert (root / "m.bin").read_bytes() == b"previous good content" and leftovers(root) == []
@@ -170,15 +171,16 @@ def test_restore_process_interruption_leaves_no_partial_final_file(root):
         sys.path.insert(0, {str(Path(__file__).resolve().parents[1])!r})
         from pathlib import Path
         from python.av_cli import core
-        real = core._stream_piece
+        from av_engine import objects
+        real = objects._stream_piece
         n = []
         def die(f_out, src, whole):
             n.append(1)
             if len(n) == 2:
                 os._exit(7)
             return real(f_out, src, whole)
-        core._stream_piece = die
-        core._assemble_natively = lambda *args: False
+        objects._stream_piece = die
+        objects._assemble_natively = lambda *args: False
         class R:
             def server_available(self): return False
         core.materialize_file(Path({str(root)!r}), R(), "m.bin", {digest(b"".join(PARTS))!r}, layers={pieces!r})
@@ -196,7 +198,7 @@ def test_restore_atomically_replaces_existing_file(root, monkeypatch):
     seen = []
     real = os.replace
     monkeypatch.setattr(core.os, "replace", lambda a, b: (seen.append((Path(a).name, Path(b).name)), real(a, b))[1])
-    monkeypatch.setattr(core, "_assemble_natively", lambda *args: False)
+    patch_engine(monkeypatch, "_assemble_natively", lambda *args: False)
     core.materialize_file(root, Remote(), "m.bin", digest(b"".join(PARTS)), layers=pieces)
     assert (root / "m.bin").read_bytes() == b"".join(PARTS)
     assert seen and seen[-1][1] == "m.bin" and seen[-1][0].startswith(".av-restore-") and leftovers(root) == []
@@ -228,7 +230,7 @@ def test_large_file_verification_is_streaming(root):
 
 
 def test_a_downloaded_object_that_does_not_hash_to_its_id_is_not_cached(tmp_path):
-    from python.av_cli.exceptions import MissingObjectError
+    from python.av_engine.exceptions import MissingObjectError
 
     src, dst = tmp_path / "src", tmp_path / "dst"
     src.write_bytes(b"damaged")

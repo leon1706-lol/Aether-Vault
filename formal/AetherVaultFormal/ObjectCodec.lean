@@ -4,7 +4,7 @@ import Mathlib.Data.List.Nodup
 import Mathlib.Data.List.GetD
 
 /-!
-# `av_server.objcodec`: byte-lane grouping and the `avz1` header
+# `av_core.codec`: byte-lane grouping and the `avz1` header
 
 Grouping reorders a block lane by lane before compression; ungrouping is its exact inverse for every length and stride. The
 C++ kernels run the same cases. The header round-trips, and a header with a wrong magic, codec or stride is refused.

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 
 
 def test_read_plan_matches_the_lean_model():
@@ -475,7 +475,7 @@ def test_cpu_plan_matches_the_lean_model():
 def test_object_codec_matches_the_lean_model_in_python_and_cpp():
     import aether_core
 
-    from av_server import objcodec
+    from av_core import codec as objcodec
 
     cases = load_cases("object_codec")["cases"]
     assert len(cases) >= 2000
@@ -926,7 +926,7 @@ def test_driver_lazyblocks_matches_the_lean_model():
 
 
 def test_driver_quiet_matches_the_lean_model():
-    from av_cli import quiet_rules
+    from av_engine import quiet_rules
 
     cases = load_cases("driver_quiet")["cases"]
     assert len(cases) >= 2000
@@ -950,7 +950,7 @@ def test_driver_refresh_matches_the_lean_model():
 
 
 def test_driver_ipcframe_matches_the_lean_model(monkeypatch):
-    from av_cli import daemon_protocol
+    from av_engine import daemon_protocol
 
     cases = load_cases("driver_ipcframe")["cases"]
     assert len(cases) >= 2000

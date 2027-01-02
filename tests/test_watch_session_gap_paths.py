@@ -8,8 +8,10 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_watch, session_store
+from python.av_engine import session_store
+from python.av_areas.system.service import watch as cmd_watch
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
 
 
 @pytest.fixture
@@ -99,10 +101,9 @@ def test_watchdog_loop_handles_vanished_empty_and_duplicate_files(repo, monkeypa
     stopped = []
     observer = types.SimpleNamespace(stop=lambda: stopped.append(1), join=lambda timeout=None: None)
     handle = (observer, lambda: next(drains, set()))
-    import python.av_cli.core as core
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
-    monkeypatch.setattr(core, "hash_file_safe", lambda path: "" if path.endswith("empty.ckpt") else "h")
+    patch_engine(monkeypatch, "hash_file_safe", lambda path: "" if path.endswith("empty.ckpt") else "h")
     monkeypatch.setattr(Index, "get_entry", lambda self, rel: {"hash": "h", "staged": False} if rel == "dup.ckpt" else None)
     ticks = []
 

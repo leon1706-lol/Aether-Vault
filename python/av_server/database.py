@@ -106,7 +106,7 @@ def _chain_audit_log(session, flush_context, instances) -> None:
     transaction lock forces two concurrent requests auditing at once to serialize the
     read-then-chain-then-insert sequence, rather than both forking off the same prior hash.
     """
-    from .audit_chain import compute_chain_hash
+    from av_core.audit_chain import compute_chain_hash
     from .models import DBAuditLog, utcnow_naive
 
     new_rows = [obj for obj in session.new if isinstance(obj, DBAuditLog)]
@@ -286,7 +286,7 @@ def _heal_audit_chain_hash(sync_conn, tables: set[str]) -> None:
     NULL. A no-op on any volume that already has every row populated."""
     import sqlalchemy as sa
 
-    from .audit_chain import compute_chain_hash
+    from av_core.audit_chain import compute_chain_hash
 
     if "audit_log" not in tables:
         return

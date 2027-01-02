@@ -1,14 +1,14 @@
 """`daemon_protocol` framing and `daemon_common` helpers against their Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 import io
 import json
 
 import pytest
 
-from av_cli.daemon_common import _falsy, _truthy, allowlisted_env, first_subcommand
-from av_cli.daemon_protocol import ProtocolError, decode_frame, encode_frame
+from av_engine.daemon_common import _falsy, _truthy, allowlisted_env, first_subcommand
+from av_engine.daemon_protocol import ProtocolError, decode_frame, encode_frame
 
 
 def _outcome(buf):

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { commandName, COMMANDS, searchCommands } from "@/lib/cli";
-import { fetchProjects, type Project } from "@/lib/api";
+import { fetchProjects, type Project } from "@/areas/vault/data";
 import { isDesktop, isLite } from "@/lib/config";
 import { navFor } from "@/lib/navigation";
 import { folderName, recentRepos, rememberRepo, selectProject } from "@/lib/recent";

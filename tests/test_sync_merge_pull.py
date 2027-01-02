@@ -4,7 +4,9 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import client as client_mod, cmd_sync, sync
+from python.av_engine import client as client_mod
+from python.av_engine import sync
+from av_areas.vault.service import pulling
 from python.av_cli.main import cli
 
 
@@ -145,7 +147,7 @@ def row(h, parent=None, tree=None):
 def pull_env(repo, monkeypatch):
     monkeypatch.setattr(sync, "receive_tags", lambda root, client, cfg: [])
     monkeypatch.setattr(sync, "ensure_objects_local", lambda root, client, tree: None)
-    monkeypatch.setattr(cmd_sync, "_materialize_tree", lambda root, client, tree, idx, **_: None)
+    monkeypatch.setattr(pulling, "_materialize_tree", lambda root, client, tree, idx, **_: None)
 
     def use(reg):
         monkeypatch.setattr(client_mod, "VaultClient", lambda *a, **k: reg)

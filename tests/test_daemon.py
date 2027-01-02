@@ -19,8 +19,9 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import daemon as daemon_module
-from python.av_cli import daemon_client, daemon_common
-from python.av_cli.daemon_protocol import (
+from python.av_engine import daemon_common
+from python.av_engine import daemon_client
+from python.av_engine.daemon_protocol import (
     PROTOCOL_VERSION,
     ProtocolError,
     decode_frame,
@@ -62,7 +63,7 @@ def test_decode_frame_raises_on_truncated_stream():
 
 
 def test_encode_frame_rejects_oversized_payload(monkeypatch):
-    monkeypatch.setattr("python.av_cli.daemon_protocol.MAX_FRAME_BYTES", 10)
+    monkeypatch.setattr("python.av_engine.daemon_protocol.MAX_FRAME_BYTES", 10)
     with pytest.raises(ProtocolError):
         encode_frame({"data": "x" * 100})
 
@@ -183,18 +184,23 @@ def test_allowlisted_command_modules_never_prompt():
     from pathlib import Path
 
     command_modules = {
-        "add": "cmd_staging.py", "status": "cmd_staging.py", "unstage": "cmd_staging.py",
-        "commit": "cmd_history.py", "push": "cmd_history.py", "log": "cmd_history.py",
-        "fetch": "cmd_sync.py", "diff": "cmd_diff.py", "context": "cmd_context.py",
-        "run": "cmd_run.py", "gc": "cmd_maintenance.py",
+        "add": "vault:staging staging", "status": "vault:staging staging", "unstage": "vault:staging staging",
+        "commit": "vault:commit commit", "push": "vault:publish publish", "log": "vault:log log",
+        "fetch": "vault:fetch fetching", "diff": "vault:diff compare", "context": "agents:context context",
+        "run": "runs:run runs", "gc": "vault:gc upkeep",
     }
     assert set(command_modules) == daemon_common.ALLOWED_COMMANDS, (
         "this test's own module map is out of sync with ALLOWED_COMMANDS -- update both"
     )
-    src_dir = Path(daemon_common.__file__).resolve().parent
+    src_dir = Path(daemon_module.__file__).resolve().parent
     forbidden_imports = {"questionary", "prompt_toolkit"}
     forbidden_calls = {"input"}  # click.prompt/click.confirm are attribute calls, caught below
-    for module_file in set(command_modules.values()):
+    files = set()
+    for entry in command_modules.values():
+        area, _, parts = entry.partition(":")
+        command, service = parts.split()  # a command in an area, with the service that does its work
+        files |= {f"../av_areas/{area}/command/{command}.py", f"../av_areas/{area}/service/{service}.py"}
+    for module_file in files:
         tree = ast.parse((src_dir / module_file).read_text(encoding="utf-8"), filename=module_file)
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
@@ -313,13 +319,13 @@ def test_auth_failure_via_daemon_returns_clean_exit_not_a_hang(repo, monkeypatch
     protocol concept is needed -- proven end-to-end here: a `status` call that hits
     AuthenticationError deep inside must return a clean auth_failed exit, not hang the
     request or crash the daemon."""
-    import python.av_cli.cmd_staging as cmd_staging_module
-    from python.av_cli.client import AuthenticationError
+    from av_areas.vault.service import staging
+    from python.av_engine.client import AuthenticationError
 
     def _raise(*a, **k):
         raise AuthenticationError("nope")
 
-    monkeypatch.setattr(cmd_staging_module, "compute_status", _raise)
+    monkeypatch.setattr(staging, "compute_status", _raise)
 
     server = daemon_module.DaemonServer(repo, "test-version")
     req = _base_request(token=server.token, argv=["status"], cwd=str(repo))
@@ -944,7 +950,7 @@ def test_cli_daemon_restart_invokes_stop_then_start(repo, monkeypatch):
     monkeypatch.setattr(daemon_client, "read_status", lambda *a, **k: None)
     monkeypatch.setattr(daemon_client, "spawn_detached", lambda args: order.append("spawn"))
 
-    import python.av_cli.cmd_daemon as cmd_daemon_module
+    import python.av_areas.system.command.daemon as cmd_daemon_module
 
     original_stop = cmd_daemon_module.daemon_stop.callback
 
@@ -1164,3 +1170,25 @@ def test_second_windows_daemon_exits_without_touching_the_first(repo):
     finally:
         _winapi.CloseHandle(first)
         server.cleanup_state_files()
+
+
+def test_a_state_file_being_replaced_is_read_again_not_taken_for_no_daemon(repo, monkeypatch):
+    """Windows: reading while the daemon replaces the file is refused for a moment."""
+    from pathlib import Path
+
+    state = daemon_common.state_file(repo, PROTOCOL_VERSION, "v")
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text('{"endpoint": "somewhere"}', encoding="utf-8")
+    state.with_suffix(".key").write_text("token", encoding="utf-8")
+    real, refused = Path.read_text, []
+
+    def read_text(path, *args, **kwargs):
+        if path.name.startswith(state.stem) and path.name not in refused:
+            refused.append(path.name)
+            raise PermissionError(path.name)
+        return real(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    assert daemon_client._read_state(repo, "v") == {"endpoint": "somewhere"}
+    assert daemon_client._read_token(repo, "v") == "token"
+    assert len(refused) == 2

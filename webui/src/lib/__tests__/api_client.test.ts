@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as api from "../api";
+import * as agents from "@/areas/agents/data";
+import * as evaluation from "@/areas/evaluation/data";
+import * as runs from "@/areas/runs/data";
+import * as vault from "@/areas/vault/data";
+import * as core from "../api";
+
+const api = { ...agents, ...evaluation, ...runs, ...vault, ...core };
 
 type Call = { url: string; init?: RequestInit };
 

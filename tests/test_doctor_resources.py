@@ -5,8 +5,11 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import core, perfprofile, resources_report, sysres
+from python.av_engine import sysres
+from python.av_engine import perfprofile
+from python.av_areas.system.service import resources as resources_report
 from python.av_cli.main import cli
+from _engine_patch import patch_engine  # noqa: E402
 
 
 @pytest.fixture
@@ -58,7 +61,7 @@ def test_recommended_profile_lowmem_when_ram_small(monkeypatch, tmp_path):
 def test_recommended_profile_default_on_a_big_box(monkeypatch):
     monkeypatch.setattr(sysres, "total_ram_mb", lambda: 32000.0)
     monkeypatch.setattr(sysres, "available_mb", lambda: 20000.0)
-    monkeypatch.setattr(core, "cpu_count_for_threading", lambda: 8)  # big RAM alone is not a workstation
+    patch_engine(monkeypatch, "cpu_count_for_threading", lambda: 8)  # big RAM alone is not a workstation
     monkeypatch.delenv("AV_PROFILE", raising=False)
     perfprofile.reset_cache()
     report = resources_report.build_resources_report(None)
@@ -70,7 +73,7 @@ def test_recommended_profile_default_on_a_big_box(monkeypatch):
 def test_recommended_profile_workstation_on_a_32gb_16_thread_box(monkeypatch):
     monkeypatch.setattr(sysres, "total_ram_mb", lambda: 32000.0)
     monkeypatch.setattr(sysres, "available_mb", lambda: 20000.0)
-    monkeypatch.setattr(core, "cpu_count_for_threading", lambda: 32)
+    patch_engine(monkeypatch, "cpu_count_for_threading", lambda: 32)
     monkeypatch.delenv("AV_PROFILE", raising=False)
     perfprofile.reset_cache()
     report = resources_report.build_resources_report(None)

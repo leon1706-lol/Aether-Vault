@@ -1,8 +1,8 @@
 """Tool permission manifests + driver resolution (v1.3.1, RSI R5)."""
 import pytest
 
-from python.av_cli.sandbox.base import JobSpec, Mount, get_driver
-from python.av_cli.sandbox.manifest import (
+from python.av_areas.sandbox.adapters.base import JobSpec, Mount, get_driver
+from python.av_areas.agents.service.manifest import (
     DEFAULT_MANIFEST,
     load_manifest,
     save_manifest,

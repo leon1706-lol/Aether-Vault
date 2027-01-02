@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from av_cli import remotes_io as lake
+from av_integrations import remotes_io as lake
 
 WHEN = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
 
@@ -31,10 +31,10 @@ def test_addresses_that_are_refused(monkeypatch, tmp_path):
     assert reason(lambda: lake.check_endpoint("ftp://example.com", True, False)) == "invalid"
     assert reason(lambda: lake.check_endpoint("https://user:pw@example.com", True, False)) == "invalid"
     assert reason(lambda: lake.check_endpoint("http://127.0.0.1/", False, False)) == "private_address"
-    monkeypatch.setattr(lake.socket, "getaddrinfo", raising(socket.gaierror("no such host")))
+    monkeypatch.setattr(socket, "getaddrinfo", raising(socket.gaierror("no such host")))
     assert reason(lambda: lake.check_endpoint("https://nowhere.invalid", True, False)) == "unavailable"
     monkeypatch.undo()
-    monkeypatch.setattr(lake.socket, "getaddrinfo", lambda *a, **k: [(0, 0, 0, "", ("93.184.216.34", 80))])
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [(0, 0, 0, "", ("93.184.216.34", 80))])
     assert reason(lambda: lake.check_endpoint("http://example.com", False, True)) == "invalid"
     assert reason(lambda: lake.open_source("ftp://somewhere/x")) == "invalid"
     assert reason(lambda: lake.open_source("s3:///only-a-prefix")) == "invalid"

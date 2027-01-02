@@ -5,7 +5,8 @@ import sys
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_rev, formal
+from python.av_areas.system.service import formal
+from python.av_cli import cmd_rev
 from python.av_cli.main import cli
 
 
@@ -31,7 +32,7 @@ def test_lake_is_found_on_path_or_in_the_elan_home(tmp_path, monkeypatch):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     return tmp_path
 
@@ -55,7 +56,7 @@ def test_show_prints_run_env_metrics_and_signature_states(repo, monkeypatch):
     out = av("show", "HEAD").output
     assert "Run:    run-1" in out and "Env:    env-1" in out and "Metrics: " in out
     assert cmd_rev._signature_status({}) == "unsigned"
-    import python.av_cli.signing as signing
+    import python.av_core.signing as signing
 
     class Unavailable(Exception):
         pass
@@ -89,3 +90,18 @@ def test_revert_error_paths_and_no_commit_json(repo):
     text = av("revert", "HEAD", "--no-commit")
     assert "Reverted" in text.output or text.exit_code != 0
     assert sys is not None
+
+
+def test_a_revert_from_a_program_commits_without_printing(repo, capsys):
+    from av_areas.vault import area, contracts
+    from av_areas.vault.service import rewind
+    from av_core import operations
+
+    commit(repo, "a.txt", "1", "first")
+    commit(repo, "a.txt", "2", "second")
+    capsys.readouterr()
+    done = operations.run(area.REVERT, contracts.Revert("HEAD"), operations.Context(root=repo))
+    assert done["commit"] and (repo / "a.txt").read_text() == "1"
+    assert capsys.readouterr().out == ""
+    branch, old, new = rewind.move_branch(repo, done["reverted"], "soft", False)
+    assert (branch, old, new) == ("main", done["commit"], done["reverted"])

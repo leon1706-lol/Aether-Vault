@@ -16,8 +16,9 @@ from av_plugin_sdk.mapping import Field
 from av_plugin_sdk.testing import safe_path
 from av_plugin_sdk.types import Detection, FileItem, Inspection, Revision, Scope, Warn
 
-from ..core.http import Http, stream_of
+from ..core.http import stream_of
 from ..core.limits import load_json
+from ..core.service import Service
 
 CHECKED_AGAINST = ("https://docs.mlcommons.org/croissant/docs/croissant-spec.html", "2026-12-28")
 _SIZE = re.compile(r"\s*([\d.]+)\s*([KMGT]?)i?B?\s*", re.I)
@@ -37,7 +38,7 @@ def _type(entry: dict[str, Any]) -> str:
     return str(entry.get("@type", "")).rpartition(":")[2]
 
 
-class CroissantSource(Source):
+class CroissantSource(Service, Source):
     """Croissant dataset descriptions and the files they name."""
 
     VERSION = "1.0.0"
@@ -54,17 +55,10 @@ class CroissantSource(Source):
     location = ""
     _raw = b""
     _document: dict[str, Any] | None = None
-    _http: Any = None
 
-    def _client(self) -> Any:
-        if self._http is None:
-            connection = self.context.connection
-            options = connection.options if connection else {}
-            headers = {"Authorization": f"Bearer {connection.secret}"} if connection and connection.secret else {}
-            base = self.location if self.location.startswith(("http://", "https://")) else ""
-            self._http = self.context.http or Http(base.rsplit("/", 1)[0] if base else "", headers=headers,
-                                                   allow_private=options.get("allow_private") == "true")
-        return self._http
+    def _new_client(self) -> Any:
+        base = self.location if self.location.startswith(("http://", "https://")) else ""
+        return self._http_to(base.rsplit("/", 1)[0] if base else "", self._bearer())
 
     def _read(self, location: str) -> bytes:
         if location.startswith(("http://", "https://")):

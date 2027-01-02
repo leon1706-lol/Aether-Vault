@@ -12,9 +12,12 @@ import sys
 from fastapi import HTTPException
 from sqlalchemy import select
 
-from . import accounts, edition, platform_admin
+from .audit import audit
+from av_areas.accounts.server import platform_admin
+from av_areas.accounts.server import accounts
+from . import edition
 from .database import system_session_factory
-from .models import DBAccount, DBAuditLog, DBDevice, DEFAULT_TENANT_ID, utcnow_naive
+from .models import DBAccount, DBDevice, DEFAULT_TENANT_ID, utcnow_naive
 
 
 async def set_owner(data: dict) -> str:
@@ -39,8 +42,7 @@ async def set_owner(data: dict) -> str:
                 await accounts.add_member(db, account, DEFAULT_TENANT_ID, "owner")
             except HTTPException:
                 pass  # no free seat: the key still works once one is free
-        db.add(DBAuditLog(username="server-console", action="owner.key_set", status_code=200,
-                          details={"account_id": account.id}, tenant_id=DEFAULT_TENANT_ID, ts=utcnow_naive()))
+        audit(db, "server-console", "owner.key_set", DEFAULT_TENANT_ID, {"account_id": account.id})
         await db.commit()
         return account.id
 

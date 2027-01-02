@@ -17,8 +17,8 @@ from av_plugin_sdk.mapping import Field
 from av_plugin_sdk.testing import safe_path
 from av_plugin_sdk.types import Detection, FileItem, Inspection, Revision, Scope, Warn
 
-from ..core.http import Http
 from ..core.limits import load_json
+from ..core.service import Service
 
 _ADDRESS = re.compile(r"pachyderm://(?:(?P<project>[\w-]{1,63})/)?(?P<repo>[\w-]{1,63})(?:@(?P<branch>[\w-]{1,63}))?/?")
 _MAX, _LINE = 1_000_000, 64 * 1024 * 1024
@@ -53,7 +53,7 @@ class _Chunks(io.RawIOBase):
         return count
 
 
-class PachydermSource(Source):
+class PachydermSource(Service, Source):
     """Pachyderm repositories, branches, commits and pipelines."""
 
     VERSION = "1.0.0"
@@ -69,7 +69,6 @@ class PachydermSource(Source):
     )
 
     project = repo = branch = ""
-    _http: Any = None
     _commits: list[tuple[dict[str, Any], list[str]]] | None = None
     _pipeline: bytes | None = None
     _sizes: dict[str, int] = {}
@@ -77,16 +76,10 @@ class PachydermSource(Source):
     def detect(self, location: str) -> Detection | None:
         return Detection("pachyderm", location) if _ADDRESS.fullmatch(location) else None
 
-    def _client(self) -> Any:
-        if self._http is None:
-            connection = self.context.connection
-            if self.context.http is None and (connection is None or not connection.url):
-                raise NotFound("Pachyderm needs a connection with the server's address (`av connection add`)")
-            secret = connection.secret if connection else ""
-            self._http = self.context.http or Http(
-                connection.url, headers={"authn-token": secret} if secret else {},  # type: ignore[union-attr]
-                allow_private=connection.options.get("allow_private") == "true")  # type: ignore[union-attr]
-        return self._http
+    def _new_client(self) -> Any:
+        url, secret = self._server_url(), self._secret()
+        self._need(url, "Pachyderm needs a connection with the server's address (`av connection add`)")
+        return self._http_to(url, {"authn-token": secret} if secret else {})
 
     def _stream(self, method: str, body: dict[str, Any]) -> Iterator[Any]:
         """The messages of a streaming call: one `{"result": ...}` per line."""

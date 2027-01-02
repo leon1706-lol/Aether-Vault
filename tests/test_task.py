@@ -36,7 +36,7 @@ class _FakeTaskRegistry:
 
 
 def _fake_client(monkeypatch, reg: _FakeTaskRegistry):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):

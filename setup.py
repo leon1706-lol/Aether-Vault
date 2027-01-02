@@ -1,3 +1,4 @@
+import ast
 import base64
 import csv
 import hashlib
@@ -8,10 +9,12 @@ import shutil
 import stat
 import sys
 import sysconfig
+import tokenize
 import zipfile
 from pathlib import Path
 
 from setuptools import setup
+from setuptools.command.build_py import build_py
 
 try:
     from pybind11.setup_helpers import Pybind11Extension, build_ext as _pybind11_build_ext
@@ -29,6 +32,31 @@ except ImportError:  # setuptools < 70.1 -- bdist_wheel was still the separate `
         _bdist_wheel = None
 
 _IS_MSVC = sys.platform == "win32"  # this project only ever builds Windows wheels with MSVC
+
+
+def main_only_packages() -> list[str]:
+    """The folders of av_areas that only the AV Main wheel carries (packaging/aether-vault)."""
+    registry = Path(__file__).resolve().parent / "python" / "av_areas" / "registry.py"
+    for node in ast.parse(registry.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and node.targets[0].id == "MAIN_ONLY":
+            return list(ast.literal_eval(node.value))
+    return []
+
+
+def area_packages() -> list[str]:
+    """Every package below python/av_areas that AV Lite carries: a new area needs no line here."""
+    top = Path(__file__).resolve().parent / "python"
+    found = sorted(".".join(init.parent.relative_to(top).parts) for init in (top / "av_areas").rglob("__init__.py"))
+    return [name for name in found if not any(name == part or name.startswith(part + ".") for part in main_only_packages())]
+
+
+def main_only_data() -> dict[str, list[str]]:
+    """setuptools takes an unlisted folder's files as its parent's data; these are the ones to leave out."""
+    left_out: dict[str, list[str]] = {}
+    for part in main_only_packages():
+        parent, _, name = part.rpartition(".")
+        left_out.setdefault(parent, []).extend([f"{name}/*", f"{name}/**/*"])
+    return left_out
 
 
 def _parallel_compile():
@@ -439,7 +467,32 @@ class WheelWithNativeLauncher(_bdist_wheel or object):
               file=sys.stderr)
 
 
-_cmdclass = {"build_ext": BuildExtWithLauncher}
+def strip_comments(source: str) -> str:
+    """The same program without `#` comments, each statement still on its line, so tracebacks match the repository."""
+    lines = io.StringIO(source, newline="").readlines()
+    for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
+        row, column = token.start
+        if token.type == tokenize.COMMENT and not (row == 1 and token.string.startswith("#!")):
+            line = lines[row - 1]
+            lines[row - 1] = line[:column].rstrip() + line[len(line.rstrip("\r\n")):]
+    return "".join(lines)
+
+
+class SmallerBuildPy(build_py):
+    """AV Lite stays a small download: its wheel carries the Python files without their comments."""
+
+    def run(self) -> None:
+        super().run()
+        if getattr(self, "editable_mode", False):  # the files are the repository's own then
+            return
+        for path in Path(self.build_lib).rglob("*.py"):
+            source = path.read_bytes().decode("utf-8")
+            smaller = strip_comments(source)
+            if smaller != source:
+                path.write_bytes(smaller.encode("utf-8"))
+
+
+_cmdclass = {"build_ext": BuildExtWithLauncher, "build_py": SmallerBuildPy}
 if _bdist_wheel is not None:
     _cmdclass["bdist_wheel"] = WheelWithNativeLauncher
 else:
@@ -465,11 +518,12 @@ setup(
     # Subpackages are listed on purpose (V1.8.0): relying on setuptools_scm's tracked-file finder to
     # sweep them in as package data worked for sandbox/ but silently dropped a new sci/ whenever
     # egg-info's SOURCES.txt was stale.
-    packages=["av_cli", "av_cli.sandbox", "av_cli.sandbox.drivers", "av_cli.sci", "av_cli.domains", "av_server", "av_server.billing",
+    packages=["av_core", "av_engine", "av_areas", "av_cli", "av_cli.sandbox", "av_cli.sandbox.drivers", "av_engine.sci", "av_cli.domains", "av_server", "av_server.models", "av_server.routes", "av_server.services",
               "av_server.migrations", "av_server.migrations.versions", "av_plugins", "av_sdk", "av_integrations",
               "av_integrations.core", "av_integrations.rules",
               "av_integrations.adapters", "av_integrations.migration",
-              "av_integrations.bridges", "av_integrations.plugins"],
+              "av_integrations.bridges", "av_integrations.plugins",
+              *area_packages()],
     package_dir={"": "python"},
     package_data={
         "av_server.migrations": ["script.py.mako"],
@@ -478,4 +532,5 @@ setup(
         # schema the project enforces structurally via handoff.validate_handoff().
         "av_cli": ["schemas/*.schema.json"],
     },
+    exclude_package_data=main_only_data(),
 )

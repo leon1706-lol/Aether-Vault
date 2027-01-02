@@ -557,7 +557,7 @@ def test_a_process_nobody_can_name_is_given_by_its_number(monkeypatch):
 
 
 def test_another_av_holding_the_repository_lock_blocks_no_read_and_loses_no_change(home, repo, monkeypatch):
-    holder = ("import sys\nfrom pathlib import Path\nfrom av_cli.fsutil import RepoLock\n"
+    holder = ("import sys\nfrom pathlib import Path\nfrom av_engine.fsutil import RepoLock\n"
               "with RepoLock(Path(sys.argv[1])):\n    print('held', flush=True)\n    sys.stdin.readline()\n")
     monkeypatch.setenv("AV_LOCK_TIMEOUT", "0.3")
     adapter = FakeAdapter()

@@ -17,8 +17,8 @@ import requests  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 import python.av_server.server as server_module  # noqa: E402
-from python.av_cli import sync  # noqa: E402
-from python.av_cli.client import VaultClient  # noqa: E402
+from python.av_engine import sync  # noqa: E402
+from python.av_engine.client import VaultClient  # noqa: E402
 
 
 def _frame(data: bytes, digest: str | None = None) -> bytes:

@@ -2,8 +2,6 @@
 branch, push, gc, list-meta, config, graph, webui, and the four import-* commands.
 """
 import json
-import sys
-import types
 
 from click.testing import CliRunner
 
@@ -64,7 +62,7 @@ def test_push_with_pending_and_unreachable_server_reports_error(repo, monkeypatc
 
 
 def test_push_flushes_pending_when_server_reachable(repo, monkeypatch):
-    import python.av_cli.cmd_history as cmd_history
+    from av_areas.vault.service import publish
     import python.av_cli.main as main_module
 
     # Force unreachable during the commit so it actually queues .av/pending_push (regardless of
@@ -76,9 +74,7 @@ def test_push_flushes_pending_when_server_reachable(repo, monkeypatch):
     invoke("commit", "-m", "first")
 
     monkeypatch.setattr(main_module.VaultClient, "server_available", lambda self: True)
-    # flush_pending_push moved to core in the Point-13 split; `push` resolves it from its
-    # own command module's namespace, so the patch target follows the new owner.
-    monkeypatch.setattr(cmd_history, "flush_pending_push", lambda repo_root, client, **kw: [])
+    monkeypatch.setattr(publish, "flush_pending_push", lambda repo_root, client, **kw: [])
 
     result = invoke("push")
     assert result.exit_code == 0, result.output
@@ -186,7 +182,7 @@ def test_upload_commit_objects_returns_false_when_any_upload_fails(repo, monkeyp
 def test_commit_queues_instead_of_pushing_when_an_object_upload_fails(repo, monkeypatch):
     # End-to-end version of the unit test above: the commit lands locally but gets queued
     # for retry, never pushed, when an object upload fails.
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
     monkeypatch.setattr(VaultClient, "batch_check_objects", lambda self, hashes: set())
@@ -377,10 +373,15 @@ def test_update_docker_already_up_to_date(repo, monkeypatch):
 # ---------------------------------------------------------------------------
 # av import-lightning / import-transformers / import-mlflow / import-pytorch
 #
-# The real av_plugins modules raise ImportError at import time when the optional extra
-# isn't installed, so a fake module is injected directly into sys.modules before invoking
-# the CLI instead of importing and monkeypatching the real one.
+# The frameworks are optional, so the service's check for them and its function are replaced.
 # ---------------------------------------------------------------------------
+
+def _watch_import(monkeypatch, name, fake):
+    from av_areas.integrations.service import backfill
+
+    monkeypatch.setattr(backfill, "_require", lambda kind: None)
+    monkeypatch.setattr(backfill, name, fake)
+
 
 def test_import_lightning_cli_wraps_plugin_function(repo, monkeypatch, tmp_path):
     calls = {}
@@ -388,9 +389,7 @@ def test_import_lightning_cli_wraps_plugin_function(repo, monkeypatch, tmp_path)
     def fake_import_checkpoint(checkpoint_path, repo_root=None, tag=None):
         calls["args"] = (checkpoint_path, repo_root, tag)
 
-    fake_module = types.ModuleType("av_plugins.lightning")
-    fake_module.import_checkpoint = fake_import_checkpoint
-    monkeypatch.setitem(sys.modules, "av_plugins.lightning", fake_module)
+    _watch_import(monkeypatch, "lightning_checkpoint", fake_import_checkpoint)
 
     ckpt = tmp_path / "epoch=1.ckpt"
     ckpt.write_bytes(b"fake checkpoint")
@@ -408,9 +407,7 @@ def test_import_transformers_cli_wraps_plugin_function(repo, monkeypatch, tmp_pa
     def fake_import_checkpoint(checkpoint_dir, repo_root=None, tag=None):
         calls["args"] = (checkpoint_dir, repo_root, tag)
 
-    fake_module = types.ModuleType("av_plugins.transformers")
-    fake_module.import_checkpoint = fake_import_checkpoint
-    monkeypatch.setitem(sys.modules, "av_plugins.transformers", fake_module)
+    _watch_import(monkeypatch, "transformers_checkpoint", fake_import_checkpoint)
 
     ckpt_dir = tmp_path / "checkpoint-1000"
     ckpt_dir.mkdir()
@@ -428,9 +425,7 @@ def test_import_mlflow_cli_wraps_plugin_function(repo, monkeypatch):
     def fake_import_run(run_id, repo_root=None, tracking_uri=None, tag=None):
         calls["args"] = (run_id, repo_root, tracking_uri, tag)
 
-    fake_module = types.ModuleType("av_plugins.mlflow")
-    fake_module.import_run = fake_import_run
-    monkeypatch.setitem(sys.modules, "av_plugins.mlflow", fake_module)
+    _watch_import(monkeypatch, "mlflow_run", fake_import_run)
 
     result = invoke("import-mlflow", "run-123", "--tracking-uri", "sqlite:///x.db", "--tag", "backfill")
     assert result.exit_code == 0, result.output
@@ -446,9 +441,7 @@ def test_import_pytorch_cli_wraps_plugin_function(repo, monkeypatch, tmp_path):
     def fake_import_checkpoint(checkpoint_path, repo_root=None, tag=None):
         calls["args"] = (checkpoint_path, repo_root, tag)
 
-    fake_module = types.ModuleType("av_plugins.pytorch")
-    fake_module.import_checkpoint = fake_import_checkpoint
-    monkeypatch.setitem(sys.modules, "av_plugins.pytorch", fake_module)
+    _watch_import(monkeypatch, "pytorch_checkpoint", fake_import_checkpoint)
 
     ckpt = tmp_path / "epoch1.pt"
     ckpt.write_bytes(b"fake checkpoint")

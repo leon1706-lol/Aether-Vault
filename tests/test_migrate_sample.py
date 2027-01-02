@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from _isolated_env import subprocess_env
+from _isolated_env import point_at_dead_registry, subprocess_env
 
 SAMPLE = Path(__file__).resolve().parents[1] / "examples" / "migrate-sample"
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
@@ -31,6 +31,7 @@ def test_the_sample_comes_over_with_history_data_and_weights(tmp_path):
     env = subprocess_env(tmp_path / "home")
     code, moved = av(tmp_path, env, "migrate", str(tmp_path / "sample"), "--into", str(tmp_path / "moved"), "--yes")
     assert code == 0 and moved["data"]["state"] == "finalised" and moved["data"]["commits"] == 2, moved
+    point_at_dead_registry(tmp_path / "moved")
     _, log = av(tmp_path / "moved", env, "log")
     assert "change the training code" in json.dumps(log)
     done = subprocess.run([sys.executable, "-m", "av_cli.main", "checkout", "main"], cwd=tmp_path / "moved", env=env,

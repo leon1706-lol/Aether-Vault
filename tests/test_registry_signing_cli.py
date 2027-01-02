@@ -22,7 +22,7 @@ def avj(*args):
 def isolated(repo, monkeypatch):
     monkeypatch.setenv("AV_NO_DAEMON", "1")
     monkeypatch.setenv("AV_HOME", str(repo / "home"))
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     monkeypatch.setattr(client_module.VaultClient, "server_available", lambda self: False)
     return repo

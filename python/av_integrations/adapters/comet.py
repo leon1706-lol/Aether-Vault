@@ -12,8 +12,9 @@ from av_plugin_sdk.mapping import Field
 from av_plugin_sdk.testing import safe_path
 from av_plugin_sdk.types import Detection, FileItem, RunRecord, Scope, Warn
 
-from ..core.http import Http, stream_of
+from ..core.http import stream_of
 from .runsource import RunSource, series_of
+from ..core.service import Service
 
 _ADDRESS = re.compile(r"(?:comet://|https://www\.comet\.com/)([\w.-]+)(?:/([\w.-]+))?/?")
 _MAX = 100_000
@@ -34,7 +35,7 @@ def _number(value: Any) -> Any:
         return value
 
 
-class CometSource(RunSource):
+class CometSource(Service, RunSource):
     """Comet: experiments, metrics, parameters, assets and models."""
 
     PLATFORM = "comet"
@@ -52,7 +53,6 @@ class CometSource(RunSource):
 
     workspace = ""
     project = ""
-    _http: Any = None
 
     def detect(self, location: str) -> Detection | None:
         return Detection("comet", location, needs_auth=True) if _ADDRESS.fullmatch(location) else None
@@ -64,16 +64,9 @@ class CometSource(RunSource):
         self.workspace, self.project, self._http = match[1], match[2] or "", None
         return location
 
-    def _client(self) -> Any:
-        if self._http is None:
-            connection = self.context.connection
-            secret = connection.secret if connection else ""
-            if not secret and self.context.http is None:
-                raise NotFound("Comet needs a connection with an API key (`av connection add`)")
-            self._http = self.context.http or Http(
-                (connection.url if connection else "") or _API, headers={"Authorization": secret},
-                allow_private=bool(connection) and connection.options.get("allow_private") == "true")  # type: ignore[union-attr]
-        return self._http
+    def _new_client(self) -> Any:
+        self._need(self._secret(), "Comet needs a connection with an API key (`av connection add`)")
+        return self._http_to(self._server_url(_API), {"Authorization": self._secret()})
 
     def _get(self, path: str, **params: Any) -> Any:
         return self._client().json(f"api/rest/v2/{path}", params=params)

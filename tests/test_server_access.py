@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_server import (  # noqa: E402,F401
     AV_TEST_DATABASE_URL, client, db, scoped_users, server_module, tenancy_enforced, two_tenants,
 )
+from _routes import all_routes  # noqa: E402
 
 ROOT = {"Authorization": "Bearer trainer-token-12345"}
 READER = {"Authorization": "Bearer reader-token-12345"}
@@ -200,7 +201,7 @@ def test_no_read_route_shows_another_workspaces_data(two_tenants, tenancy_enforc
     assert "run_id" in ids
 
     leaks = []
-    for route in server_module.app.routes:
+    for route in all_routes(server_module.app.routes):
         if "GET" not in (getattr(route, "methods", None) or ()) or route.path.startswith(("/docs", "/openapi", "/redoc")):
             continue
         path = route.path

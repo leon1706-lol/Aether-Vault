@@ -3,7 +3,9 @@ import json
 
 import pytest
 
-from python.av_cli import core, handoff
+from python.av_engine import handoff
+from python.av_cli import core
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def test_avignored_directories_are_pruned_from_the_walk(tmp_path):
@@ -21,13 +23,13 @@ def test_failed_publish_removes_the_scratch_object(tmp_path, monkeypatch):
     (repo / ".av" / "objects").mkdir(parents=True)
     src = repo / "big.bin"
     src.write_bytes(b"payload")
-    monkeypatch.setattr(core, "_publish_inline", lambda *_: None)
-    monkeypatch.setattr(core, "_get_aether_core", lambda: None)
+    patch_engine(monkeypatch, "_publish_inline", lambda *_: None)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: None)
 
     def boom(*_):
         raise OSError("publish failed")
 
-    monkeypatch.setattr(core, "_replace_or_accept_concurrent_publish", boom)
+    patch_engine(monkeypatch, "_replace_or_accept_concurrent_publish", boom)
     with pytest.raises(OSError, match="publish failed"):
         core.hash_and_publish_whole_file(repo, src)
     assert not list((repo / ".av" / "objects").glob(".stage-tmp.*"))

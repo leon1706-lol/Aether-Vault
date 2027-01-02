@@ -1,8 +1,8 @@
 """`merge.find_merge_base` against its Lean model, and against a brute-force ancestor oracle."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
-from av_cli.merge import find_merge_base
+from av_areas.system.service.formal import load_cases
+from av_engine.merge import find_merge_base
 
 
 def _ancestors(parents, node):

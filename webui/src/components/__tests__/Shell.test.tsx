@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShell, PALETTE_EVENT, REFRESH_EVENT } from "../AppShell";
 import { CommandPalette } from "../CommandPalette";
 import { Sidebar, sidebarState } from "../Sidebar";
-import { DataTable, DetailPanel, StatusPill, SubNav } from "../ui";
+import { DataTable } from "@/ui/DataTable";
+import { Drawer } from "@/ui/Drawer";
+import { StatusPill } from "@/ui/StatusPill";
+import { SubNav } from "@/ui/SubNav";
 import { NAV, navFor, navItem, TAB_TITLES } from "@/lib/navigation";
 import { forgetRepo, folderName, openedAt, recentRepos, rememberRepo, selectProject, storedProject } from "@/lib/recent";
 import { browser, registry } from "./helpers";
@@ -253,7 +256,7 @@ describe("shared pieces", () => {
     render(
       <>
         <SubNav label="Views" views={[["a", "A"], ["b", "B"]] as const} value="a" onChange={change} />
-        <DetailPanel title="Row" onClose={close}><StatusPill tone="ok">fine</StatusPill></DetailPanel>
+        <Drawer title="Row" onClose={close}><StatusPill tone="ok">fine</StatusPill></Drawer>
       </>
     );
     await userEvent.click(screen.getByRole("tab", { name: "B" }));

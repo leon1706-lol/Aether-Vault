@@ -9,7 +9,9 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from av_cli import blocklist, cmd_collab, cmd_driver, main
+from av_engine import blocklist
+from av_areas.evaluation.service import company as company_rules
+from av_cli import main
 from av_driver import addresses, api
 from av_driver.accel import control
 from av_driver.bench import workloads
@@ -35,6 +37,7 @@ from ..filesystem.test_manager import FakeAdapter, home  # noqa: F401
 from ..kernel.test_kernel_runtime import version  # noqa: F401
 from ..filesystem.test_checkpoints import folder  # noqa: F401
 from ..filesystem.test_history import repository  # noqa: F401
+from av_areas.system.service import driver_common
 
 
 def test_closing_a_controller_twice_does_nothing_the_second_time():
@@ -241,19 +244,19 @@ def test_an_archive_with_too_many_members_gets_no_index(tmp_path, monkeypatch):
 
 def test_company_driver_rules_are_sent(monkeypatch):
     sent = []
-    monkeypatch.setattr(cmd_collab, "_call", lambda command, method, path, body=None, **k: sent.append(body) or {})
+    monkeypatch.setattr(company_rules, "_call", lambda context, what, method, path, **k: sent.append(k.get("json")) or {})
     result = CliRunner().invoke(main.cli, ["policy", "company", "set", "--driver-cache-gb", "5", "--driver-audit"])
     assert result.exit_code == 0, result.output
     assert sent[0]["rules"]["driver"] == {"audit_mounts": True, "cache_gb": 5}
 
 
 def test_a_job_command_closes_the_repository_it_opened(monkeypatch):
-    from av_cli import driver_repo
+    from av_sdk import driver_repo
 
     closed = []
     opened = types.SimpleNamespace(close=lambda: closed.append(1))
     monkeypatch.setattr(driver_repo, "open_spec", lambda _spec: (opened, "scope"))
-    assert cmd_driver._with_repository("r", lambda opened_, scope: scope) == "scope" and closed == [1]
+    assert driver_common.with_repository("r", lambda opened_, scope: scope) == "scope" and closed == [1]
 
 
 def test_a_signed_receipt_needs_a_key(monkeypatch, tmp_path):

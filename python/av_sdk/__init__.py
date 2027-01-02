@@ -9,9 +9,13 @@ Design contract:
   documented exit-code registry.
 """
 
+from av_core import moved as _old_names
+
+_old_names.install()  # the 1.16 module names still import
+
 from typing import Any
 
-from .exceptions import SDKError, error_from_code
+from av_engine.sdk_errors import SDKError, error_from_code
 from .repo import Repo
 
 __all__ = ["Migration", "Repo", "SDKError", "error_from_code"]

@@ -2,6 +2,63 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
+## v1.17.0 — 2027-01-02 · Phase 88
+One architecture for every feature, one client and output layer, and a garbage collection fix.
+
+### Added
+- **Scaffolds and a page for new features.** `scripts/new_area.py` and `new_operation.py` make the files with a first
+  failing test, and `docs/development/add-a-feature.md` builds one from start to end; a test runs its commands.
+- **Checks that keep it tidy.** CI fails on a break of the architecture, on a copied function, and when AV Lite leaves
+  its limits against 1.16.0 (wheel size, required packages, commands, start time).
+
+### Changed
+- **A base package `av_core`.** The object codec, canonical bytes, signing, path and ref rules, public-address rules and the
+  audit chain moved out of the command-line and server packages; every 1.16 import path still works.
+- **The vault moved into `av_engine`.** Index, object store, staging, commit, restore, offline queue, sync, the registry
+  client and sign-ins left the command-line package; `core.py` keeps the command frame, and old import paths still work.
+- **One way to talk to the registry.** Commands build their client, check that the registry answers and turn a refusal
+  into an exit code through `av_engine.remote`. Every request now has a time limit, and a listing with a rejected
+  token says so instead of coming back empty.
+- **`av aero` reports an unreadable input file as `validation`**, like the other research heads.
+- **One way to answer.** Commands print their JSON envelope through `output.finish`, and sizes read the same everywhere
+  (1 KB = 1024 bytes), also in `av stats` and `av migrate`.
+- **Large repositories are faster.** With 100,000 files, `av checkout` of another branch takes about 10 s instead of
+  6 minutes because it writes only the files that differ, and `av status` takes 0.75 s instead of 1.1 s.
+- **Engine and Driver share one C++ header for Windows text** (`src/common/`); the Driver's source package carries it.
+- **AV Driver mounts start up to 0.1 s sooner:** a starting runtime is checked every 10 ms instead of every 100 ms.
+- **`aether-vault` can carry features AV Lite does not install.** An area declares which wheel it ships in, and AV Lite
+  answers `edition_required` for its command and SDK methods; everything 1.16 had in AV Lite stays there.
+- **Features live in areas** (`python/av_areas/`), one per feature: a command and the SDK
+  run the same operation (the AV Driver's included), and the command table comes from a generated registry.
+- **`Repo.run_start` and `run_finish` do what `av run` does:** a scoring run needs an environment and a code revision,
+  the environment snapshot is linked, and finishing writes the handoff.
+- **`Repo.quant_metrics(record=True)` writes the same report file as `av quant metrics`.**
+- **The SDK's refusals carry the command's message** (with the HTTP status) in evaluation, budget, review and the
+  agent methods, and an exhausted budget names the stopped runs.
+- **A plan or lessons file that is not JSON is refused as `validation`** instead of ending in a traceback.
+- **The SDK's calls do what the commands do:** they take the repository lock, honour `AV_COMMIT_UPLOAD`, go into the
+  action log and raise typed errors; `push()` also syncs a cloud remote, and `fetch()` needs a remote and refuses
+  paths outside the repository.
+- **Every SDK call that changes a repository made by a newer `av` raises `format_unsupported`,** not only the vault's.
+- **Small differences after the move:** an error from deep inside a command names that command in the JSON envelope
+  instead of `cli`, and `av import-*` without its framework exits 15 (`validation`).
+- **AV Lite starts `av --help` about 30% faster than 1.16** because listing the commands imports none of them. Its wheel
+  is about 9% larger than 1.16's and ships its Python files without comments, with every line where it was.
+
+### Fixed
+- **The registry serves its routes as fast as before the split.** Each part's routes sit on the application itself, because a
+  layer per part cost `/api/refs` a fifth of its throughput.
+- **The registry's garbage collection no longer deletes objects that records name.** Suites, plans, lessons, policy packs,
+  improver and tool manifests, change sets, action logs, handoffs and environment snapshots survive `av gc`.
+- **The C++ decompressor refuses what zlib refuses:** a window above 32 KB and incomplete Huffman codes.
+- **A rejected access token exits 12 (`auth_failed`)** also when nothing else had loaded the client module.
+- **`Repo.push()` raises `AuthFailedError`** instead of an internal error when the registry refuses the sign-in.
+- **`av math sympy --file` with an empty file** is refused instead of ending in a traceback.
+- **`av env replay` refuses a snapshot whose pins are not plain package versions**, so a pin can no longer pass an
+  option to pip or add a line to the Dockerfile.
+- **Comparing a first commit of many files** took quadratic time (32 s for 100,000 files, now under 2 s).
+- **Windows: a command right after another one could skip the daemon** while its state file was being replaced.
+
 ## v1.16.0 — 2026-12-30 · Phase 87
 AV Driver 1.1.0, migration from other tools with history and a signed certificate, a Plugin Store and new integrations.
 

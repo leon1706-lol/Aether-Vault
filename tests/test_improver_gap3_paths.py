@@ -3,8 +3,10 @@ import json
 
 from click.testing import CliRunner
 
-from python.av_cli import casobj, cmd_improver
+from python.av_engine import casobj
+from av_areas.agents.service import change_sets, promotion
 from python.av_cli.main import cli
+from av_engine import remote
 
 SIG = {"alg": "ed25519", "sig": "c2ln", "pub": "cHVi"}
 
@@ -52,7 +54,7 @@ def _repo(tmp_path, monkeypatch):
     monkeypatch.setenv("AV_NO_DAEMON", "1")
     assert CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0
     client = FakeClient()
-    monkeypatch.setattr(cmd_improver, "_client", lambda repo_root: client)
+    monkeypatch.setattr(remote, "registry", lambda repo_root: client)
     monkeypatch.setattr(casobj, "sign_object", lambda doc, repo_root: dict(SIG))
     return client
 
@@ -81,8 +83,8 @@ def test_propose_stores_the_signed_change_set(tmp_path, monkeypatch):
 
 
 def test_parent_manifest_lookup_needs_an_improver_id():
-    assert cmd_improver._parent_manifest_object_id(None, None) is None
-    assert cmd_improver._parent_manifest_object_id(None, "") is None
+    assert change_sets.parent_manifest(None, None) is None
+    assert change_sets.parent_manifest(None, "") is None
 
 
 def test_signature_gate_reads_the_manifest_object(tmp_path, monkeypatch):
@@ -92,12 +94,12 @@ def test_signature_gate_reads_the_manifest_object(tmp_path, monkeypatch):
     client = FakeClient({"manifest_object_id": manifest_id})
     seen = []
     monkeypatch.setattr(casobj, "verify_object", lambda doc: (seen.append(doc) or False, "unsigned"))
-    allowed, reason, rule = cmd_improver._evaluate_improver_policy(
+    allowed, reason, rule = promotion.evaluate_gate(
         tmp_path, client, {"project_id": "p"}, {"require_signature": True}, "cand")
     assert (allowed, rule) == (False, "require_signature") and reason == "require_signature: unsigned"
     assert seen == [manifest]
     monkeypatch.setattr(casobj, "verify_object", lambda doc: (True, "ok"))
-    assert cmd_improver._evaluate_improver_policy(
+    assert promotion.evaluate_gate(
         tmp_path, client, {"project_id": "p"}, {"require_signature": True}, "cand")[0] is True
 
 
@@ -110,6 +112,6 @@ def test_signature_gate_downloads_a_manifest_it_does_not_hold(tmp_path, monkeypa
     client = FakeClient({"manifest_object_id": manifest_id})
     client.download_object = lambda oid, dest: (dest.write_bytes(payload), True)[1]
     monkeypatch.setattr(casobj, "verify_object", lambda doc: (doc.get("kind") == "improver_manifest", "bad"))
-    allowed, _reason, rule = cmd_improver._evaluate_improver_policy(
+    allowed, _reason, rule = promotion.evaluate_gate(
         tmp_path, client, {"project_id": "p"}, {"require_signature": True}, "cand")
     assert allowed is True and rule is None and path.read_bytes() == payload

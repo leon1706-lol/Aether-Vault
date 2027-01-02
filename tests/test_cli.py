@@ -5,7 +5,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli
-from python.av_cli.index import Index
+from python.av_engine.index import Index
 
 
 def invoke(*args):
@@ -95,7 +95,7 @@ def test_init_protected_flag_generates_and_saves_a_token(tmp_path, monkeypatch):
 
 
 def test_init_token_flag_validates_and_saves_without_touching_env(tmp_path, monkeypatch):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
@@ -111,7 +111,7 @@ def test_init_token_flag_validates_and_saves_without_touching_env(tmp_path, monk
 
 
 def test_init_token_flag_rejected_token_is_not_saved(tmp_path, monkeypatch):
-    from python.av_cli.client import AuthenticationError, VaultClient
+    from python.av_engine.client import AuthenticationError, VaultClient
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
@@ -130,7 +130,7 @@ def test_init_token_flag_rejected_token_is_not_saved(tmp_path, monkeypatch):
 
 
 def test_init_token_flag_saves_anyway_when_server_unreachable(tmp_path, monkeypatch):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(VaultClient, "server_available", lambda self: False)
@@ -503,7 +503,7 @@ def test_commit_queues_for_retry_instead_of_losing_it_when_token_is_rejected(rep
     # server_available() staying True doesn't mean this client's token is valid; an
     # AuthenticationError used to propagate straight out of `commit()`, skipping the
     # queue_pending_push() fallback and silently losing the commit instead of retrying it.
-    from python.av_cli.client import AuthenticationError, VaultClient
+    from python.av_engine.client import AuthenticationError, VaultClient
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
     monkeypatch.setattr(
@@ -525,7 +525,7 @@ def test_commit_queues_for_retry_instead_of_losing_it_when_token_is_rejected(rep
 def test_commit_ref_race_attributes_the_winning_run_and_gives_remediation(repo, monkeypatch):
     # The commit-time ref race (a losing compare-and-swap on push) must attribute the
     # collision to the winning run with copy-paste remediation, not a generic message.
-    from python.av_cli.client import RefRaceError, VaultClient
+    from python.av_engine.client import RefRaceError, VaultClient
 
     # A prior commit tagged with a run — this is the "winner" the race will report.
     (repo / "winner.txt").write_text("w")
@@ -568,7 +568,7 @@ def test_commit_ref_race_attributes_the_winning_run_and_gives_remediation(repo, 
 def test_flush_pending_push_preserves_queue_on_auth_failure(repo, monkeypatch):
     # Companion regression test: flush_pending_push() must not lose *other* already-queued
     # commits either when a bad/stale token is hit partway through retrying them.
-    from python.av_cli.client import AuthenticationError, VaultClient
+    from python.av_engine.client import AuthenticationError, VaultClient
     import python.av_cli.main as main_module
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
@@ -1061,10 +1061,10 @@ def test_test_slowest_junitxml_and_light_hypothesis(repo, monkeypatch, tmp_path)
 
 
 def test_test_new_and_impacted_select_changed_test_files(repo, monkeypatch):
-    from python.av_cli import cmd_devtools
+    from python.av_areas.system.service import devtest
 
     calls = _popen_calls(monkeypatch)
-    monkeypatch.setattr(cmd_devtools, "_changed_files", lambda root: ["tests/test_cli.py", "python/av_cli/merge.py", "README.md"])
+    monkeypatch.setattr(devtest, "changed_files", lambda root: ["tests/test_cli.py", "python/av_engine/merge.py", "README.md"])
     assert invoke("test", "--new").exit_code == 0
     assert "tests/test_cli.py" in calls[0]["args"] and not any("merge_base" in a for a in calls[0]["args"])
     calls.clear()
@@ -1073,10 +1073,10 @@ def test_test_new_and_impacted_select_changed_test_files(repo, monkeypatch):
 
 
 def test_test_empty_selection_runs_nothing(repo, monkeypatch):
-    from python.av_cli import cmd_devtools
+    from python.av_areas.system.service import devtest
 
     calls = _popen_calls(monkeypatch)
-    monkeypatch.setattr(cmd_devtools, "_changed_files", lambda root: ["README.md"])
+    monkeypatch.setattr(devtest, "changed_files", lambda root: ["README.md"])
     result = invoke("test", "--impacted")
     assert result.exit_code == 0 and calls == []
 
@@ -1087,7 +1087,9 @@ def test_test_command_workers_and_lowmem_conflict(repo):
 
 def test_resolve_test_workers(monkeypatch):
     import click
-    from python.av_cli import cmd_devtools, machine, perfprofile
+    from python.av_engine import perfprofile
+    from python.av_engine import machine
+    from python.av_cli import cmd_devtools
 
     monkeypatch.setattr(machine, "cpu_facts", lambda *a, **k: {"physical": 16})
     monkeypatch.setattr(machine, "total_ram_gb", lambda: 32.0)
@@ -2011,7 +2013,7 @@ def test_auth_rotate_unknown_user_fails_validation(repo, monkeypatch):
 
 
 def test_auth_doctor_reports_anonymous_repo(repo, monkeypatch):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     monkeypatch.setattr(client_module.VaultClient, "server_available", lambda self: False)
     result = invoke("--output", "json", "auth", "doctor")
@@ -2024,8 +2026,8 @@ def test_auth_doctor_reports_anonymous_repo(repo, monkeypatch):
 
 
 def test_auth_doctor_flags_rejected_token(repo, monkeypatch):
-    import python.av_cli.client as client_module
-    from python.av_cli.client import AuthenticationError
+    import python.av_engine.client as client_module
+    from python.av_engine.client import AuthenticationError
 
     _sandbox_compose_dir(repo, monkeypatch)
     import python.av_cli.docker_runtime as docker_runtime_module
@@ -2058,7 +2060,7 @@ def _enable_auto_update_on_disk(monkeypatch, tmp_path) -> None:
     read of the user config (V1.6.0, WS2.1) instead of always calling into `update_check`
     and letting IT decide -- these tests exercise that call, so the on-disk flag it gates on
     must say yes first."""
-    import python.av_cli.fsutil as fsutil_module
+    import python.av_engine.fsutil as fsutil_module
 
     monkeypatch.setattr(fsutil_module, "USER_CONFIG_DIR", tmp_path)
     (tmp_path / "config.json").write_text('{"auto_update": true}', encoding="utf-8")
@@ -2086,7 +2088,7 @@ def test_run_starts_the_background_update_exactly_once_after_cli_exits(monkeypat
 def test_run_skips_the_background_update_when_not_opted_in_on_disk(monkeypatch, tmp_path):
     """The common case: no user config at all (or `auto_update` false/absent) -- `run()`
     never even imports `update_check`, let alone calls into it."""
-    import python.av_cli.fsutil as fsutil_module
+    import python.av_engine.fsutil as fsutil_module
     import python.av_cli.main as main_module
     import python.av_cli.update_check as update_check_module
 
@@ -2288,7 +2290,7 @@ def test_attributes_no_layer_split_stores_safetensors_whole(repo):
 
 
 def test_attributes_pattern_scoping_last_match_wins(repo):
-    from python.av_cli import attributes as attrs_mod
+    from python.av_engine import attributes as attrs_mod
 
     rules = attrs_mod.load_attributes(repo)
     assert rules == []  # absent file → no rules, zero cost
@@ -2420,7 +2422,7 @@ def test_version_flag_prints_and_exits_clean():
 
 def test_test_command_lowmem_runs_the_file_per_process_runner_and_updates_the_badge(repo, monkeypatch):
     import python.av_cli.main as main_module
-    from python.av_cli import lowmem_tests
+    from python.av_areas.system.service import lowmem as lowmem_tests
 
     badge_calls = []
     monkeypatch.setattr(main_module, "_update_readme_test_badge", lambda p, f: badge_calls.append((p, f)))
@@ -2446,7 +2448,7 @@ def test_test_command_lowmem_runs_the_file_per_process_runner_and_updates_the_ba
 
 def test_test_command_lowmem_with_k_does_not_touch_the_badge(repo, monkeypatch):
     import python.av_cli.main as main_module
-    from python.av_cli import lowmem_tests
+    from python.av_areas.system.service import lowmem as lowmem_tests
 
     monkeypatch.setattr(main_module, "_update_readme_test_badge", lambda *a, **k: pytest.fail("badge touched"))
     monkeypatch.setattr(lowmem_tests, "run_lowmem",
@@ -2480,3 +2482,15 @@ def test_sync_readme_perf_ratio_never_touches_other_benchmarks_rows(tmp_path, mo
     text = (tmp_path / "README.md").read_text(encoding="utf-8")
     assert "| 4 | No-Op `status`/`add` | ~2x slower than Git LFS |" in text
     assert "~3.6x faster than Git LFS, ~2.2x faster than DVC" in text
+
+
+def test_a_connection_failure_that_escapes_a_command_is_exit_13(repo, monkeypatch):
+    from av_areas.vault.service import staging
+
+    def unreachable(*args, **kwargs):
+        raise ConnectionError("no route")
+
+    monkeypatch.setattr(staging, "compute_status", unreachable)
+    result = CliRunner().invoke(cli, ["--output", "json", "status"])
+    assert result.exit_code == 13
+    assert json.loads(result.output)["error"]["code"] == "unreachable_queued"

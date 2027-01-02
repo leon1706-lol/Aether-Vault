@@ -70,7 +70,7 @@ def test_nothing_to_commit_exits_11_json(repo):
 # ---------------------------------------------------------------------------
 
 def _make_push_401(monkeypatch, repo):
-    from python.av_cli.client import AuthenticationError, VaultClient
+    from python.av_engine.client import AuthenticationError, VaultClient
 
     # Force unreachable for the setup commit, so it queues (giving `push` below something
     # to retry) instead of pushing for real against a dev stack that may genuinely be up.
@@ -83,9 +83,8 @@ def _make_push_401(monkeypatch, repo):
     def _raise(*args, **kwargs):
         raise AuthenticationError("Server rejected the request (401)")
 
-    # cmd_history.py does `from .core import *` at import time, so patching
-    # core.flush_pending_push wouldn't affect the already-resolved reference push() calls.
-    monkeypatch.setattr("python.av_cli.cmd_history.flush_pending_push", _raise)
+    # the push service imports the function by name, so the patch goes where it is bound
+    monkeypatch.setattr("av_areas.vault.service.publish.flush_pending_push", _raise)
 
 
 def test_auth_failed_exits_12_text(repo, monkeypatch):
@@ -276,7 +275,7 @@ def _fake_registry_client(monkeypatch, get_response=None, post_response=None):
     """v1.3.1: a `VaultClient` subclass whose session returns canned responses instead of
     hitting a real socket — same pattern `test_sdk_run_start_registration_payload_includes_
     project_id` (test_av_sdk.py) already established for a reachable-but-fake server."""
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):
@@ -557,7 +556,8 @@ def test_plan_required_exits_23(repo, monkeypatch):
 
 
 def test_account_locked_exits_24(repo, monkeypatch, tmp_path):
-    from python.av_cli import accounts_store, fsutil
+    from python.av_engine import fsutil
+    from python.av_engine import accounts_store
 
     monkeypatch.setattr(fsutil, "USER_CONFIG_DIR", tmp_path / "home")
     accounts_store.add("ann", "server", "http://localhost:8000", tokens={"access": "t"})
@@ -595,19 +595,19 @@ def test_main_command_in_lite_exits_27(repo, monkeypatch):
 
 
 def test_mount_without_the_driver_exits_28(repo, monkeypatch):
-    from python.av_cli import cmd_driver
+    from av_cli import driver_frame
 
-    monkeypatch.setattr(cmd_driver, "driver_installed", lambda: False)
+    monkeypatch.setattr(driver_frame, "driver_installed", lambda: False)
     result = invoke_json("fs", "mount", str(repo.parent / "mnt"), "--repo", "remote://x")
     assert result.exit_code == 28, result.output
     assert json.loads(result.output)["error"]["code"] == "driver_required"
 
 
 def test_mount_on_a_folder_that_is_not_empty_exits_29(repo, tmp_path, monkeypatch):
-    from python.av_cli import cmd_driver
+    from av_cli import driver_frame
 
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / "driver"))
-    monkeypatch.setattr(cmd_driver, "driver_installed", lambda: True)
+    monkeypatch.setattr(driver_frame, "driver_installed", lambda: True)
     target = tmp_path / "mnt"
     target.mkdir()
     (target / "x").write_text("1")
@@ -637,8 +637,7 @@ def test_promote_dry_run_allow_exits_0_and_lands_nothing(repo):
 
 
 def test_entitlement_denied_is_reported_as_a_plan_limit_with_exit_20(repo, monkeypatch):
-    from python.av_cli import admin_http
-    from python.av_cli import client as client_module
+    from av_engine import remote
 
     class Resp:
         status_code = 403
@@ -650,8 +649,7 @@ def test_entitlement_denied_is_reported_as_a_plan_limit_with_exit_20(repo, monke
         server_url = "http://reg"
         session = type("S", (), {"request": lambda self, *a, **k: Resp()})()
 
-    monkeypatch.setattr(client_module, "VaultClient", lambda *a: Client())
-    monkeypatch.setattr(admin_http, "resolve_remote", lambda root: ("http://reg", None))
+    monkeypatch.setattr(remote, "registry", lambda root: Client())
     result = invoke_json("tenant", "entitlements", "show", "acme")
     assert result.exit_code == 20, result.output
     assert "plan does not allow" in json.loads(result.output)["error"]["message"]

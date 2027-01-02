@@ -41,7 +41,7 @@ def test_resolve_repo_root_finds_av_dir(tmp_path):
 
 
 def test_resolve_repo_root_raises_outside_repo(tmp_path):
-    from av_cli.exceptions import AetherVaultException
+    from av_engine.exceptions import AetherVaultException
 
     with pytest.raises(AetherVaultException):
         resolve_repo_root(tmp_path)
@@ -293,7 +293,7 @@ def test_mlflow_import_run_raises_when_no_artifacts(tmp_path, monkeypatch):
         mlflow.log_metric("accuracy", 0.5)
         run_id = run.info.run_id
 
-    from av_cli.exceptions import AetherVaultException
+    from av_engine.exceptions import AetherVaultException
 
     with pytest.raises(AetherVaultException):
         import_run(run_id, repo_root=repo_root, tracking_uri=tracking_uri)
@@ -381,7 +381,7 @@ def test_pytorch_checkpoint_commit_does_not_sweep_staged_files(tmp_path):
     assert len(trees) == 1
     assert not any(p == "notes.py" for p in trees[0]["tree"])
 
-    from av_cli.index import Index
+    from av_engine.index import Index
     idx = Index(repo_root)
     assert idx.get_entry("notes.py")["staged"] is True
     assert unrelated.exists()
@@ -615,7 +615,7 @@ def test_commit_scoped_commits_only_target_paths(tmp_path):
         "the import swept the user's unrelated staged file into its commit (#38)"
 
     # ...and the unrelated file keeps its pending state for the user's own commit.
-    from av_cli.index import Index
+    from av_engine.index import Index
     idx = Index(repo_root)
     assert idx.get_entry("notes.py")["staged"] is True
 
@@ -632,7 +632,7 @@ def test_commit_scoped_restore_survives_add_failure(tmp_path):
     commit_scoped(repo_root, [str(repo_root / "does-not-exist.pt")], "x")
 
     assert len(_commit_trees(repo_root)) == 0
-    from av_cli.index import Index
+    from av_engine.index import Index
     idx = Index(repo_root)
     assert idx.get_entry("notes.py")["staged"] is True
 
@@ -664,7 +664,7 @@ def test_lightning_checkpoint_commit_does_not_sweep_staged_files(tmp_path):
     assert "best.ckpt" in trees[0]["tree"]
     assert "notes.py" not in trees[0]["tree"]
 
-    from av_cli.index import Index
+    from av_engine.index import Index
     idx = Index(repo_root)
     assert idx.get_entry("notes.py")["staged"] is True
 
@@ -719,7 +719,7 @@ def test_commit_scoped_keeps_directory_targets_together(tmp_path):
     assert any(p.startswith("checkpoint-5") for p in trees[0]["tree"])
     assert not any(p == "notes.py" for p in trees[0]["tree"])
 
-    from av_cli.index import Index
+    from av_engine.index import Index
     idx = Index(repo_root)
     assert idx.get_entry("notes.py")["staged"] is True
 

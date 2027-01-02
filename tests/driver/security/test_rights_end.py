@@ -6,7 +6,6 @@ import hashlib
 import pytest
 from click.testing import CliRunner
 
-from av_cli import cmd_driver
 from av_cli.main import cli
 from av_driver import api
 from av_driver.cache.service import ObjectService
@@ -15,6 +14,7 @@ from av_driver.errors import DriverError
 from av_driver.io.engine import Engine
 from av_sdk.storage import StorageError
 from tests.driver.io.faultsource import FaultySource
+from av_cli import driver_frame
 
 DATA = b"weights of a private project"
 DIGEST = hashlib.sha256(DATA).hexdigest()
@@ -39,7 +39,7 @@ def may(root, scope):
 
 @pytest.mark.parametrize("command", [["logout"], ["account", "lock"], ["account", "remove", "me"]])
 def test_signing_out_locking_and_removing_end_registry_rights(tmp_path, monkeypatch, command):
-    from av_cli import accounts_store
+    from av_engine import accounts_store
 
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / "driver"))
     monkeypatch.setenv("AV_HOME", str(tmp_path / "home"))
@@ -57,7 +57,7 @@ def test_signing_out_locking_and_removing_end_registry_rights(tmp_path, monkeypa
 
 def test_nothing_is_created_where_there_is_no_cache(tmp_path, monkeypatch):
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / "none"))
-    cmd_driver.forget_cached_rights()
+    driver_frame.forget_cached_rights()
     assert not (tmp_path / "none").exists()
 
 
@@ -69,7 +69,7 @@ def test_a_broken_cache_does_not_keep_anybody_signed_in(tmp_path, monkeypatch, c
         raise OSError("disk gone")
 
     monkeypatch.setattr(api, "forget_rights", broken)
-    cmd_driver.forget_cached_rights()
+    driver_frame.forget_cached_rights()
     assert "disk gone" in capsys.readouterr().err
 
 

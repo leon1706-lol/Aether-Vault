@@ -1,7 +1,7 @@
 """`docker_runtime` .env quoting against its Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_cli.docker_runtime import _quote_env_value, _unquote_env_value
 
 

@@ -8,18 +8,18 @@ import time
 import pytest
 from click.testing import CliRunner
 
-from av_cli import quiet
+from av_engine import quiet
 from av_cli.main import cli
 
 
 @pytest.fixture(autouse=True)
 def real(monkeypatch, tmp_path):
-    monkeypatch.setattr("av_cli.fsutil.USER_CONFIG_DIR", tmp_path / "home")
+    monkeypatch.setattr("av_engine.fsutil.USER_CONFIG_DIR", tmp_path / "home")
     monkeypatch.delenv("AV_QUIET", raising=False)
     monkeypatch.setattr(quiet, "_last", 0)
     monkeypatch.setattr(quiet, "_full_screen", lambda: False)
     monkeypatch.setattr(quiet, "on_battery", lambda: False)
-    monkeypatch.setattr("av_cli.sysres.available_mb", lambda: 8000.0)
+    monkeypatch.setattr("av_engine.sysres.available_mb", lambda: 8000.0)
 
 
 def av(*args, code=0):
@@ -48,7 +48,7 @@ def test_auto_reacts_to_each_trigger_and_holds(monkeypatch):
         monkeypatch.setattr(quiet, name, lambda: False)
         assert quiet.status(now + 59)["active"] and not quiet.status(now + 61)["active"]
         now += 1000
-    monkeypatch.setattr("av_cli.sysres.available_mb", lambda: 100.0)
+    monkeypatch.setattr("av_engine.sysres.available_mb", lambda: 100.0)
     assert quiet.status(now)["reasons"] == ["little free memory"]
 
 
@@ -104,7 +104,8 @@ def test_the_windows_calls(monkeypatch):
 
 
 def test_no_background_process_while_quiet(tmp_path, monkeypatch):
-    from av_cli import daemon, daemon_client
+    from av_engine import daemon_client
+    from av_cli import daemon
 
     spawned: list = []
     monkeypatch.setattr(daemon_client, "spawn_detached", spawned.append)

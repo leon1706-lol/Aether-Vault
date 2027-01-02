@@ -22,51 +22,23 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
-from av_cli import fsutil, gguf_header, integrity, objstore, pathsafe, refs, repoformat
-from av_cli.exceptions import AetherVaultException
-from av_server import objcodec
+from av_core.hashing import sha256_file
+from av_engine import fsutil
+from av_engine import pathsafe
+from av_engine import gguf_header
+from av_engine import repoformat
+from av_engine import objstore
+from av_engine import integrity
+from av_engine import refs
+from av_engine.exceptions import AetherVaultException
+from av_core import codec as objcodec
 
-from .exceptions import SDKError, error_from_code
+from av_engine.objectsource import CancelToken, Capabilities, ObjectSource, StorageError, _fail
+from av_engine.sdk_errors import SDKError
 
 CONTRACT_VERSION = (1, 0)
 HASH_BLOCK = 1 << 20
 ENTRY_KINDS = ("whole", "layered", "chunked")
-
-
-class StorageError(SDKError):
-    """A contract failure. `.code` is one of the published error codes, `.reason` a stable machine-readable cause."""
-
-    reason: str = ""
-    retry_after: float = 0.0  # seconds the registry asked to be left alone
-
-    def __init__(self, code: str, message: str, reason: str = "") -> None:
-        super().__init__(code, message)
-        self.reason = reason or code
-
-
-def _fail(code: str, message: str, reason: str = "") -> StorageError:
-    error = error_from_code(code, message)
-    out = StorageError(error.code, message, reason)
-    out.exit_code = error.exit_code  # type: ignore[misc]
-    return out
-
-
-class CancelToken:
-    """Cooperative cancellation shared by a caller and the code it started."""
-
-    def __init__(self) -> None:
-        self._event = threading.Event()
-
-    def cancel(self) -> None:
-        self._event.set()
-
-    @property
-    def cancelled(self) -> bool:
-        return self._event.is_set()
-
-    def check(self) -> None:
-        if self._event.is_set():
-            raise _fail("validation", "the operation was cancelled", "cancelled")
 
 
 @dataclass(frozen=True)
@@ -147,11 +119,12 @@ def gguf_tensors(header: bytes) -> tuple[int, list[tuple[str, str, tuple[int, ..
 
 
 def _fetch_from_registry(root: Path, digest: str, target: Path) -> bool:
-    from av_cli import core, sync
-    from av_cli.client import VaultClient
+    from av_engine import sync
+    from av_engine import repo as engine_repo
+    from av_engine.client import VaultClient
 
     try:
-        url, token = core.resolve_remote(root)
+        url, token = engine_repo.resolve_remote(root)
         if not url:
             return False
         sync._download_and_pack(VaultClient(url, token), root, digest)
@@ -173,7 +146,7 @@ def safe_paths(paths: Iterable[str]) -> None:
 
 def check_transport(url: str, credential: str | None = "credential") -> None:
     """Refuses to send a credential over plain HTTP to another computer."""
-    from av_cli import transport
+    from av_engine import transport
 
     reason = transport.refusal(url) if credential else None
     if reason:
@@ -182,7 +155,7 @@ def check_transport(url: str, credential: str | None = "credential") -> None:
 
 def allow_insecure(url: str) -> None:
     """An administrator's decision that this registry may get credentials over plain HTTP, for this process."""
-    from av_cli import transport
+    from av_engine import transport
 
     transport.allow(url)
 
@@ -197,7 +170,7 @@ def reader_scope(url: str, project_id: str, token: str | None) -> str:
 def remote_spec(spec: str, repo_root: str | os.PathLike[str] | None = None) -> dict[str, object]:
     """For `remote://[REMOTE/]NAME`: {kind, url, project, token} as the remotes and credentials of the repository at
     `repo_root` (default: the one around the working folder) give it."""
-    from av_cli import driver_repo
+    from av_sdk import driver_repo
 
     found = driver_repo.remote_spec(spec, None if repo_root is None else Path(repo_root))
     if found is None:
@@ -207,7 +180,7 @@ def remote_spec(spec: str, repo_root: str | os.PathLike[str] | None = None) -> d
 
 def sign_document(document: Mapping[str, object], root: str | os.PathLike[str]) -> dict[str, object] | None:
     """A signature over `document` with the repository's signing key, or None when it has none (signing is opt-in)."""
-    from av_cli import casobj
+    from av_engine import casobj
 
     signature = casobj.sign_object(dict(document), Path(root))
     return None if signature is None else dict(signature)
@@ -215,7 +188,7 @@ def sign_document(document: Mapping[str, object], root: str | os.PathLike[str]) 
 
 def verify_document(document: Mapping[str, object]) -> tuple[bool, str]:
     """(valid, reason) for a document carrying a `signature` made by `sign_document`."""
-    from av_cli import casobj
+    from av_engine import casobj
 
     ok, reason = casobj.verify_object(dict(document))
     return bool(ok), str(reason)
@@ -223,14 +196,14 @@ def verify_document(document: Mapping[str, object]) -> tuple[bool, str]:
 
 def hardware_facts() -> dict[str, Any]:
     """What `av hardware show` reports: system, processor, memory, graphics card, tools."""
-    from av_cli import machine
+    from av_engine import hardware
 
-    return dict(machine.detect_hardware())
+    return dict(hardware.detect_hardware())
 
 
 def available_memory_mb() -> float | None:
     """RAM the system could hand out now without swapping; None when it cannot be asked."""
-    from av_cli import sysres
+    from av_engine import sysres
 
     value = sysres.available_mb()
     return None if value is None else float(value)
@@ -340,15 +313,15 @@ def workload_may_read(url: str, credential: str, commit: str, digest: str) -> bo
 
 
 def data_sources() -> Any:
-    """The sources of data that is not in a repository (folders, S3, Azure, GCS, HTTP): `av_cli.remotes_io`."""
-    from av_cli import remotes_io
+    """The sources of data that is not in a repository (folders, S3, Azure, GCS, HTTP): `av_integrations.remotes_io`."""
+    from av_integrations import remotes_io
 
     return remotes_io
 
 
 def fabric_authority() -> Any:
-    """What a cache fabric's authority does: certificates and grants (`av_sdk.fabric`)."""
-    from av_sdk import fabric
+    """What a cache fabric's authority does: certificates and grants (`av_engine.fabric`)."""
+    from av_engine import fabric
 
     return fabric
 
@@ -419,56 +392,9 @@ def _epoch(value: object) -> float:
 def verify_file(path: Path, digest: str, cancel: CancelToken | None = None) -> bool:
     """True when the bytes of `path` hash to `digest`."""
     try:
-        import aether_core  # type: ignore[import-not-found]
-
-        fast = getattr(aether_core, "hash_file", None)
-    except ImportError:
-        fast = None
-    if fast is not None and cancel is None:
-        try:
-            return bool(fast(str(path)) == digest)
-        except (OSError, ValueError, RuntimeError):  # the native module raises RuntimeError for a missing file
-            return False
-    h = hashlib.sha256()
-    try:
-        with open(path, "rb") as fh:
-            while block := fh.read(HASH_BLOCK):
-                if cancel is not None:
-                    cancel.check()
-                h.update(block)
+        return sha256_file(path, None if cancel is None else cancel.check) == digest
     except OSError:
         return False
-    return h.hexdigest() == digest
-
-
-@dataclass(frozen=True)
-class Capabilities:
-    """What one object source can do. A caller picks a fallback when a capability is absent."""
-
-    range_reads: bool
-    batch_download: bool
-    resume: bool
-    compressed_objects: bool
-    local: bool
-
-
-class ObjectSource:
-    """Access to the bytes of objects by digest. Local and remote sources share this interface."""
-
-    def capabilities(self) -> Capabilities:
-        raise _fail("validation", "this object source has no capabilities", "unsupported")
-
-    def has(self, digest: str) -> bool:
-        raise _fail("validation", "this object source has no has", "unsupported")
-
-    def read(self, digest: str, start: int = 0, end: int | None = None, cancel: CancelToken | None = None) -> Iterator[bytes]:
-        """Raw bytes of the object between `start` and `end` (exclusive; None = to the end), unverified."""
-        raise _fail("validation", "this object source has no read", "unsupported")
-
-    def fetch(self, digest: str, dest: Path, *, cancel: CancelToken | None = None,
-              progress: Callable[[int], None] | None = None) -> Path:
-        """Writes the whole object to `dest`, verified. Nothing wrong is ever published at `dest`."""
-        raise _fail("validation", "this object source has no fetch", "unsupported")
 
 
 class LocalObjects(ObjectSource):
@@ -703,16 +629,16 @@ class Repository:
 
     def writable_paths(self, improver_id: str) -> list[str]:
         """The path patterns the improver's tool manifest lets its jobs write to; none when it has no manifest."""
-        from av_cli.sandbox.manifest import load_manifest
+        from av_areas.agents.service.manifest import load_manifest
 
         return [str(p) for p in load_manifest(self.root if isinstance(self.root, Path) else Path(self.root), improver_id)
                 .get("writable_paths") or []]
 
     def frozen(self) -> tuple[bool, str]:
         """(True, reason) while the project is frozen (`av freeze on`): nothing should be committed by itself then."""
-        from av_cli import cmd_freeze
+        from av_engine import freeze
 
-        frozen, reason = cmd_freeze.project_frozen(self.root)
+        frozen, reason = freeze.project_frozen(self.root)
         return bool(frozen), str(reason or "")
 
     # -- the registry's copy of a branch (write-back) ------------------------------------------------------
@@ -720,12 +646,13 @@ class Repository:
     def follow(self, branch: str) -> Followed:
         """Asks the registry where `branch` is, fetches the commits this repository lacks, and moves the local branch forward
         when the registry is simply ahead. Nothing local is ever overwritten."""
-        from av_cli import core, sync
-        from av_cli.client import VaultClient
+        from av_engine import sync
+        from av_engine import repo as engine_repo
+        from av_engine.client import VaultClient
 
         local = self.branches().get(branch)
         try:
-            client = VaultClient(*core.resolve_remote(self.root))
+            client = VaultClient(*engine_repo.resolve_remote(self.root))
             if not client.server_available():
                 return Followed(False, local, None)
             remote = client.get_ref(f"{self.project_id}/{branch}")
@@ -752,33 +679,33 @@ class Repository:
         return Followed(True, local, remote)
 
     def _point(self, branch: str, commit: str) -> None:
-        from av_cli.fsutil import RepoLock
+        from av_engine.fsutil import RepoLock
 
         with RepoLock(self.root):
             refs.write_ref(self.root, f"refs/heads/{branch}", commit, "write-back")
 
     def driver_policy(self) -> dict[str, object]:
         """The company rules of the registry this repository pushes to; empty without one. Raises when it can't be asked."""
-        from av_cli import core
-        from av_cli.client import VaultClient
+        from av_engine import repo as engine_repo
+        from av_engine.client import VaultClient
 
-        if core.configured_remote(core.load_config(self.root)) is None:
+        if engine_repo.configured_remote(engine_repo.load_config(self.root)) is None:
             return {}
-        return _driver_policy(VaultClient(*core.resolve_remote(self.root)))
+        return _driver_policy(VaultClient(*engine_repo.resolve_remote(self.root)))
 
     def queued(self) -> set[str]:
         """Commits the registry doesn't have yet."""
-        from av_cli import core
+        from av_engine import pending
 
-        return {str(e["commit_hash"]) for e in core.load_pending_push(self.root) if not e.get("remote")}
+        return {str(e["commit_hash"]) for e in pending.load_pending_push(self.root) if not e.get("remote")}
 
     def push_queued(self) -> set[str]:
         """Sends what is queued, oldest first, and returns what is still waiting."""
-        from av_cli import core
-        from av_cli.client import VaultClient
+        from av_engine import pending, repo as engine_repo
+        from av_engine.client import VaultClient
 
         try:
-            core.flush_pending_push(self.root, VaultClient(*core.resolve_remote(self.root)))
+            pending.flush_pending_push(self.root, VaultClient(*engine_repo.resolve_remote(self.root)))
         except Exception as exc:
             raise _remote_error(exc) from exc
         return self.queued()
@@ -791,7 +718,7 @@ class Repository:
 
     def added_bytes(self, commit: str) -> int:
         """The size of the files `commit` added or changed."""
-        from av_cli import sync
+        from av_engine import sync
 
         data = sync.load_local_commit(self.root, commit) or {}
         before = self._tree(next(iter(data.get("parents") or []), None))
@@ -803,7 +730,7 @@ class Repository:
         return {p for p in set(before) | set(after) if before.get(p) != after.get(p)}
 
     def _tree(self, commit: str | None) -> dict[str, Any]:
-        from av_cli import sync
+        from av_engine import sync
 
         data = sync.load_local_commit(self.root, commit) if commit else None
         if commit and data is None:
@@ -814,7 +741,9 @@ class Repository:
         """For a branch that moved both here (not sent yet) and on the registry. Changes to different files: ours are
         replayed on top of the registry's. The same file on both sides: ours go to the branch `aside` as they are, and
         `branch` follows the registry. Both sides are kept either way."""
-        from av_cli import core, merge, sync
+        from av_engine import merge
+        from av_engine import sync
+        from av_engine import pending
 
         def load(commit: str) -> dict[str, Any] | None:
             return sync.load_local_commit(self.root, commit)
@@ -832,17 +761,17 @@ class Repository:
             if current != common and current not in mine and not sync.is_ancestor(load, current, remote):
                 mine.add(current)
                 waiting.extend((load(current) or {}).get("parents") or [])
-        entries = [e for e in core.load_pending_push(self.root) if e.get("commit_hash") in mine and not e.get("remote")]
+        entries = [e for e in pending.load_pending_push(self.root) if e.get("commit_hash") in mine and not e.get("remote")]
         if ours & theirs:
             self._point(aside, local)
-            core.remove_pending_push(self.root, mine)
+            pending.remove_pending_push(self.root, mine)
             for entry in entries:
-                core.queue_pending_push(self.root, entry["commit_hash"], f"{self.project_id}/{aside}")
+                pending.queue_pending_push(self.root, entry["commit_hash"], f"{self.project_id}/{aside}")
             self._point(branch, remote)
             return Reconciled(aside, local, True)
         tree = self._tree(local)
         changes = {p: ({"__entry__": tree[p]} if p in tree else None) for p in ours}
-        core.remove_pending_push(self.root, mine)
+        pending.remove_pending_push(self.root, mine)
         self._point(branch, remote)
         try:
             tip = commit_changes(self, remote, branch, changes, message, push=True).commit  # type: ignore[arg-type]
@@ -850,7 +779,7 @@ class Repository:
             if error.reason != "nothing_to_commit":
                 self._point(branch, local)
                 for entry in entries:
-                    core.queue_pending_push(self.root, entry["commit_hash"], entry.get("ref_name"))
+                    pending.queue_pending_push(self.root, entry["commit_hash"], entry.get("ref_name"))
                 raise
             tip = remote
         return Reconciled(branch, tip, False)
@@ -875,14 +804,14 @@ class Repository:
 
 def quiet_mode() -> bool:
     """Whether quiet mode asks background work to stop now (a game, a battery, little memory, or the user)."""
-    from av_cli import quiet
+    from av_engine import quiet
 
     return quiet.active()
 
 
 def quiet_limits(quiet_now: bool, prefetch: int, memory: int, idle_after: int, mounts: int) -> tuple[int, int, int]:
     """(read-ahead budget, memory cache, seconds an unused runtime stays) under quiet mode; never higher than given."""
-    from av_cli import quiet_rules
+    from av_engine import quiet_rules
 
     return quiet_rules.limits(quiet_now, prefetch, memory, idle_after, mounts)
 
@@ -892,7 +821,7 @@ def open_repository(path: str | os.PathLike[str]) -> Repository:
     start = Path(path).resolve()
     for candidate in (start, *start.parents):
         if (candidate / ".av").is_dir():
-            from av_cli.core import load_config
+            from av_engine.repo import load_config
 
             return Repository(candidate, dict(load_config(candidate)))
     raise _fail("not_a_repo", f"{start} is not inside an Aether Vault repository", "not_a_repo")
@@ -901,7 +830,7 @@ def open_repository(path: str | os.PathLike[str]) -> Repository:
 def credential_for(url: str, account: str | None = None) -> str | None:
     """The token this user holds for the registry at `url` (never for another server), or None. A locked account
     raises `account_locked`; the caller decides whether to go on without a credential."""
-    from av_cli import accounts_store
+    from av_engine import accounts_store
 
     if not accounts_store.exists():
         return None
@@ -926,8 +855,8 @@ def _driver_policy(client: Any) -> dict[str, object]:
 
 def _remote_error(exc: BaseException) -> StorageError:
     """Maps what the registry client raises to the published codes."""
-    from av_cli import client as vc
-    from av_cli import exceptions as ex
+    from av_engine import client as vc
+    from av_engine import exceptions as ex
 
     if isinstance(exc, StorageError):
         return exc
@@ -1045,7 +974,7 @@ class RemoteRepository:
     def resolve(self, ref: str, allow_unverified: bool = False) -> Snapshot:
         """The commit `ref` names on the registry: a full hash, a branch, or a tag. A row the registry sends without
         its original payload cannot be re-hashed, so it is refused unless `allow_unverified` (then `verified` is False)."""
-        from av_cli import sync
+        from av_engine import sync
 
         try:
             commit_hash = ref if _is_full_hash(ref) else self._ref_target(ref)
@@ -1113,7 +1042,7 @@ class RemoteRepository:
 
     def commit_signed(self, commit_hash: str) -> bool:
         """True when the commit carries a signature that holds."""
-        from av_cli import signing
+        from av_core import signing
 
         try:
             row = self.client.get_commit(commit_hash)
@@ -1161,8 +1090,9 @@ def _is_full_hash(text: str) -> bool:
 def open_remote(url: str, project: str, credential: str | None = None) -> RemoteRepository:
     """Connects to the registry at `url` and picks `project` (id, name or unique name prefix). The credential is sent
     only to this `url`, and never over plain HTTP to a remote host."""
-    from av_cli import sync, transport
-    from av_cli.client import VaultClient
+    from av_engine import transport
+    from av_engine import sync
+    from av_engine.client import VaultClient
 
     try:
         transport.check(url, credential)
@@ -1188,14 +1118,14 @@ def open_remote(url: str, project: str, credential: str | None = None) -> Remote
 
 def frame_encode(message: dict[str, Any]) -> bytes:
     """One length-prefixed JSON frame, the daemon's wire format (a frame is at most 8 MiB)."""
-    from av_cli import daemon_protocol
+    from av_engine import daemon_protocol
 
     return daemon_protocol.encode_frame(message)
 
 
 def frame_decode(read: Callable[[int], bytes]) -> dict[str, Any]:
     """Reads one frame through `read(n)`; raises `StorageError` on a damaged or oversized frame."""
-    from av_cli import daemon_protocol
+    from av_engine import daemon_protocol
 
     try:
         return daemon_protocol.decode_frame(read)
@@ -1205,7 +1135,7 @@ def frame_decode(read: Callable[[int], bytes]) -> dict[str, Any]:
 
 def user_runtime_dir() -> Path:
     """Where per-user runtime files (sockets, locks, secrets) live."""
-    from av_cli import daemon_common
+    from av_engine import daemon_common
 
     return daemon_common.user_runtime_dir()
 
@@ -1246,7 +1176,8 @@ def repository_beside(path: str | Path, remote: RemoteRepository, commit: str) -
     """The local repository that takes a commit made on top of `commit` of a registry project: the one at `path`, which must
     hold that project, or a new one in an empty folder, without files and without a stored credential. The record of
     `commit` is fetched into it; the files of the version stay on the registry."""
-    from av_cli import core, sync
+    from av_engine import sync
+    from av_engine import repo as engine_repo
 
     target = Path(path).resolve()
     made = target / ".av"
@@ -1257,7 +1188,7 @@ def repository_beside(path: str | Path, remote: RemoteRepository, commit: str) -
         if target.exists() and (not target.is_dir() or any(child.name != ".av" for child in target.iterdir())):
             raise _fail("validation", f"{target} is neither an AV repository nor an empty folder", "not_a_repo")
         target.mkdir(parents=True, exist_ok=True)
-        core._init_repo_structure(target, {"remote_url": remote.client.server_url, "login_mode": "local",
+        engine_repo._init_repo_structure(target, {"remote_url": remote.client.server_url, "login_mode": "local",
                                            "project_id": remote.project_id, "project_name": remote.name})
     repository = open_repository(target)
     if repository.project_id != remote.project_id:
@@ -1283,13 +1214,13 @@ def commit_changes(repo: Repository, base: str | None, branch: str, changes: Map
     """One commit with `changes` on top of `base` (a path maps to the file with its new content, None deletes it), onto `branch`.
     Goes through the single commit writer; the user's index and working tree are not touched. A branch that moved since `base`
     is refused with reason `branch_moved` (exit 14) and nothing is written."""
-    from av_cli import core
+    from av_engine import commitpath, treecommit
 
     try:
-        commit = core.commit_tree_changes(repo.root, base=base, branch=branch, changes=dict(changes), message=message, push=push)
-    except core.BranchMovedError as exc:
+        commit = treecommit.commit_tree_changes(repo.root, base=base, branch=branch, changes=dict(changes), message=message, push=push)
+    except commitpath.BranchMovedError as exc:
         raise _fail("merge_conflict", str(exc), "branch_moved") from exc
-    except core.NothingChangedError as exc:
+    except commitpath.NothingChangedError as exc:
         raise _fail("nothing_to_commit", str(exc), "nothing_to_commit") from exc
     except AetherVaultException as exc:
         raise _fail("validation", str(exc), "commit_refused") from exc

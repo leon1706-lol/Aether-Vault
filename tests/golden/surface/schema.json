@@ -1,0 +1,1680 @@
+{
+ "account_identities": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "account_id VARCHAR not null",
+   "provider VARCHAR not null",
+   "subject VARCHAR not null",
+   "email VARCHAR",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "account_id -> accounts.id"
+  ],
+  "indexes": [
+   "ix_account_identities_account_id (account_id)",
+   "ix_account_identities_subject (provider, subject) unique"
+  ]
+ },
+ "accounts": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "email VARCHAR",
+   "username VARCHAR",
+   "email_verified_at DATETIME",
+   "password_hash VARCHAR",
+   "display_name VARCHAR",
+   "platform_role VARCHAR",
+   "totp_secret VARCHAR",
+   "totp_enabled_at DATETIME",
+   "locale VARCHAR not null",
+   "created_at DATETIME not null",
+   "updated_at DATETIME",
+   "last_login_at DATETIME",
+   "suspended_at DATETIME",
+   "deletion_requested_at DATETIME"
+  ],
+  "foreign_keys": [],
+  "indexes": []
+ },
+ "action_logs": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "run_id VARCHAR",
+   "object_id VARCHAR not null",
+   "created_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_action_logs_project_id (project_id)",
+   "ix_action_logs_run_id (run_id)",
+   "ix_action_logs_tenant_id (tenant_id)"
+  ]
+ },
+ "api_tokens": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "user_id VARCHAR",
+   "name VARCHAR not null",
+   "token_hash VARCHAR not null",
+   "prefix VARCHAR not null",
+   "scopes JSON",
+   "expires_at DATETIME",
+   "last_used_at DATETIME",
+   "revoked_at DATETIME",
+   "created_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id",
+   "user_id -> users.id"
+  ],
+  "indexes": [
+   "ix_api_tokens_tenant_id (tenant_id)",
+   "ix_api_tokens_token_hash (token_hash) unique"
+  ]
+ },
+ "audit_log": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id INTEGER not null primary key",
+   "ts DATETIME not null",
+   "username VARCHAR",
+   "action VARCHAR not null",
+   "project_id VARCHAR",
+   "details JSON",
+   "status_code INTEGER",
+   "chain_hash VARCHAR not null",
+   "pruned_prev VARCHAR",
+   "signature VARCHAR"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_audit_log_action (action)",
+   "ix_audit_log_project_id (project_id)",
+   "ix_audit_log_tenant_id (tenant_id)",
+   "ix_audit_log_username (username)",
+   "ix_audit_ts (ts)"
+  ]
+ },
+ "billing_events": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "provider VARCHAR not null",
+   "event_id VARCHAR not null",
+   "kind VARCHAR not null",
+   "occurred_at DATETIME",
+   "received_at DATETIME not null",
+   "payload JSON"
+  ],
+  "foreign_keys": [],
+  "indexes": [
+   "ix_billing_events_unique (provider, event_id) unique"
+  ]
+ },
+ "blackboard_entries": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "claim VARCHAR not null",
+   "author VARCHAR",
+   "evidence JSON",
+   "status VARCHAR not null",
+   "created_at DATETIME",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_blackboard_entries_project_id (project_id)",
+   "ix_blackboard_entries_tenant_id (tenant_id)"
+  ]
+ },
+ "budgets": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "scope VARCHAR not null",
+   "scope_ref VARCHAR not null",
+   "compute_seconds_limit FLOAT",
+   "storage_bytes_limit BIGINT",
+   "step_limit INTEGER",
+   "compute_seconds_used FLOAT not null",
+   "storage_bytes_used BIGINT not null",
+   "steps_used INTEGER not null",
+   "created_by VARCHAR",
+   "created_at DATETIME",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_budgets_project_id (project_id)",
+   "ix_budgets_scope_ref (scope_ref)",
+   "ix_budgets_tenant_id (tenant_id)"
+  ]
+ },
+ "canary_results": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id INTEGER not null primary key",
+   "project_id VARCHAR not null",
+   "improver_id VARCHAR not null",
+   "suite_object_id VARCHAR not null",
+   "passed BOOLEAN not null",
+   "details JSON",
+   "run_id VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_canary_results_improver_id (improver_id)",
+   "ix_canary_results_project_id (project_id)",
+   "ix_canary_results_run_id (run_id)",
+   "ix_canary_results_tenant_id (tenant_id)"
+  ]
+ },
+ "causal_links": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id INTEGER not null primary key",
+   "project_id VARCHAR not null",
+   "cause_type VARCHAR not null",
+   "cause_ref VARCHAR not null",
+   "effect_metric VARCHAR not null",
+   "effect_delta FLOAT",
+   "verified BOOLEAN not null",
+   "created_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_causal_links_cause_ref (cause_ref)",
+   "ix_causal_links_project_id (project_id)",
+   "ix_causal_links_tenant_id (tenant_id)"
+  ]
+ },
+ "change_sets": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "improver_id VARCHAR",
+   "object_id VARCHAR not null",
+   "status VARCHAR not null",
+   "risk VARCHAR",
+   "created_by VARCHAR",
+   "created_at DATETIME",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_change_sets_improver_id (improver_id)",
+   "ix_change_sets_project_id (project_id)",
+   "ix_change_sets_project_status (project_id, status)",
+   "ix_change_sets_tenant_id (tenant_id)"
+  ]
+ },
+ "comments": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "project_id VARCHAR not null",
+   "target_kind VARCHAR not null",
+   "target_id VARCHAR not null",
+   "author VARCHAR not null",
+   "body TEXT not null",
+   "created_at DATETIME not null",
+   "resolved_at DATETIME",
+   "resolved_by VARCHAR"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_comments_project_id (project_id)",
+   "ix_comments_target_id (target_id)",
+   "ix_comments_tenant_id (tenant_id)"
+  ]
+ },
+ "commits": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "hash VARCHAR not null primary key",
+   "message VARCHAR not null",
+   "author VARCHAR",
+   "timestamp DATETIME",
+   "parent_hash VARCHAR",
+   "extra_parents VARCHAR",
+   "signature TEXT",
+   "env_snapshot_id TEXT",
+   "payload BLOB",
+   "root_tree_hash VARCHAR not null",
+   "tags ARRAY",
+   "metrics JSON",
+   "project_id VARCHAR not null",
+   "project_name VARCHAR not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_commits_parent_hash (parent_hash)",
+   "ix_commits_project_id (project_id)",
+   "ix_commits_project_timestamp (project_id, timestamp)",
+   "ix_commits_tenant_id (tenant_id)"
+  ]
+ },
+ "critiques": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "target_type VARCHAR not null",
+   "target_id VARCHAR not null",
+   "author VARCHAR",
+   "objection VARCHAR not null",
+   "status VARCHAR not null",
+   "resolution VARCHAR",
+   "created_at DATETIME",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_critiques_project_id (project_id)",
+   "ix_critiques_target_id (target_id)",
+   "ix_critiques_tenant_id (tenant_id)"
+  ]
+ },
+ "devices": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "account_id VARCHAR not null",
+   "name VARCHAR",
+   "machine_hash VARCHAR",
+   "mac_hash VARCHAR",
+   "first_seen_at DATETIME not null",
+   "last_seen_at DATETIME",
+   "owner_trusted_at DATETIME"
+  ],
+  "foreign_keys": [
+   "account_id -> accounts.id"
+  ],
+  "indexes": [
+   "ix_devices_account_id (account_id)",
+   "ix_devices_mac_hash (mac_hash)",
+   "ix_devices_machine_hash (machine_hash)"
+  ]
+ },
+ "discount_slots": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "program VARCHAR not null",
+   "slot INTEGER not null",
+   "workspace_id VARCHAR not null",
+   "reserved_at DATETIME not null",
+   "confirmed_at DATETIME"
+  ],
+  "foreign_keys": [
+   "workspace_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_discount_slots_unique (program, slot) unique"
+  ]
+ },
+ "discounts": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "program VARCHAR not null",
+   "percent INTEGER not null",
+   "starts_at DATETIME not null",
+   "ends_at DATETIME",
+   "approved_by VARCHAR"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_discounts_tenant_id (tenant_id)"
+  ]
+ },
+ "email_outbox": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "to_address VARCHAR not null",
+   "subject VARCHAR not null",
+   "body TEXT not null",
+   "created_at DATETIME not null",
+   "send_after DATETIME not null",
+   "attempts INTEGER not null",
+   "sent_at DATETIME",
+   "last_error VARCHAR"
+  ],
+  "foreign_keys": [],
+  "indexes": [
+   "ix_email_outbox_send_after (send_after)"
+  ]
+ },
+ "email_tokens": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "token_hash VARCHAR not null",
+   "account_id VARCHAR",
+   "email VARCHAR not null",
+   "purpose VARCHAR not null",
+   "payload JSON",
+   "attempts INTEGER not null",
+   "expires_at DATETIME not null",
+   "used_at DATETIME",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "account_id -> accounts.id"
+  ],
+  "indexes": [
+   "ix_email_tokens_account_id (account_id)"
+  ]
+ },
+ "eval_adapters": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "name VARCHAR not null",
+   "command JSON not null",
+   "created_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_eval_adapters_project_id (project_id)",
+   "ix_eval_adapters_tenant_id (tenant_id)"
+  ]
+ },
+ "eval_results": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id INTEGER not null primary key",
+   "project_id VARCHAR not null",
+   "suite_id VARCHAR not null",
+   "run_id VARCHAR",
+   "score JSON",
+   "details JSON",
+   "revealed BOOLEAN not null",
+   "scored_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_eval_results_project_id (project_id)",
+   "ix_eval_results_run_id (run_id)",
+   "ix_eval_results_suite_id (suite_id)",
+   "ix_eval_results_tenant_id (tenant_id)"
+  ]
+ },
+ "eval_suites": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "object_id VARCHAR not null",
+   "name VARCHAR",
+   "frozen BOOLEAN not null",
+   "blind BOOLEAN not null",
+   "created_by VARCHAR",
+   "created_at DATETIME",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_eval_suites_project_id (project_id)",
+   "ix_eval_suites_tenant_id (tenant_id)"
+  ]
+ },
+ "events": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id INTEGER not null primary key",
+   "ts DATETIME not null",
+   "project_id VARCHAR",
+   "kind VARCHAR not null",
+   "payload JSON"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_events_project_id (project_id)",
+   "ix_events_project_kind_id (project_id, kind, id)",
+   "ix_events_tenant_id (tenant_id)"
+  ]
+ },
+ "fabric_authorities": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "ca_cert TEXT not null",
+   "ca_key TEXT not null",
+   "signer TEXT not null",
+   "signer_public VARCHAR not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "fabric_members": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "name VARCHAR not null primary key",
+   "address VARCHAR not null",
+   "fingerprint VARCHAR not null",
+   "seen_at DATETIME not null",
+   "revoked BOOLEAN not null",
+   "created_by VARCHAR not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "group_members": {
+  "columns": [
+   "group_id VARCHAR not null primary key",
+   "user_id VARCHAR not null primary key",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "group_id -> groups.id",
+   "user_id -> users.id"
+  ],
+  "indexes": []
+ },
+ "groups": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "name VARCHAR not null",
+   "external_id VARCHAR",
+   "source VARCHAR not null",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_groups_external_id (external_id)",
+   "ix_groups_tenant_id (tenant_id)"
+  ]
+ },
+ "improver_versions": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "manifest_object_id VARCHAR not null",
+   "parent_id VARCHAR",
+   "created_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_improver_versions_parent_id (parent_id)",
+   "ix_improver_versions_project_id (project_id)",
+   "ix_improver_versions_tenant_id (tenant_id)"
+  ]
+ },
+ "job_runs": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "name VARCHAR not null",
+   "period VARCHAR not null",
+   "started_at DATETIME not null",
+   "finished_at DATETIME",
+   "error VARCHAR"
+  ],
+  "foreign_keys": [],
+  "indexes": [
+   "ix_job_runs_unique (name, period) unique"
+  ]
+ },
+ "legal_holds": {
+  "columns": [
+   "id INTEGER not null primary key",
+   "tenant_id VARCHAR not null",
+   "project_id VARCHAR not null",
+   "reason TEXT not null",
+   "set_by VARCHAR not null",
+   "created_at DATETIME not null",
+   "released_at DATETIME",
+   "released_by VARCHAR",
+   "release_reason TEXT"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_legal_holds_tenant_id (tenant_id)"
+  ]
+ },
+ "lessons": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "object_id VARCHAR not null",
+   "created_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_lessons_project_id (project_id)",
+   "ix_lessons_tenant_id (tenant_id)"
+  ]
+ },
+ "licenses": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "license_id VARCHAR not null",
+   "firm VARCHAR not null",
+   "plan VARCHAR not null",
+   "users INTEGER",
+   "key_text TEXT not null",
+   "starts_at DATETIME not null",
+   "ends_at DATETIME not null",
+   "created_at DATETIME not null",
+   "revoked_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_licenses_tenant_id (tenant_id)",
+   "ix_licenses_tenant_license (tenant_id, license_id) unique"
+  ]
+ },
+ "mentions": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "comment_id VARCHAR not null",
+   "username VARCHAR not null",
+   "created_at DATETIME not null",
+   "seen_at DATETIME"
+  ],
+  "foreign_keys": [
+   "comment_id -> comments.id",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_mentions_comment_id (comment_id)",
+   "ix_mentions_tenant_id (tenant_id)",
+   "ix_mentions_username (username)"
+  ]
+ },
+ "migration_batches": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "name VARCHAR not null",
+   "window_start INTEGER",
+   "window_end INTEGER",
+   "max_parallel INTEGER not null",
+   "created_by VARCHAR not null",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_migration_batches_tenant_id (tenant_id)"
+  ]
+ },
+ "migration_certificates": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null primary key",
+   "job_id VARCHAR not null",
+   "project VARCHAR not null",
+   "result VARCHAR not null",
+   "signer VARCHAR not null",
+   "document JSON not null",
+   "organisation_signature TEXT",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "job_id -> migration_jobs.id",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_migration_certificates_job_id (job_id)"
+  ]
+ },
+ "migration_connections": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "name VARCHAR not null primary key",
+   "kind VARCHAR not null",
+   "url VARCHAR not null",
+   "options JSON not null",
+   "secret TEXT",
+   "created_by VARCHAR not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "migration_events": {
+  "columns": [
+   "id INTEGER not null primary key",
+   "tenant_id VARCHAR not null",
+   "job_id VARCHAR not null",
+   "ts DATETIME not null",
+   "kind VARCHAR not null",
+   "who VARCHAR not null",
+   "detail JSON"
+  ],
+  "foreign_keys": [
+   "job_id -> migration_jobs.id",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_migration_events_job_id (job_id)",
+   "ix_migration_events_tenant_id (tenant_id)"
+  ]
+ },
+ "migration_identities": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "source VARCHAR not null primary key",
+   "foreign_user VARCHAR not null primary key",
+   "username VARCHAR not null",
+   "confirmed_by VARCHAR not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "migration_jobs": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "batch_id VARCHAR not null",
+   "source VARCHAR not null",
+   "connection VARCHAR",
+   "target_project VARCHAR not null",
+   "owner VARCHAR not null",
+   "state VARCHAR not null",
+   "plan JSON not null",
+   "plan_hash VARCHAR not null",
+   "approved_hash VARCHAR",
+   "requested_by VARCHAR not null",
+   "approved_by VARCHAR",
+   "changed_by VARCHAR",
+   "attempts INTEGER not null",
+   "lease_worker VARCHAR",
+   "lease_until DATETIME",
+   "repeat_minutes INTEGER",
+   "next_run DATETIME",
+   "progress JSON",
+   "report JSON",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "batch_id -> migration_batches.id",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_migration_jobs_batch_id (batch_id)",
+   "ix_migration_jobs_tenant_id (tenant_id)"
+  ]
+ },
+ "notification_rules": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "project_id VARCHAR",
+   "kind VARCHAR not null",
+   "config JSON",
+   "channel VARCHAR not null",
+   "target VARCHAR not null",
+   "enabled BOOLEAN not null",
+   "created_by VARCHAR not null",
+   "created_at DATETIME not null",
+   "last_fired_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_notification_rules_tenant_id (tenant_id)"
+  ]
+ },
+ "object_locations": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "hash VARCHAR not null primary key",
+   "backend_id VARCHAR",
+   "tier VARCHAR not null",
+   "restore_requested_at DATETIME",
+   "restored_until DATETIME"
+  ],
+  "foreign_keys": [
+   "backend_id -> storage_backends.id",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "objects": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "hash VARCHAR not null primary key",
+   "size BIGINT not null",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "org_rules": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "rules JSON not null",
+   "updated_by VARCHAR not null",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "owner_key_resets": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "account_id VARCHAR not null",
+   "code_hash VARCHAR not null",
+   "attempts INTEGER not null",
+   "expires_at DATETIME not null",
+   "approved_at DATETIME",
+   "used_at DATETIME",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "account_id -> accounts.id"
+  ],
+  "indexes": [
+   "ix_owner_key_resets_account_id (account_id)"
+  ]
+ },
+ "owner_keys": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "account_id VARCHAR not null",
+   "key_hash VARCHAR not null",
+   "created_at DATETIME not null",
+   "revoked_at DATETIME",
+   "failed_attempts INTEGER not null",
+   "locked_until DATETIME"
+  ],
+  "foreign_keys": [
+   "account_id -> accounts.id"
+  ],
+  "indexes": [
+   "ix_owner_keys_account_id (account_id)"
+  ]
+ },
+ "plans": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "object_id VARCHAR not null",
+   "created_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_plans_project_id (project_id)",
+   "ix_plans_tenant_id (tenant_id)"
+  ]
+ },
+ "policy_packs": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "object_id VARCHAR not null",
+   "prev_id VARCHAR",
+   "chain_hash VARCHAR not null",
+   "published_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_policy_packs_project_created (project_id, created_at)",
+   "ix_policy_packs_project_id (project_id)",
+   "ix_policy_packs_tenant_id (tenant_id)"
+  ]
+ },
+ "price_book": {
+  "columns": [
+   "key VARCHAR not null primary key",
+   "data JSON not null",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [],
+  "indexes": []
+ },
+ "price_changes": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "key VARCHAR not null",
+   "old JSON",
+   "new JSON not null",
+   "actor VARCHAR not null",
+   "created_at DATETIME not null",
+   "effective_at DATETIME not null",
+   "undone_at DATETIME"
+  ],
+  "foreign_keys": [],
+  "indexes": [
+   "ix_price_changes_key (key)"
+  ]
+ },
+ "price_consents": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "account_id VARCHAR not null",
+   "change_id VARCHAR not null",
+   "accepted_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "account_id -> accounts.id",
+   "change_id -> price_changes.id"
+  ],
+  "indexes": [
+   "ix_price_consents_unique (account_id, change_id) unique"
+  ]
+ },
+ "project_freeze": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "project_id VARCHAR not null primary key",
+   "frozen BOOLEAN not null",
+   "reason VARCHAR",
+   "frozen_by VARCHAR",
+   "frozen_at DATETIME",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_project_freeze_tenant_id (tenant_id)"
+  ]
+ },
+ "projects": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "name VARCHAR not null",
+   "created_by VARCHAR",
+   "created_at DATETIME",
+   "archived_at DATETIME",
+   "deleted_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_projects_tenant_id (tenant_id)"
+  ]
+ },
+ "public_pages": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "project_id VARCHAR not null",
+   "slug VARCHAR not null",
+   "created_by VARCHAR not null",
+   "created_at DATETIME not null",
+   "withdrawn_at DATETIME",
+   "reports INTEGER not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_public_pages_tenant_id (tenant_id)"
+  ]
+ },
+ "referrals": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "code VARCHAR not null",
+   "referrer_account_id VARCHAR not null",
+   "friend_account_id VARCHAR",
+   "created_at DATETIME not null",
+   "rewarded_at DATETIME",
+   "referrer_applied_at DATETIME",
+   "friend_applied_at DATETIME"
+  ],
+  "foreign_keys": [
+   "friend_account_id -> accounts.id",
+   "referrer_account_id -> accounts.id"
+  ],
+  "indexes": [
+   "ix_referrals_code (code)",
+   "ix_referrals_referrer_account_id (referrer_account_id)"
+  ]
+ },
+ "refs": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "name VARCHAR not null primary key",
+   "commit_hash VARCHAR not null",
+   "updated_at DATETIME",
+   "kind VARCHAR not null",
+   "meta JSON",
+   "deleted_at DATETIME"
+  ],
+  "foreign_keys": [
+   "commit_hash -> commits.hash",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_refs_tenant_id (tenant_id)"
+  ]
+ },
+ "reviews": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "target_type VARCHAR not null",
+   "target_id VARCHAR not null",
+   "reviewer VARCHAR",
+   "decision VARCHAR not null",
+   "comment VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_reviews_project_id (project_id)",
+   "ix_reviews_target_id (target_id)",
+   "ix_reviews_tenant_id (tenant_id)"
+  ]
+ },
+ "role_bindings": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "subject_type VARCHAR not null",
+   "subject_id VARCHAR not null",
+   "role_id VARCHAR not null",
+   "scope_type VARCHAR not null",
+   "scope_id VARCHAR",
+   "created_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "role_id -> roles.id",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_role_bindings_subject (tenant_id, subject_type, subject_id)",
+   "ix_role_bindings_tenant_id (tenant_id)"
+  ]
+ },
+ "roles": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR",
+   "name VARCHAR not null",
+   "description VARCHAR",
+   "permissions JSON not null",
+   "builtin BOOLEAN not null",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_roles_tenant_id (tenant_id)",
+   "ix_roles_tenant_name (tenant_id, name) unique"
+  ]
+ },
+ "run_commits": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "run_id VARCHAR not null primary key",
+   "commit_hash VARCHAR not null primary key",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "commit_hash -> commits.hash",
+   "run_id -> runs.id",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_run_commits_tenant_id (tenant_id)"
+  ]
+ },
+ "runs": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "name VARCHAR",
+   "status VARCHAR not null",
+   "kind VARCHAR not null",
+   "improver_id VARCHAR",
+   "integrity_signals JSON",
+   "plan_id VARCHAR",
+   "budget_id VARCHAR",
+   "stop_reason VARCHAR",
+   "lessons_id VARCHAR",
+   "parent_run_id VARCHAR",
+   "created_by VARCHAR",
+   "config_hash VARCHAR",
+   "code_pointer JSON",
+   "avh_object_id TEXT",
+   "env_snapshot_id VARCHAR",
+   "policy_outcome JSON",
+   "metrics_summary JSON",
+   "created_at DATETIME",
+   "updated_at DATETIME",
+   "completed_at DATETIME"
+  ],
+  "foreign_keys": [
+   "parent_run_id -> runs.id",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_runs_budget_id (budget_id)",
+   "ix_runs_improver_id (improver_id)",
+   "ix_runs_lessons_id (lessons_id)",
+   "ix_runs_parent (parent_run_id)",
+   "ix_runs_plan_id (plan_id)",
+   "ix_runs_project_id (project_id)",
+   "ix_runs_project_status (project_id, status)",
+   "ix_runs_tenant_id (tenant_id)"
+  ]
+ },
+ "sandbox_jobs": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "improver_id VARCHAR",
+   "driver VARCHAR not null",
+   "state VARCHAR not null",
+   "exit_code INTEGER",
+   "command JSON",
+   "created_by VARCHAR",
+   "created_at DATETIME",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_sandbox_jobs_improver_id (improver_id)",
+   "ix_sandbox_jobs_project_id (project_id)",
+   "ix_sandbox_jobs_tenant_id (tenant_id)"
+  ]
+ },
+ "sessions": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "user_id VARCHAR not null",
+   "tenant_id VARCHAR not null",
+   "token_hash VARCHAR not null",
+   "refresh_hash VARCHAR",
+   "account_id VARCHAR",
+   "family VARCHAR",
+   "issued_at DATETIME",
+   "expires_at DATETIME not null",
+   "revoked_at DATETIME",
+   "ip VARCHAR",
+   "user_agent VARCHAR"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id",
+   "user_id -> users.id"
+  ],
+  "indexes": [
+   "ix_sessions_account_id (account_id)",
+   "ix_sessions_family (family)",
+   "ix_sessions_refresh_hash (refresh_hash) unique",
+   "ix_sessions_tenant_id (tenant_id)",
+   "ix_sessions_token_hash (token_hash) unique",
+   "ix_sessions_user_id (user_id)"
+  ]
+ },
+ "spent_refresh_tokens": {
+  "columns": [
+   "token_hash VARCHAR not null primary key",
+   "family VARCHAR not null",
+   "spent_at DATETIME not null"
+  ],
+  "foreign_keys": [],
+  "indexes": [
+   "ix_spent_refresh_tokens_family (family)"
+  ]
+ },
+ "sso_providers": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "kind VARCHAR not null",
+   "name VARCHAR not null",
+   "config JSON not null",
+   "enabled BOOLEAN not null",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_sso_providers_tenant_id (tenant_id)"
+  ]
+ },
+ "storage_backends": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "kind VARCHAR not null",
+   "config JSON not null",
+   "active BOOLEAN not null",
+   "created_at DATETIME not null",
+   "verified_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_storage_backends_tenant_id (tenant_id)"
+  ]
+ },
+ "strategy_entries": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "technique VARCHAR not null",
+   "hyperparameters JSON",
+   "data_mix JSON",
+   "outcome VARCHAR not null",
+   "run_ids JSON",
+   "created_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_strategy_entries_project_id (project_id)",
+   "ix_strategy_entries_tenant_id (tenant_id)"
+  ]
+ },
+ "subscriptions": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "provider VARCHAR not null",
+   "provider_customer_id VARCHAR",
+   "provider_subscription_id VARCHAR",
+   "plan VARCHAR not null",
+   "status VARCHAR not null",
+   "users INTEGER not null",
+   "max_users INTEGER",
+   "price JSON not null",
+   "discount_percent INTEGER not null",
+   "company JSON",
+   "country VARCHAR",
+   "storage_cap_cents INTEGER",
+   "period_start DATETIME",
+   "period_end DATETIME",
+   "ends_at DATETIME",
+   "failed_at DATETIME",
+   "last_event_at DATETIME",
+   "created_at DATETIME not null",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_subscriptions_tenant_id (tenant_id)"
+  ]
+ },
+ "support_grants": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "granted_by VARCHAR not null",
+   "created_at DATETIME not null",
+   "expires_at DATETIME not null",
+   "revoked_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_support_grants_tenant_id (tenant_id)"
+  ]
+ },
+ "support_messages": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "ticket_id VARCHAR not null",
+   "author VARCHAR not null",
+   "from_staff BOOLEAN not null",
+   "body TEXT not null",
+   "attachment JSON",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id",
+   "ticket_id -> support_tickets.id"
+  ],
+  "indexes": [
+   "ix_support_messages_tenant_id (tenant_id)",
+   "ix_support_messages_ticket_id (ticket_id)"
+  ]
+ },
+ "support_tickets": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "created_by VARCHAR not null",
+   "subject VARCHAR not null",
+   "plan VARCHAR not null",
+   "status VARCHAR not null",
+   "created_at DATETIME not null",
+   "updated_at DATETIME",
+   "due_at DATETIME",
+   "closed_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_support_tickets_tenant_id (tenant_id)"
+  ]
+ },
+ "tasks": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "title VARCHAR not null",
+   "description VARCHAR",
+   "difficulty VARCHAR",
+   "status VARCHAR not null",
+   "created_by VARCHAR",
+   "created_at DATETIME",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_tasks_project_id (project_id)",
+   "ix_tasks_tenant_id (tenant_id)"
+  ]
+ },
+ "tenant_usage": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "bytes BIGINT not null",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "tenants": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "slug VARCHAR not null",
+   "name VARCHAR not null",
+   "status VARCHAR not null",
+   "settings JSON",
+   "created_at DATETIME",
+   "suspended_at DATETIME"
+  ],
+  "foreign_keys": [],
+  "indexes": [
+   "ix_tenants_slug (slug) unique"
+  ]
+ },
+ "tool_manifests": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "improver_id VARCHAR not null",
+   "object_id VARCHAR not null",
+   "created_by VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_tool_manifests_improver_id (improver_id)",
+   "ix_tool_manifests_project_id (project_id)",
+   "ix_tool_manifests_tenant_id (tenant_id)"
+  ]
+ },
+ "trash": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "kind VARCHAR not null",
+   "name VARCHAR not null",
+   "payload JSON",
+   "deleted_by VARCHAR not null",
+   "deleted_at DATETIME not null",
+   "purge_at DATETIME not null",
+   "restored_at DATETIME",
+   "purged_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_trash_purge_at (purge_at)",
+   "ix_trash_tenant_id (tenant_id)"
+  ]
+ },
+ "trees": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "tree_hash VARCHAR not null primary key",
+   "path_name VARCHAR not null primary key",
+   "child_tree_hash VARCHAR",
+   "object_hash VARCHAR",
+   "size BIGINT",
+   "type VARCHAR",
+   "layers JSON",
+   "chunks JSON",
+   "blocks VARCHAR"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "trials": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "account_id VARCHAR not null",
+   "workspace_id VARCHAR not null",
+   "machine_hash VARCHAR",
+   "mac_hash VARCHAR",
+   "started_at DATETIME not null",
+   "ends_at DATETIME not null",
+   "reminded JSON",
+   "reset_at DATETIME"
+  ],
+  "foreign_keys": [
+   "account_id -> accounts.id",
+   "workspace_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_trials_account_id (account_id)",
+   "ix_trials_mac_hash (mac_hash)",
+   "ix_trials_machine_hash (machine_hash)",
+   "ix_trials_workspace_id (workspace_id)"
+  ]
+ },
+ "usage_daily": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "day DATE not null primary key",
+   "bytes BIGINT not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "user_identities": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "user_id VARCHAR not null",
+   "provider_id VARCHAR not null",
+   "issuer VARCHAR not null",
+   "subject VARCHAR not null",
+   "email VARCHAR",
+   "created_at DATETIME"
+  ],
+  "foreign_keys": [
+   "user_id -> users.id"
+  ],
+  "indexes": [
+   "ix_user_identities_provider_id (provider_id)",
+   "ix_user_identities_provider_subject (provider_id, subject) unique",
+   "ix_user_identities_user_id (user_id)"
+  ]
+ },
+ "users": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "username VARCHAR not null",
+   "email VARCHAR",
+   "display_name VARCHAR",
+   "status VARCHAR not null",
+   "source VARCHAR not null",
+   "external_id VARCHAR",
+   "created_at DATETIME",
+   "updated_at DATETIME",
+   "last_login_at DATETIME",
+   "deleted_at DATETIME",
+   "account_id VARCHAR"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_users_account_id (account_id)",
+   "ix_users_external_id (external_id)",
+   "ix_users_tenant_email (tenant_id, email) unique",
+   "ix_users_tenant_id (tenant_id)",
+   "ix_users_tenant_username (tenant_id, username) unique"
+  ]
+ },
+ "webhook_deliveries": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id INTEGER not null primary key",
+   "webhook_id VARCHAR not null",
+   "event_id INTEGER",
+   "event_kind VARCHAR",
+   "project_id VARCHAR",
+   "payload JSON",
+   "attempt INTEGER not null",
+   "status VARCHAR not null",
+   "response_code INTEGER",
+   "last_error VARCHAR",
+   "next_retry_at DATETIME",
+   "created_at DATETIME",
+   "updated_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id",
+   "webhook_id -> webhooks.id"
+  ],
+  "indexes": [
+   "ix_webhook_deliveries_event_id (event_id)",
+   "ix_webhook_deliveries_next_retry_at (next_retry_at)",
+   "ix_webhook_deliveries_status (status)",
+   "ix_webhook_deliveries_tenant_id (tenant_id)",
+   "ix_webhook_deliveries_webhook_id (webhook_id)"
+  ]
+ },
+ "webhooks": {
+  "columns": [
+   "tenant_id VARCHAR not null",
+   "id VARCHAR not null primary key",
+   "url VARCHAR not null",
+   "secret VARCHAR not null",
+   "project_id VARCHAR",
+   "kinds JSON",
+   "active BOOLEAN not null",
+   "created_at DATETIME",
+   "last_success_at DATETIME",
+   "last_failure_at DATETIME",
+   "consecutive_failures INTEGER not null",
+   "disabled_reason TEXT"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_webhooks_project_id (project_id)",
+   "ix_webhooks_tenant_id (tenant_id)"
+  ]
+ },
+ "workload_bindings": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "issuer_id VARCHAR not null",
+   "namespace VARCHAR not null",
+   "service_account VARCHAR not null",
+   "project_id VARCHAR not null",
+   "limits JSON",
+   "created_by VARCHAR not null",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "issuer_id -> workload_issuers.id",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_workload_bindings_tenant_id (tenant_id)"
+  ]
+ },
+ "workload_issuers": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "name VARCHAR not null",
+   "issuer VARCHAR not null",
+   "audience VARCHAR not null",
+   "jwks_uri VARCHAR",
+   "jwks JSON",
+   "created_by VARCHAR not null",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_workload_issuers_tenant_id (tenant_id)"
+  ]
+ },
+ "workload_profiles": {
+  "columns": [
+   "tenant_id VARCHAR not null primary key",
+   "name VARCHAR not null primary key",
+   "project_id VARCHAR not null",
+   "refs JSON not null",
+   "mode VARCHAR not null",
+   "limits JSON",
+   "created_by VARCHAR not null",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": []
+ },
+ "workload_tokens": {
+  "columns": [
+   "token_hash VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "binding_id VARCHAR not null",
+   "project_id VARCHAR not null",
+   "subject VARCHAR not null",
+   "expires_at DATETIME not null",
+   "created_at DATETIME not null"
+  ],
+  "foreign_keys": [
+   "binding_id -> workload_bindings.id",
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_workload_tokens_expires_at (expires_at)",
+   "ix_workload_tokens_tenant_id (tenant_id)"
+  ]
+ },
+ "workspace_invites": {
+  "columns": [
+   "id VARCHAR not null primary key",
+   "tenant_id VARCHAR not null",
+   "email VARCHAR",
+   "code_hash VARCHAR not null",
+   "role VARCHAR not null",
+   "max_uses INTEGER not null",
+   "uses INTEGER not null",
+   "expires_at DATETIME not null",
+   "created_by VARCHAR not null",
+   "created_at DATETIME not null",
+   "revoked_at DATETIME"
+  ],
+  "foreign_keys": [
+   "tenant_id -> tenants.id"
+  ],
+  "indexes": [
+   "ix_workspace_invites_tenant_id (tenant_id)"
+  ]
+ }
+}

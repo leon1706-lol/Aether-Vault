@@ -5,7 +5,7 @@
 """
 from pathlib import Path
 
-from ._shared import commit_scoped, missing, numbers, push_pending, require_main, resolve_repo_root
+from ._shared import TrainingPlugin, commit_scoped, missing, numbers, push_pending, require_main, resolve_repo_root
 
 try:
     from keras.callbacks import Callback
@@ -16,22 +16,20 @@ except ImportError:
         raise missing("AetherVaultCallback", "Keras", "keras") from exc
 
 
-class AetherVaultCallback(Callback):
+class AetherVaultCallback(Callback, TrainingPlugin):
     """Saves the model to `path` every `every` epochs and commits it with the epoch's metrics. A path ending in
     `.weights.h5` saves only the weights."""
 
     def __init__(self, path: str, every: int = 1, tag: str | None = None, dataset_paths: str | list[str] | None = None):
         super().__init__()
-        require_main("AetherVaultCallback")
+        self._setup("AetherVaultCallback", tag, dataset_paths)
         if every < 1:
             raise ValueError("every must be at least 1")
-        self.path, self.every, self.tag = Path(path).resolve(), every, tag
-        self.dataset_paths = [dataset_paths] if isinstance(dataset_paths, str) else dataset_paths
+        self.path, self.every = Path(path).resolve(), every
         self.root = resolve_repo_root(self.path.parent)
 
     def on_train_begin(self, logs=None) -> None:
-        if self.dataset_paths:
-            commit_scoped(self.root, list(self.dataset_paths), f"datasets for {self.tag or 'run'}", tags=("dataset",))
+        self._commit_datasets(self.root)
 
     def on_epoch_end(self, epoch, logs=None) -> None:
         if (epoch + 1) % self.every:
@@ -41,8 +39,7 @@ class AetherVaultCallback(Callback):
             self.model.save_weights(self.path)
         else:
             self.model.save(self.path)
-        commit_scoped(self.root, [str(self.path)], f"epoch={epoch}", tags=(self.tag,) if self.tag else (),
-                      metrics=numbers(logs))
+        self._commit_checkpoint(self.root, [self.path], f"epoch={epoch}", numbers(logs))
 
     def on_train_end(self, logs=None) -> None:
         push_pending(self.root)

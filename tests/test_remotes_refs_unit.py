@@ -1,4 +1,4 @@
-"""Direct unit tests for av_cli.remotes, av_cli.refs and av_cli.tags_sync (the F-phase modules)."""
+"""Direct unit tests for av_engine.remotes, av_engine.refs and av_engine.tags_sync (the F-phase modules)."""
 from __future__ import annotations
 
 import json
@@ -6,7 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from av_cli import admin_http, refs, remotes, tags_sync
+from av_engine import refs
+from av_engine import tags_sync
+from av_engine import remotes
+from av_engine import remote
+from av_cli import admin_http
 from av_cli.core import _EXIT_CODES
 
 
@@ -105,9 +109,9 @@ def json_dumps(obj):
     (200, {}, True, "unreachable_queued"),
 ])
 def test_admin_http_maps_failures_to_documented_exit_codes(monkeypatch, tmp_path, status, body, raises, code):
-    import av_cli.client as client_module
+    import av_engine.client as client_module
 
-    monkeypatch.setattr(admin_http, "resolve_remote", lambda root: ("http://x", "t"))
+    monkeypatch.setattr(remote, "resolve_remote", lambda root: ("http://x", "t"))
     monkeypatch.setattr(client_module, "VaultClient", lambda *a: SimpleNamespace(session=_Session(status, body, raises), server_url="http://x"))
     with pytest.raises(SystemExit) as exc:
         admin_http.call(tmp_path, "tenant list", "GET", "/api/tenants")
@@ -115,8 +119,8 @@ def test_admin_http_maps_failures_to_documented_exit_codes(monkeypatch, tmp_path
 
 
 def test_admin_http_returns_the_body_on_success(monkeypatch, tmp_path):
-    import av_cli.client as client_module
+    import av_engine.client as client_module
 
-    monkeypatch.setattr(admin_http, "resolve_remote", lambda root: ("http://x", "t"))
+    monkeypatch.setattr(remote, "resolve_remote", lambda root: ("http://x", "t"))
     monkeypatch.setattr(client_module, "VaultClient", lambda *a: SimpleNamespace(session=_Session(200, {"ok": 1}), server_url="http://x"))
     assert admin_http.call(tmp_path, "c", "GET", "/p") == {"ok": 1}

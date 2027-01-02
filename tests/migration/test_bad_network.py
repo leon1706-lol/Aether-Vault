@@ -16,6 +16,7 @@ from click.testing import CliRunner
 DELAY = 0.15          # each way: 300 ms there and back
 BYTES_A_SECOND = 125_000  # 1 Mbit/s
 FILES = {"a.bin": bytes(range(256)) * 600, "sub/b.bin": b"b" * 90_000, "c.txt": b"short\n"}
+MOST_REQUESTS = 600  # a whole run needs about 100
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -76,6 +77,22 @@ def web(tmp_path):
     yield server.server_address[1]
     server.shutdown()
     server.server_close()
+
+
+@pytest.fixture(autouse=True)
+def bounded(monkeypatch):
+    """A run that asks without end fails with what it asked, in place of running into the time limit of the CI job."""
+    from av_integrations import remotes_io
+
+    asked: list[str] = []
+    real = remotes_io._http_answer
+
+    def counted(method, url, **kwargs):
+        asked.append(f"{method} {url}")
+        assert len(asked) <= MOST_REQUESTS, f"more than {MOST_REQUESTS} requests, the last: {asked[-8:]}"
+        return real(method, url, **kwargs)
+
+    monkeypatch.setattr(remotes_io, "_http_answer", counted)
 
 
 def run(*args):

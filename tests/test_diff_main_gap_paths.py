@@ -6,9 +6,11 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_diff, main
+from av_areas.vault.service import compare
+from python.av_cli.deprecated import deprecated_alias
 from python.av_cli.main import cli
-from python.av_cli.sci import formats
+from python.av_engine import threads
+from python.av_engine.sci import formats
 
 
 def av(*args):
@@ -19,7 +21,7 @@ def av(*args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    monkeypatch.setattr("python.av_cli.client.VaultClient.server_available", lambda self: False)
+    monkeypatch.setattr("python.av_engine.client.VaultClient.server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
     for text in ("one", "two"):
         (tmp_path / "f.txt").write_text(text)
@@ -29,14 +31,14 @@ def repo(tmp_path, monkeypatch):
 
 
 def _stub_commits(monkeypatch):
-    import python.av_cli.handoff as handoff
+    import python.av_engine.handoff as handoff
 
     real = handoff.load_commit
     monkeypatch.setattr(handoff, "load_commit", lambda root, h: {**(real(root, h) or {}), "tree": {"n.ipynb": {}, "w.npz": {}}})
 
 
 def test_diff_prints_models_chunks_datasets_and_notebooks(repo, monkeypatch):
-    import python.av_cli.semdiff as semdiff
+    import python.av_engine.semdiff as semdiff
 
     _stub_commits(monkeypatch)
 
@@ -46,15 +48,15 @@ def test_diff_prints_models_chunks_datasets_and_notebooks(repo, monkeypatch):
                         "largest_moved": [{"name": "l0", "size": 8}]}]}
     monkeypatch.setattr(semdiff, "diff_trees", lambda old, new: dict(fake))
     monkeypatch.setattr(semdiff, "human_summary", lambda sd: "summary")
-    monkeypatch.setattr(cmd_diff, "_notebook_diff", lambda *a: {"path": "n.ipynb", "error": "bad notebook"})
-    monkeypatch.setattr(cmd_diff, "_content_diff", lambda *a, **k: {"path": "w.npz", "error": "unreadable"})
+    monkeypatch.setattr(compare, "_notebook_diff", lambda *a: {"path": "n.ipynb", "error": "bad notebook"})
+    monkeypatch.setattr(compare, "_content_diff", lambda *a, **k: {"path": "w.npz", "error": "unreadable"})
     out = av("diff", "--content").output
     assert "1/4 layers moved" in out and "- l0 (8 bytes)" in out and "chunks reused: 2, new: 1" in out
     assert "datasets touched: d.csv" in out and "notebook n.ipynb: bad notebook" in out and "content w.npz: unreadable" in out
 
 
 def test_diff_prints_notebook_and_array_rows(repo, monkeypatch):
-    import python.av_cli.semdiff as semdiff
+    import python.av_engine.semdiff as semdiff
 
     _stub_commits(monkeypatch)
 
@@ -62,12 +64,12 @@ def test_diff_prints_notebook_and_array_rows(repo, monkeypatch):
         "files": {"changed": [{"path": "n.ipynb"}, {"path": "w.npz"}]}, "chunks": {"reused": 0, "new": 0},
         "datasets": [], "models": [], "totals": {"bytes_before": 0, "bytes_after": 0}})
     monkeypatch.setattr(semdiff, "human_summary", lambda sd: "summary")
-    monkeypatch.setattr(cmd_diff, "_notebook_diff", lambda *a: {
+    monkeypatch.setattr(compare, "_notebook_diff", lambda *a: {
         "path": "n.ipynb", "changed": 1, "added": 0, "removed": 0,
         "details": [{"kind": "edited", "index": 0, "type": "code", "preview": "x=1"}]})
     rows = [{"name": "a", "same_shape": False, "shape_a": (2,), "shape_b": (3,)},
             {"name": "b", "same_shape": True, "max_abs": 1, "rel_l2": 0.5, "frac_changed": 0.25}]
-    monkeypatch.setattr(cmd_diff, "_content_diff", lambda *a, **k: {
+    monkeypatch.setattr(compare, "_content_diff", lambda *a, **k: {
         "path": "w.npz", "format": "npz", "arrays_changed": 2, "arrays_unchanged": 0, "arrays_added": [],
         "arrays_removed": [], "arrays": rows})
     out = av("diff", "--content").output
@@ -77,7 +79,7 @@ def test_diff_prints_notebook_and_array_rows(repo, monkeypatch):
 
 def test_diff_with_an_unknown_target_and_bad_device(repo, monkeypatch):
     assert av("diff", "HEAD", "nonexistent-ref").exit_code != 0
-    from python.av_cli.sci import device as sci_device
+    from python.av_engine.sci import device as sci_device
 
     monkeypatch.setattr(sci_device, "resolve", lambda d: (_ for _ in ()).throw(formats.SciError("no gpu")))
     (repo / "w.npz").write_bytes(b"x")
@@ -107,36 +109,36 @@ class Container:
 
 
 def test_content_diff_skips_unreadable_arrays_and_reports_reader_errors(tmp_path, monkeypatch):
-    from python.av_cli.sci import arrays
+    from python.av_engine.sci import arrays
 
     monkeypatch.setattr(formats, "detect", lambda path: "npz")
-    monkeypatch.setattr(cmd_diff, "read_committed_to_temp", lambda *a: tmp_path / "x")
+    monkeypatch.setattr(compare, "read_committed_to_temp", lambda *a: tmp_path / "x")
     containers = iter([Container({"a": Arr(False), "b": Arr()}), Container({"a": Arr(), "b": Arr()})])
     monkeypatch.setattr(formats, "open_container", lambda path, kind: next(containers))
     monkeypatch.setattr(arrays, "compare", lambda a, b, **k: {"same_shape": True, "frac_changed": 0, "nan_mismatch": False,
                                                               "rel_l2": 0})
-    out = cmd_diff._content_diff(tmp_path, "w.npz", {}, {}, tmp_path, rtol=1e-5, atol=1e-8, device="cpu", max_arrays=5)
+    out = compare._content_diff(tmp_path, "w.npz", {}, {}, tmp_path, rtol=1e-5, atol=1e-8, device="cpu", max_arrays=5)
     assert out["arrays_unreadable"] == 1 and out["arrays_unchanged"] == 1
     monkeypatch.setattr(formats, "open_container", lambda path, kind: (_ for _ in ()).throw(formats.SciError("broken")))
-    assert cmd_diff._content_diff(tmp_path, "w.npz", {}, {}, tmp_path, rtol=1, atol=1, device="cpu", max_arrays=5)["error"] == "broken"
+    assert compare._content_diff(tmp_path, "w.npz", {}, {}, tmp_path, rtol=1, atol=1, device="cpu", max_arrays=5)["error"] == "broken"
     monkeypatch.setattr(formats, "detect", lambda path: None)
-    assert cmd_diff._content_diff(tmp_path, "x.txt", {}, {}, tmp_path, rtol=1, atol=1, device="cpu", max_arrays=5) is None
-    from python.av_cli.sci import notebook
+    assert compare._content_diff(tmp_path, "x.txt", {}, {}, tmp_path, rtol=1, atol=1, device="cpu", max_arrays=5) is None
+    from python.av_engine.sci import notebook
 
     monkeypatch.setattr(notebook, "read_cells", lambda p: (_ for _ in ()).throw(formats.SciError("nb broken")))
-    monkeypatch.setattr(cmd_diff, "read_committed_to_temp", lambda *a: tmp_path / "n.ipynb")
-    assert cmd_diff._notebook_diff(tmp_path, "n.ipynb", {}, {}, tmp_path)["error"] == "nb broken"
+    monkeypatch.setattr(compare, "read_committed_to_temp", lambda *a: tmp_path / "n.ipynb")
+    assert compare._notebook_diff(tmp_path, "n.ipynb", {}, {}, tmp_path)["error"] == "nb broken"
 
 
 def test_aether_core_loader_caches_a_missing_extension(monkeypatch):
-    monkeypatch.setattr(main, "_aether_core", main._aether_core)  # restored on teardown; the loader assigns it directly
-    monkeypatch.setattr(main, "_aether_core_load_attempted", False)
+    monkeypatch.setattr(threads, "_aether_core", threads._aether_core)  # restored on teardown; the loader assigns it directly
+    monkeypatch.setattr(threads, "_aether_core_load_attempted", False)
     monkeypatch.setitem(sys.modules, "aether_core", None)
-    assert main._get_aether_core() is None
+    assert threads._get_aether_core() is None
     fake = types.ModuleType("aether_core")
-    monkeypatch.setattr(main, "_aether_core_load_attempted", False)
+    monkeypatch.setattr(threads, "_aether_core_load_attempted", False)
     monkeypatch.setitem(sys.modules, "aether_core", fake)
-    assert main._get_aether_core() is fake
+    assert threads._get_aether_core() is fake
 
 
 def test_bare_av_without_a_repo_prints_help_and_with_one_opens_the_repl(tmp_path, monkeypatch):
@@ -161,7 +163,7 @@ def test_deprecated_alias_prints_a_notice_outside_json_mode(monkeypatch):
     def old():
         click.echo("ran")
 
-    alias = main._deprecated_alias(old, "av new")
+    alias = deprecated_alias(old, "av new")
     result = CliRunner().invoke(alias, [])
     assert "ran" in result.output and "Deprecated: `av old` moves to `av new`" in result.output
     assert json is not None

@@ -1,4 +1,4 @@
-"""Reading a byte range of a large object by its blocks, using the object's checksum list (see `av_cli/blocklist.py`).
+"""Reading a byte range of a large object by its blocks, using the object's checksum list (see `av_engine/blocklist.py`).
 
 Only the 1 MiB blocks the range touches are fetched, and each is hashed and compared with the list before a byte is served. The
 list itself is an object of the commit the caller resolved, so it is fetched and verified like any other piece. Without a list

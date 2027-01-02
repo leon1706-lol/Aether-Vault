@@ -4,7 +4,7 @@ import pytest
 hypothesis = pytest.importorskip("hypothesis")
 from hypothesis import given, strategies as st  # noqa: E402
 
-from python.av_cli.merge import find_merge_base, summarize_changes, three_way_tree_merge  # noqa: E402
+from python.av_engine.merge import find_merge_base, summarize_changes, three_way_tree_merge  # noqa: E402
 
 PATHS = st.sampled_from(["a", "b", "c", "d/e", "d/f"])
 ENTRY = st.fixed_dictionaries({"hash": st.sampled_from(["h1", "h2", "h3"]), "size": st.integers(0, 3)})

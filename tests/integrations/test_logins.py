@@ -9,7 +9,10 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from av_cli import accounts_store, cmd_connection, fsutil, logins
+from av_engine import fsutil
+from av_engine import logins
+from av_engine import accounts_store
+from av_areas.integrations.command import connection as cmd_connection
 from av_integrations.migration import engine
 from av_cli.main import cli
 

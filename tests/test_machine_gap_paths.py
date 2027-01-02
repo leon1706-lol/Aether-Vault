@@ -8,8 +8,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from python.av_cli import machine
-from python.av_cli.machine import TransferError
+from python.av_engine import hardware, machine
+from python.av_engine.machine import TransferError
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def test_run_capture_failure_codes(monkeypatch):
@@ -136,7 +137,7 @@ def test_export_error_paths(tmp_path):
                 r["size"] = machine.FAT32_MAX_FILE + 1
         return rows, skipped
 
-    import python.av_cli.machine as m
+    import python.av_engine.machine as m
 
     m._entries = entries
     try:
@@ -209,19 +210,18 @@ def test_docker_facts_and_ram(monkeypatch):
     assert machine.docker_facts(which=lambda n: None)["present"] is False
     facts = machine.docker_facts(which=lambda n: "/d", run=lambda c, timeout=None: (0, "x\n8000000000\n"))
     assert facts == {"present": True, "running": True, "memory_gb": 8.0}
-    from python.av_cli import sysres
+    from python.av_engine import sysres
 
     monkeypatch.setattr(sysres, "snapshot", lambda: {"total_ram_mb": 2048})
     assert machine.total_ram_gb() == 2.0
 
 
 def test_sha_backend_probes(monkeypatch):
-    import python.av_cli.core as core
 
-    monkeypatch.setattr(core, "_get_aether_core", lambda: None)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: None)
     assert machine.sha_backends() == {"available": False, "active": None}
     assert machine.verify_sha_backends(1)["status"] == "skip"
-    monkeypatch.setattr(core, "_get_aether_core", lambda: (_ for _ in ()).throw(RuntimeError()))
+    patch_engine(monkeypatch, "_get_aether_core", lambda: (_ for _ in ()).throw(RuntimeError()))
     assert machine.sha_backends()["available"] is False
     assert machine.verify_sha_backends(1)["status"] == "skip"
 
@@ -243,11 +243,11 @@ def test_sha_backend_probes(monkeypatch):
         def hash_bytes(self, data):
             return "bad" if self.wrong and self.active == "sha-ni" else hashlib.sha256(data).hexdigest()
 
-    monkeypatch.setattr(core, "_get_aether_core", lambda: Native())
+    patch_engine(monkeypatch, "_get_aether_core", lambda: Native())
     assert machine.sha_backends() == {"available": True, "active": "scalar"}
     good = machine.verify_sha_backends(1)
     assert good["status"] == "ok" and "not usable on this CPU" in good["detail"]
-    monkeypatch.setattr(core, "_get_aether_core", lambda: Native(wrong=True))
+    patch_engine(monkeypatch, "_get_aether_core", lambda: Native(wrong=True))
     assert machine.verify_sha_backends(1)["status"] == "fail"
 
 
@@ -322,47 +322,47 @@ def fake_torch(available=True, close=True, cap="8.9", raises=False):
 
 
 def test_verify_hardware_branches(monkeypatch):
-    monkeypatch.setattr(machine, "verify_sha_backends", lambda mb: machine._result("sha", "ok", ""))
-    cpu = machine.verify_hardware(cpu_only=True)
+    monkeypatch.setattr(hardware, "verify_sha_backends", lambda mb: hardware._result("sha", "ok", ""))
+    cpu = hardware.verify_hardware(cpu_only=True)
     assert [c["name"] for c in cpu][-1] == "cuda" and cpu[-1]["detail"] == "--cpu-only"
     monkeypatch.setitem(sys.modules, "torch", None)
-    assert machine.verify_hardware()[-1]["detail"] == "torch is not installed"
+    assert hardware.verify_hardware()[-1]["detail"] == "torch is not installed"
     nocuda = fake_torch(available=False)
-    monkeypatch.setattr(machine, "gpu_facts", lambda: None)
-    assert machine.verify_hardware(torch_module=nocuda)[-1]["status"] == "skip"
-    monkeypatch.setattr(machine, "gpu_facts", lambda: {"name": "x"})
-    assert machine.verify_hardware(torch_module=nocuda)[-1]["status"] == "fail"
+    monkeypatch.setattr(hardware, "gpu_facts", lambda: None)
+    assert hardware.verify_hardware(torch_module=nocuda)[-1]["status"] == "skip"
+    monkeypatch.setattr(hardware, "gpu_facts", lambda: {"name": "x"})
+    assert hardware.verify_hardware(torch_module=nocuda)[-1]["status"] == "fail"
 
 
 def test_verify_hardware_full_cuda_run(monkeypatch):
-    from python.av_cli.sci import device as sci_device
+    from python.av_engine.sci import device as sci_device
 
-    monkeypatch.setattr(machine, "verify_sha_backends", lambda mb: machine._result("sha", "ok", ""))
+    monkeypatch.setattr(hardware, "verify_sha_backends", lambda mb: hardware._result("sha", "ok", ""))
     monkeypatch.setattr(sci_device, "_cuda", {"v": False})
     for tm in (fake_torch(), fake_torch(close=False), fake_torch(cap="9.0"), fake_torch(raises=True)):
         monkeypatch.setitem(sys.modules, "torch", tm)
-        checks = machine.verify_hardware(quick=True, torch_module=tm)
+        checks = hardware.verify_hardware(quick=True, torch_module=tm)
         names = [c["name"] for c in checks]
         assert "cuda" in names and any(n.startswith("matmul") for n in names) and "bf16 autocast" in names
         bf16 = next(c for c in checks if c["name"] == "bf16 autocast")
         assert bf16["status"] == ("fail" if "bf16 unsupported" in bf16["detail"] else "ok")
     monkeypatch.setitem(sys.modules, "torch", fake_torch(close=False))
-    assert [c for c in machine.verify_hardware(quick=True, torch_module=sys.modules["torch"]) if c["name"].startswith("matmul")][0]["status"] == "fail"
+    assert [c for c in hardware.verify_hardware(quick=True, torch_module=sys.modules["torch"]) if c["name"].startswith("matmul")][0]["status"] == "fail"
 
 
 def test_array_compare_cuda_branch(monkeypatch):
-    from python.av_cli.sci import device as sci_device, arrays
+    from python.av_engine.sci import device as sci_device, arrays
 
     monkeypatch.setattr(sci_device, "cuda_usable", lambda: True)
     monkeypatch.setattr(arrays, "compare", lambda a, b, rtol, atol, device: {"allclose": True, "max_abs": 1e-6})
-    assert machine._verify_array_compare(None, False)["status"] == "ok"
+    assert hardware._verify_array_compare(None, False)["status"] == "ok"
     monkeypatch.setattr(arrays, "compare", lambda a, b, rtol, atol, device: {"allclose": device == "cpu", "max_abs": 1e-6})
-    assert machine._verify_array_compare(None, False)["status"] == "fail"
+    assert hardware._verify_array_compare(None, False)["status"] == "fail"
 
 
 def test_missing_sci_extra_is_a_skip(monkeypatch):
-    monkeypatch.setattr(machine, "verify_sha_backends", lambda mb: machine._result("sha", "ok", ""))
-    monkeypatch.setitem(sys.modules, "python.av_cli.sci.arrays", None)
+    monkeypatch.setattr(hardware, "verify_sha_backends", lambda mb: hardware._result("sha", "ok", ""))
+    monkeypatch.setitem(sys.modules, "av_engine.sci.arrays", None)
     import builtins
 
     real = builtins.__import__
@@ -373,7 +373,7 @@ def test_missing_sci_extra_is_a_skip(monkeypatch):
         return real(name, *a, **k)
 
     monkeypatch.setattr(builtins, "__import__", deny)
-    checks = machine.verify_hardware(cpu_only=True)
+    checks = hardware.verify_hardware(cpu_only=True)
     monkeypatch.setattr(builtins, "__import__", real)
     assert any(c["status"] == "skip" and "sci extra" in c["detail"] for c in checks)
 

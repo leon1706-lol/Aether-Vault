@@ -11,7 +11,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from python.av_cli import core
-from python.av_server.relpath import rel_path_problem
+from python.av_core.relpath import rel_path_problem
 
 native = core._get_aether_core()
 pytestmark = pytest.mark.skipif(native is None or not hasattr(native, "assemble_file"),
@@ -166,6 +166,56 @@ def test_the_native_decompressor_never_accepts_what_zlib_refuses(data):
     except RuntimeError:
         return
     assert zlib.decompress(bytes(packed)) == ours
+
+
+def _stream(bits):
+    """A zlib stream around the given deflate bits, with the checksum of empty output."""
+    packed = bytes(sum(bit << i for i, bit in enumerate(bits[at:at + 8])) for at in range(0, len(bits), 8))
+    return b"\x78\x01" + packed + (1).to_bytes(4, "big")
+
+
+def _number(value, width):
+    return [(value >> i) & 1 for i in range(width)]
+
+
+def _length_code(wanted, count=16):
+    """The header lines for the code that codes the code lengths: `wanted` maps a symbol to its length."""
+    order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+    return _number(count - 4, 4) + [bit for symbol in order[:count] for bit in _number(wanted.get(symbol, 0), 3)]
+
+
+def _zeros(count):
+    return [0] + _number(count - 11, 7)  # symbol 18, here always the one-bit code
+
+
+def _refused_by_both(packed, ours):
+    with pytest.raises(zlib.error):
+        zlib.decompress(packed)
+    with pytest.raises(RuntimeError, match=ours):
+        native.zlib_inflate(packed, 1 << 20)
+
+
+def test_a_window_above_32_kb_is_refused():
+    body = zlib.compress(b"vault")[2:]
+    flags = next(f for f in range(32) if (0x8800 + f) % 31 == 0)
+    _refused_by_both(bytes([0x88, flags]) + body, "not a zlib stream")
+
+
+def test_incomplete_codes_are_refused():
+    # a last, dynamic block: 257 literal codes, 1 distance code
+    start = [1] + _number(2, 2) + _number(0, 5) + _number(0, 5)
+    # the code for the code lengths is itself incomplete
+    _refused_by_both(_stream(start + _length_code({2: 2})), "incomplete code")
+    # it is complete (18: "0", 0: "10", 2: "11"), but the literals get only two codes of two bits
+    literals = [1, 1] + _zeros(138) + _zeros(117) + [1, 1] + [1, 0]
+    _refused_by_both(_stream(start + _length_code({18: 1, 0: 2, 2: 2}) + literals), "incomplete code")
+
+
+def test_the_unused_half_of_a_lone_code_is_refused():
+    # end-of-block is the only literal, with one bit; there is no distance code
+    start = [1] + _number(2, 2) + _number(0, 5) + _number(0, 5)
+    lengths = _zeros(138) + _zeros(118) + [1, 1] + [1, 0]
+    _refused_by_both(_stream(start + _length_code({18: 1, 0: 2, 1: 2}, count=18) + lengths + [1] * 16), "bad code")
 
 
 def test_every_power_of_two_and_its_neighbours_print_alike():

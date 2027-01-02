@@ -2,7 +2,7 @@ import statistics
 
 import pytest
 
-from python.av_cli import speedcheck
+from python.av_areas.system.service import speedcheck
 from python.av_cli.main import iter_working_files, load_config
 
 
@@ -67,7 +67,7 @@ def test_commit_and_log_probe_fixtures_are_real_not_stubs(tmp_path):
     # commit_staged() and log()'s fixture-building probes must produce genuinely usable
     # artifacts, not just a number: a real commit object on disk, and a first-parent
     # chain walk_history() can actually traverse.
-    from python.av_cli import history
+    from python.av_engine import history
 
     speedcheck.run_synthetic_probes(load_config, iter_working_files, tmp_path)
 

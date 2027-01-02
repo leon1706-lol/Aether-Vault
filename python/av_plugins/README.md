@@ -42,7 +42,7 @@ artifacts that already exist. Installed via extras:
 ## Adding a new framework plugin
 
 A new integration is a new module in this package plus a lazy-import guard plus a call
-into the existing seam — it should never need to touch `av_cli/core.py` or duplicate any
+into the existing seam — it should never need to touch the engine (`av_engine/`) or duplicate any
 staging/commit/push logic. Using `transformers.py` as the template:
 
 1. **New module, `python/av_plugins/yourframework.py`.** Import your framework lazily
@@ -73,12 +73,10 @@ staging/commit/push logic. Using `transformers.py` as the template:
    `commit_scoped()` call, driven by whatever your framework's own artifact/run listing
    API returns.
 5. **Register the extra** in `pyproject.toml` (`[project.optional-dependencies]`) as
-   `yourframework = ["yourframework>=X.Y"]`, and add a CLI-level `av import-yourframework`
-   command in `python/av_cli/cmd_integrations.py` mirroring the existing `import-lightning` /
-   `import-transformers` / `import-mlflow` / `import-pytorch` commands if a backfill CLI
-   entry point makes sense for it — then import and register it in `python/av_cli/main.py`
-   (an import line + a `cli.add_command(...)` call; the command body itself lives in
-   `cmd_integrations.py`, not `main.py`).
+   `yourframework = ["yourframework>=X.Y"]`. If an `av import-yourframework` command makes
+   sense, put the work into `av_areas/integrations/service/backfill.py`, the command into
+   `command/imports.py` beside the four existing ones, and declare it in that area's
+   `area.py`; your `import_*()` function then calls the same service.
 6. **Tests**: add to `tests/test_plugins.py` — a real-callback test using the actual
    library (matches the file's existing pattern, `pytest.importorskip`-guarded so it
    skips cleanly without the extra installed), an import-error-message test (extra

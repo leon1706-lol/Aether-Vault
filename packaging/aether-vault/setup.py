@@ -1,5 +1,9 @@
-"""`aether-vault`: AV Main. Owns only `av_main`; all code ships in `aether-vault-lite`, pinned to this version."""
+"""`aether-vault`: AV Main. Carries `av_main` and the area folders AV Lite does not install (`MAIN_ONLY` of
+`av_areas/registry.py`); everything else ships in `aether-vault-lite`, pinned to this version."""
+import ast
 import json
+import shutil
+import sys
 from pathlib import Path
 
 from setuptools import setup
@@ -29,7 +33,31 @@ def requirements(version: str) -> tuple[list[str], dict[str, list[str]]]:
     return [f"aether-vault-lite=={version}", "aether-vault-driver>=1,<2", *spec["main"]], extras
 
 
+def main_only(tree: Path) -> list[str]:
+    """The package names only this wheel carries, read from the generated registry without importing it."""
+    for node in ast.parse((tree / "av_areas" / "registry.py").read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and node.targets[0].id == "MAIN_ONLY":
+            return list(ast.literal_eval(node.value))
+    return []
+
+
+def area_folders(here: Path = HERE) -> list[str]:
+    """Copies those folders from the source tree next to this file, where a wheel and an sdist can take them, and
+    returns their packages. An sdist already holds the copy and has no source tree."""
+    tree, stage = here.parents[1] / "python", here / "_areas"
+    if (tree / "av_areas" / "registry.py").is_file():
+        shutil.rmtree(stage, ignore_errors=True)
+        for part in main_only(tree):
+            shutil.copytree(tree.joinpath(*part.split(".")), stage.joinpath(*part.split(".")[1:]),
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    found = (init.parent.relative_to(stage).parts for init in stage.rglob("__init__.py"))
+    return sorted(".".join(("av_areas", *parts)) for parts in found)
+
+
 if __name__ == "__main__":
     _version = project_version()
     _install, _extras = requirements(_version)
-    setup(version=_version, install_requires=_install, extras_require=_extras)
+    # an editable install leaves the folders to the source tree, which the editable AV Lite already has on its path
+    _areas = [] if "editable_wheel" in sys.argv else area_folders()
+    setup(version=_version, install_requires=_install, extras_require=_extras, packages=["av_main", *_areas],
+          package_dir={name: "_areas/" + "/".join(name.split(".")[1:]) for name in _areas})

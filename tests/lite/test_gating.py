@@ -4,7 +4,7 @@ from __future__ import annotations
 import click
 import pytest
 
-from python.av_cli import editions
+from python.av_engine import editions
 from python.av_cli.main import cli
 
 
@@ -24,7 +24,7 @@ def all_commands(monkeypatch) -> dict[str, list[str]]:
 def test_every_command_is_classified(monkeypatch):
     registered = set(all_commands(monkeypatch))
     assert not editions.LITE_COMMANDS & editions.MAIN_COMMANDS
-    assert registered == editions.LITE_COMMANDS | editions.MAIN_COMMANDS, "add new commands to av_cli/editions.py"
+    assert registered == editions.LITE_COMMANDS | editions.MAIN_COMMANDS, "add new commands to av_engine/editions.py"
 
 
 @needs_main

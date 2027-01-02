@@ -13,8 +13,11 @@ import pytest
 import requests
 from click.testing import CliRunner
 
-from av_cli import cmd_bridge, core
+from av_areas.integrations.command import bridge as cmd_bridge
+from av_areas.integrations.service import bridges
+from av_cli import core
 from av_cli.main import cli
+from av_core.errors import AVError
 from av_integrations.bridges import dvc_server
 from av_integrations.bridges.dvc_server import TOKEN_HEADER, DvcServer
 from av_integrations.bridges.store import BridgeError, Store
@@ -210,10 +213,10 @@ def test_without_dvc_or_a_project(tmp_path, project, monkeypatch):
     outside.mkdir()
     assert "inside a DVC project" in run(outside, monkeypatch, "bridge", "setup", "dvc", "--yes").output
     real = shutil.which
-    monkeypatch.setattr(cmd_bridge.shutil, "which", lambda name: None if name == "dvc" else real(name))
+    monkeypatch.setattr(bridges.shutil, "which", lambda name: None if name == "dvc" else real(name))
     assert "dvc is not installed" in run(project, monkeypatch, "bridge", "setup", "dvc", "--yes").output
-    monkeypatch.setattr(cmd_bridge.shutil, "which", real)
-    with pytest.raises(SystemExit):
-        cmd_bridge._dvc(project, "no-such-command")
+    monkeypatch.setattr(bridges.shutil, "which", real)
+    with pytest.raises(AVError, match="dvc no-such-command failed"):
+        bridges._dvc(project, "no-such-command")
     with pytest.raises(BridgeError, match="not an AV repository"):
         Store(tmp_path / "nowhere", "dvc")

@@ -3,7 +3,7 @@ from hypothesis import strategies as st
 
 from av_integrations.rules.history import order_revisions
 from av_integrations.rules.refnames import LONGEST, flat_name, flat_names
-from av_server.refnames import ref_name_problem
+from av_core.refnames import ref_name_problem
 
 
 def test_order():

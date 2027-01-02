@@ -26,8 +26,8 @@ and close what it lists first: it must show no open pull request from Dependabot
 ## Non-negotiables
 
 1. **Single commit writer.** Every commit (CLI, SDK, watch, plugins) funnels through
-   `python/av_cli/core.py::commit_staged()` → `_finalize_commit()`. No second payload/persist path.
-2. **Single restore path.** Working-tree writes go through `_materialize_tree()`.
+   `python/av_engine/commitpath.py::commit_staged()` → `_finalize_commit()`. No second payload/persist path.
+2. **Single restore path.** Working-tree writes go through `av_engine/materialize.py::_materialize_tree()`.
 3. **Offline resilience is sacred.** A network failure queues work (`.av/pending_push`),
    never loses it. `unreachable_queued` = safe, not an error.
 4. **Contracts are versioned.** JSON envelope shapes, exit codes 10–22 (17-20 are the RSI
@@ -47,33 +47,42 @@ and close what it lists first: it must show no open pull request from Dependabot
    cannot cover), with the reason on the same line (`# pragma: no cover - why`,
    `// GCOVR_EXCL_START why`). Raise `fail_under` in `pyproject.toml` to the new value; never lower it.
 
+7. **Architecture.** A feature is an area folder (`python/av_areas/<area>/`) with one `area.py`; everything it does is an
+   operation run by `av_core.operations.run` on every surface; imports only go down (base, engine, areas, frames). Start
+   with `scripts/new_area.py` and `new_operation.py` (`docs/development/add-a-feature.md`), regenerate with
+   `scripts/build_registry.py`, search before creating, share instead of copying. The full rules are chapter A0 of
+   `development/architecture.md`; `tests/test_structure.py` and `scripts/duplication_check.py` enforce them.
+
 ## Where things live
 
 | Area | Path |
 |---|---|
-| CLI commands | `python/av_cli/cmd_*.py` (registered in `main.py`) |
-| Shared logic | `python/av_cli/core.py` (`commit_staged`, envelope helpers, exit codes) |
-| Semantic diffs | `python/av_cli/semdiff.py` |
+| Features | One area each in `python/av_areas/<area>/`: commands, services, SDK methods, routes, tables (`registry.py` is generated) |
+| CLI commands | `python/av_areas/<area>/command/`; `av_cli/cmd_*.py` only keep the 1.16 names; old module paths in `av_core/moved.py` |
+| Engine | `python/av_engine/` (the vault on this computer: `commitpath.py` is the one commit writer, `materialize.py` the one restore path) |
+| Command frame | `python/av_cli/core.py` (envelope helpers, `fail`, the root group); `av_core/errors.py` holds the exit codes |
+| Semantic diffs | `python/av_engine/semdiff.py` |
 | Agent SDK | `python/av_sdk/` (`from av_sdk import Repo`) |
-| Editions and packaging | `python/av_cli/editions.py` (what is AV Lite vs AV Main), `repoformat.py`; `packaging/aether-vault/` (the Main package) |
-| AV Driver | `packaging/aether-vault-driver/` (`av_driver`; imports only `av_sdk.storage`), commands `cmd_driver.py`, `cmd_fs.py`, `quiet.py`; docs `docs/driver/`; kernel module `packaging/aether-vault-kmod/` (GPL-2.0, that folder only) |
-| Server | `python/av_server/server.py`, models in `models.py`, migrations in `migrations/versions/` |
-| Research toolkit | General: `cmd_inspect/units/sweep/compare/card/repro/machine.py`; domain heads `cmd_aero/physics/math/quant.py` with logic in `python/av_cli/domains/`, shared readers in `python/av_cli/sci/`; results recorded via `recording.record_report` -> `commit_scoped_paths` (see `docs/guide/research-toolkit.md`) |
+| Editions and packaging | `python/av_engine/editions.py` (what is AV Lite vs AV Main), `repoformat.py`; `packaging/aether-vault/` (the Main package) |
+| AV Driver | `packaging/aether-vault-driver/` (`av_driver`; imports only `av_sdk.storage`), commands in `python/av_areas/system/command/` (`driver/`, `fs.py`), `av_cli/driver_frame.py`; `av_engine/quiet.py`; docs `docs/driver/`; kernel module `packaging/aether-vault-kmod/` (GPL-2.0, that folder only) |
+| Server | `python/av_server/app.py`, `routes/`, `services/`; tables in `models/`, migrations in `migrations/versions/` |
+| Research toolkit | Area `runs` (inspect, units, sweep, compare, card, repro) and area `research` (heads `aero`/`physics`/`math`/`quant`), in `python/av_areas/`; shared readers in `python/av_engine/sci/`; machine in the area `system`; results recorded via `recording.record_report` -> `commit_scoped_paths` (see `docs/guide/research-toolkit.md`) |
 | Formal specs | `formal/` (Lean 4 + Mathlib; `av prove`); cases in `tests/formal_cases/`; inventory `formal/inventory.json`; matrix `development/verification.md` |
 | Fuzz targets | `fuzz/targets.py` + `fuzz/corpus/` (Python), `fuzz/cpp/` (libFuzzer) |
 | Logo / brand | Edit only `development/brand/logo.svg`, then run `python scripts/build_brand.py` (renders every copy: site, docs, web UI, desktop icons; `--check` verifies); the terminal ASCII art stays the legacy one (`development/brand/legacy/`); see `development/brand/README.md` |
-| Accounts, plans, selling | Server: `accounts.py`, `plans.json`/`pricing.py`/`plan_rules.py`, `billing/`, `licenses.py`, `platform_admin.py`, `launch_check.py`; client `accounts_store.py`, `cmd_account/billing/trial/cloud/license/owner.py`; cloud package `deploy/cloud/`; prices only in `plans.json` (`av docs sync` refreshes the tables) |
+| This computer | Area `system` (`python/av_areas/system/`): edition, upgrade, hardware, device, quiet mode, workspace bucket, local backend, daemon, watch, doctor, ask, docs maintenance, completion, help |
+| Accounts, plans, selling | Area `accounts` (`python/av_areas/accounts/`; its `server/`: sign-in, billing, licenses, owner tools), `av_core` `plans.json`/`pricing.py`, `av_server/plan_rules.py`; client `av_engine/accounts_store.py` and the area's `command/` and `service/`; cloud package `deploy/cloud/`; prices only in `plans.json` (`av docs sync` refreshes the tables) |
 | Docs site | `docs/` + `mkdocs.yml`; `docs/reference/` is generated by `scripts/build_docs.py` (never edit by hand) |
 | Desktop app | `desktop/` (Tauri 2 shell around the static-exported `webui/`; updater key in git-ignored `desktop/.updater.key`) |
 | Website + wiki | `website/` templates, rendered by `scripts/build_site.py` (https://leon1706-lol.github.io/Aether-Vault/); `scripts/build_wiki.py` generates the GitHub wiki; both run from CI |
 | Examples | `examples/` (tiny real inputs per research head, rebuilt by `examples/make_examples.py`, golden-tested) |
-| Migration and integrations | `python/av_integrations/` (engine `migration/`, sources `adapters/`, `bridges/`, Plugin Store client `plugins/`, rules `rules/` with Lean specs); commands `cmd_migrate_*.py`, `cmd_bridge.py`, `cmd_connection.py`, `cmd_plugin.py`; server `migration_routes.py`, `holds.py`; docs `docs/integrations/` |
+| Migration and integrations | `python/av_integrations/` (engine `migration/`, sources `adapters/`, `bridges/`, Plugin Store client `plugins/`, rules `rules/` with Lean specs); commands, services and server routes in the area `python/av_areas/integrations/` (with webhooks); server `holds.py`; docs `docs/integrations/` |
 | Plugin SDK and Store | `packaging/aether-vault-plugin-sdk/` (Apache-2.0, standard library only), `store/`, `scripts/build_store.py`, `integrations/` (CI, Grafana, Prometheus) |
-| Framework plugins | `python/av_plugins/` (training, notebook and pipeline plugins) — seam is `_shared.commit_scoped()`/`push_pending()`, never `core.commit_staged` directly; new plugin follows `python/av_plugins/README.md`'s recipe |
+| Framework plugins | `python/av_plugins/` (training, notebook and pipeline plugins) — seam is `_shared.commit_scoped()`/`push_pending()`, never `commit_staged` directly; new plugin follows `python/av_plugins/README.md`'s recipe |
 
 ## Conventions
 
-- Commands: click, module-per-feature, lazy imports inside function bodies.
+- Commands: click, in the area's `command`, lazy imports inside function bodies.
 - Agent-facing output: `emit_json/fail` from core; never print human text in json mode.
 - DB changes: append an Alembic revision (`0003…`), update `test_migrations.py` heads.
 - Docs move with code: the generated CLI reference (`docs/reference/`) plus the README area table, architecture.md contracts,

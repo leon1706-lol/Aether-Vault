@@ -12,6 +12,7 @@ from av_cli.main import cli
 from av_driver import api
 from av_sdk import storage
 from tests.driver.core.test_cmd_driver import data, run
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def av(*args):
@@ -120,16 +121,16 @@ def test_a_failed_piece_fails_the_command(vault, monkeypatch):
 
 
 def test_without_the_package_the_cache_commands_exit_28(monkeypatch):
-    from av_cli import cmd_driver
+    from av_cli import driver_frame
 
-    monkeypatch.setattr(cmd_driver, "driver_installed", lambda: False)
+    monkeypatch.setattr(driver_frame, "driver_installed", lambda: False)
     assert run("cache", "status", json_mode=True).exit_code == 28
 
 
 def test_sizes_are_shown_in_plain_units():
-    from av_cli.cmd_driver import _size_text
+    from av_cli.output import size_text
 
-    assert _size_text(512) == "512 B" and _size_text(2048) == "2.0 KB" and _size_text(5 * 1024**3) == "5.0 GB" and "TB" in _size_text(5 * 1024**4)
+    assert size_text(512) == "512 B" and size_text(2048) == "2.0 KB" and size_text(5 * 1024**3) == "5.0 GB" and "TB" in size_text(5 * 1024**4)
 
 
 @pytest.fixture
@@ -143,10 +144,9 @@ def registry(vault, monkeypatch):
         seen.append(remote)
         return stub.url, "tok"
 
-    import av_cli.core as core
 
-    monkeypatch.setattr(core, "resolve_remote", fake_resolve)
-    monkeypatch.setattr(core, "find_repo_root", lambda *a, **k: vault)
+    patch_engine(monkeypatch, "resolve_remote", fake_resolve)
+    patch_engine(monkeypatch, "find_repo_root", lambda *a, **k: vault)
     stub.seen = seen
     yield stub
     stub.stop()
@@ -170,24 +170,22 @@ def test_a_registry_that_sends_wrong_bytes_fails_the_warm_and_caches_nothing_wro
 
 
 def test_a_repository_without_a_remote_says_how_to_add_one(vault, monkeypatch):
-    import av_cli.core as core
 
-    monkeypatch.setattr(core, "resolve_remote", lambda *a, **k: ("", None))
-    monkeypatch.setattr(core, "find_repo_root", lambda *a, **k: vault)
+    patch_engine(monkeypatch, "resolve_remote", lambda *a, **k: ("", None))
+    patch_engine(monkeypatch, "find_repo_root", lambda *a, **k: vault)
     out = run("cache", "warm", "--repo", "remote://demo", json_mode=True)
     assert out.exit_code == 15 and "av remote add" in json.loads(out.output)["error"]["message"]
 
 
 def test_the_scope_separates_folders_and_accounts(vault, monkeypatch, registry):
-    from av_cli.driver_repo import open_spec
+    from av_sdk.driver_repo import open_spec
 
     repo, scope = open_spec(str(vault))
     assert scope == f"local:{repo.root}"
     r1, s1 = open_spec("remote://demo")
     r1.close()
-    import av_cli.core as core
 
-    monkeypatch.setattr(core, "resolve_remote", lambda *a, **k: (registry.url, "other-token"))
+    patch_engine(monkeypatch, "resolve_remote", lambda *a, **k: (registry.url, "other-token"))
     r2, s2 = open_spec("remote://demo")
     r2.close()
     assert s1.startswith("remote:") and s1 != s2
@@ -210,10 +208,10 @@ def test_quota_priority_and_timed_pin(vault):
     assert "for 2h" in run("cache", "pin", "job", digest, "--for", "2h").output
     assert run("cache", "pin", "job", digest, "--for", "soon").exit_code == 2
     for text, seconds in (("90s", 90), ("2m", 120), ("1d", 86400), ("45", 45)):
-        from av_cli.cmd_driver import _seconds
+        from av_areas.system.command.driver.cache import _seconds
 
         assert _seconds(text) == seconds
-    from av_cli.cmd_driver import _bytes
+    from av_areas.system.command.driver.cache import _bytes
 
     assert _bytes("2k") == 2048 and _bytes("1T") == 1 << 40 and _bytes("7") == 7
 

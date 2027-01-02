@@ -66,7 +66,7 @@ def _sandbox_compose_dir(repo, monkeypatch):
     docker-compose.yml via `_find_source_root()` and writing a real `.env` / restarting
     the real running engine container, since `_find_source_root()` is independent of the
     `repo` fixture's tmp_path sandbox that every other command in this sweep respects."""
-    import python.av_cli.backend as backend_module
+    import python.av_areas.system.service.backend as backend_module
     import python.av_cli.main as main_module
 
     # `av backend start|stop` address containers by name, so a compose sandbox alone would not protect them.

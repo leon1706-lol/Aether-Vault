@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
 import sys
 from pathlib import Path
 from typing import Any
@@ -46,10 +47,11 @@ def _summary(text: str) -> str:
 
 def automatic() -> list[dict[str, Any]]:
     """The plugins that commit by themselves (AV Main), described by their own docstrings; nothing is imported."""
-    import av_plugins
-    from av_cli._version import version
+    from av_core._version import version
 
-    folder = Path(av_plugins.__file__).parent
+    found = importlib.util.find_spec("av_plugins")
+    assert found is not None and found.origin is not None  # the same package ships both
+    folder = Path(found.origin).parent
     return [{"id": name, "name": name, "kind": kind, "label": "admin", "included": True, "status": "active",
              "publisher": "Aether-Vault", "license": "PolyForm-Noncommercial-1.0.0", "edition": "main",
              "editions": "AV Main", "capabilities": ["commits by itself"], "maintenance": MAINTAINED,
@@ -68,7 +70,7 @@ def _checked(cls: type) -> list[str]:
 
 
 def entries() -> list[dict[str, Any]]:
-    from av_cli._version import version
+    from av_core._version import version
 
     from ..adapters import SOURCES
 

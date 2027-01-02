@@ -7,7 +7,7 @@ import time
 from av_driver import api
 from av_driver.accel import control
 
-from python.av_cli.cmd_driver import _status_lines
+from av_areas.system.command.driver.group import _status_lines
 
 
 def records(home):

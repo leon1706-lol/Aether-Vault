@@ -67,21 +67,11 @@ def pushed(monkeypatch):
     """The worker's push goes to this list; the server's data plane has its own tests."""
     sent = []
 
-    class Repo:
-        def __init__(self, folder):
-            self.folder = folder
+    def push(folder, **_):
+        sent.append(folder)
+        return {"still_queued": []}
 
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc):
-            return False
-
-        def push(self):
-            sent.append(self.folder)
-            return {"still_queued": []}
-
-    monkeypatch.setattr("av_sdk.Repo", Repo)
+    monkeypatch.setattr("av_engine.sync.push_queued", push)
     return sent
 
 

@@ -95,7 +95,8 @@ def test_a_cut_file_is_reported_and_a_damaged_one_refused(logs, tmp_path):
         (folder / "events.out.tfevents.1").write_bytes(cut)
         [run] = source(folder).runs(Scope())
         assert run.extra["unfinished_files"] == ["events.out.tfevents.1"] and run.metrics
-    for name, spoiled in (("length", b"\xff" + original[1:]), ("data", original[:14] + b"\xff" + original[15:])):
+    for name, spoiled in (("length", bytes([original[0] ^ 0xFF]) + original[1:]),
+                          ("data", original[:14] + bytes([original[14] ^ 0xFF]) + original[15:])):
         folder = tmp_path / name
         folder.mkdir()
         (folder / "events.out.tfevents.1").write_bytes(spoiled)

@@ -14,14 +14,15 @@ from av_plugin_sdk.mapping import Field, timestamp
 from av_plugin_sdk.testing import safe_path
 from av_plugin_sdk.types import Detection, FileItem, Identity, Inspection, Revision, Scope, Warn
 
-from ..core.http import Http, stream_of
+from ..core.http import stream_of
+from ..core.service import Service
 
 _ADDRESS = re.compile(r"lakefs://(?P<repo>[a-z0-9][a-z0-9-]{2,62})(?:/(?P<ref>[A-Za-z0-9_][A-Za-z0-9_.-]*)"
                       r"(?:/(?P<prefix>.*))?)?/?")
 _MAX = 1_000_000
 
 
-class LakeFsSource(Source):
+class LakeFsSource(Service, Source):
     """lakeFS repositories with branches, tags and commits."""
 
     VERSION = "1.0.0"
@@ -38,23 +39,16 @@ class LakeFsSource(Source):
     )
 
     repo = ref = prefix = ""
-    _http: Any = None
     _commits: list[tuple[dict[str, Any], list[str]]] | None = None
 
     def detect(self, location: str) -> Detection | None:
         return Detection("lakefs", location) if _ADDRESS.fullmatch(location) else None
 
-    def _client(self) -> Any:
-        if self._http is None:
-            connection = self.context.connection
-            if self.context.http is None and (connection is None or not connection.url):
-                raise NotFound("lakeFS needs a connection with the server's address (`av connection add`)")
-            secret = connection.secret if connection else ""
-            headers = {"Authorization": "Basic " + base64.b64encode(secret.encode()).decode()} if secret else {}
-            self._http = self.context.http or Http(connection.url.rstrip("/") + "/api/v1",  # type: ignore[union-attr]
-                                                   headers=headers,
-                                                   allow_private=connection.options.get("allow_private") == "true")  # type: ignore[union-attr]
-        return self._http
+    def _new_client(self) -> Any:
+        url, secret = self._server_url(), self._secret()
+        self._need(url, "lakeFS needs a connection with the server's address (`av connection add`)")
+        headers = {"Authorization": "Basic " + base64.b64encode(secret.encode()).decode()} if secret else {}
+        return self._http_to(url.rstrip("/") + "/api/v1", headers)
 
     def _listed(self, path: str, **params: Any) -> Iterator[dict[str, Any]]:
         after, count, seen = "", 0, {""}

@@ -72,7 +72,7 @@ def time_subprocess(args: list[str], cwd: Path, *, repeat: int = 1, env: dict | 
     speedcheck.run_av_cli_probes's calling convention, which a test mock depends on. `env`
     merges over the current process environment for every run (e.g. AV_NO_DAEMON=1 for a
     `--no-daemon` capture). `rss_key` additionally records each run's peak RSS (whole
-    process tree, via `av_cli.sysres`) under that key for `pop_rss_median()` -- the timing
+    process tree, via `av_engine.sysres`) under that key for `pop_rss_median()` -- the timing
     path and return value are unchanged when it is None, which is what the test doubles for
     `subprocess.run` rely on."""
     # `env` only added to the subprocess.run() kwargs when actually given -- plain omission
@@ -84,7 +84,7 @@ def time_subprocess(args: list[str], cwd: Path, *, repeat: int = 1, env: dict | 
     samples = []
     for _ in range(max(1, repeat)):
         if rss_key is not None:
-            from av_cli import sysres
+            from av_engine import sysres
 
             measured = sysres.run_measured(args, **run_kwargs)
             samples.append(measured.elapsed_ms)
@@ -440,7 +440,7 @@ def _total_ram_gb() -> str:
     """Best-effort, dependency-free (no psutil) total RAM. Returns "unknown" rather than
     a wrong guess when the platform-specific path isn't available."""
     try:
-        from av_cli import sysres
+        from av_engine import sysres
 
         total_mb = sysres.total_ram_mb()
         if total_mb:

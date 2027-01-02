@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+import av_core.lean
+
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 
 
@@ -152,7 +154,7 @@ def test_violations_tolerates_named_native_decide(monkeypatch):
 
 def test_env_and_lake_resolution(monkeypatch, tmp_path):
     monkeypatch.setenv("AV_ELAN_HOME", str(tmp_path))
-    assert axioms._env()["ELAN_HOME"] == str(tmp_path)
+    assert axioms.lake_env is av_core.lean.lake_env and axioms.lake_env()["ELAN_HOME"] == str(tmp_path)
     monkeypatch.setattr("shutil.which", lambda name: None)
     assert axioms._lake() == str(tmp_path / "bin" / "lake")
     monkeypatch.delenv("AV_ELAN_HOME")

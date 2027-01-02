@@ -6,8 +6,10 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import casobj, cmd_policy
+from python.av_engine import casobj
+from python.av_areas.evaluation.command import policy as cmd_policy
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 def av(*args):
@@ -23,7 +25,7 @@ def data(result):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: False)
     assert av("init", "--mode", "local", "--yes", "--no-repl").exit_code == 0
@@ -110,7 +112,7 @@ def test_enforce_policy_direct(repo, monkeypatch):
 
 def test_candidate_signature_unavailable(repo, monkeypatch):
     first = commit(repo, "1", "base")
-    from python.av_cli import signing
+    from python.av_core import signing
 
     monkeypatch.setattr(signing, "verify_signature", lambda c: (_ for _ in ()).throw(signing.SigningUnavailable("no lib")))
     signed, reason = cmd_policy.candidate_is_signed(repo, first["hash"])
@@ -129,9 +131,10 @@ def test_ref_resolution_and_metric_walk(repo):
 
 
 def test_report_policy_outcome_is_best_effort(repo, monkeypatch):
-    from python.av_cli import client as client_mod
+    from av_areas.evaluation.service import policy as service
+    from python.av_engine import client as client_mod
 
-    monkeypatch.setattr(cmd_policy, "resolve_run_id", lambda root: "run1")
+    monkeypatch.setattr(service, "resolve_run_id", lambda root: "run1")
     calls = []
 
     class C:
@@ -144,9 +147,9 @@ def test_report_policy_outcome_is_best_effort(repo, monkeypatch):
     monkeypatch.setattr(client_mod, "VaultClient", C)
     cmd_policy._report_policy_outcome(repo, "allow", "r")
     assert calls == [("run1", "allow", "r")]
-    monkeypatch.setattr(cmd_policy, "resolve_run_id", lambda root: None)
+    monkeypatch.setattr(service, "resolve_run_id", lambda root: None)
     cmd_policy._report_policy_outcome(repo, "allow", "r")
-    monkeypatch.setattr(cmd_policy, "resolve_run_id", lambda root: (_ for _ in ()).throw(RuntimeError("x")))
+    monkeypatch.setattr(service, "resolve_run_id", lambda root: (_ for _ in ()).throw(RuntimeError("x")))
     cmd_policy._report_policy_outcome(repo, "deny", None)
     assert len(calls) == 1
 
@@ -193,7 +196,7 @@ def test_policy_pack_commands(repo, monkeypatch):
     doc = repo / "pack.json"
     doc.write_text(json.dumps({"rules": 1}))
     client = PackClient({"get": lambda url: Resp(404, {}), "post": lambda url, body: Resp(201, {"id": "pk1"})})
-    monkeypatch.setattr(cmd_policy, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     assert "published" in av("policy", "pack", "publish", str(doc), "--no-sign").output
     out = data(av("--output", "json", "policy", "pack", "publish", str(doc)))
     assert out["prev_id"] is None and out["object_id"]
@@ -218,7 +221,7 @@ def test_policy_pack_show_log_verify(repo, monkeypatch):
     oid = casobj.write_object(repo, {"rules": 1})
     row = pack_row(oid, prev="p0")
     client = PackClient({"get": lambda url: Resp(200, row), "post": None})
-    monkeypatch.setattr(cmd_policy, "_client", lambda root: client)
+    monkeypatch.setattr(remote, "registry", lambda root: client)
     shown = av("policy", "pack", "show", "pk1").output
     assert "chain_hash" in shown and "signed: False" in shown
     assert data(av("--output", "json", "policy", "pack", "show", "pk1"))["document"] == {"rules": 1}

@@ -8,19 +8,17 @@ import re
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from sqlalchemy import select
 
-from . import authz, migration_policy, plan_state
+from .audit import audit as _audit
+from .callers import caller as _caller
+from av_integrations.rules import company as migration_policy
+from . import authz, plan_state
 from .database import get_session
-from .models import DBAuditLog, DBCommit, DBOrgRules, DEFAULT_TENANT_ID, utcnow_naive
+from .models import DBCommit, DBOrgRules, DEFAULT_TENANT_ID, utcnow_naive
 
 router = APIRouter()
 FLAGS = ("require_review", "require_canaries", "require_signature")
 OPERATORS = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge}
 _BRANCH = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
-
-
-def _audit(db, who: str, action: str, tenant_id: str, details: dict | None = None, status_code: int = 200) -> None:
-    db.add(DBAuditLog(username=who, action=action, details=details, status_code=status_code, tenant_id=tenant_id,
-                      ts=utcnow_naive()))
 
 
 def validate(rules) -> dict:
@@ -111,13 +109,6 @@ async def refused_ref_update(db, tenant_id: str, branch: str, new_hash: str, cur
         if not OPERATORS[sign](value, limit):
             return f"{name} is {value}, the company rule needs {sign} {limit}"
     return None
-
-
-def _caller(request: Request):
-    principal = getattr(request.state, "principal", None)
-    tenant_id = principal.tenant_id if principal and principal.tenant_id else DEFAULT_TENANT_ID
-    who = principal.username if principal and principal.username else "anonymous"
-    return principal, tenant_id, who
 
 
 async def _manage(db, request: Request) -> tuple[str, str]:

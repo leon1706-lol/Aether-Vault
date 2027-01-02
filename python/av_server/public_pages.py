@@ -11,9 +11,10 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from sqlalchemy import select
 
+from .audit import audit as _audit
 from . import access, authz, edition, plan_state
 from .database import get_session, system_session_factory
-from .models import DBAuditLog, DBCommit, DBProject, DBPublicPage, DBRef, DEFAULT_TENANT_ID, utcnow_naive
+from .models import DBCommit, DBProject, DBPublicPage, DBRef, DEFAULT_TENANT_ID, utcnow_naive
 
 router = APIRouter()
 SHOWN = 100
@@ -23,11 +24,6 @@ _HEADERS = {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-in
 
 def enabled() -> bool:
     return edition.is_cloud() and os.environ.get("AV_PUBLIC_PAGES") == "1"
-
-
-def _audit(db, who: str | None, action: str, tenant_id: str, details: dict) -> None:
-    db.add(DBAuditLog(username=who, action=action, details=details, status_code=200, tenant_id=tenant_id,
-                      ts=utcnow_naive()))
 
 
 async def _name(db, tenant_id: str, project_id: str) -> str | None:

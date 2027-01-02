@@ -184,7 +184,7 @@ user sees.
 
 ## Unchanged `status` and `add .`
 
-Before contacting the daemon, `replay_if_unchanged()` reads the record `python/av_cli/statcache.py` left in the runtime
+Before contacting the daemon, `replay_if_unchanged()` reads the record `python/av_engine/statcache.py` left in the runtime
 folder (`statcache-<sha256(cwd|command)>.json`), lists the recorded folders again and stats the recorded files. Only an
 exact match prints the recorded output; `AV_NO_STATCACHE=1` turns it off.
 

@@ -20,6 +20,6 @@ def test_only_the_storage_contract_is_imported():
     found = [f"{path.relative_to(PACKAGE).as_posix()}: {name}"
              for path in sorted(PACKAGE.rglob("*.py"))
              for name in imported(ast.parse(path.read_text(encoding="utf-8")))
-             if name.partition(".")[0] in ("av_cli", "av_sdk", "av_server", "av_plugins", "av_main", "aether_core")
+             if name.partition(".")[0] in ("av_core", "av_engine", "av_cli", "av_sdk", "av_server", "av_plugins", "av_main", "aether_core")
              and name != "av_sdk.storage"]
     assert found == []

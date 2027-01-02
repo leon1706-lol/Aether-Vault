@@ -31,7 +31,7 @@ def test_import_main_does_not_load_speedcheck():
     result = _run(
         "import sys\n"
         "import av_cli.main\n"
-        "assert 'av_cli.speedcheck' not in sys.modules\n"
+        "assert 'av_areas.system.service.speedcheck' not in sys.modules\n"
     )
     assert result.returncode == 0, result.stderr
 
@@ -50,13 +50,13 @@ def test_import_main_does_not_load_any_cmd_module():
 
 
 def test_get_command_lazily_imports_only_its_own_module():
-    # Resolving `commit` must import cmd_history and nothing else command-module-shaped.
+    # Resolving `commit` must import its own command module and nothing else command-module-shaped.
     result = _run(
         "import sys\n"
         "import av_cli.main as m\n"
         "m.cli.get_command(None, 'commit')\n"
-        "loaded = sorted(mod for mod in sys.modules if mod.startswith('av_cli.cmd_'))\n"
-        "assert loaded == ['av_cli.cmd_history'], loaded\n"
+        "loaded = sorted(mod for mod in sys.modules if mod.startswith('av_cli.cmd_') or '.command.' in mod)\n"
+        "assert loaded == ['av_areas.vault.command.commit'], loaded\n"
     )
     assert result.returncode == 0, result.stderr
 

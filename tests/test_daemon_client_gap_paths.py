@@ -9,9 +9,9 @@ import time
 
 import pytest
 
-from python.av_cli import daemon_client as dc
-from python.av_cli import daemon_common
-from python.av_cli.daemon_protocol import PROTOCOL_VERSION, encode_frame
+from python.av_engine import daemon_client as dc
+from python.av_engine import daemon_common
+from python.av_engine.daemon_protocol import PROTOCOL_VERSION, encode_frame
 
 VERSION = "9.9.9"
 
@@ -107,7 +107,7 @@ def test_call_daemon_response_handling(state, monkeypatch):
 
 def test_call_daemon_survives_protocol_and_io_errors(state, monkeypatch):
     root, path = state
-    from python.av_cli.daemon_protocol import ProtocolError
+    from python.av_engine.daemon_protocol import ProtocolError
 
     monkeypatch.setattr(dc, "_connect", lambda endpoint: Conn(fail_send=True))
     assert dc.call_daemon(root, VERSION, ["status"]) is None

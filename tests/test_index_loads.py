@@ -8,8 +8,8 @@ import tracemalloc
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import index as index_module
-from python.av_cli.index import Index
+from python.av_engine import index as index_module
+from python.av_engine.index import Index
 from python.av_cli.main import cli
 
 
@@ -27,24 +27,15 @@ def inv(*args):
 
 @pytest.fixture
 def load_counter(monkeypatch):
-    """Counts `Index.load()` on BOTH module identities: the CLI tests import
-    `python.av_cli.index`, while `av_sdk` (and an installed `av`) import `av_cli.index`."""
-    import importlib
-
+    """Counts `Index.load()`."""
     calls = []
-    classes = [Index]
-    try:
-        classes.append(importlib.import_module("av_cli.index").Index)
-    except ImportError:
-        pass
-    for cls in classes:
-        original = cls.load
+    original = Index.load
 
-        def counting_load(self, _original=original):
-            calls.append(self.index_path)
-            return _original(self)
+    def counting_load(self):
+        calls.append(self.index_path)
+        return original(self)
 
-        monkeypatch.setattr(cls, "load", counting_load)
+    monkeypatch.setattr(Index, "load", counting_load)
     return calls
 
 
@@ -71,7 +62,7 @@ def test_sdk_commit_loads_the_index_exactly_once(repo, load_counter):
 
 
 def test_watch_loads_the_index_once_per_committed_file(repo, load_counter, monkeypatch):
-    import python.av_cli.cmd_watch as cmd_watch_module
+    import python.av_areas.system.service.watch as cmd_watch_module
 
     monkeypatch.setattr(cmd_watch_module, "_try_start_watchdog", lambda repo_root, pattern: None)
     runs = repo / "runs"
@@ -89,7 +80,7 @@ def test_watch_recommits_a_modified_tracked_file(repo, monkeypatch):
     the index entry's hash, so a checkpoint that changed after its first auto-commit was
     silently never committed again. Two `watch` sessions over the same path must produce
     two commits when the content changed in between."""
-    import python.av_cli.cmd_watch as cmd_watch_module
+    import python.av_areas.system.service.watch as cmd_watch_module
 
     monkeypatch.setattr(cmd_watch_module, "_try_start_watchdog", lambda repo_root, pattern: None)
     runs = repo / "runs"

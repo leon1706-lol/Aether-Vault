@@ -3,13 +3,15 @@
 
     python scripts/check_dists.py DIST_DIR
 
-`aether-vault-lite` must carry the code and no AV Main dependency; `aether-vault` must be only the `av_main` marker,
+`aether-vault-lite` must carry the code and no AV Main dependency; `aether-vault` must be only the `av_main` marker
+and the area folders AV Lite does not carry (`MAIN_ONLY` of av_areas/registry.py),
 pin exactly the same version of the lite distribution, require `aether-vault-driver>=1,<2` and share no installed file
 with it. When an `aether-vault-driver` wheel is present it must have its own version, require only AV Lite (never AV Main),
 install only `av_driver` and `av_driver_core`, and share no file with the others. `aether-vault-lite` must require
 the plugin SDK, whose wheel (when present) requires nothing and installs only `av_plugin_sdk`."""
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
@@ -46,6 +48,15 @@ def _requires(requirements: list[str], wanted: str) -> bool:
         return name, set(text[len(name):].split(","))
 
     return parts(wanted) in [parts(r) for r in requirements]
+
+
+def main_only_folders() -> tuple[str, ...]:
+    """The area folders only `aether-vault` may install, as paths inside a wheel."""
+    registry = ROOT / "python" / "av_areas" / "registry.py"
+    for node in ast.parse(registry.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and node.targets[0].id == "MAIN_ONLY":
+            return tuple(part.replace(".", "/") + "/" for part in ast.literal_eval(node.value))
+    return ()
 
 
 def read_wheel(path: Path) -> tuple[str, str, list[str], list[str]]:
@@ -86,9 +97,17 @@ def problems(dist_dir: Path) -> list[str]:
         found.append(f"versions differ: aether-vault {version}, lite {sorted({w[1] for w in lite})}")
     if f"aether-vault-lite=={version}" not in [r.replace(" ", "") for r in requires]:
         found.append(f"aether-vault does not require aether-vault-lite=={version}: {requires}")
-    stray = [n for n in installed if not n.startswith("av_main/")]
+    areas = main_only_folders()
+    stray = [n for n in installed if not n.startswith(("av_main/", *areas))]
     if stray:
-        found.append(f"aether-vault installs more than av_main: {stray[:5]}")
+        found.append(f"aether-vault installs more than av_main and its own areas: {stray[:5]}")
+    missing = [folder for folder in areas if not any(n.startswith(folder) for n in installed)]
+    if missing:
+        found.append(f"aether-vault lacks the areas only it carries: {missing}")
+    for _, _, _, lite_installed in lite:
+        doubled = [n for n in lite_installed if areas and n.startswith(areas)]
+        if doubled:
+            found.append(f"aether-vault-lite carries folders of AV Main: {doubled[:5]}")
     for _, _, lite_requires, lite_installed in lite:
         heavy = sorted({_name(r) for r in lite_requires} & {_name(r) for r in MAIN_DEPS})
         if heavy:

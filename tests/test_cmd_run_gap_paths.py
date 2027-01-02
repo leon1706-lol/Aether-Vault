@@ -4,13 +4,15 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_run
+from python.av_areas.runs.service import runs as run_service
 from python.av_cli.main import cli
+from av_engine import remote
 
 
 class Resp:
     def __init__(self, status=200, body=None):
         self.status_code, self._body = status, body if body is not None else {}
+        self.text = ""
 
     def json(self):
         return self._body
@@ -55,7 +57,7 @@ def repo(tmp_path, monkeypatch):
 
 def use(monkeypatch, routes, available=True):
     fake = FakeClient(routes, available)
-    monkeypatch.setattr(cmd_run, "_client", lambda root: fake)
+    monkeypatch.setattr(remote, "registry", lambda root: fake)
     return fake
 
 
@@ -112,7 +114,7 @@ def test_integrity_check_flags_gaps_and_prints_them(repo, monkeypatch):
 
 def test_branch_policy_roundtrip_and_error_paths(repo, monkeypatch):
     (repo / ".av" / "branch_policy.json").write_text("{not json")
-    assert cmd_run._load_branch_policy(repo) == {}
+    assert run_service.load_branch_policy(repo) == {}
     out = av("run", "branch-policy", "set", "--merge-if", "acc > 0.9", "--branch-if", "loss < 1", json_mode=True)
     assert out.exit_code == 0 and json.loads(out.output)["data"]["merge_if"]["threshold"] == 0.9
     assert av("run", "branch-policy", "set", "--abandon-if", "bad rule").exit_code == 15

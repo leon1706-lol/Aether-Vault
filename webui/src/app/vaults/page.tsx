@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Page } from "@/components/ui";
-import { VaultsPanel } from "@/components/VaultsPanel";
+import { Page } from "@/components/Page";
+import { VaultsPanel } from "@/areas/vault/VaultsPanel";
 import { selectProject, storedProject } from "@/lib/recent";
 
 export default function VaultsPage() {

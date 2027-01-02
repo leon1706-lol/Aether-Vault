@@ -4,7 +4,7 @@ import pytest
 hypothesis = pytest.importorskip("hypothesis")
 from hypothesis import given, strategies as st  # noqa: E402
 
-from python.av_cli.semdiff import diff_trees  # noqa: E402
+from python.av_engine.semdiff import diff_trees  # noqa: E402
 from python.av_server import authz  # noqa: E402
 from python.av_server.budget_rules import exceeded_dims  # noqa: E402
 from python.av_server.gc_mark import TreeRow, mark_alive  # noqa: E402

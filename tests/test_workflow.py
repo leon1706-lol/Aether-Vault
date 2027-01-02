@@ -7,7 +7,9 @@ import textwrap
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import repro_state, runtable, sweeps
+from python.av_areas.runs.service import sweeps
+from python.av_areas.runs.service import repro_state
+from python.av_areas.runs.service import runtable
 from python.av_cli.main import cli
 
 TRIAL = textwrap.dedent('''
@@ -234,7 +236,7 @@ def test_model_and_data_cards(repo):
     # --out writes; --commit records the card through the one commit seam
     result, env = run_json("card", "model", "--commit")
     assert result.exit_code == 0 and env["data"]["committed"] and (repo / "MODEL_CARD.md").is_file()
-    from python.av_cli.history import collect_all_commits
+    from python.av_engine.history import collect_all_commits
 
     tagged = [c for c in collect_all_commits(repo, 10) if "card:model" in (c.get("tags") or [])]
     assert len(tagged) == 1 and tagged[0]["hash"] == env["data"]["committed"]

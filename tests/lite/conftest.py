@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import editions
+from python.av_engine import editions
 from python.av_cli.main import cli
 
 #: For what only works with AV Main installed (the CI job `lite-install` has none of it).
@@ -56,7 +56,7 @@ def fresh_edition_cache():
 @pytest.fixture(autouse=True)
 def own_user_config(tmp_path_factory, monkeypatch):
     """The suite's isolated home is shared by the session; edition settings must not leak between tests."""
-    from python.av_cli import fsutil
+    from python.av_engine import fsutil
 
     monkeypatch.setattr(fsutil, "USER_CONFIG_DIR", tmp_path_factory.mktemp("user-config") / ".aether-vault")
 

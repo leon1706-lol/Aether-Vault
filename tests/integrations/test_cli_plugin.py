@@ -6,11 +6,12 @@ import shutil
 from pathlib import Path
 
 import pytest
-from av_cli import editions, fsutil
+from av_engine import fsutil
+from av_engine import editions
 from click.testing import CliRunner
 
 from plugin_wheels import Store, manifest, wheel
-from python.av_cli import fsutil as tree_fsutil
+from python.av_engine import fsutil as tree_fsutil
 from python.av_cli.main import cli
 
 
@@ -89,7 +90,7 @@ def test_a_wheel_file_and_the_questions(shop, tmp_path, monkeypatch):
     path = wheel(tmp_path, manifest(id="my-own", publisher="Someone"))
     assert "not listed" in av("install", str(path), "--yes", code=31)
     assert "add --yes" in av("install", str(path), "--allow-unlisted", code=15)
-    from python.av_cli import cmd_plugin
+    from python.av_areas.integrations.command import plugin as cmd_plugin
 
     monkeypatch.setattr(cmd_plugin, "_at_terminal", lambda: True)
     monkeypatch.setattr(cmd_plugin.click, "confirm", lambda *a, **k: False)
@@ -112,7 +113,7 @@ def test_enable_refuses_a_blocked_plugin(shop, tmp_path):
 
 def test_lite_refuses_a_framework_plugin(shop, tmp_path, monkeypatch):
     monkeypatch.setattr(editions, "is_lite", lambda: True)
-    import python.av_cli.editions as tree_editions
+    import python.av_engine.editions as tree_editions
 
     monkeypatch.setattr(tree_editions, "is_lite", lambda: True)
     path = wheel(tmp_path, manifest(id="my-framework", kind="framework"))

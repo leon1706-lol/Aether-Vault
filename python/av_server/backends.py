@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Iterator
 from urllib.parse import urlsplit
 
-from . import objcodec
+from av_core import codec as objcodec
 
 CHUNK = 1024 * 1024
 RESTORE_DAYS = 3  # how long a restored S3 copy stays readable

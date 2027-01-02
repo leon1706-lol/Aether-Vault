@@ -1,7 +1,7 @@
 """The manifest root and the certificate's result against the Lean models."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from av_plugin_sdk import certificate
 from python.av_integrations.rules.manifest import root
 

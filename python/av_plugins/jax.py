@@ -6,7 +6,7 @@
 """
 from pathlib import Path
 
-from ._shared import commit_scoped, missing, numbers, push_pending, require_main, resolve_repo_root
+from ._shared import TrainingPlugin, missing, numbers, push_pending, resolve_repo_root
 
 
 def _orbax():
@@ -17,12 +17,12 @@ def _orbax():
     return ocp
 
 
-class AetherVaultCheckpointer:
+class AetherVaultCheckpointer(TrainingPlugin):
     """One folder per step under `directory`, each written by Orbax and then committed."""
 
     def __init__(self, directory: str, tag: str | None = None):
-        require_main("AetherVaultCheckpointer")
-        self.directory, self.tag = Path(directory).resolve(), tag
+        self._setup("AetherVaultCheckpointer", tag)
+        self.directory = Path(directory).resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
         self.root = resolve_repo_root(self.directory)
         self._checkpointer = _orbax().PyTreeCheckpointer()
@@ -34,8 +34,7 @@ class AetherVaultCheckpointer:
         """Saves `state` (a Flax state or any pytree) and commits it; returns the commit, or None when nothing changed."""
         target = self.path(step)
         self._checkpointer.save(target, state, force=True)
-        return commit_scoped(self.root, [str(target)], f"step={step}", tags=(self.tag,) if self.tag else (),
-                             metrics=numbers(metrics))
+        return self._commit_checkpoint(self.root, [target], f"step={step}", numbers(metrics))
 
     def restore(self, step: int | None = None, item=None):
         """The pytree of `step`, or of the newest one; `item` gives its structure back."""

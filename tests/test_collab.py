@@ -10,8 +10,9 @@ from test_accounts import api, bearer, deliver, inbox, sql  # noqa: F401
 from test_server import _make_commit, client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trash import P, av, push, repo  # noqa: F401
 from test_trial_and_jobs import cloud, member, on_clock  # noqa: F401
-from python.av_server import collab, compliance  # noqa: E402,F401
-from python.av_cli.compliance_verify import verify_pack  # noqa: E402
+from python.av_areas.governance.server.routes import compliance  # noqa: E402,F401
+from python.av_server import collab  # noqa: E402,F401
+from python.av_areas.governance.service.pack import verify_pack  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
 from python.av_server import alerts, org_rules, public_pages  # noqa: E402
 
@@ -342,3 +343,18 @@ def test_public_pages_are_off_outside_a_live_cloud(monkeypatch):
     monkeypatch.setenv("AV_PUBLIC_PAGES", "1")
     monkeypatch.setattr(public_pages.edition, "is_cloud", lambda: True)
     assert public_pages.enabled() is True
+
+
+def test_the_collaboration_operations_are_declared_by_their_areas():
+    from python.av_areas.evaluation import area as evaluation
+    from python.av_areas.governance import area as governance
+    from python.av_areas.evaluation.service import company
+    from python.av_areas.governance.service import collab as service
+
+    assert {"governance.add_comment", "governance.publish_page"} <= {o.id for o in governance.AREA.operations}
+    assert "evaluation.set_company_rules" in {o.id for o in evaluation.AREA.operations}
+    assert callable(service.publish_page) and callable(company.set_rules)
+    from av_cli import cmd_collab  # the 1.16 name of the four commands
+
+    assert {cmd_collab.comment.name, cmd_collab.alerts.name, cmd_collab.page.name, cmd_collab.company.name} == {
+        "comment", "alerts", "page", "company"}

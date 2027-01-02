@@ -9,7 +9,10 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from av_cli import casobj, fsutil, refs, signing
+from av_core import signing
+from av_engine import fsutil
+from av_engine import casobj
+from av_engine import refs
 from av_plugin_sdk import certificate as checker
 
 from .manifest import Manifest

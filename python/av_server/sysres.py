@@ -1,4 +1,4 @@
-"""Process RSS probes for `/api/metrics`. A deliberately slim twin of `av_cli.sysres` --
+"""Process RSS probes for `/api/metrics`. A deliberately slim twin of `av_engine.sysres` --
 the server package has never depended on `av_cli` (see `server.py`'s lifespan comment) and
 this is not the place to start; `tests/test_sysres.py` pins the two copies to each other.
 """

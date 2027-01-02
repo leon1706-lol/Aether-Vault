@@ -24,7 +24,7 @@ def invoke_json(*args):
 
 
 def _fake_client(monkeypatch, get_body=None, get_status=200, post_status=200, post_body=None):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):
@@ -148,7 +148,7 @@ def test_incident_rollback_freezes_then_rolls_back(repo, monkeypatch):
 
 
 def _incident_client(monkeypatch, packs):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     posts = []
 
@@ -198,7 +198,7 @@ def test_incident_rollback_all_returns_pack_and_model_ref(repo, monkeypatch):
     (repo / ".av" / "improver").mkdir(parents=True, exist_ok=True)
     (repo / ".av" / "improver" / "last_good").write_text("imp-1", encoding="utf-8")
     _two_commits(repo)
-    from python.av_cli import refs
+    from python.av_engine import refs
 
     branch, tip = refs.head_state(repo)
     result = invoke_json("incident", "rollback", "--all", "--model-to", "HEAD~1")

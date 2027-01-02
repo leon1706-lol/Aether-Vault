@@ -5,8 +5,11 @@ import pytest
 from click.testing import CliRunner
 
 from av_sdk import Repo, SDKError
-from python.av_cli import casobj
+from python.av_engine import casobj
 from python.av_cli.main import cli
+from av_areas.agents.service import change_sets, promotion
+from av_engine import freeze as freeze_mod
+from av_engine.repo import load_config
 
 
 class Resp:
@@ -74,13 +77,14 @@ def env(tmp_path, monkeypatch):
     (tmp_path / "agent.py").write_text("print('x')")
     r = Repo(str(tmp_path))
     client = FakeClient()
-    import av_cli.client as bare_client
-    import python.av_cli.client as pkg_client
+    import av_engine.client as bare_client
+    import python.av_engine.client as pkg_client
 
     for module in (bare_client, pkg_client):
         monkeypatch.setattr(module.VaultClient, "server_available", lambda self: False)
     monkeypatch.setattr(Repo, "_cfg", lambda self: {"project_id": "proj"})
-    monkeypatch.setattr(Repo, "_online_client", lambda self: client)
+    monkeypatch.setattr("av_engine.remote.require_online", lambda root, why: client)
+    monkeypatch.setattr("av_engine.remote.registry", lambda root: client)
     monkeypatch.setattr(Repo, "_client", lambda self: client)
     return r, client, tmp_path
 
@@ -157,9 +161,7 @@ def test_propose_review_apply_and_rollback(env, monkeypatch):
         repo.improver_apply("cs-pending")
     assert "not 'approved'" in str(exc.value)
 
-    import av_cli.cmd_improver as cmd_improver
-
-    monkeypatch.setattr(cmd_improver, "_parent_manifest_object_id", lambda c, i: "m" * 64)
+    monkeypatch.setattr(change_sets, "parent_manifest", lambda c, i: "m" * 64)
     client.session.on("get", "/api/change-sets/cs-1", 200, {"status": "approved", "improver_id": "imp-1"})
     client.session.on("post", "/api/improvers", 500, {})
     with pytest.raises(SDKError) as exc:
@@ -191,19 +193,17 @@ def test_promote_without_policy_dry_run_and_force(env, monkeypatch):
     done = repo.improver_promote("imp-1", into_branch="dev")
     assert done["allowed"] and done["into"] == "dev"
 
-    import av_cli.cmd_improver as cmd_improver
-
     policy = {"require_review": True}
-    monkeypatch.setattr(cmd_improver, "load_improver_policies", lambda path: {"main": policy})
+    monkeypatch.setattr(promotion, "load_improver_policies", lambda path: {"main": policy})
     forced = repo.improver_promote("imp-1", force=True, dry_run=True)
     assert forced["rule"] == "force" and forced["decision"] == "allow"
-    monkeypatch.setattr(cmd_improver, "_evaluate_improver_policy", lambda *a: (False, "needs a reviewer", "require_review"))
+    monkeypatch.setattr(promotion, "evaluate_gate", lambda *a: (False, "needs a reviewer", "require_review"))
     denied = repo.improver_promote("imp-1", dry_run=True)
     assert denied["decision"] == "deny" and denied["rule"] == "require_review"
     with pytest.raises(SDKError) as exc:
         repo.improver_promote("imp-1")
     assert code(exc) == "review_required"
-    monkeypatch.setattr(cmd_improver, "_evaluate_improver_policy", lambda *a: (False, "metric regressed", "metric"))
+    monkeypatch.setattr(promotion, "evaluate_gate", lambda *a: (False, "metric regressed", "metric"))
     with pytest.raises(SDKError) as exc:
         repo.improver_promote("imp-1")
     assert code(exc) == "policy_denied"
@@ -211,23 +211,19 @@ def test_promote_without_policy_dry_run_and_force(env, monkeypatch):
 
 def test_the_registry_decision_outranks_the_local_gate(env, monkeypatch):
     repo, client, root = env
-    import av_cli.cmd_improver as cmd_improver
-
     denial = {"allowed": False, "policy_pack_id": "p1", "rule": "require_canaries", "reason": "no passing canary"}
-    monkeypatch.setattr(cmd_improver, "_server_promotion", lambda *a: denial)
+    monkeypatch.setattr(promotion, "server_decision", lambda *a: denial)
     preview = repo.improver_promote("imp-1", dry_run=True)
     assert preview["decision"] == "deny" and preview["rule"] == "require_canaries"
     with pytest.raises(SDKError) as exc:
         repo.improver_promote("imp-1")
     assert code(exc) == "policy_denied"
-    monkeypatch.setattr(cmd_improver, "_server_promotion", lambda *a: {**denial, "allowed": True, "rule": None, "reason": "ok"})
+    monkeypatch.setattr(promotion, "server_decision", lambda *a: {**denial, "allowed": True, "rule": None, "reason": "ok"})
     assert repo.improver_promote("imp-1")["allowed"] is True
 
 
 def test_freeze_blocks_self_edits(env):
     repo, client, root = env
-    import av_cli.cmd_freeze as freeze_mod
-
     original = freeze_mod.project_frozen
     freeze_mod.project_frozen = lambda path: (True, "audit")
     try:
@@ -264,7 +260,7 @@ def test_sandbox_run_status_and_manifest_violation(env, monkeypatch):
     status = repo.sandbox_status(ok["job_id"], driver="local")
     assert status["job_id"] == ok["job_id"]
 
-    import av_cli.sandbox.manifest as manifest_mod
+    import av_areas.agents.service.manifest as manifest_mod
 
     monkeypatch.setattr(manifest_mod, "verify_spec_against_manifest", lambda spec, manifest: (False, "network not allowed"))
     with pytest.raises(SDKError) as exc:
@@ -280,11 +276,11 @@ def test_canary_run_reports_checks_against_head_metrics(env):
         {"metric": "missing", "threshold": 1},
     ]}
     object_id = casobj.write_object(root, suite)
-    import av_cli.cmd_canary as canary
+    import av_areas.evaluation.command.canary as canary
 
     registry = root / ".av" / "canaries.json"
     registry.write_text(json.dumps({"smoke": object_id}))
-    assert canary._load_registry(root).get("smoke") == object_id
+    assert canary.load_registry(root).get("smoke") == object_id
     with pytest.raises(SDKError) as exc:
         repo.canary_run("nope")
     assert "Unknown canary suite" in str(exc.value)
@@ -306,7 +302,7 @@ def test_canary_run_reports_checks_against_head_metrics(env):
 
 
 @pytest.mark.parametrize("name,args,kwargs,route", [
-    ("freeze_set", (True,), {"reason": "r"}, ("post", "/api/freeze/proj")),
+    ("freeze_set", (True,), {"reason": "r"}, ("post", "/api/freeze/")),
     ("eval_freeze", ("s",), {}, ("post", "/api/eval/suites/s/freeze")),
     ("blackboard_post", ("claim",), {}, ("post", "/api/blackboard")),
     ("blackboard_resolve", ("e1",), {}, ("post", "/api/blackboard/e1/resolve")),
@@ -316,7 +312,8 @@ def test_canary_run_reports_checks_against_head_metrics(env):
 ])
 def test_wrappers_map_rejections_to_validation(env, name, args, kwargs, route):
     repo, client, root = env
-    client.session.on(route[0], route[1], 500, {"detail": "boom"})
+    suffix = route[1] + load_config(root)["project_id"] if route[1].endswith("/") else route[1]
+    client.session.on(route[0], suffix, 500, {"detail": "boom"})
     with pytest.raises(SDKError) as exc:
         getattr(repo, name)(*args, **kwargs)
     assert code(exc) == "validation"
@@ -324,7 +321,7 @@ def test_wrappers_map_rejections_to_validation(env, name, args, kwargs, route):
 
 def test_freeze_set_scope_denied_and_lessons_flows(env):
     repo, client, root = env
-    client.session.on("post", "/api/freeze/proj", 403, {})
+    client.session.on("post", f"/api/freeze/{load_config(root)['project_id']}", 403, {})
     with pytest.raises(SDKError) as exc:
         repo.freeze_set(False)
     assert code(exc) == "scope_denied" and "unfreeze" in str(exc.value)

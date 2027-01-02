@@ -3,7 +3,7 @@ active users it may have. Stored under `tenants.settings["entitlements"]`. A ten
 unrestricted, so an existing deployment behaves exactly as before until an operator sets a plan."""
 from __future__ import annotations
 
-from . import pricing
+from av_core import pricing
 
 KEY = "entitlements"
 FEATURES = ("sso", "scim", "audit_export", "rsi")

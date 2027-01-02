@@ -4,8 +4,8 @@ v1.2.5 (WP-2): before this file, four mutating routes wrote no audit_log row at 
 (object upload, GC, the batch-objects existence check, and webhook test-delivery) — a
 silent, undetectable gap since nothing failed, the trail was just incomplete. This walks
 FastAPI's real route table (no Postgres needed — pure source inspection) and asserts every
-POST/PUT/PATCH/DELETE endpoint either calls `_audit(` in its own source or is listed in
-`AUDIT_EXEMPT_ROUTES` with a documented reason. New mutating routes fail this test by
+POST/PUT/PATCH/DELETE endpoint, of the app and of every router in it, either calls `audit(`/`_audit(` in its own source
+(or in a helper of its module) or is listed in `AUDIT_EXEMPT_ROUTES` with a documented reason. New mutating routes fail this test by
 default until someone makes that call deliberately — coverage can't silently regress again.
 """
 
@@ -16,16 +16,21 @@ import pytest
 
 pytest.importorskip("fastapi", reason="server extras not installed")
 
+from fastapi import APIRouter, FastAPI  # noqa: E402
+
 from python.av_server import server as server_module  # noqa: E402
 
 _MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 _CALL_RE = re.compile(r"\b([a-zA-Z_][a-zA-Z0-9_]*)\s*\(")
 
 
-def _module_functions() -> dict[str, object]:
+_AUDIT_RE = re.compile(r"(\b|_)audit\(")  # `audit(`, `_audit(` and helpers named like `_hold_audit(`
+
+
+def _module_functions(module) -> dict[str, object]:
     return {
-        name: obj for name, obj in vars(server_module).items()
-        if inspect.isfunction(obj) and getattr(obj, "__module__", None) == server_module.__name__
+        name: obj for name, obj in vars(module).items()
+        if inspect.isfunction(obj) and getattr(obj, "__module__", None) == module.__name__
     }
 
 
@@ -75,9 +80,9 @@ def _iter_routes_recursive(routes):
             yield route
 
 
-def _mutating_routes():
+def _mutating_routes(routes=None):
     seen: set[tuple[str, str]] = set()
-    for route in _iter_routes_recursive(server_module.app.routes):
+    for route in _iter_routes_recursive(server_module.app.routes if routes is None else routes):
         methods = getattr(route, "methods", None)
         endpoint = getattr(route, "endpoint", None)
         path = getattr(route, "path", None)
@@ -88,23 +93,46 @@ def _mutating_routes():
     return seen
 
 
-def test_every_mutating_route_is_audited_or_explicitly_exempt():
-    exempt = server_module.AUDIT_EXEMPT_ROUTES
-    funcs_by_name = _module_functions()
+def _unaudited(routes, exempt) -> list[tuple[str, str, str]]:
     missing = []
-    for method, path, endpoint in _mutating_routes():
+    for method, path, endpoint in routes:
         if (method, path) in exempt:
             continue
-        source = _transitive_source(endpoint, funcs_by_name)
+        source = _transitive_source(endpoint, _module_functions(inspect.getmodule(endpoint)))
         if not source:
             missing.append((method, path, "source unavailable"))
-        elif "_audit(" not in source:
-            missing.append((method, path, "no _audit( call (direct or one helper deep) "
-                                          "and not in AUDIT_EXEMPT_ROUTES"))
+        elif not _AUDIT_RE.search(source):
+            missing.append((method, path, "no audit call (direct or one helper deep) and not in AUDIT_EXEMPT_ROUTES"))
+    return missing
+
+
+def test_every_mutating_route_is_audited_or_explicitly_exempt():
+    missing = _unaudited(_mutating_routes(), server_module.AUDIT_EXEMPT_ROUTES)
     assert not missing, (
         "Mutating route(s) with no audit trail and no documented exemption:\n"
         + "\n".join(f"  {m} {p} — {why}" for m, p, why in missing)
     )
+
+
+async def _planted_helper():
+    await audit(None)  # noqa: F821 - only its source is read
+
+
+def test_a_route_of_any_router_is_checked_and_a_planted_one_is_found():
+    inner, outer = APIRouter(), APIRouter()
+
+    @inner.post("/api/planted")
+    async def planted():
+        return {}
+
+    @inner.post("/api/through-a-helper")
+    async def through_a_helper():
+        return await _planted_helper()
+
+    outer.include_router(inner)
+    app = FastAPI()
+    app.include_router(outer)
+    assert [(m, p) for m, p, _ in _unaudited(_mutating_routes(app.routes), set())] == [("POST", "/api/planted")]
 
 
 def test_exempt_routes_still_exist_and_are_actually_mutating():

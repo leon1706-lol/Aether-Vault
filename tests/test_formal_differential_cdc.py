@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 
 aether_core = pytest.importorskip("aether_core")
 

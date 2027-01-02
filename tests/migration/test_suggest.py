@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from av_cli import editions
+from av_engine import editions
 from av_integrations.migration import suggest
 from av_integrations.migration.state import MigrationError
 

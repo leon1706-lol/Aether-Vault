@@ -44,7 +44,7 @@ pybind11 boundary lives in `python/`.
   SHA-2 and the self-test passes. Checked against the scalar kernel on an emulated arm64
   system with GCC; clang builds it on the macOS runners, MSVC ARM64 is not built anywhere.
 - `ungroup.cpp` - puts the byte lanes of an `avz1` block back in order (SSE2, AVX2, NEON
-  or scalar, chosen at run time); used by `av_server.objcodec.ungroup`.
+  or scalar, chosen at run time); used by `av_core.codec.ungroup`.
 - `thread_pool.h` - C++11 future-based pool, capped at `kMaxPoolThreads` (16, `core.cpp`)
   regardless of `hardware_concurrency()`; shared by the parallel hasher, safetensors
   splitter, and CDC pass 2. `release_pool()` frees it between requests (an idle daemon).

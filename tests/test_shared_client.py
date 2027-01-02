@@ -1,8 +1,8 @@
 """shared_client: one session per (url, token), a changed token is a new client, the cache is bounded and droppable."""
 import pytest
 
-from python.av_cli import client as client_mod
-from python.av_cli.client import drop_shared_clients, shared_client
+from python.av_engine import client as client_mod
+from python.av_engine.client import drop_shared_clients, shared_client
 
 
 @pytest.fixture(autouse=True)
@@ -45,7 +45,7 @@ def test_drop_closes_everything_and_reports_the_count(monkeypatch):
 
 
 def test_dropping_survives_a_client_whose_close_raises():
-    from python.av_cli import client as client_module
+    from python.av_engine import client as client_module
 
     class Broken:
         def close(self):

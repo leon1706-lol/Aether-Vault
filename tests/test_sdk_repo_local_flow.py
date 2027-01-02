@@ -11,10 +11,10 @@ from python.av_sdk import SDKError
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AV_NO_DAEMON", "1")
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: False)
-    import av_cli.client as installed_client
+    import av_engine.client as installed_client
 
     monkeypatch.setattr(installed_client.VaultClient, "server_available", lambda self: False)
     assert CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0

@@ -10,6 +10,7 @@ import pytest
 
 from python.av_cli import core, ui
 from python.av_cli.cmd_staging import _ordered_map
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def test_a_multi_file_add_imports_neither(tmp_path):
@@ -37,7 +38,7 @@ def test_ordered_map_keeps_order_and_raises_the_first_failure():
 
 @pytest.mark.parametrize("silent,verbose,level", [(False, True, logging.DEBUG), (False, False, logging.INFO)])
 def test_a_deferred_level_is_applied_on_first_use(monkeypatch, silent, verbose, level):
-    monkeypatch.setattr(core, "_log_level", None)
+    patch_engine(monkeypatch, "_log_level", None)
     core.setup_logging(verbose, silent)
     assert core.logger.getEffectiveLevel() == level
 

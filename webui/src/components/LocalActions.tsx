@@ -5,7 +5,7 @@ import type { Result } from "@/lib/cli";
 import { folderName } from "@/lib/recent";
 import { useLocalVault, vaultBlock } from "@/hooks/useLocalVault";
 import { ResultView } from "@/components/CommandForm";
-import { useRepo, type Repo } from "@/components/repo/useRepo";
+import { useRepo, type Repo } from "./useRepo";
 
 interface Props {
   title: string;

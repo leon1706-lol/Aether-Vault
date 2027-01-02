@@ -40,7 +40,7 @@ def scim(db, tmp_path):
     port = free_port()
     env = {**os.environ, "DATABASE_URL": AV_TEST_DATABASE_URL, "REDIS_URL": AV_TEST_REDIS_URL, "AV_DATA_DIR": str(tmp_path),
            "AV_AUTH_USERS": json.dumps({"okta": TOKEN}), "PYTHONPATH": str(ROOT / "python") + os.pathsep + str(ROOT)}
-    proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "python.av_server.server:app", "--host", "127.0.0.1",
+    proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "av_server.server:app", "--host", "127.0.0.1",
                              "--port", str(port), "--log-level", "warning"], cwd=ROOT, env=env)
     base = f"http://127.0.0.1:{port}"
     try:

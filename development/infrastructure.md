@@ -740,6 +740,7 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | The Driver suite on ARM Linux | `driver-arm` |
 | The C ABI client under AddressSanitizer and UBSan | `driver-sanitizers` |
 | Commits with checksum lists through a real 1.14 registry and client (`scripts/compat_114.sh`) | `compat-1-14` |
+| AV Lite against v1.16.0: wheel at most 10% larger, same required packages, no new command, start at most 3% slower (`scripts/lite_limits.py`) | `lite-limits` |
 | HA drill: real 2-replica compose topology, killed replica mid-load, webhook double-delivery + rate-limit proofs | `ha-drill` (`scripts/ha_drill.sh`) |
 | CI duration/budget dashboard, `.github/ci-budgets.yml`-driven, posts a PR comment | `ci-summary` |
 | `aether_core` built with ASan+UBSan (and TSan for the thread pool), native-core tests under the sanitizer | `cpp-sanitizers` |
@@ -887,13 +888,13 @@ review is manual now.
 
 The schema is owned by Alembic (`python/av_server/migrations/`); `create_all` is gone. Server startup runs the chain programmatically (`python/av_server/database.py::init_db`) — no alembic.ini, no manual step:
 
-1. Fresh database → the full migration chain (`python/av_server/migrations/versions/`) creates every table exactly as `models.py` defines them, then records the head in `alembic_version`.
-2. Unrecorded schema (a pre-Alembic create_all volume, or any database whose version rows were lost while the tables stayed) → startup creates any MISSING models.py tables, heals known column drift in place (`_LEGACY_COLUMNS`) and stamps the chain applied. Zero-touch; only future revisions ever execute on it. Replaying into existing tables would crash startup with DuplicateTableError — that's what adoption detection exists to prevent (see [Probleme.md](Probleme.md) #70/#73).
+1. Fresh database → the full migration chain (`python/av_server/migrations/versions/`) creates every table exactly as `models/` defines them, then records the head in `alembic_version`.
+2. Unrecorded schema (a pre-Alembic create_all volume, or any database whose version rows were lost while the tables stayed) → startup creates any MISSING model tables, heals known column drift in place (`_LEGACY_COLUMNS`) and stamps the chain applied. Zero-touch; only future revisions ever execute on it. Replaying into existing tables would crash startup with DuplicateTableError — that's what adoption detection exists to prevent (see [Probleme.md](Probleme.md) #70/#73).
 
 Authoring a new migration:
 
 ```sql
--- 1. change python/av_server/models.py
+-- 1. change python/av_server/models/
 -- 2. generate + review:
 --    alembic revision --autogenerate -m "add X"   (run from a checkout with DATABASE_URL set)
 -- 3. restart the server — init_db() upgrades to head on boot
@@ -907,7 +908,7 @@ Authoring a new migration:
 table touches five files, not just the migration itself — a subset missed here has
 surfaced on a legacy-volume-adoption path before (see `development/Probleme.md`):
 
-1. `python/av_server/models.py` — the ORM model, the real source of truth.
+1. `python/av_server/models/` — the ORM model, the real source of truth.
 2. `python/av_server/database.py::_LEGACY_COLUMNS` — the same column, so a pre-Alembic or
    adoption-healed volume gets it too (`_heal_legacy_columns`).
 3. `tests/test_migrations.py::test_migration_chain_resolves_to_single_head` — the
@@ -971,7 +972,7 @@ GC is manual by design — trigger it when orphaned storage matters:
 av gc        # POST /api/admin/gc under the hood
 ```
 
-Mark-and-sweep deletes objects no commit's Merkle tree references, respecting the one-hour grace period (`GC_GRACE_SECONDS`) that protects uploads still racing toward their commit row. Run it after large force-branch deletions, aborted pushes, or whenever the Storage tab's object count drifts from what live history justifies. GC also rebuilds the RedisBloom filter from surviving hashes, so stale positive readings clear in the same pass.
+Mark-and-sweep deletes objects that no commit's Merkle tree and no record references, respecting the one-hour grace period (`GC_GRACE_SECONDS`) that protects uploads still racing toward their commit row. Run it after large force-branch deletions, aborted pushes, or whenever the Storage tab's object count drifts from what live history justifies. GC also rebuilds the RedisBloom filter from surviving hashes, so stale positive readings clear in the same pass.
 
 ## Workstation profile (v1.8.0)
 
@@ -1033,7 +1034,7 @@ av update --docker        # pull latest image + restart the local backend
 
 `--cuda TAG` switches the generated Dockerfile's builder base from `python:slim` to
 `nvidia/cuda:<TAG>-runtime-ubuntu22.04`. These are the tags this project has actually
-built and smoke-tested a resulting image from (`av_cli/cmd_env.py::_VALIDATED_CUDA_TAGS`)
+built and smoke-tested a resulting image from (`av_areas/runs/command/env.py::_VALIDATED_CUDA_TAGS`)
 — a tag outside this set still generates a Dockerfile (nvidia/cuda publishes far more
 tags than any one project validates; this is a warning, never a hard failure), just with
 no guarantee the combination builds cleanly:

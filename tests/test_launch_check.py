@@ -9,9 +9,11 @@ from test_accounts import api, bearer, inbox, sql  # noqa: F401
 from test_owner_support import av, owner_login, set_owner, two_step, wired  # noqa: F401
 from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trial_and_jobs import cloud  # noqa: F401
-from python.av_cli import cmd_owner, docs_sync, owner_key  # noqa: E402
+from python.av_areas.accounts.command import owner as cmd_owner  # noqa: E402
+from python.av_areas.accounts.service import owner_key  # noqa: E402
+from python.av_areas.system.service import docs_sync  # noqa: E402
 from python.av_cli.main import cli  # noqa: E402
-from python.av_server import launch_check  # noqa: E402
+from python.av_areas.accounts.server import launch_check  # noqa: E402
 
 READY = {"AV_PUBLIC_URL": "https://vault.example.com", "AV_STRIPE_SECRET_KEY": "sk_" + "live_x",
          "AV_STRIPE_WEBHOOK_SECRET": "s", "AV_TENANCY_ENFORCE": "1", "AV_CAS_ISOLATION": "isolated"}

@@ -11,6 +11,7 @@
 #endif
 #include <windows.h>
 #include <winhttp.h>
+#include "common/win_text.h"
 #else
 #include <netdb.h>
 #include <sys/socket.h>
@@ -188,20 +189,9 @@ Response read_response(const Reader &read, std::string &buffer, const std::strin
 
 namespace {
 std::wstring widen(const std::string &s) {
-    if (s.empty()) return {};
-    int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s.data(), (int)s.size(), nullptr, 0);
-    if (n <= 0) throw NetError("invalid text");
-    std::wstring w((std::size_t)n, L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), &w[0], n);
+    std::wstring w;
+    if (!avtext::widen(s, w)) throw NetError("invalid text");
     return w;
-}
-
-std::string narrow(const std::wstring &w) {
-    if (w.empty()) return {};
-    int n = WideCharToMultiByte(CP_UTF8, 0, w.data(), (int)w.size(), nullptr, 0, nullptr, nullptr);
-    std::string s((std::size_t)n, '\0');
-    WideCharToMultiByte(CP_UTF8, 0, w.data(), (int)w.size(), &s[0], n, nullptr, nullptr);
-    return s;
 }
 
 struct Handle {
@@ -279,7 +269,7 @@ Response Client::request(const std::string &method, const std::string &path, con
     std::wstring raw(raw_size / sizeof(wchar_t), L'\0');
     if (raw_size && WinHttpQueryHeaders(request.h, WINHTTP_QUERY_RAW_HEADERS_CRLF, WINHTTP_HEADER_NAME_BY_INDEX,
                                         &raw[0], &raw_size, WINHTTP_NO_HEADER_INDEX)) {
-        std::string text = narrow(raw.substr(0, raw_size / sizeof(wchar_t)));
+        std::string text = avtext::utf8(raw.substr(0, raw_size / sizeof(wchar_t)));
         for (std::size_t from = text.find("\r\n"); from != std::string::npos;) {
             from += 2;
             std::size_t end = text.find("\r\n", from);

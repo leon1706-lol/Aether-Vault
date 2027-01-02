@@ -13,10 +13,17 @@ from click.testing import CliRunner
 from test_gap_misc import NOW, URL, av, home, later, refused, request, run  # noqa: F401
 from test_server import client, db, server_module  # noqa: F401
 from test_server_scim import H, scoped_users  # noqa: F401
-from python.av_cli import account_api, accounts_store, cmd_owner, daemon_common, sysres as cli_sysres  # noqa: F401
+from python.av_engine import accounts_store  # noqa: F401
+from python.av_engine import sysres as cli_sysres  # noqa: F401
+from python.av_engine import daemon_common  # noqa: F401
+from python.av_areas.accounts.command import owner as cmd_owner  # noqa: F401
+from python.av_engine import account_api  # noqa: F401
 from python.av_cli.main import cli
 from python.av_server import (access, accounts, alerts, backends, collab, edition, netguard, own_storage,
                               plan_state, public_pages, sso_oidc, sysres, trials, usage)
+from _engine_patch import patch_engine  # noqa: E402
+from av_engine import remote
+from av_areas.accounts.service import owner as owner_service
 
 
 class Result:
@@ -76,19 +83,19 @@ def test_owner_key_must_be_given_in_json_mode(home, monkeypatch):
 def test_owner_login_on_a_new_computer_and_a_refused_reset(home, monkeypatch):
     answers = iter([(401, {"detail": {"error": "device_code_required"}}), (200, {"access_token": "a"})])
     sent = []
-    monkeypatch.setattr(cmd_owner, "_post", lambda url, path, body, command: sent.append(body) or next(answers))
+    monkeypatch.setattr(owner_service, "_post", lambda url, path, body: sent.append(body) or next(answers))
     monkeypatch.setattr(account_api, "store_sign_in", lambda url, answer: ("boss", {}))
     monkeypatch.setenv("AV_OWNER_KEY", "k" * 24)
     monkeypatch.setenv("AV_OWNER_CODE", "123456")
     av("owner", "login", "--email", "a@example.org", "--url", URL)
     assert sent[1]["code"] == "123456"
-    monkeypatch.setattr(cmd_owner, "_post", lambda *a: (429, {"detail": "too_many"}))
+    monkeypatch.setattr(owner_service, "_post", lambda *a: (429, {"detail": "too_many"}))
     av("owner", "reset-key", "--email", "a@example.org", "--url", URL, code=15)
 
 
 def test_a_push_goes_to_the_cloud_too_and_a_lost_plan_is_said(home, monkeypatch):
     from python.av_cli import core
-    from python.av_cli.client import PlanRequiredError, VaultClient
+    from python.av_engine.client import PlanRequiredError, VaultClient
 
     av("init", "--mode", "local", "--yes", "--no-repl")
     config = home / ".av" / "config"
@@ -105,7 +112,7 @@ def test_a_push_goes_to_the_cloud_too_and_a_lost_plan_is_said(home, monkeypatch)
         raise PlanRequiredError("Your plan ended")
 
     monkeypatch.setattr(VaultClient, "server_available", lambda self: True)
-    monkeypatch.setattr(core, "upload_commit_objects", plan_ended)
+    patch_engine(monkeypatch, "upload_commit_objects", plan_ended)
     (home / "b.txt").write_text("b", encoding="utf-8")
     av("add", "b.txt")
     assert "queued for" in av("commit", "-m", "two")
@@ -129,7 +136,7 @@ def test_the_environment_snapshot_joins_the_upload(home):
 
 
 def test_a_support_bundle_from_a_reachable_registry(home, tmp_path, monkeypatch):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     av("init", "--mode", "local", "--yes", "--no-repl")
     real = __import__("requests").Session.get
@@ -142,9 +149,9 @@ def test_a_support_bundle_from_a_reachable_registry(home, tmp_path, monkeypatch)
 
 
 def test_an_evidence_pack_is_announced_in_plain_text(home, tmp_path, monkeypatch):
-    from python.av_cli import cmd_compliance
+    from av_areas.governance.service import pack
 
-    monkeypatch.setattr(cmd_compliance, "_checked", lambda *a: {"audit_entries": 3})
+    monkeypatch.setattr(pack, "_checked", lambda *a: {"audit_entries": 3})
     monkeypatch.setattr("requests.Session.post",
                         lambda self, url, **k: SimpleNamespace(status_code=200, content=b"zip"))
     assert "3 audit entries" in av("compliance", "export", "-o", str(tmp_path / "e.zip"))
@@ -153,7 +160,7 @@ def test_an_evidence_pack_is_announced_in_plain_text(home, tmp_path, monkeypatch
 def test_a_run_that_the_registry_accepts(home, monkeypatch):
     fake = SimpleNamespace(locked=False, server_available=lambda: True, server_url=URL,
                            session=SimpleNamespace(post=lambda *a, **k: SimpleNamespace(status_code=200)))
-    monkeypatch.setattr("python.av_cli.cmd_run._client", lambda root: fake)
+    monkeypatch.setattr(remote, "registry", lambda root: fake)
     av("run", "start", "trial")
     av("run", "finish")
 
@@ -161,8 +168,9 @@ def test_a_run_that_the_registry_accepts(home, monkeypatch):
 # --- the server: startup and storage ----------------------------------------------------------------
 
 def test_startup_goes_on_without_audit_signing_and_runs_jobs(monkeypatch):
-    from python.av_server import audit_signing, gc_run, jobs, price_book
-    from python.av_server.billing import service as billing_service
+    from python.av_areas.accounts.server import price_book
+    from python.av_server import audit_signing, gc_run, jobs
+    from python.av_areas.accounts.server.billing import service as billing_service
 
     async def forever(*a, **k):
         await asyncio.sleep(3600)
@@ -294,9 +302,9 @@ def test_migrate_skips_named_objects(db, monkeypatch):
 def test_switching_to_a_second_workspace(monkeypatch):
     first, second = SimpleNamespace(tenant_id="one"), SimpleNamespace(tenant_id="two")
     account = SimpleNamespace(id="a", suspended_at=None)
-    monkeypatch.setattr(accounts, "ensure_workspace", later((first, None)))
-    monkeypatch.setattr(accounts, "memberships", later([(second, None)]))
-    monkeypatch.setattr(accounts, "_add_session", lambda db, user, *a: user.tenant_id)
+    monkeypatch.setattr(accounts.base, "ensure_workspace", later((first, None)))
+    monkeypatch.setattr(accounts.base, "memberships", later([(second, None)]))
+    monkeypatch.setattr(accounts.base, "_add_session", lambda db, user, *a: user.tenant_id)
     assert run(accounts.sign_in(Db(), account, request(), "two")) == "two"
     assert "scope_denied" in refused(accounts._may_manage_users, request(), SimpleNamespace(tenant_id="x"))
 
@@ -369,8 +377,8 @@ def test_sso_keys_come_through_the_guarded_request(monkeypatch):
 
 @pytest.mark.parametrize("grows", [True, False])
 def test_scim_buys_a_seat_before_it_checks_for_one(db, scoped_users, monkeypatch, grows):
-    from python.av_server.billing import service as billing_service
-    from python.av_server.billing.base import BillingError
+    from python.av_areas.accounts.server.billing import service as billing_service
+    from python.av_areas.accounts.server.billing.base import BillingError
 
     async def grow(*a):
         if not grows:
@@ -397,14 +405,14 @@ def test_memory_is_read_from_proc(monkeypatch, tmp_path):
 
 def test_the_last_corners(db, monkeypatch, tmp_path):
     from python.av_server import jobs
-    from python.av_server.billing import base, programs
+    from python.av_areas.accounts.server.billing import base, programs
 
     # a second membership that is not the newest one
     first, second = SimpleNamespace(tenant_id="one"), SimpleNamespace(tenant_id="two")
     account = SimpleNamespace(id="a", suspended_at=None, last_login_at=None, deletion_requested_at=None)
-    monkeypatch.setattr(accounts, "ensure_workspace", later((first, None)))
-    monkeypatch.setattr(accounts, "memberships", later([(second, None)]))
-    monkeypatch.setattr(accounts, "_add_session", lambda db_, user, *a: user.tenant_id)
+    monkeypatch.setattr(accounts.base, "ensure_workspace", later((first, None)))
+    monkeypatch.setattr(accounts.base, "memberships", later([(second, None)]))
+    monkeypatch.setattr(accounts.base, "_add_session", lambda db_, user, *a: user.tenant_id)
     assert run(accounts.sign_in(Db(), account, request(), "two")) == "two"
     assert "not_a_member" in refused(accounts.sign_in, Db(), account, request(), "three")
     monkeypatch.setattr(base, "mode", lambda: "sandbox")
@@ -428,13 +436,13 @@ def test_the_last_corners(db, monkeypatch, tmp_path):
 
 
 def test_a_backup_warns_about_objects_in_customer_buckets(tmp_path, monkeypatch):
-    from python.av_cli import cmd_admin
+    from av_areas.governance.server.service import backup as backup_service
     from test_admin_backup_commands import URL as DATABASE, Fake, make_data
 
     fake = Fake(tmp_path, table_count="3")
-    monkeypatch.setattr(cmd_admin.subprocess, "run", fake.run)
-    monkeypatch.setattr(cmd_admin.shutil, "which", lambda name: f"/bin/{name}")
-    monkeypatch.setattr(cmd_admin, "_psql_scalar", lambda url, sql, container: "3" if "object_locations" in sql else "0020")
+    monkeypatch.setattr(backup_service.subprocess, "run", fake.run)
+    monkeypatch.setattr(backup_service.shutil, "which", lambda name: f"/bin/{name}")
+    monkeypatch.setattr(backup_service, "_psql_scalar", lambda url, sql, container: "3" if "object_locations" in sql else "0020")
     out = av("admin", "backup", "create", str(tmp_path / "bk"), "--database-url", DATABASE,
              "--data-dir", str(make_data(tmp_path)))
     assert "live in workspaces' own buckets" in out

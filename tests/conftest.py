@@ -1,8 +1,10 @@
+import contextlib
 import json
 import threading
 import sys
 import importlib
 import os
+import shutil
 import socket
 import tempfile
 from pathlib import Path
@@ -41,10 +43,62 @@ os.environ.setdefault("AV_QUIET", "off")
 # No background job loop in tests: they call the jobs themselves with a fixed clock.
 os.environ.setdefault("AV_JOBS", "0")
 
+# One fake user profile for the whole run, from here on: collection and module- or session-wide fixtures run before any
+# per-test fixture and would otherwise read and write the owner's real ~/.aether-vault, their sign-in included.
+os.environ.setdefault("AV_TEST_REAL_HOME", str(Path.home()))  # xdist workers inherit the fake profile, not this
+SESSION_HOME = Path(tempfile.mkdtemp(prefix="avh-", dir="/tmp" if os.name != "nt" and os.path.isdir("/tmp") else None))
+for _name in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME"):
+    os.environ[_name] = str(SESSION_HOME)
+
+# A developer's own registry: `av init` names localhost:8000, so without this a test's commit is pushed to it. CI starts
+# its own throwaway registry there, and AV_TEST_LIVE_REGISTRY=1 asks for the live tests on purpose.
+LIVE_REGISTRY_ALLOWED = bool(os.environ.get("CI") or os.environ.get("AV_TEST_LIVE_REGISTRY"))
+if not LIVE_REGISTRY_ALLOWED:
+    _connect = socket.socket.connect
+
+    def _connect_elsewhere(self, address):
+        if isinstance(address, tuple) and address[1] == 8000 and address[0] in ("127.0.0.1", "::1"):
+            raise ConnectionRefusedError("tests do not reach a developer's registry (AV_TEST_LIVE_REGISTRY=1 allows it)")
+        return _connect(self, address)
+
+    socket.socket.connect = _connect_elsewhere
+
+import importlib.abc
+import importlib.util
+
 import pytest
 from click.testing import CliRunner
 
+
+class _OneModuleEach(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    """Tests name the code `python.av_cli...`, the packages name each other `av_cli...`: both must be the same module
+    object, as in an installed `av`, or a patch reaches only one of two copies."""
+
+    def find_spec(self, name, path=None, target=None):
+        return importlib.util.spec_from_loader(name, self) if name.startswith("python.av_") else None
+
+    def create_module(self, spec):
+        module = importlib.import_module(spec.name.removeprefix("python."))
+        spec.loader_state = module.__spec__  # the import system overwrites it next
+        return module
+
+    def exec_module(self, module):
+        module.__spec__ = module.__spec__.loader_state
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+sys.meta_path.insert(0, _OneModuleEach())
+
 from python.av_cli.main import cli
+
+# A feature's module is loaded on its first use. One first used while a test had a name replaced would keep the fake for
+# the rest of the worker (`from x import name`), so all of them are loaded before any test runs.
+_PACKAGES = Path(__file__).resolve().parents[1] / "python"
+for _file in sorted((_PACKAGES / "av_areas").rglob("*.py")):
+    _parts = _file.relative_to(_PACKAGES).with_suffix("").parts
+    if "server" not in _parts and _parts[-1] != "__init__":
+        with contextlib.suppress(ImportError):  # a part that needs an extra this environment does not have
+            importlib.import_module(".".join(_parts))
 
 try:
     from hypothesis import HealthCheck, settings
@@ -90,14 +144,13 @@ _LEAKY_ENV = (
 
 @pytest.fixture(scope="session")
 def isolated_home():
-    """A per-session fake home, so tests never read the owner's real `~/.aether-vault`.
+    """The fake home of this session, so tests never read the owner's real `~/.aether-vault`.
     Kept short: the daemon's unix socket lives under it and macOS caps socket paths at 104 bytes."""
-    import shutil
-    import tempfile
+    return SESSION_HOME
 
-    home = Path(tempfile.mkdtemp(prefix="avh-", dir="/tmp" if os.name != "nt" and os.path.isdir("/tmp") else None))
-    yield home
-    shutil.rmtree(home, ignore_errors=True)
+
+def pytest_unconfigure(config):
+    shutil.rmtree(SESSION_HOME, ignore_errors=True)
 
 
 @pytest.fixture(autouse=True)
@@ -109,33 +162,15 @@ def _isolate_user_config(isolated_home, monkeypatch):
         monkeypatch.setenv(var, str(isolated_home))
     for var in _LEAKY_ENV:
         monkeypatch.delenv(var, raising=False)
-    from python.av_cli import fsutil, perfprofile
+    from python.av_engine import fsutil
+    from python.av_engine import perfprofile
 
     # `av_cli` and `python.av_cli` are separate module objects, each with its own copy of the path.
-    for module in (fsutil, importlib.import_module("av_cli.fsutil")):
+    for module in (fsutil, importlib.import_module("av_engine.fsutil")):
         monkeypatch.setattr(module, "USER_CONFIG_DIR", isolated_home / ".aether-vault")
     perfprofile.reset_cache()
     yield
     perfprofile.reset_cache()
-
-
-# A developer's own registry: `av init` names localhost:8000, so without this a test's commit is pushed to it. CI starts
-# its own throwaway registry there, and AV_TEST_LIVE_REGISTRY=1 asks for the live tests on purpose.
-LIVE_REGISTRY_ALLOWED = bool(os.environ.get("CI") or os.environ.get("AV_TEST_LIVE_REGISTRY"))
-
-
-@pytest.fixture(autouse=True)
-def _no_live_registry(monkeypatch):
-    if LIVE_REGISTRY_ALLOWED:
-        return
-    real = socket.socket.connect
-
-    def connect(self, address):
-        if isinstance(address, tuple) and address[1] == 8000 and address[0] in ("127.0.0.1", "::1"):
-            raise ConnectionRefusedError("tests do not reach a developer's registry (AV_TEST_LIVE_REGISTRY=1 allows it)")
-        return real(self, address)
-
-    monkeypatch.setattr(socket.socket, "connect", connect)
 
 
 @pytest.fixture
@@ -154,10 +189,10 @@ def unreachable_client(monkeypatch):
     case a test's "no server configured" assumption silently becomes false. Any test
     asserting `unreachable_queued`/13 behavior must request this fixture.
 
-    Patches BOTH `python.av_cli.client` and the bare `av_cli.client` import: they resolve
+    Patches BOTH `python.av_engine.client` and the bare `av_engine.client` import: they resolve
     to the same file but are distinct module objects, and core.py/av_sdk each import via
     a different one -- patching only one leaves the SDK seam hitting the real server."""
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _UnreachableClient(client_module.VaultClient):
         def server_available(self) -> bool:
@@ -165,7 +200,7 @@ def unreachable_client(monkeypatch):
 
     monkeypatch.setattr(client_module, "VaultClient", _UnreachableClient)
     try:
-        import av_cli.client as bare_client_module
+        import av_engine.client as bare_client_module
     except ImportError:
         bare_client_module = None
     if bare_client_module is not None and bare_client_module is not client_module:
@@ -233,11 +268,11 @@ def pytest_runtest_teardown(item, nextitem):
 def _isolate_license_keys(tmp_path_factory, monkeypatch):
     """`av owner license-keygen` writes the public half into the package; a test must never reach the shipped file.
     A test's own patch still wins."""
-    import av_server.license_check
+    import av_core.license_check
 
     copy = tmp_path_factory.mktemp("license-keys") / "license_keys.json"
-    copy.write_bytes(av_server.license_check.KEYS_PATH.read_bytes())
-    for name in ("av_server.license_check", "python.av_server.license_check"):
+    copy.write_bytes(av_core.license_check.KEYS_PATH.read_bytes())
+    for name in ("av_core.license_check", "python.av_core.license_check"):
         if name in sys.modules:
             monkeypatch.setattr(sys.modules[name], "KEYS_PATH", copy)
     yield
@@ -246,9 +281,9 @@ def _isolate_license_keys(tmp_path_factory, monkeypatch):
 @pytest.fixture(autouse=True)
 def _no_shared_registry_clients():
     """`client.shared_client` caches per process; tests patch VaultClient, so each starts and ends with an empty cache.
-    `av_cli.client` and `python.av_cli.client` are distinct module objects with a cache each, so both are cleared."""
+    `av_engine.client` and `python.av_engine.client` are distinct module objects with a cache each, so both are cleared."""
     def clear():
-        for name in ("python.av_cli.client", "av_cli.client"):
+        for name in ("python.av_engine.client", "av_engine.client"):
             module = sys.modules.get(name)  # never import here: a test may have patched importlib.import_module
             if module is None:
                 continue

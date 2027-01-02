@@ -44,7 +44,7 @@ def soak(sample, workload, *, duration_s: float, interval_s: float, trim_wait_s:
 
 
 def _run_daemon_soak(args, av: str) -> dict:  # pragma: no cover - drives a real daemon for minutes to hours
-    from av_cli import sysres
+    from av_engine import sysres
 
     root = Path(tempfile.mkdtemp(prefix="av-soak-"))
     repo = root / "repo"

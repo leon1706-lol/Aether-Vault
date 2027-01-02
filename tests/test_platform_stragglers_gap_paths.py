@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 
 from python.av_cli import daemon as daemon_module
-from python.av_cli import daemon_common, history
+from python.av_engine import history
+from python.av_engine import daemon_common
 from python.av_server import sysres
 
 
@@ -97,7 +98,7 @@ def test_windows_memory_reports_failure_as_none(monkeypatch):
 
 
 def test_tags_decorate_their_target_commit(tmp_path, monkeypatch):
-    from python.av_cli import refs
+    from python.av_engine import refs
 
     (tmp_path / ".av" / "refs" / "heads").mkdir(parents=True)
     monkeypatch.setattr(refs, "tag_names", lambda root: ["v1", "dangling"])

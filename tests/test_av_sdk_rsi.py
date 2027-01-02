@@ -60,7 +60,7 @@ class _FakeRegistry:
 
 
 def _fake_client(monkeypatch, reg: _FakeRegistry):
-    import av_cli.client as client_module
+    import av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):
@@ -276,7 +276,7 @@ def test_canary_run_reports_and_reflects_head_metrics(repo, fake_reg, tmp_path):
         r.commit("c1", metrics={"val_loss": 0.4})
         base = r.improver_register(sign=False)
 
-        from python.av_cli import casobj
+        from python.av_engine import casobj
 
         suite = {"kind": "canary_suite", "name": "core",
                  "checks": [{"name": "loss_ok", "metric": "val_loss", "op": "<=", "threshold": 0.6}]}
@@ -305,7 +305,7 @@ def test_budget_consume_raises_typed_error_on_exhaustion(repo, fake_reg):
 
 
 def test_freeze_status_and_set_via_sdk(repo, monkeypatch):
-    import av_cli.client as client_module
+    import av_engine.client as client_module
 
     state = {"frozen": False, "reason": None}
 

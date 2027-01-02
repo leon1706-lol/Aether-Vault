@@ -1,8 +1,9 @@
 import json
 
+from av_engine import fsutil
 import pytest
 
-from python.av_cli.fsutil import atomic_write_json, atomic_write_text
+from python.av_engine.fsutil import atomic_write_json, atomic_write_text
 
 
 def test_atomic_write_text_creates_file_with_content(tmp_path):
@@ -35,7 +36,7 @@ def test_atomic_write_text_leaves_original_intact_if_replace_fails(tmp_path, mon
     path = tmp_path / "out.txt"
     atomic_write_text(path, "original content")
 
-    import python.av_cli.fsutil as fsutil_module
+    import python.av_engine.fsutil as fsutil_module
 
     def _boom(*args, **kwargs):
         raise OSError("simulated crash mid-write")
@@ -65,7 +66,7 @@ def test_atomic_write_json_round_trips_data(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_durable_true_is_still_the_default_and_calls_fsync(tmp_path, monkeypatch):
-    import python.av_cli.fsutil as fsutil_module
+    import python.av_engine.fsutil as fsutil_module
 
     calls = []
     monkeypatch.setattr(fsutil_module.os, "fsync", lambda fd: calls.append(fd))
@@ -74,7 +75,7 @@ def test_durable_true_is_still_the_default_and_calls_fsync(tmp_path, monkeypatch
 
 
 def test_durable_false_skips_fsync_but_still_writes_correct_content(tmp_path, monkeypatch):
-    import python.av_cli.fsutil as fsutil_module
+    import python.av_engine.fsutil as fsutil_module
 
     calls = []
     monkeypatch.setattr(fsutil_module.os, "fsync", lambda fd: calls.append(fd))
@@ -92,7 +93,7 @@ def test_durable_false_is_still_atomic_no_temp_file_left_behind(tmp_path):
 
 
 def test_atomic_write_json_durable_false_threads_through_to_atomic_write_text(tmp_path, monkeypatch):
-    import python.av_cli.fsutil as fsutil_module
+    import python.av_engine.fsutil as fsutil_module
 
     calls = []
     monkeypatch.setattr(fsutil_module.os, "fsync", lambda fd: calls.append(fd))
@@ -101,3 +102,13 @@ def test_atomic_write_json_durable_false_threads_through_to_atomic_write_text(tm
     atomic_write_json(path, data, durable=False)
     assert calls == []
     assert json.loads(path.read_text(encoding="utf-8")) == data
+
+
+def test_a_small_json_file_that_is_missing_or_broken_reads_as_the_default(tmp_path):
+    path = tmp_path / "rules.json"
+    assert fsutil.read_json(path, {}) == {}
+    for broken in (b"{", b"\xff\xfe"):
+        path.write_bytes(broken)
+        assert fsutil.read_json(path, []) == []
+    fsutil.atomic_write_json(path, {"b": 1, "a": 2}, sort_keys=True)
+    assert list(fsutil.read_json(path, None)) == ["a", "b"]

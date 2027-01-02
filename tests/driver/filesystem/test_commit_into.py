@@ -9,7 +9,7 @@ from click.testing import CliRunner
 from av_cli.main import cli
 from av_driver.errors import DriverError
 from av_driver.fs.manager import MountManager
-from av_cli import integrity
+from av_engine import integrity
 from av_sdk import storage
 from tests.driver.filesystem import test_manager
 from tests.driver.filesystem.test_manager import FakeAdapter, spec

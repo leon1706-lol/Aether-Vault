@@ -5,8 +5,8 @@ import copy
 
 from hypothesis import given, settings, strategies as st
 
-from av_cli.handoff import _commit_parent, _validate_handoff_structural, upgrade_handoff
-from av_cli.sync import normalize_commit_row, pick_default_branch
+from av_engine.handoff import _commit_parent, _validate_handoff_structural, upgrade_handoff
+from av_engine.sync import normalize_commit_row, pick_default_branch
 
 _notes = st.lists(st.text(max_size=5), max_size=3)
 _v1 = st.fixed_dictionaries(

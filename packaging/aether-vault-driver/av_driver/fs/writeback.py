@@ -29,7 +29,7 @@ def temporary(path: str) -> bool:
     return ready_rule.is_temporary(name.lstrip(".") or name)
 
 
-class Writer:
+class Writer(checkpoints.Periodic):
     def __init__(self, overlay: Overlay, root: str, branch: str, *, name: str, sync: bool = False,
                  settle: float = SETTLE_SECONDS, group: int = GROUP_BYTES, limit: int = UNSENT_LIMIT,
                  changed: Callable[[str, str], None] = lambda commit, branch: None) -> None:
@@ -228,13 +228,6 @@ class Writer:
             self.overlay.thaw()
             self.last_error = f"{type(error).__name__}: {error}"
             traceback.print_exc()
-
-    def stop(self, final: bool = True) -> None:
-        self._stop.set()
-        if self._thread is not None:
-            self._thread.join(120)
-        if final:
-            self.run_once(final=True)
 
     def pending(self) -> dict[str, Any]:
         repository = storage.open_repository(self.root)

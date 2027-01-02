@@ -1,11 +1,11 @@
-"""`av_cli.sysres` -- the dependency-free memory probes every V1.6.3 footprint number is
+"""`av_engine.sysres` -- the dependency-free memory probes every V1.6.3 footprint number is
 built on. If these lie, every budget downstream lies with them."""
 import subprocess
 import sys
 
 import pytest
 
-from python.av_cli import sysres
+from python.av_engine import sysres
 
 
 def test_current_rss_is_positive_and_le_peak():
@@ -104,7 +104,7 @@ def test_module_scope_imports_stay_minimal():
     """`daemon.py`/`core.py` import this on hot paths; `test_import_graph.py` pins what
     those paths may load, so ctypes/subprocess/threading must stay inside functions."""
     code = (
-        "import sys; import av_cli.sysres; "
+        "import sys; import av_engine.sysres; "
         "print(','.join(m for m in ('ctypes','subprocess','threading','re') if m in sys.modules))"
     )
     result = subprocess.run([sys.executable, "-S", "-c", code], capture_output=True, text=True, timeout=60,  # isolation: ok - process-tree probe, no repo or network

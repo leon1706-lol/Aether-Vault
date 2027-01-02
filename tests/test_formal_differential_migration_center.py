@@ -1,8 +1,8 @@
-"""`av_server.migration_rules` against the Lean models."""
+"""`av_integrations.rules.organisation` against the Lean models."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
-from python.av_server.migration_rules import (
+from av_areas.system.service.formal import load_cases
+from python.av_integrations.rules.organisation import (
     approval_holds, lease, may_approve, region_allowed, suggest_role, turn_key, verify_meets, window_open, within)
 
 

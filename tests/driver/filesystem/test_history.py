@@ -7,7 +7,8 @@ import sys
 import pytest
 from click.testing import CliRunner
 
-from av_cli import main, refs
+from av_engine import refs
+from av_cli import main
 from av_driver import api
 from av_driver.cache.memory import MemoryCache
 from av_driver.cache.ranged import RangedReader

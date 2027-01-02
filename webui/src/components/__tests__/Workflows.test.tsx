@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LocalActions } from "../LocalActions";
 import { FolderStorage, PromoteActions, RunActions, RunControls, SafetyActions } from "../LocalWorkflows";
-import { ImproverPanel } from "../ImproverPanel";
-import { Changes, type Status } from "../repo/Changes";
-import { History } from "../repo/History";
-import { Maintenance } from "../repo/Maintenance";
-import { Branches } from "../repo/Branches";
-import { Sync } from "../repo/Sync";
+import { ImproverPanel } from "@/areas/agents/ImproverPanel";
+import { Changes, type Status } from "@/areas/vault/Changes";
+import { History } from "@/areas/vault/History";
+import { Maintenance } from "@/areas/vault/Maintenance";
+import { Branches } from "@/areas/vault/Branches";
+import { Sync } from "@/areas/vault/Sync";
 import { browser, envelope, registry } from "./helpers";
 import { fakeAv, openVault } from "./fakeAv";
 

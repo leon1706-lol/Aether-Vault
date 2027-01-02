@@ -10,7 +10,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from av_cli import backup_security, machine
+from av_core import sealing as backup_security
+from av_engine import machine
 from av_cli.main import cli
 from av_integrations import adapters
 from av_integrations.adapters.package import PackageSource, parts

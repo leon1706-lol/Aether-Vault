@@ -3,9 +3,10 @@ from __future__ import annotations
 
 from click.testing import CliRunner
 
-from av_cli import cmd_fs, gguf_header
+from av_engine import gguf_header
+from av_areas.system.command import fs as cmd_fs
 from av_cli.main import cli
-from av_sdk import fabric
+from av_engine import fabric
 
 
 def test_a_tensor_of_an_unknown_type_or_a_broken_block_has_no_size():

@@ -437,7 +437,7 @@ def test_an_unreachable_registry_reads_as_offline(vault):
 
 
 def test_credentials_are_only_for_their_own_server(tmp_path, monkeypatch):
-    from av_cli import accounts_store
+    from av_engine import accounts_store
 
     assert storage.credential_for("http://x") is None
     monkeypatch.setattr(accounts_store, "exists", lambda: True)
@@ -463,8 +463,8 @@ def test_frames_round_trip_and_reject_damage():
 
 
 def test_error_mapping_covers_every_client_exception():
-    from av_cli import client as vc
-    from av_cli import exceptions as ex
+    from av_engine import client as vc
+    from av_engine import exceptions as ex
 
     for exc, code, reason in [
         (vc.AuthenticationError("x"), "auth_failed", "auth_failed"), (vc.AccountLockedError("x"), "account_locked", "account_locked"),
@@ -515,7 +515,7 @@ def test_a_commit_file_that_vanishes_after_resolution_is_an_unknown_revision(vau
 
 
 def test_no_account_store_means_no_credential(monkeypatch):
-    from av_cli import accounts_store
+    from av_engine import accounts_store
 
     monkeypatch.setattr(accounts_store, "exists", lambda: False)
     assert storage.credential_for("http://a") is None

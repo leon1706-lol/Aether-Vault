@@ -10,29 +10,34 @@ import time
 
 import pytest
 
-from python.av_cli.sandbox.base import JobSpec
-from python.av_cli.sandbox.drivers.kubernetes import KubernetesDriver
+from python.av_areas.sandbox.adapters.base import JobSpec
+from python.av_areas.sandbox.adapters.kubernetes import KubernetesDriver
 
 pytestmark = [pytest.mark.live_k8s, pytest.mark.skipif(os.environ.get("AV_LIVE_K8S") != "1", reason="needs a cluster: set AV_LIVE_K8S=1")]
 
 IMAGE = "busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662"
 SERVICE = "av-echo"
 WANT = "av-echo-says-hi"
-# Read before the suite gives each test its own HOME, where kubectl would find no cluster.
-KUBECONFIG = os.environ.get("KUBECONFIG") or os.path.join(os.path.expanduser("~"), ".kube", "config")
+# The suite runs with a fake HOME, where kubectl would find no cluster.
+KUBECONFIG = os.environ.get("KUBECONFIG") or os.path.join(os.environ["AV_TEST_REAL_HOME"], ".kube", "config")
 
 
-@pytest.fixture(autouse=True)
-def cluster_config(monkeypatch):
-    monkeypatch.setenv("KUBECONFIG", KUBECONFIG)
+@pytest.fixture(scope="module", autouse=True)
+def cluster_config():
+    """For the whole file: the echo pod is set up once, before any per-test environment."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("KUBECONFIG", KUBECONFIG)
+        yield
 
 
 def kubectl(*args, input=None, check=True):
-    return subprocess.run(["kubectl", *args], input=input, capture_output=True, text=True, check=check)
+    done = subprocess.run(["kubectl", *args], input=input, capture_output=True, text=True)
+    assert not check or done.returncode == 0, f"kubectl {' '.join(args)}: {done.stderr}"
+    return done
 
 
 @pytest.fixture(scope="module")
-def echo():
+def echo(cluster_config):
     manifests = [
         {"apiVersion": "v1", "kind": "Pod", "metadata": {"name": SERVICE, "labels": {"app": SERVICE}},
          "spec": {"containers": [{"name": "echo", "image": IMAGE, "command": [

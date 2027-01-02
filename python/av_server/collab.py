@@ -7,22 +7,16 @@ import re
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from sqlalchemy import select, update
 
+from .audit import audit as _audit
+from .callers import caller as _caller
 from . import plan_state
 from .database import get_session
-from .models import (DBAuditLog, DBComment, DBCommit, DBEvent, DBMention, DBRun, DBUser, DEFAULT_TENANT_ID,
-                     utcnow_naive)
+from .models import (DBComment, DBCommit, DBEvent, DBMention, DBRun, DBUser, utcnow_naive)
 
 router = APIRouter()
 KINDS = ("commit", "run", "promotion")
 MAX_BODY = 5000
 _MENTION = re.compile(r"(?<![\w@.])@([A-Za-z0-9][A-Za-z0-9._-]{0,39})")
-
-
-def _caller(request: Request):
-    principal = getattr(request.state, "principal", None)
-    tenant_id = principal.tenant_id if principal and principal.tenant_id else DEFAULT_TENANT_ID
-    who = principal.username if principal and principal.username else "anonymous"
-    return principal, tenant_id, who
 
 
 async def _feature(db, request: Request, feature: str) -> None:
@@ -33,11 +27,6 @@ async def _feature(db, request: Request, feature: str) -> None:
 def _visible(request: Request, project_id: str | None) -> bool:
     principal, _, _ = _caller(request)
     return not (principal and principal.project_restricted) or project_id in principal.project_grants
-
-
-def _audit(db, who: str, action: str, tenant_id: str, details: dict | None = None, status_code: int = 200) -> None:
-    db.add(DBAuditLog(username=who, action=action, details=details, status_code=status_code, tenant_id=tenant_id,
-                      ts=utcnow_naive()))
 
 
 def _out(row: DBComment) -> dict:

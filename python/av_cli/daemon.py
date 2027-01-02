@@ -30,7 +30,8 @@ import threading
 import time
 from pathlib import Path
 
-from . import daemon_common, statcache
+from av_engine import statcache
+from av_engine import daemon_common
 from .daemon_protocol import (
     PROTOCOL_VERSION,
     ProtocolError,
@@ -67,6 +68,11 @@ class _PoisonedDaemon(Exception):
     with it."""
 
 
+#: where the code of served commands lives, below the folder that holds the packages
+_WATCHED = ("av_cli/*.py", "av_core/*.py", "av_engine/*.py", "av_areas/*.py", "av_areas/*/*.py",
+            "av_areas/*/command/*.py", "av_areas/*/service/*.py")
+
+
 class DaemonServer:
     def __init__(self, repo_root: Path, cli_version: str, idle_timeout: float = IDLE_TIMEOUT_SECONDS):
         self.repo_root = Path(repo_root).resolve()
@@ -97,9 +103,7 @@ class DaemonServer:
     # -- self-check / staleness -------------------------------------------------
 
     def _current_self_check(self) -> tuple:
-        """(mtime_ns, size) of the two files whose drift means "this daemon's code is
-        stale" -- av_cli's own package marker and the compiled aether_core extension, if
-        loaded. A `pip install -e .` mid-session changes at least one of these."""
+        """(mtime_ns, size) of every watched file: a difference means this daemon's code is stale."""
         stamps = []
         for p in self._watched_files():
             try:
@@ -110,9 +114,10 @@ class DaemonServer:
         return tuple(stamps)
 
     def _watched_files(self) -> list[Path]:
-        # Every CLI module: on an editable install, an edit to any of them would otherwise be
-        # served stale until the daemon's idle timeout.
-        files = sorted(Path(__file__).resolve().parent.glob("*.py"))
+        # Every module a served command can run: on an editable install, an edit to one of them would
+        # otherwise be served stale until the daemon's idle timeout.
+        packages = Path(__file__).resolve().parent.parent
+        files = [path for pattern in _WATCHED for path in sorted(packages.glob(pattern))]
         try:
             import aether_core
 
@@ -123,7 +128,7 @@ class DaemonServer:
         return files
 
     def _version_drifted(self, min_interval: float = 2.0) -> bool:
-        """Stat-compares ~100 files, so it runs at most once per `min_interval` and a drift
+        """Stat-compares a few hundred files, so it runs at most once per `min_interval` and a drift
         verdict sticks (the daemon is stale for good once its code changed)."""
         if self._drifted:
             return True
@@ -208,7 +213,7 @@ class DaemonServer:
                            "exit_code": result.get("exit_code", 1)}
         self._intents = dict(sorted(intents.items(), key=lambda kv: kv[1]["at"])[-INTENT_KEEP:])
         with contextlib.suppress(OSError):
-            from .fsutil import atomic_write_text
+            from av_engine.fsutil import atomic_write_text
 
             # No fsync: it guards against this process dying, which keeps the OS cache; a power cut takes the retrying client too.
             atomic_write_text(self.repo_root / ".av" / INTENT_FILE, json.dumps(self._intents), durable=False)
@@ -221,7 +226,7 @@ class DaemonServer:
 
     def _execute(self, request: dict) -> dict:
         from .main import cli  # heavy import -- fine here, the daemon pays it once at startup
-        from . import editions
+        from av_engine import editions
 
         editions.main_installed.cache_clear()  # AV Main may have been installed while this process lived
 
@@ -294,7 +299,7 @@ class DaemonServer:
         if self._exec_lock.locked() or now - self._quiet_looked < 10:  # never in the middle of a command
             return False
         self._quiet_looked = now
-        from . import quiet
+        from av_engine import quiet
 
         return quiet.active()
 
@@ -395,7 +400,7 @@ class DaemonServer:
 
                 core._config_cache.clear()
             with contextlib.suppress(ImportError):
-                from .client import drop_shared_clients
+                from av_engine.client import drop_shared_clients
 
                 drop_shared_clients()
             gc.collect()
@@ -410,7 +415,7 @@ class DaemonServer:
     def cleanup_state_files(self) -> None:
         """Removes this daemon's state files, but never another live daemon's: a second daemon
         that lost the endpoint race must not delete the winner's files."""
-        from . import fswatch
+        from av_engine import fswatch
 
         fswatch.reset()
         path = daemon_common.state_file(self.repo_root, PROTOCOL_VERSION, self.cli_version)
@@ -428,7 +433,9 @@ class DaemonServer:
         with contextlib.suppress(Exception):
             import click
 
-            from . import client, core, sync  # noqa: F401 -- `requests` and the sync path
+            from av_engine import client  # noqa: F401 -- `requests` and the sync path
+            from av_engine import sync  # noqa: F401 -- `requests` and the sync path
+            from . import core  # noqa: F401 -- `requests` and the sync path
             from .main import cli
 
             ctx = click.Context(cli)
@@ -461,13 +468,13 @@ def _process_rss_mb() -> float | None:
     """This process' resident set size in MiB -- `av daemon status`'s `rss_mb` field, the
     number the idle trim exists to shrink. Probes live in `sysres` (shared with doctor,
     staging, benchmarks); this wrapper keeps the daemon's own import surface minimal."""
-    from .sysres import current_rss_mb
+    from av_engine.sysres import current_rss_mb
 
     return current_rss_mb()
 
 
 def _process_peak_rss_mb() -> float | None:
-    from .sysres import peak_rss_mb
+    from av_engine.sysres import peak_rss_mb
 
     return peak_rss_mb()
 

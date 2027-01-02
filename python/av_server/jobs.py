@@ -12,9 +12,11 @@ from typing import Awaitable, Callable
 from sqlalchemy import update
 from sqlalchemy.dialects.postgresql import insert
 
-from . import accounts, edition, mailer, trials, usage
-from .billing import base as billing_base
-from .billing import service as billing_service
+from av_areas.accounts.server import trials
+from av_areas.accounts.server import accounts
+from . import edition, mailer, usage
+from av_areas.accounts.server.billing import base as billing_base
+from av_areas.accounts.server.billing import service as billing_service
 from .database import system_session_factory
 from .models import DBJobRun, utcnow_naive
 
@@ -77,10 +79,10 @@ async def _weekly_gc(db, context, now):
 
 
 async def _billing_hourly(db, context, now):
-    from . import price_book
+    from av_areas.accounts.server import price_book
 
     await billing_service.hourly(db, now)
-    from .billing import programs
+    from av_areas.accounts.server.billing import programs
 
     await programs.hourly(db, now)
     if billing_base.mode() != "off":

@@ -2,8 +2,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import PluginsPage from "../plugins/page";
-import { permissionList } from "@/lib/store";
+import PluginsPage from "@/areas/integrations/PluginsScreen";
+import { permissionList } from "@/areas/integrations/store";
 import { browser, envelope } from "../../components/__tests__/helpers";
 import { fakeAv } from "../../components/__tests__/fakeAv";
 

@@ -30,7 +30,7 @@ def test_a_data_folder_knows_its_size_and_which_entries_are_files():
 
 
 def test_a_remote_address_is_recognised_or_refused(monkeypatch):
-    from av_cli import driver_repo
+    from av_sdk import driver_repo
 
     monkeypatch.setattr(driver_repo, "remote_spec", lambda spec, root: {"kind": "remote", "root": str(root)})
     assert storage.remote_spec("remote://p", ".") == {"kind": "remote", "root": "."}

@@ -6,8 +6,10 @@ import os
 
 import pytest
 
-from python.av_cli import core, journal
-from python.av_cli.index import Index
+from python.av_engine import journal
+from python.av_cli import core
+from python.av_engine.index import Index
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def commit(repo, av, name, content, message=None):
@@ -29,7 +31,7 @@ def count_fsyncs(monkeypatch):
 
 def test_a_commit_costs_one_fsync(repo, av, monkeypatch):
     # Counted on the Python writer; the C++ one flushes only the journal too (commit_writer.cpp).
-    monkeypatch.setattr(core, "_persist_natively", lambda *args: False)
+    patch_engine(monkeypatch, "_persist_natively", lambda *args: False)
     (repo / "a").write_text("a")
     av("add", "a")
     calls = count_fsyncs(monkeypatch)

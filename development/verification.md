@@ -11,31 +11,31 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 <!-- AV:MATRIX -->
 | Target | Spec | Differential test | Code | Extra layers |
 |---|---|---|---|---|
-| attributes | Attributes | test_formal_differential_attributes.py | python/av_cli/attributes.py | fuzz: avattributes |
-| audit_chain | AuditChain | test_formal_differential_audit_chain.py | python/av_server/audit_chain.py | boundary + mutation; fuzz: audit_export_verify |
+| attributes | Attributes | test_formal_differential_attributes.py | python/av_engine/attributes.py | fuzz: avattributes |
+| audit_chain | AuditChain | test_formal_differential_audit_chain.py | python/av_core/audit_chain.py | boundary + mutation; fuzz: audit_export_verify |
 | authorize | Authorize | test_formal_differential_authorize.py | python/av_server/authz.py | boundary + mutation |
-| budget | Budget | test_formal_differential_budget.py | python/av_server/budget_rules.py | mutation |
-| cas_object | CasObject | test_formal_differential_cas_object.py | python/av_cli/casobj.py | fuzz: casobj_verify |
+| budget | Budget | test_formal_differential_budget.py | python/av_areas/evaluation/rules.py | mutation |
+| cas_object | CasObject | test_formal_differential_cas_object.py | python/av_core/canonical.py | fuzz: casobj_verify |
 | cdc | Cdc | test_formal_differential_cdc.py | src/core.cpp (CdcCutter) | property: test_properties_cdc.py |
-| daemon_protocol | DaemonProtocol | test_formal_differential_daemon_protocol.py | python/av_cli/daemon_protocol.py | fuzz: daemon_frame |
-| env_quoting | EnvQuoting | test_formal_differential_env_quoting.py | python/av_cli/docker_runtime.py | fuzz: env_file |
-| exit_codes | ExitCodes | test_formal_differential_exit_codes.py | python/av_cli/core.py | contract matrix |
-| freeze_gate | FreezeGate | test_formal_differential_freeze_gate.py | python/av_cli/freeze_gate.py | mutation |
+| daemon_protocol | DaemonProtocol | test_formal_differential_daemon_protocol.py | python/av_engine/daemon_protocol.py | fuzz: daemon_frame |
+| env_quoting | EnvQuoting | test_formal_differential_env_quoting.py | python/av_areas/system/service/docker.py | fuzz: env_file |
+| exit_codes | ExitCodes | test_formal_differential_exit_codes.py | python/av_core/errors.py | contract matrix |
+| freeze_gate | FreezeGate | test_formal_differential_freeze_gate.py | python/av_core/freeze_gate.py | mutation |
 | gc_mark | GcMark | test_formal_differential_gc_mark.py | python/av_server/gc_mark.py | boundary + mutation |
-| ignore_rules | IgnoreRules | test_formal_differential_ignore_rules.py | python/av_cli/core.py | fuzz: gitignore, avignore |
-| merge | Merge | test_formal_differential_merge.py | python/av_cli/merge.py | boundary + mutation |
-| merge_base | MergeBase | test_formal_differential_merge_base.py | python/av_cli/merge.py | mutation |
-| path_safe | PathSafe | test_formal_differential_path_safe.py | python/av_server/relpath.py | boundary + mutation; fuzz: rel_path, tree_validate |
-| pointer | Pointer | test_formal_differential_pointer.py | python/av_cli/pointer.py | fuzz: pointer |
-| policy_gate | PolicyGate | test_formal_differential_policy_gate.py | python/av_cli/policy_gate.py | boundary + mutation |
+| ignore_rules | IgnoreRules | test_formal_differential_ignore_rules.py | python/av_engine/ignore.py | fuzz: gitignore, avignore |
+| merge | Merge | test_formal_differential_merge.py | python/av_engine/merge.py | boundary + mutation |
+| merge_base | MergeBase | test_formal_differential_merge_base.py | python/av_engine/merge.py | mutation |
+| path_safe | PathSafe | test_formal_differential_path_safe.py | python/av_core/relpath.py | boundary + mutation; fuzz: rel_path, tree_validate |
+| pointer | Pointer | test_formal_differential_pointer.py | python/av_engine/pointer.py | fuzz: pointer |
+| policy_gate | PolicyGate | test_formal_differential_policy_gate.py | python/av_areas/evaluation/rules.py | boundary + mutation |
 | rate_limit | RateLimit | test_formal_differential_rate_limit.py | python/av_server/rate_limit.py | boundary + mutation |
 | plans | Plans | test_formal_differential_plans.py | python/av_server/plan_rules.py | property + boundary |
-| ref_names | RefNames | test_formal_differential_ref_names.py | python/av_server/refnames.py | boundary + mutation; fuzz: ref_name |
-| rev_parse | RevParse | test_formal_differential_rev_parse.py | python/av_cli/revparse.py | boundary + mutation; fuzz: rev_parse |
-| review_gate | ReviewGate | test_formal_differential_review_gate.py | python/av_cli/review_gate.py | mutation |
-| semdiff | Semdiff | test_formal_differential_semdiff.py | python/av_cli/semdiff.py | |
-| signing_canonical | SigningCanonical | test_formal_differential_signing_canonical.py | python/av_cli/signing.py | boundary + mutation |
-| stage_workers | StageWorkers | test_formal_differential_stage_workers.py | python/av_cli/stage_math.py | |
+| ref_names | RefNames | test_formal_differential_ref_names.py | python/av_core/refnames.py | boundary + mutation; fuzz: ref_name |
+| rev_parse | RevParse | test_formal_differential_rev_parse.py | python/av_engine/revparse.py | boundary + mutation; fuzz: rev_parse |
+| review_gate | ReviewGate | test_formal_differential_review_gate.py | python/av_core/review_gate.py | mutation |
+| semdiff | Semdiff | test_formal_differential_semdiff.py | python/av_engine/semdiff.py | |
+| signing_canonical | SigningCanonical | test_formal_differential_signing_canonical.py | python/av_core/signing.py | boundary + mutation |
+| stage_workers | StageWorkers | test_formal_differential_stage_workers.py | python/av_engine/stage_math.py | |
 | update_check | UpdateCheck | test_formal_differential_update_check.py | python/av_cli/update_check.py | |
 | driver_read_plan | DriverReadPlan | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/readplan.py | mutation |
 | driver_snapshot | DriverSnapshot | test_formal_differential_driver.py | python/av_sdk/storage.py (cover_problem) | mutation |
@@ -96,10 +96,10 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_fastpath | DriverFastPath | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/fastpath.py | mutation |
 | driver_kernelpath | DriverKernel | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/kernelpath.py | mutation |
 | driver_lazyblocks | DriverLazyBlocks | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/lazyblocks.py | mutation |
-| driver_quiet | DriverQuiet | test_formal_differential_driver.py | python/av_cli/quiet_rules.py | mutation |
+| driver_quiet | DriverQuiet | test_formal_differential_driver.py | python/av_engine/quiet_rules.py | mutation |
 | driver_refresh | DriverRefresh | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/refresh.py | mutation |
-| driver_ipcframe | DriverIpcFrame | test_formal_differential_driver.py | python/av_cli/daemon_protocol.py | differential |
-| object_codec | ObjectCodec | test_formal_differential_driver.py | python/av_server/objcodec.py + src/ungroup.cpp | |
+| driver_ipcframe | DriverIpcFrame | test_formal_differential_driver.py | python/av_engine/daemon_protocol.py | differential |
+| object_codec | ObjectCodec | test_formal_differential_driver.py | python/av_core/codec.py + src/ungroup.cpp | |
 | driver_readahead | DriverReadahead | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/readahead.py | mutation |
 | driver_pinned | DriverPinned | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountstate.py | mutation |
 | driver_unmount | DriverUnmount | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountstate.py | mutation |
@@ -112,18 +112,18 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_mountindex | DriverMountIndex | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountindex.py | mutation |
 | import_order | ImportOrder | test_formal_differential_import.py | python/av_integrations/rules/history.py | boundary + mutation |
 | ref_name_map | RefNameMap | test_formal_differential_import.py | python/av_integrations/rules/refnames.py | boundary + mutation |
-| import_path | ImportPath | test_formal_differential_import.py | python/av_integrations/rules/paths.py | boundary + mutation |
+| import_path | ImportPath | test_formal_differential_import.py | python/av_core/relpath.py | boundary + mutation |
 | plugin_hosts | PluginTrust | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary |
 | migration_order | MigrationOrder | test_formal_differential_import.py | python/av_integrations/rules/order.py | boundary |
 | plugin_trust | PluginTrust | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary + mutation |
 | store_index | StoreIndex | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary + mutation |
 | plugin_compat | PluginCompat | test_formal_differential_import.py | python/av_integrations/rules/plugins.py | boundary + mutation |
-| migration_lease | MigrationLease | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
-| migration_approval | MigrationApproval | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
-| migration_window | MigrationWindow | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
-| permission_map | PermissionMap | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
-| migration_fair | MigrationFair | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | - |
-| migration_rules | MigrationRules | test_formal_differential_migration_center.py | python/av_server/migration_rules.py | boundary + mutation |
+| migration_lease | MigrationLease | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | - |
+| migration_approval | MigrationApproval | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | - |
+| migration_window | MigrationWindow | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | - |
+| permission_map | PermissionMap | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | - |
+| migration_fair | MigrationFair | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | - |
+| migration_rules | MigrationRules | test_formal_differential_migration_center.py | python/av_integrations/rules/organisation.py | boundary + mutation |
 | legal_hold | LegalHold | test_formal_differential_legal_hold.py | python/av_server/holds_rules.py | - |
 | migration_manifest | MigrationManifest | test_formal_differential_migration_certificate.py | python/av_integrations/rules/manifest.py | boundary + mutation |
 | migration_certificate | MigrationCertificate | test_formal_differential_migration_certificate.py | packaging/aether-vault-plugin-sdk/av_plugin_sdk/certificate.py | - |

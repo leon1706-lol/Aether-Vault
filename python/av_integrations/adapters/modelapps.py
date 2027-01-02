@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, BinaryIO, ClassVar
 
-from av_cli import gguf_header
+from av_engine import gguf_header
 from av_plugin_sdk.base import Source
 from av_plugin_sdk.errors import Damaged, NotFound
 from av_plugin_sdk.mapping import Field

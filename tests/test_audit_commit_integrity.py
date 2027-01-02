@@ -11,7 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_server import client, db, server_module  # noqa: E402,F401,F811
 
-from python.av_cli.signing import canonical_commit_bytes  # noqa: E402
+from python.av_core.signing import canonical_commit_bytes  # noqa: E402
 
 HEX = "a" * 64
 
@@ -96,7 +96,7 @@ class _Resp:
     (_Resp(500), False),
 ])
 def test_client_does_not_treat_conflicting_duplicate_as_success(resp, expected):
-    from python.av_cli.client import VaultClient
+    from python.av_engine.client import VaultClient
 
     client_ = VaultClient("http://registry.invalid", None)
     client_.session = type("S", (), {"post": staticmethod(lambda *a, **k: resp)})()

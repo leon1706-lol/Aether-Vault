@@ -9,8 +9,8 @@ import pytest
 import test_adapter_huggingface as hf
 import test_adapter_lakefs as lake
 import test_adapter_oci as oci
-from av_cli import remotes_io
-from av_cli.remotes_io import SourceError
+from av_integrations import remotes_io
+from av_integrations.remotes_io import SourceError
 from av_integrations import mount_source
 from av_plugin_sdk import errors
 

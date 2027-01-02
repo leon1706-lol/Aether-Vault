@@ -4,6 +4,7 @@ The audit walks the real command tree and the SDK class, so a new mutating verb 
 """
 import json
 import subprocess
+import os
 import sys
 
 import click
@@ -11,8 +12,10 @@ import pytest
 from click.testing import CliRunner
 
 from av_sdk import Repo
-from python.av_cli import actionlog
+from python.av_engine import actionlog
 from python.av_cli.main import cli
+
+from _isolated_env import point_at_dead_registry, subprocess_env
 
 
 def av(*args):
@@ -105,7 +108,8 @@ def test_every_mutating_sdk_method_records_and_reads_do_not(repo, unreachable_cl
 
 def test_a_non_sdk_failure_is_recorded_as_exit_1(repo, monkeypatch):
     with Repo(repo) as r:
-        monkeypatch.setattr(r, "_online_client", lambda: (_ for _ in ()).throw(RuntimeError("boom")))
+        monkeypatch.setattr("av_engine.remote.registry",
+                            lambda root: (_ for _ in ()).throw(RuntimeError("boom")))
         with pytest.raises(RuntimeError):
             r.freeze_set(True)
     assert actions(repo)[-1]["details"]["exit_code"] == 1
@@ -119,39 +123,40 @@ def test_recording_never_raises_and_needs_a_repo(tmp_path, monkeypatch):
 
 
 def test_run_finish_publishes_the_log_under_the_run(repo, monkeypatch):
-    from python.av_cli import cmd_run
+    from python.av_areas.runs.service import runs as run_service
 
     published = []
-    monkeypatch.setattr("python.av_cli.actionlog.publish_action_log",
+    monkeypatch.setattr("python.av_engine.actionlog.publish_action_log",
                         lambda root, client, project, run: published.append((project, run)) or "obj")
 
     class Client:
         def server_available(self):
             return True
 
-    assert cmd_run._publish_actions(repo, Client(), "run-9") == "obj" and published[0][1] == "run-9"
+    assert run_service._publish_actions(repo, Client(), "run-9") == "obj" and published[0][1] == "run-9"
 
     class Offline(Client):
         def server_available(self):
             return False
 
-    assert cmd_run._publish_actions(repo, Offline(), "run-9") is None
+    assert run_service._publish_actions(repo, Offline(), "run-9") is None
 
     class Broken(Client):
         def server_available(self):
             raise RuntimeError("boom")
 
-    assert cmd_run._publish_actions(repo, Broken(), "run-9") is None
+    assert run_service._publish_actions(repo, Broken(), "run-9") is None
 
 
 def test_the_replay_chain_works_end_to_end_with_a_real_cli_repro(tmp_path):
     env_repo = tmp_path / "scratch"
     env_repo.mkdir()
-    av_exe = [sys.executable, "-m", "python.av_cli.main"]
+    av_exe = [sys.executable, "-m", "av_cli.main"]
     root = str(__import__("pathlib").Path(__file__).resolve().parents[1])
-    env = {**__import__("os").environ, "AV_NO_DAEMON": "1", "PYTHONPATH": root}
+    env = subprocess_env(tmp_path / "home", PYTHONPATH=os.path.join(root, "python"))
     run = lambda *a: subprocess.run([*av_exe, *a], cwd=env_repo, env=env, capture_output=True, text=True)  # noqa: E731
     assert run("init", "--mode", "local", "--yes", "--no-repl").returncode == 0
+    point_at_dead_registry(env_repo)
     run("run", "start", "r1")
     run("context", "note", "decided to lower lr")
     lines = [json.loads(line) for line in (env_repo / ".av" / "actions.jsonl").read_text(encoding="utf-8").splitlines()]

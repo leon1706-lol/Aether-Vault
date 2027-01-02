@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import hashlib
 
-from av_cli import sync
-from av_cli.client import VaultClient
+from av_engine import sync
+from av_engine.client import VaultClient
 from av_driver.io import cli_bridge
 from av_sdk import storage
 from tests.driver.core.test_storage_contract import stub, vault  # noqa: F401 - fixtures
@@ -52,7 +52,7 @@ def test_the_cli_uses_the_engine_only_when_asked(vault, stub, monkeypatch):  # n
 
 
 def test_the_driver_setting_turns_it_on_too(tmp_path, monkeypatch):
-    from av_cli import sync
+    from av_engine import sync
 
     (tmp_path / ".av").mkdir()
     (tmp_path / ".av" / "config").write_text("{}", encoding="utf-8")

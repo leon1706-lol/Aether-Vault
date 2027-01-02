@@ -1,9 +1,9 @@
-"""Tests for python/av_cli/client.py — VaultClient's batch-existence check, the
+"""Tests for python/av_engine/client.py — VaultClient's batch-existence check, the
 known_missing fast path on upload_object (added to cut commit latency, see
 development/Probleme.md and BENCHMARKS.md #3), and the "Protected" mode token handling."""
 import pytest
 
-from python.av_cli.client import AuthenticationError, VaultClient
+from python.av_engine.client import AuthenticationError, VaultClient
 
 
 class _FakeResponse:
@@ -184,7 +184,7 @@ def test_server_available_cache_expires_after_ttl(monkeypatch):
     monkeypatch.setattr(client.session, "get", fake_get)
 
     fake_time = [1000.0]
-    monkeypatch.setattr("python.av_cli.client.time.monotonic", lambda: fake_time[0])
+    monkeypatch.setattr("python.av_engine.client.time.monotonic", lambda: fake_time[0])
 
     assert client.server_available() is True
     fake_time[0] += VaultClient._SERVER_AVAILABLE_CACHE_TTL + 0.5

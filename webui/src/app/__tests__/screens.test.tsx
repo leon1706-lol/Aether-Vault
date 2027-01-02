@@ -2,11 +2,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import AccountPage, { PlanSection } from "../account/page";
-import AdminPage from "../admin/page";
+import AccountPage, { PlanSection } from "@/areas/accounts/AccountScreen";
+import AdminPage from "@/areas/accounts/AdminScreen";
 import CommandsPage from "../commands/page";
-import ConnectPage from "../connect/page";
-import DevicePage from "../device/page";
+import ConnectPage from "@/areas/accounts/ConnectScreen";
+import DevicePage from "@/areas/accounts/DeviceScreen";
 import { setSessionToken } from "@/lib/session";
 import { browser, desktop, envelope, registry } from "../../components/__tests__/helpers";
 

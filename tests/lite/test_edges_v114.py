@@ -8,12 +8,19 @@ import click
 
 import pytest
 
-from python.av_cli import cmd_repo, core, editions, journal, statcache, sync, tags_sync, worktree
-from python.av_cli.client import AuthenticationError, VaultClient
-from av_cli.exceptions import AetherVaultException, CorruptStateError
-from python.av_cli.integrity import object_is_sound
+from python.av_engine import journal
+from python.av_engine import worktree
+from python.av_engine import sync
+from python.av_engine import tags_sync
+from python.av_engine import statcache
+from python.av_engine import editions
+from python.av_cli import cmd_repo, core
+from python.av_engine.client import AuthenticationError, VaultClient
+from av_engine.exceptions import AetherVaultException, CorruptStateError
+from python.av_engine.integrity import object_is_sound
 from av_sdk import Repo
 from av_sdk.exceptions import SDKError
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def test_an_object_that_cannot_be_read_is_not_sound(tmp_path):
@@ -54,7 +61,7 @@ def test_native_fetch_failures_are_left_to_python(tmp_path, monkeypatch):
         def download_objects(self, *args):
             raise OSError("no network")
 
-    monkeypatch.setattr(core, "_get_aether_core", lambda: Broken())
+    patch_engine(monkeypatch, "_get_aether_core", lambda: Broken())
     for name in ("AV_NO_NATIVE_NET", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
         monkeypatch.delenv(name, raising=False)
     client = VaultClient("http://localhost:1", "t")
@@ -68,7 +75,7 @@ def test_a_setting_the_native_downloader_does_not_honour_keeps_python(tmp_path, 
         def download_objects(self, *args):
             raise AssertionError("the native downloader ran")
 
-    monkeypatch.setattr(core, "_get_aether_core", lambda: Untouchable())
+    patch_engine(monkeypatch, "_get_aether_core", lambda: Untouchable())
     monkeypatch.setenv(name, "1")
     sync._fetch_natively(tmp_path, VaultClient("http://localhost:1", "t"), ["a" * 64, "b" * 64])
 
@@ -83,7 +90,7 @@ def test_the_history_search_stops_once_every_staged_version_is_found(tmp_path):
 
 
 def test_without_the_extension_a_file_is_assembled_by_python(tmp_path, monkeypatch):
-    monkeypatch.setattr(core, "_get_aether_core", lambda: None)
+    patch_engine(monkeypatch, "_get_aether_core", lambda: None)
     assert core._assemble_natively(tmp_path, tmp_path, "f", "a" * 64, []) is False
 
 
@@ -96,7 +103,7 @@ def test_a_rejected_token_leaves_tags_queued(tmp_path, monkeypatch):
             raise AuthenticationError("rejected")
 
     monkeypatch.setattr(tags_sync, "load_pending_tags", lambda root: [{"name": "best", "delete": True}])
-    monkeypatch.setattr(core, "load_pending_push", lambda root: [])
+    patch_engine(monkeypatch, "load_pending_push", lambda root: [])
     result = tags_sync.flush_pending_tags(tmp_path, Client(), {"project_id": "p"})
     assert result["pushed"] == 0 and result["queued"] == 1
 
@@ -112,7 +119,7 @@ def test_a_plan_refusal_while_flushing_tags_is_passed_on(tmp_path, monkeypatch):
             raise error
 
     monkeypatch.setattr(tags_sync, "load_pending_tags", lambda root: [{"name": "best", "delete": True}])
-    monkeypatch.setattr(core, "load_pending_push", lambda root: [])
+    patch_engine(monkeypatch, "load_pending_push", lambda root: [])
     with pytest.raises(AuthenticationError, match="plan ended"):
         tags_sync.flush_pending_tags(tmp_path, Client(), {"project_id": "p"})
 
@@ -161,7 +168,7 @@ def test_sdk_passes_on_what_it_does_not_know(tmp_path, monkeypatch):
 
     with pytest.raises(KeyError):
         repo._restoring(fail)
-    from av_cli import artifactdiff
+    from av_engine import artifactdiff
 
     monkeypatch.setattr(artifactdiff, "compare_commits", lambda *args: (_ for _ in ()).throw(ValueError("no such commit")))
     with pytest.raises(SDKError, match="no such commit"):

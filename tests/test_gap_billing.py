@@ -11,8 +11,10 @@ from test_accounts import api, bearer, inbox, sql  # noqa: F401
 from test_billing import NOW, SECRET, Shop, buy, shop, status  # noqa: F401
 from test_server import client, db, server_module, tenancy_enforced  # noqa: F401
 from test_trial_and_jobs import cloud, member, on_clock  # noqa: F401
-from python.av_server import mailer, plan_state, price_book, pricing  # noqa: E402
-from python.av_server.billing import base, fake, paddle, programs, service, stripe  # noqa: E402
+from python.av_core import pricing  # noqa: E402
+from python.av_areas.accounts.server import price_book  # noqa: E402
+from python.av_server import mailer, plan_state  # noqa: E402
+from python.av_areas.accounts.server.billing import base, fake, paddle, programs, service, stripe  # noqa: E402
 
 DEFAULT = "00000000-0000-0000-0000-000000000001"
 LATER = datetime(2027, 1, 1)
@@ -204,7 +206,7 @@ def test_price_changes_are_applied_only_where_something_changed(monkeypatch):
 
 
 def test_owner_reset_and_discount_refusals_from_the_platform(cloud, monkeypatch):  # noqa: F811
-    from python.av_server import platform_admin
+    from python.av_areas.accounts.server import platform_admin
 
     monkeypatch.delenv("AV_SMTP_HOST", raising=False)
     cloud.fresh()
@@ -266,8 +268,9 @@ def test_checkout_and_end_events_and_refused_portal_calls(shop):  # noqa: F811
 def test_the_last_billing_refusals(monkeypatch):
     from fastapi import HTTPException
 
-    from python.av_server import accounts, platform_admin
-    from python.av_server.billing import routes
+    from python.av_areas.accounts.server import platform_admin
+    from python.av_areas.accounts.server import accounts
+    from python.av_areas.accounts.server.billing import routes
 
     request = SimpleNamespace(state=SimpleNamespace(scopes=["read"]))
     with pytest.raises(HTTPException):
@@ -300,7 +303,9 @@ def test_the_last_billing_refusals(monkeypatch):
 def test_the_owner_key_works_even_without_a_free_seat(api, monkeypatch):  # noqa: F811
     from fastapi import HTTPException
 
-    from python.av_server import accounts, owner_tool, passwords
+    from python.av_core import passwords
+    from python.av_areas.accounts.server import accounts
+    from python.av_server import owner_tool
 
     async def full(*a, **k):
         raise HTTPException(status_code=403, detail="entitlement_denied")

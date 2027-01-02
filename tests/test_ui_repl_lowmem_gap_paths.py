@@ -5,7 +5,8 @@ from pathlib import Path
 import click
 import pytest
 
-from python.av_cli import lowmem_tests, repl, ui
+from python.av_areas.system.service import lowmem as lowmem_tests
+from python.av_cli import repl, ui
 
 
 class Q:
@@ -92,7 +93,7 @@ def test_repl_keeps_going_after_command_errors(monkeypatch, tmp_path, capsys, fa
 
 
 def test_lowmem_waits_for_free_ram_and_gives_up_after_the_limit(monkeypatch):
-    import python.av_cli.sysres as sysres
+    import python.av_engine.sysres as sysres
 
     readings = iter([10.0, 10.0, 500.0])
     monkeypatch.setattr(sysres, "available_mb", lambda: next(readings))
@@ -111,7 +112,7 @@ def test_lowmem_chunks_by_node_id_and_survives_timeouts(tmp_path, monkeypatch):
     tests.mkdir()
     (tests / "test_a.py").write_text("def test_x():\n    pass\n\ndef test_y():\n    pass\n")
     (tmp_path / "pyproject.toml").write_text("[tool.pytest.ini_options]\naddopts = '-p no:randomly'\n")
-    import python.av_cli.sysres as sysres
+    import python.av_engine.sysres as sysres
 
     seen = []
 

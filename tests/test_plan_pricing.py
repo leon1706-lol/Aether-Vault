@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from av_server import entitlements, plan_rules, pricing
+from av_core import pricing
+from av_server import entitlements, plan_rules
 from av_server.plan_rules import ACTIVE, EXPIRED, GRACE, READ_ONLY, Source
 
 CASES = json.loads((Path(__file__).parent / "pricing_cases.json").read_text(encoding="utf-8"))

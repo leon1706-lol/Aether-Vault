@@ -6,7 +6,7 @@ import random
 import pytest
 from hypothesis import given, settings, strategies as st
 
-from av_server import objcodec as oc
+from av_core import codec as oc
 
 
 def weights(n: int, seed: int = 1) -> bytes:

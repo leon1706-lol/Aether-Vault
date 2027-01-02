@@ -6,7 +6,9 @@ Usage:
 """
 from pathlib import Path
 
-from ._shared import GpuSaver, commit_scoped, filter_existing_files, push_pending, require_main, resolve_repo_root
+from av_areas.integrations.service import backfill
+
+from ._shared import TrainingPlugin, GpuSaver, commit_scoped, filter_existing_files, push_pending, resolve_repo_root
 
 try:
     from lightning.pytorch.callbacks import Callback
@@ -20,7 +22,7 @@ except ImportError:
         ) from exc
 
 
-class AetherVaultCallback(Callback):
+class AetherVaultCallback(Callback, TrainingPlugin):
     """Stages and commits Lightning checkpoints as they're saved.
 
     `checkpoint_paths`, if given, overrides which file(s) to stage instead of
@@ -37,14 +39,10 @@ class AetherVaultCallback(Callback):
         dataset_paths: str | list[str] | None = None,
         tag: str | None = None,
     ):
-        require_main("AetherVaultCallback")
+        self._setup("AetherVaultCallback", tag, dataset_paths)
         if isinstance(checkpoint_paths, str):
             checkpoint_paths = [checkpoint_paths]
-        if isinstance(dataset_paths, str):
-            dataset_paths = [dataset_paths]
         self.checkpoint_paths = checkpoint_paths
-        self.dataset_paths = dataset_paths
-        self.tag = tag
 
     def _resolve_checkpoint_paths(self, trainer) -> list[str]:
         if self.checkpoint_paths:
@@ -59,12 +57,7 @@ class AetherVaultCallback(Callback):
         return filter_existing_files(paths)
 
     def on_train_start(self, trainer, pl_module) -> None:
-        if not self.dataset_paths:
-            return
-        repo_root = resolve_repo_root(Path(self.dataset_paths[0]).parent)
-        # Scoped: a dataset commit must not sweep unrelated staged files into the tree.
-        commit_scoped(repo_root, list(self.dataset_paths),
-                      f"datasets for {self.tag or 'run'}", tags=("dataset",))
+        self._commit_datasets()
 
     def on_save_checkpoint(self, trainer, pl_module, checkpoint) -> None:
         paths = self._resolve_checkpoint_paths(trainer)
@@ -77,10 +70,7 @@ class AetherVaultCallback(Callback):
             k: v.item() if hasattr(v, "item") else v
             for k, v in trainer.callback_metrics.items()
         }
-        tags = (self.tag,) if self.tag else ()
-        commit_scoped(repo_root, paths,
-                      f"epoch={trainer.current_epoch} step={trainer.global_step}",
-                      tags=tags, metrics=metrics)
+        self._commit_checkpoint(repo_root, paths, f"epoch={trainer.current_epoch} step={trainer.global_step}", metrics)
 
     def on_train_end(self, trainer, pl_module) -> None:
         paths = self._resolve_checkpoint_paths(trainer)
@@ -121,26 +111,7 @@ def import_checkpoint(
 ) -> None:
     """Backfills a pre-existing Lightning checkpoint that wasn't captured live by the callback.
 
-    If `metrics` isn't given, attempts to read `checkpoint["callback_metrics"]` from the
-    `.ckpt` file itself (best-effort — checkpoint internals vary across Lightning versions).
+    Without `metrics`, `checkpoint["callback_metrics"]` is read from the `.ckpt` file (best-effort).
     """
-    checkpoint_path = str(checkpoint_path)
-    resolved_root = repo_root if repo_root is not None else resolve_repo_root(Path(checkpoint_path).parent)
-
-    if metrics is None:
-        metrics = {}
-        try:
-            import torch
-
-            loaded = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-            raw_metrics = loaded.get("callback_metrics", {}) if isinstance(loaded, dict) else {}
-            metrics = {k: v.item() if hasattr(v, "item") else v for k, v in raw_metrics.items()}
-        except Exception:
-            metrics = {}
-
-    tags = ("lightning-import",)
-    if tag:
-        tags += (tag,)
-    commit_scoped(resolved_root, [checkpoint_path],
-                  f"Imported Lightning checkpoint {Path(checkpoint_path).name}",
-                  tags=tags, metrics=metrics)
+    root = repo_root if repo_root is not None else resolve_repo_root(Path(checkpoint_path).parent)
+    backfill.lightning_checkpoint(checkpoint_path, root, tag, metrics, committer=commit_scoped)

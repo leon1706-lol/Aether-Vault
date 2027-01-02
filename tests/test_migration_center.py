@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 import pytest
 from test_server import client, db, protected_token, tenancy_enforced, two_tenants  # noqa: F401
 
-from python.av_server import migration_routes
+from python.av_areas.integrations.server.routes import migration as migration_routes
 from python.av_server import server as server_module
 
 NOW = datetime(2026, 1, 5, 12, 0, 0)
@@ -219,7 +219,7 @@ def test_alerts_metrics_and_conflicts(db, clock, monkeypatch):
 
 
 def signed(tmp_path, **facts):
-    from av_cli import signing
+    from av_core import signing
     from av_integrations.migration import certificate as made
     from av_integrations.migration.manifest import Manifest
 

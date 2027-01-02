@@ -1,8 +1,8 @@
 """`attributes.load_attributes` / `flags_for` against their Lean model."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
-from av_cli.attributes import flags_for, load_attributes
+from av_areas.system.service.formal import load_cases
+from av_engine.attributes import flags_for, load_attributes
 
 
 def test_python_matches_the_lean_model(tmp_path):

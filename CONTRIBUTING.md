@@ -78,7 +78,7 @@ Every feature/fix follows the checklist in
 
 ## Editions
 
-Every new command is classified in `python/av_cli/editions.py` as AV Lite or AV Main; the build fails otherwise. A
+Every new command is classified in `python/av_engine/editions.py` as AV Lite or AV Main; the build fails otherwise. A
 Lite command must not import a server or research library. `tests/lite/` runs against a Lite install in CI.
 
 ## Code conventions
@@ -94,7 +94,7 @@ Lite command must not import a server or research library. `tests/lite/` runs ag
     layer/chunk shards are additional objects, never replacements.
 - **No comments narrating the obvious**; comments explain *why* and record invariants.
 
-Money is stored as whole cents and times as naive UTC. Prices live only in `python/av_server/plans.json`; run `av docs sync` after changing
+Money is stored as whole cents and times as naive UTC. Prices live only in `python/av_core/plans.json`; run `av docs sync` after changing
 them. Never add a payment or mail key to the repository.
 
 ## Commit & PR style

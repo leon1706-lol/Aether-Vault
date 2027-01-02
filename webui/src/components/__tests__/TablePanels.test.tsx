@@ -2,11 +2,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BranchesPanel } from "../BranchesPanel";
-import { CommitsPanel } from "../CommitsPanel";
-import { RegressionPanel } from "../RegressionPanel";
-import { RunsPanel } from "../RunsPanel";
-import type { Commit } from "@/lib/api";
+import { BranchesPanel } from "@/areas/vault/BranchesPanel";
+import { CommitsPanel } from "@/areas/vault/CommitsPanel";
+import { RegressionPanel } from "@/areas/evaluation/RegressionPanel";
+import { RunsPanel } from "@/areas/runs/RunsPanel";
+import type { Commit } from "@/areas/vault/data";
 import { browser, registry } from "./helpers";
 import { openVault } from "./fakeAv";
 

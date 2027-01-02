@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Page } from "@/components/ui";
+import { Page } from "@/components/Page";
 import { TopBar } from "@/components/TopBar";
 import { useClientValue } from "../useClientValue";
 import { browser, desktop } from "@/components/__tests__/helpers";

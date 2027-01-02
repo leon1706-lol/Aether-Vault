@@ -15,10 +15,10 @@ from typing import Any
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
-from av_cli import core
-from av_cli.fsutil import module_command
+from av_engine import repo
+from av_engine.fsutil import module_command
 from av_plugin_sdk.context import Connection
-from av_server import migration_policy
+from av_integrations.rules import company as migration_policy
 
 from ..core import http, transfer
 from . import access, engine, plan as plans, sync
@@ -103,7 +103,7 @@ def _project(work: Path, server: str, project_id: str) -> Path:
     folder = work / project_id
     if not (folder / ".av").is_dir():
         folder.mkdir(parents=True, exist_ok=True)
-        core._init_repo_structure(folder, {"remote_url": server, "project_id": project_id, "project_name": project_id})
+        repo._init_repo_structure(folder, {"remote_url": server, "project_id": project_id, "project_name": project_id})
     return folder
 
 
@@ -140,7 +140,7 @@ def _summary(report: dict[str, Any]) -> dict[str, Any]:
 def carry_out(job: Job, connection: dict[str, Any] | None, work: Path,
               rules: dict[str, Any] | None = None) -> tuple[str, dict[str, Any]]:
     """Runs one leased job; returns `("finished" | "failed", report)`."""
-    from av_sdk import Repo
+    from av_engine import sync as engine_sync
 
     spec = job.job
     wanted = plans.flat(spec["plan"])
@@ -166,7 +166,7 @@ def carry_out(job: Job, connection: dict[str, Any] | None, work: Path,
             if refused:  # the approval was given for what the plan said; this is what the source really holds
                 return "failed", {"state": "refused", "error": "policy_denied: " + "; ".join(refused)}
             if type(wanted.get("retention_days")) is int:
-                core.save_config(folder, {**core.load_config(folder), "migrate.retention_days": wanted["retention_days"]})
+                repo.save_config(folder, {**repo.load_config(folder), "migrate.retention_days": wanted["retention_days"]})
             before = _moved_before(folder, spec["source"])
             if before:  # a repeating job keeps the project current
                 changes = sync.sync(folder, before, progress=job.progress)["changes"]
@@ -191,8 +191,7 @@ def carry_out(job: Job, connection: dict[str, Any] | None, work: Path,
                     (m["user"] for m in members if str(m.get("level", "")).lower() in ("owner", "admin")), ""))
         if report["state"] != "finalised":
             return "failed", report
-        with Repo(folder) as repository:
-            sent = repository.push()
+        sent = engine_sync.push_queued(folder, remote=None, all_tags=False)
         report["queued"] = len(sent.get("still_queued") or [])
         return ("failed" if report["queued"] else "finished"), report
     finally:
@@ -237,7 +236,7 @@ def _apart(job: Job, leased: dict[str, Any], work: Path) -> tuple[str, str]:
 def child() -> None:
     """Carries out and reports the one job given on standard input; the token is in the environment the worker was
     started with."""
-    from av_cli.client import VaultClient
+    from av_engine.client import VaultClient
 
     asked = json.load(sys.stdin)
     job = Job(VaultClient(asked["server"], os.environ["AV_API_TOKEN"]), asked["worker"], asked["leased"])
@@ -275,3 +274,14 @@ def run(client: Any, work: Path, worker: str, *, once: bool = False, idle: float
 
 if __name__ == "__main__":
     child()
+
+
+def refusal(error: BaseException) -> tuple[str, str] | None:
+    """The documented code and message for an answer of the registry that ended the worker, else None."""
+    import requests
+
+    if isinstance(error, requests.HTTPError):
+        return "validation", f"the registry refused the worker: HTTP {getattr(error.response, 'status_code', None)}"
+    if isinstance(error, requests.RequestException):
+        return "unreachable_queued", "Registry unreachable."
+    return None

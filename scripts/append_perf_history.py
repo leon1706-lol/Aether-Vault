@@ -53,10 +53,10 @@ READABLE_SCHEMAS = {"perf-history-1.0", SCHEMA}
 
 def _project_version() -> str:
     # A dev machine with multiple registered "aether-vault" distributions can make
-    # importlib.metadata resolve to a stale, wrong version, so av_cli/_version.py
+    # importlib.metadata resolve to a stale, wrong version, so av_core/_version.py
     # (setuptools-scm regenerated, the real source of truth) is checked first.
     try:
-        from av_cli._version import __version__
+        from av_core._version import __version__
         return __version__
     except Exception:
         pass
@@ -77,7 +77,7 @@ def capture_speedcheck_entry() -> dict:
     judges, and reduces it to one {label: median_ms} row for the history file."""
     import tempfile
 
-    from av_cli import speedcheck
+    from av_areas.system.service import speedcheck
     from av_cli.main import iter_working_files, load_config
 
     with tempfile.TemporaryDirectory(prefix="av-perf-history-") as tmp:

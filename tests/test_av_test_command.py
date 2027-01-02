@@ -7,7 +7,8 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_devtools, main as main_mod, perfprofile
+from python.av_engine import perfprofile
+from python.av_cli import cmd_devtools, main as main_mod
 from python.av_cli.main import cli
 
 
@@ -112,10 +113,10 @@ def test_worker_resolution():
         cmd_devtools.resolve_test_workers("many")
     with pytest.raises(Exception, match="1 or more"):
         cmd_devtools.resolve_test_workers("0")
-    from python.av_cli import machine
+    from python.av_engine import machine
 
     assert cmd_devtools.resolve_test_workers("auto") >= 1
-    import python.av_cli.machine as m
+    import python.av_engine.machine as m
 
     m_cpu, m_ram = m.cpu_facts, m.total_ram_gb
     m.cpu_facts, m.total_ram_gb = (lambda: {"physical": 8}), (lambda: 16)
@@ -168,3 +169,10 @@ def test_git_helpers_swallow_failures(tmp_path, monkeypatch):
     assert cmd_devtools._git_lines(tmp_path, "status") == []
     monkeypatch.setattr(cmd_devtools.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0, stdout="a.py\n\n b.py\n"))
     assert cmd_devtools._changed_files(tmp_path) == [" b.py", "a.py"]
+
+
+def test_readme_sync_leaves_a_checkout_without_a_readme_alone(tmp_path):
+    from av_areas.system.service import readme_sync
+
+    assert readme_sync.update_test_counts(tmp_path, 0, 0) == []
+    assert readme_sync.update_test_counts(tmp_path, 3, 1) == []

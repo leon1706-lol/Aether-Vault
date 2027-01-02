@@ -7,8 +7,9 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
-from python.av_cli.domains import aero, physics  # noqa: E402
-from python.av_cli.sci.formats import MissingExtra, SciError  # noqa: E402
+from python.av_areas.research.service import aero  # noqa: E402
+from python.av_areas.research.service import physics  # noqa: E402
+from python.av_engine.sci.formats import MissingExtra, SciError  # noqa: E402
 
 
 def test_quantities_and_solver_detection(tmp_path, monkeypatch):
@@ -100,7 +101,7 @@ def test_check_rules_report_shape_and_residual_errors(tmp_path, monkeypatch):
     assert report["failed"] == 2
     assert "sum shapes differ" in report["checks"][0]["error"]
     module = tmp_path / "resmod.py"
-    module.write_text("from python.av_cli.sci.formats import SciError\n\ndef f(fields):\n    raise SciError('inner')\n")
+    module.write_text("from python.av_engine.sci.formats import SciError\n\ndef f(fields):\n    raise SciError('inner')\n")
     monkeypatch.syspath_prepend(str(tmp_path))
     out = physics.run_checks(str(data), {"checks": [{"type": "residual", "function": "resmod:f"}]})
     assert out["checks"][0]["error"] == "inner"

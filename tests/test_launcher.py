@@ -123,7 +123,7 @@ def test_a_repository_can_opt_out_of_auto_spawn(monkeypatch, tmp_path, opt_out, 
     """`.av/config` `daemon.enabled: false` was ignored because the config was only read when AV_DAEMON was set."""
     import json
 
-    from python.av_cli import daemon_client
+    from python.av_engine import daemon_client
 
     (tmp_path / ".av").mkdir()
     (tmp_path / ".av" / "config").write_text(json.dumps({"daemon": {"enabled": False}} if opt_out else {}))

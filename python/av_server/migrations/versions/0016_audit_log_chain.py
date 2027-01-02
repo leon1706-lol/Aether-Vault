@@ -37,7 +37,7 @@ def upgrade() -> None:
     # Live backfill only -- offline (--sql) mode has no real rows to walk (see 0012's
     # note on is_offline_mode()).
     if not context.is_offline_mode():
-        from av_server.audit_chain import compute_chain_hash
+        from av_core.audit_chain import compute_chain_hash
 
         conn = op.get_bind()
         rows = conn.execute(

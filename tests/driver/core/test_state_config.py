@@ -255,7 +255,7 @@ def test_the_login_command_uses_the_windowless_python_on_windows(tmp_path, monke
 
 
 def test_status_and_doctor_name_the_core_that_runs(driver_home, monkeypatch):
-    from av_cli.cmd_driver import _status_lines
+    from av_areas.system.command.driver.group import _status_lines
     from av_driver.core import nativecore
 
     api.enable()

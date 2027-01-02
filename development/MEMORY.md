@@ -5,7 +5,7 @@ wholesale). Every number here is measured with `scripts/rss_scoreboard.py` on th
 dev box named in `BENCHMARKS.md`'s machine profile (3.9 GB RAM, 4 logical cores, Windows 10,
 Python 3.14) unless a row says otherwise. Peak RSS = high-water mark of the **whole process
 tree** the command spawns (`av` on PATH is a launcher that re-execs the real CLI, so a
-parent-only probe would report a 4 MB stub — see `av_cli/sysres.py`).
+parent-only probe would report a 4 MB stub — see `av_engine/sysres.py`).
 
 ## How to measure
 
@@ -19,7 +19,7 @@ python scripts/rss_scoreboard.py --with-docker --pytest-target tests/test_server
 # One row, one run, quick sanity check:
 python scripts/rss_scoreboard.py --scenarios add_safetensors --runs 1 --out-json /tmp/x.json
 
-# The opt-in gate (budgets in python/av_cli/speedcheck.py::_MEMORY_BUDGETS_MB):
+# The opt-in gate (budgets in python/av_areas/system/service/speedcheck.py::_MEMORY_BUDGETS_MB):
 AV_MEMORY_GATE=1 pytest tests/test_memory_gate.py -v
 ```
 
@@ -33,7 +33,7 @@ after = `development/memory-scoreboard-v1.6.3.json` (captured after every code c
 fixtures). Budget = after × 1.25, rounded up — a regression tripwire, not a target.
 `tests/test_memory_gate.py` (opt-in, `AV_MEMORY_GATE=1`; multiplier
 `AV_MEMORY_BUDGET_MULTIPLIER`, default 1.5 for CI-runner variance) judges the median of 3 runs
-on its own smaller fixtures (`python/av_cli/speedcheck.py::_MEMORY_BUDGETS_MB`).
+on its own smaller fixtures (`python/av_areas/system/service/speedcheck.py::_MEMORY_BUDGETS_MB`).
 
 | Scenario | Fixture | V1.6.2 (before) | V1.6.3 (after) | Budget |
 |---|---|---:|---:|---:|

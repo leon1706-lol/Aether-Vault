@@ -35,6 +35,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include "../common/win_text.h"
 #else
 #include <sys/stat.h>
 #include <unistd.h>
@@ -59,11 +60,7 @@ std::string env(const char *name) {
     std::wstring wide(name, name + std::char_traits<char>::length(name));
     const wchar_t *value = _wgetenv(wide.c_str());
     if (!value) return "";
-    int n = WideCharToMultiByte(CP_UTF8, 0, value, -1, nullptr, 0, nullptr, nullptr);
-    std::string out((std::size_t)n, '\0');
-    WideCharToMultiByte(CP_UTF8, 0, value, -1, &out[0], n, nullptr, nullptr);
-    out.resize((std::size_t)n - 1);
-    return out;
+    return avtext::utf8(value);
 #else
     const char *value = std::getenv(name);
     return value ? value : "";

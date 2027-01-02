@@ -199,7 +199,7 @@ def mlproject(document: Any) -> tuple[list[str], list[str]]:
 
 def wandb_sweep(path: str, document: Any) -> tuple[dict[str, Any] | None, str]:
     """A W&B sweep file as an `av sweep` spec, or why it cannot be one."""
-    from av_cli.sweeps import SweepError, validate_spec
+    from av_areas.runs.service.sweeps import SweepError, validate_spec
 
     params: dict[str, Any] = {}
     for name, domain in (document.get("parameters") or {}).items():
@@ -286,13 +286,13 @@ def build(root: Path, *, lite: bool) -> Suggestion:
 
 def apply(root: Path, suggestion: Suggestion) -> str:
     """One commit, so `av revert` undoes it. Only on a clean tree, and only files still as they were read."""
-    from av_cli import core
-    from av_cli.index import Index
+    from av_engine import materialize, treecommit
+    from av_engine.index import Index
 
     from .state import MigrationError
 
     index = Index(root)
-    if index.removed or core._collect_dirty_paths(root, index):
+    if index.removed or materialize._collect_dirty_paths(root, index):
         raise MigrationError("commit or stash your changes first; the setup patch becomes one commit of its own")
     for path, (before, _after) in suggestion.changes.items():
         target = root / path
@@ -307,5 +307,5 @@ def apply(root: Path, suggestion: Suggestion) -> str:
         target = root / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(after.encode())
-    commit = core.commit_scoped_paths(root, sorted(suggestion.changes), "setup: use Aether-Vault after the migration")
+    commit = treecommit.commit_scoped_paths(root, sorted(suggestion.changes), "setup: use Aether-Vault after the migration")
     return commit or ""

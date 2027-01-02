@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from av_cli.remotes_io import Entry, Source, SourceError
+from av_integrations.remotes_io import Entry, Source, SourceError
 from av_plugin_sdk import errors
 from av_plugin_sdk.context import Connection, Context
 from av_plugin_sdk.types import FileItem

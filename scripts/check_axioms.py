@@ -16,6 +16,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMAL = ROOT / "formal"
+sys.path.insert(0, str(ROOT / "python"))
+
+from av_core.lean import lake_env  # noqa: E402
+
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 # A proof that trusts the compiler is allowed only where it is named here with its reason (a `native_decide` adds `Lean.ofReduceBool` and one axiom of its own, `<theorem>._native.native_decide.ax_n_m`);
 # any other extra axiom, and the same trust in any other theorem, fails.
@@ -76,15 +80,6 @@ def violations(found: dict[str, set[str]], expected: list[str]) -> list[str]:
     return problems
 
 
-def _env() -> dict:
-    import os
-
-    env = dict(os.environ)
-    if os.environ.get("AV_ELAN_HOME"):
-        env["ELAN_HOME"] = os.environ["AV_ELAN_HOME"]
-    return env
-
-
 def _lake() -> str:
     from shutil import which
 
@@ -106,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     probe = FORMAL / "AxiomProbe.lean"
     probe.write_text("import AetherVaultFormal\n\n" + "\n".join(f"#print axioms {name}" for name in names) + "\n", encoding="utf-8", newline="\n")
     try:
-        result = subprocess.run([_lake(), "env", "lean", str(probe.name)], cwd=FORMAL, capture_output=True, text=True, timeout=3600, check=False, env=_env())
+        result = subprocess.run([_lake(), "env", "lean", str(probe.name)], cwd=FORMAL, capture_output=True, text=True, timeout=3600, check=False, env=lake_env())
     finally:
         probe.unlink(missing_ok=True)
     found = parse_axioms(result.stdout)

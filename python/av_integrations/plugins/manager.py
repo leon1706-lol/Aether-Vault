@@ -17,21 +17,23 @@ from typing import Any
 from urllib.parse import urljoin
 
 import av_plugin_sdk
-from av_cli import fsutil, pathsafe
-from av_cli.exceptions import UnsafePathError
+from av_core.hashing import sha256_file
+from av_engine import fsutil
+from av_engine import pathsafe
+from av_engine.exceptions import UnsafePathError
 from av_plugin_sdk.manifest import Manifest, ManifestError, version_tuple
 
 from ..rules.plugins import install_verdict, unmet
 from . import PluginRefused, store
 
 #: packages a plugin may never bring: AV's own
-RESERVED = frozenset({"aether_core", "aether_vault", "av_cli", "av_driver", "av_integrations", "av_plugin_sdk",
+RESERVED = frozenset({"aether_core", "aether_vault", "av_areas", "av_core", "av_engine", "av_cli", "av_driver", "av_integrations", "av_plugin_sdk",
                       "av_plugins", "av_sdk", "av_server"})
 FRAMEWORK_KINDS = ("framework", "workflow")  # imported by training code, so installed into the user's environment
 
 
 def versions_here() -> dict[str, str]:
-    from av_cli._version import version
+    from av_core._version import version
 
     return {"av": version, "sdk": av_plugin_sdk.__version__,
             "python": ".".join(str(part) for part in sys.version_info[:3])}
@@ -67,15 +69,16 @@ def audit(event: str, plugin: str, **fields: Any) -> None:
 
 def _to_registry(record: Mapping[str, Any]) -> None:
     """In a repository of AV Main the registry keeps the same line. Best effort: it never stops a plugin command."""
-    from av_cli import core, editions
+    from av_engine import editions
+    from av_engine import repo
 
-    root = core.find_repo_root()
-    if not root or editions.is_lite() or not core.configured_remote(core.load_config(root)):
+    root = repo.find_repo_root()
+    if not root or editions.is_lite() or not repo.configured_remote(repo.load_config(root)):
         return
     with contextlib.suppress(Exception):
-        from av_cli.client import VaultClient
+        from av_engine.client import VaultClient
 
-        client = VaultClient(*core.resolve_remote(root))
+        client = VaultClient(*repo.resolve_remote(root))
         client.session.post(f"{client.server_url}/api/store/events", timeout=3,
                             json={key: str(record.get(key, "")) for key in ("event", "plugin", "version", "reason")})
 
@@ -218,7 +221,7 @@ def _pip(wheels: list[Path], target: Path | None, scratch: Path) -> None:
 
 
 def _file_hashes(where: Path) -> dict[str, str]:
-    return {path.relative_to(where).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+    return {path.relative_to(where).as_posix(): sha256_file(path)
             for path in sorted(where.rglob("*")) if path.is_file() and "__pycache__" not in path.parts}
 
 

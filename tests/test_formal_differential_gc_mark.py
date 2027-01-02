@@ -1,7 +1,7 @@
 """`gc_mark._mark_from_root` against its Lean model and a brute-force reachability oracle."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from types import SimpleNamespace
 
 from av_server.gc_mark import _mark_from_root

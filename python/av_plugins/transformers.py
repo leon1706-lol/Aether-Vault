@@ -4,10 +4,11 @@ Usage:
     from av_plugins.transformers import AetherVaultTrainerCallback
     trainer = Trainer(..., callbacks=[AetherVaultTrainerCallback(tag="run-1")])
 """
-import json
 from pathlib import Path
 
-from ._shared import GpuSaver, commit_scoped, push_pending, require_main, resolve_repo_root
+from av_areas.integrations.service import backfill
+
+from ._shared import TrainingPlugin, GpuSaver, commit_scoped, push_pending, resolve_repo_root
 
 try:
     from transformers import TrainerCallback
@@ -18,7 +19,7 @@ except ImportError as exc:
     ) from exc
 
 
-class AetherVaultTrainerCallback(TrainerCallback):
+class AetherVaultTrainerCallback(TrainerCallback, TrainingPlugin):
     """Stages and commits HF `Trainer` checkpoints as they're saved.
 
     Reads the most recent numeric metrics from `state.log_history` and
@@ -29,11 +30,7 @@ class AetherVaultTrainerCallback(TrainerCallback):
     """
 
     def __init__(self, dataset_paths: str | list[str] | None = None, tag: str | None = None):
-        require_main("AetherVaultTrainerCallback")
-        if isinstance(dataset_paths, str):
-            dataset_paths = [dataset_paths]
-        self.dataset_paths = dataset_paths
-        self.tag = tag
+        self._setup("AetherVaultTrainerCallback", tag, dataset_paths)
 
     @staticmethod
     def _checkpoint_dir(args, state) -> str:
@@ -48,12 +45,7 @@ class AetherVaultTrainerCallback(TrainerCallback):
         return {}
 
     def on_train_begin(self, args, state, control, **kwargs) -> None:
-        if not self.dataset_paths:
-            return
-        repo_root = resolve_repo_root(Path(self.dataset_paths[0]).parent)
-        # Scoped: a dataset commit must not sweep unrelated staged files into the tree.
-        commit_scoped(repo_root, list(self.dataset_paths),
-                      f"datasets for {self.tag or 'run'}", tags=("dataset",))
+        self._commit_datasets()
 
     def on_save(self, args, state, control, **kwargs) -> None:
         ckpt_dir = self._checkpoint_dir(args, state)
@@ -63,9 +55,7 @@ class AetherVaultTrainerCallback(TrainerCallback):
         repo_root = resolve_repo_root(Path(ckpt_dir))
 
         metrics = self._latest_numeric_metrics(state)
-        tags = (self.tag,) if self.tag else ()
-        commit_scoped(repo_root, [ckpt_dir], f"step={state.global_step}",
-                      tags=tags, metrics=metrics)
+        self._commit_checkpoint(repo_root, [ckpt_dir], f"step={state.global_step}", metrics)
 
     def on_train_end(self, args, state, control, **kwargs) -> None:
         repo_root = resolve_repo_root(Path(args.output_dir))
@@ -98,25 +88,5 @@ def import_checkpoint(checkpoint_dir: str, repo_root: Path | None = None, tag: s
 
     Metrics are read from the checkpoint's own `trainer_state.json` (`log_history`) when present.
     """
-    checkpoint_dir = str(checkpoint_dir)
-    resolved_root = repo_root if repo_root is not None else resolve_repo_root(Path(checkpoint_dir))
-
-    metrics = {}
-    state_path = Path(checkpoint_dir) / "trainer_state.json"
-    if state_path.is_file():
-        try:
-            log_history = json.loads(state_path.read_text()).get("log_history", [])
-            for entry in reversed(log_history):
-                numeric = {k: v for k, v in entry.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
-                if numeric:
-                    metrics = numeric
-                    break
-        except Exception:
-            metrics = {}
-
-    tags = ("transformers-import",)
-    if tag:
-        tags += (tag,)
-    commit_scoped(resolved_root, [checkpoint_dir],
-                  f"Imported Transformers checkpoint {Path(checkpoint_dir).name}",
-                  tags=tags, metrics=metrics)
+    root = repo_root if repo_root is not None else resolve_repo_root(Path(checkpoint_dir))
+    backfill.transformers_checkpoint(checkpoint_dir, root, tag, committer=commit_scoped)

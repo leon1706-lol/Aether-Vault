@@ -17,8 +17,9 @@ from av_plugin_sdk.mapping import Field
 from av_plugin_sdk.testing import safe_path
 from av_plugin_sdk.types import Detection, FileItem, Inspection, Revision, Scope, Warn
 
-from ..core.http import Http, stream_of
+from ..core.http import stream_of
 from ..core.limits import load_json
+from ..core.service import Service
 
 _ADDRESS = re.compile(r"labelstudio://(\d*)/?")
 _UPLOADS = ("/data/upload/", "/data/local-files/")
@@ -53,7 +54,7 @@ def _upload(value: str) -> str:
     return unquote(path).removeprefix("/data/upload/").lstrip("/")
 
 
-class LabelStudioSource(Source):
+class LabelStudioSource(Service, Source):
     """Label Studio projects with tasks, labels and files."""
 
     VERSION = "1.0.0"
@@ -71,7 +72,6 @@ class LabelStudioSource(Source):
 
     target: str | None = None
     export: Path | None = None
-    _http: Any = None
     _built: list[tuple[Revision, list[FileItem]]] | None = None
     warnings: list[Warn]
 
@@ -89,21 +89,14 @@ class LabelStudioSource(Source):
             return Detection("labelstudio", location, needs_auth=True)
         return Detection("labelstudio", str(Path(location).resolve())) if self._file(location) else None
 
-    def _client(self) -> Any:
-        if self._http is None:
-            connection = self.context.connection
-            if self.context.http is None and (connection is None or not connection.url):
-                raise NotFound("Label Studio needs a connection with the server's address (`av connection add`)")
-            secret = connection.secret if connection else ""
-            allow = bool(connection) and connection.options.get("allow_private") == "true"  # type: ignore[union-attr]
-            url = connection.url if connection else ""
-            headers = {"Authorization": f"Token {secret}"} if secret else {}
-            if secret.startswith("eyJ") and secret.count(".") == 2:  # a personal access token is exchanged first
-                plain = self.context.http or Http(url, allow_private=allow)
-                answer = plain.request("POST", "api/token/refresh", json={"refresh": secret}).json()
-                headers = {"Authorization": f"Bearer {answer['access']}"}
-            self._http = self.context.http or Http(url, headers=headers, allow_private=allow)
-        return self._http
+    def _new_client(self) -> Any:
+        url, secret = self._server_url(), self._secret()
+        self._need(url, "Label Studio needs a connection with the server's address (`av connection add`)")
+        headers = self._bearer("Token")
+        if secret.startswith("eyJ") and secret.count(".") == 2:  # a personal access token is exchanged first
+            answer = self._http_to(url).request("POST", "api/token/refresh", json={"refresh": secret}).json()
+            headers = {"Authorization": f"Bearer {answer['access']}"}
+        return self._http_to(url, headers)
 
     def _projects(self) -> Iterator[dict[str, Any]]:
         if self.target:

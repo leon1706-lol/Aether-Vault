@@ -67,7 +67,7 @@ def test_off_takes_them_away_and_on_brings_them_back(monkeypatch):
 def test_what_the_entries_run(monkeypatch, tmp_path):
     calls = []
     monkeypatch.setattr(api, "mount", lambda path, repo_root=None, **kw: calls.append(("mount", path, kw["repo"])) or {})
-    monkeypatch.setattr(api, "unmount", lambda target: calls.append(("unmount", target)) or {})
+    monkeypatch.setattr(api, "unmount", lambda target, discard=False: calls.append(("unmount", target)) or {})
     monkeypatch.setattr(api, "overlay_diff", lambda target: {"added": ["a.txt"], "modified": [], "removed": []})
     runner = CliRunner()
     folder = tmp_path / "a repo & more"

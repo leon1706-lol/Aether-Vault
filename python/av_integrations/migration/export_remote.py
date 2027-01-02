@@ -17,7 +17,10 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from av_cli import core, pathsafe, refs, remotes_io
+from av_engine import pathsafe
+from av_engine import refs
+from av_integrations import remotes_io
+from av_engine import objects, staging
 from av_plugin_sdk.context import Connection, Context
 from av_plugin_sdk.errors import NotFound
 
@@ -66,7 +69,7 @@ def _changed(data: dict[str, Any], before: dict[str, Any]) -> list[str]:
 def _fetched(repo_root: Path, tree: dict[str, Any], paths: list[str], scratch: Path) -> Iterator[tuple[str, Path]]:
     """One file at a time, removed again once it was used, so that the disk holds only one."""
     for path in paths:
-        local = core.read_committed_to_temp(repo_root, path, tree[path], scratch)
+        local = objects.read_committed_to_temp(repo_root, path, tree[path], scratch)
         yield path, local
         local.unlink(missing_ok=True)
 
@@ -143,7 +146,7 @@ def to_huggingface(repo_root: Path, dest: str, *, ref: str = "HEAD", overwrite: 
         for commit, data in chain:
             tree = data["tree"]
             changed = _changed(data, previous)
-            local = [(p, core.read_committed_to_temp(repo_root, p, tree[p], Path(scratch))) for p in changed]
+            local = [(p, objects.read_committed_to_temp(repo_root, p, tree[p], Path(scratch))) for p in changed]
             operations: list[Any] = [CommitOperationAdd(path_in_repo=p, path_or_fileobj=str(f)) for p, f in local]
             operations += [CommitOperationDelete(path_in_repo=p) for p in sorted(set(previous.get("tree", {})) - set(tree))]
             previous = data
@@ -212,7 +215,7 @@ def to_mlflow(repo_root: Path, uri: str, experiment: str, *, ref: str = "HEAD", 
 def _upload(http: Any, name: str, content: bytes | Path) -> dict[str, Any]:
     """Stores one blob unless the registry has it; returns its descriptor."""
     if isinstance(content, Path):
-        digest, size = core.hash_file_safe(str(content)), content.stat().st_size
+        digest, size = staging.hash_file_safe(str(content)), content.stat().st_size
     else:
         digest, size = hashlib.sha256(content).hexdigest(), len(content)
     address = f"sha256:{digest}"

@@ -6,8 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from av_cli import isolated
-from av_cli.fsutil import module_command
+from av_engine import isolated
+from av_engine.fsutil import module_command
 
 
 def test_a_planted_package_is_not_imported(tmp_path):

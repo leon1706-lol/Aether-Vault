@@ -1,5 +1,5 @@
 /-!
-# `av_cli.quiet_rules`: quiet mode only ever lowers limits
+# `av_engine.quiet_rules`: quiet mode only ever lowers limits
 -/
 
 namespace AetherVaultFormal.DriverQuiet

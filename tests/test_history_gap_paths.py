@@ -1,8 +1,8 @@
 """history helpers: unreadable commits, branch/ref resolution and log line rendering."""
 import pytest
 
-from python.av_cli import history
-from python.av_cli.refs import RevisionError
+from python.av_engine import history
+from python.av_engine.refs import RevisionError
 
 
 def make(tmp_path):
@@ -28,12 +28,12 @@ def test_start_hash_resolution(tmp_path, monkeypatch):
     (repo / ".av" / "refs" / "heads" / "main").write_text("tip")
     assert history.resolve_start_hash(repo, None) == ("tip", None)
     assert history.resolve_start_hash(repo, "main") == ("tip", None)
-    monkeypatch.setattr("python.av_cli.refs.resolve_rev", lambda root, rev: (_ for _ in ()).throw(RevisionError("nope")))
+    monkeypatch.setattr("python.av_engine.refs.resolve_rev", lambda root, rev: (_ for _ in ()).throw(RevisionError("nope")))
     assert history.resolve_start_hash(repo, "ghost")[1] == "No such branch 'ghost'."
-    monkeypatch.setattr("python.av_cli.refs.resolve_rev", lambda root, rev: (_ for _ in ()).throw(RevisionError("many", reason="ambiguous_revision")))
+    monkeypatch.setattr("python.av_engine.refs.resolve_rev", lambda root, rev: (_ for _ in ()).throw(RevisionError("many", reason="ambiguous_revision")))
     with pytest.raises(RevisionError):
         history.resolve_start_hash(repo, "ghost")
-    monkeypatch.setattr("python.av_cli.refs.resolve_rev", lambda root, rev: "resolved")
+    monkeypatch.setattr("python.av_engine.refs.resolve_rev", lambda root, rev: "resolved")
     assert history.resolve_start_hash(repo, "v1") == ("resolved", None)
 
 

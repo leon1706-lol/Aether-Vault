@@ -10,7 +10,9 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from test_server import _truncate_all, client, db, server_module  # noqa: F401
-from python.av_server import accounts, mailer, oauth_login, passwords  # noqa: E402
+from python.av_core import passwords  # noqa: E402
+from python.av_areas.accounts.server import accounts  # noqa: E402
+from python.av_server import mailer, oauth_login  # noqa: E402
 
 PASSWORD = "correct horse battery"
 

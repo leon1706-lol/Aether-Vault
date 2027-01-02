@@ -18,7 +18,8 @@ from python.av_cli.core import (
     hash_and_publish_whole_file,
     hash_file_safe,
 )
-from python.av_cli.index import Index
+from python.av_engine.index import Index
+from _engine_patch import patch_engine  # noqa: E402
 
 
 def _init_av_dir(repo_root):
@@ -245,7 +246,7 @@ def test_noop_add_never_calls_is_pointer_file_for_unchanged_files(repo, monkeypa
         calls.append(fpath)
         return real_is_pointer_file(fpath)
 
-    monkeypatch.setattr(core_module, "is_pointer_file", _spy)
+    patch_engine(monkeypatch, "is_pointer_file", _spy)
     result = CliRunner().invoke(cli, ["add", "f.py"])
     assert result.exit_code == 0
     assert calls == [], "is_pointer_file() must not be called for a stat-unchanged file"
@@ -256,14 +257,14 @@ def test_noop_add_never_configures_native_threads(repo, monkeypatch):
     the aether_core extension at all -- there is nothing to hash."""
     from click.testing import CliRunner
     from python.av_cli.main import cli
-    import python.av_cli.cmd_staging as cmd_staging_module
+    from av_areas.vault.service import staging
 
     (repo / "f.py").write_text("x = 1")
     assert CliRunner().invoke(cli, ["add", "f.py"]).exit_code == 0
 
     calls = []
     monkeypatch.setattr(
-        cmd_staging_module, "configure_native_threads",
+        staging, "configure_native_threads",
         lambda *a, **k: calls.append(1) or 0,
     )
     result = CliRunner().invoke(cli, ["add", "f.py"])
@@ -287,7 +288,7 @@ def test_add_still_calls_is_pointer_file_for_a_new_file(repo, monkeypatch):
         calls.append(fpath)
         return real_is_pointer_file(fpath)
 
-    monkeypatch.setattr(core_module, "is_pointer_file", _spy)
+    patch_engine(monkeypatch, "is_pointer_file", _spy)
     result = CliRunner().invoke(cli, ["add", "new.py"])
     assert result.exit_code == 0
     assert len(calls) == 1
@@ -297,7 +298,7 @@ def test_add_still_calls_is_pointer_file_for_a_genuinely_modified_file(repo):
     """A real content change (different mtime/size) must still be staged, not skipped."""
     from click.testing import CliRunner
     from python.av_cli.main import cli
-    from python.av_cli.index import Index
+    from python.av_engine.index import Index
 
     (repo / "f.py").write_text("x = 1")
     assert CliRunner().invoke(cli, ["add", "f.py"]).exit_code == 0
@@ -412,11 +413,18 @@ def test_hash_and_publish_whole_file_tolerates_concurrent_publish_race(tmp_path,
             raise PermissionError(5, "Zugriff verweigert")
 
     monkeypatch.setattr(core_module.os, "replace", racy_replace)
-    monkeypatch.setattr(core_module, "_get_aether_core", lambda: None)  # force the pure-Python fallback
-    monkeypatch.setattr(core_module, "_INLINE_PUBLISH_MAX_BYTES", 0)  # force the streaming path
+    patch_engine(monkeypatch, "_get_aether_core", lambda: None)  # force the pure-Python fallback
+    patch_engine(monkeypatch, "_INLINE_PUBLISH_MAX_BYTES", 0)  # force the streaming path
 
     h1 = hash_and_publish_whole_file(repo, fpath)
     h2 = hash_and_publish_whole_file(repo, other)  # must not raise despite the simulated race
     assert h1 == h2
     obj_path = repo / ".av" / "objects" / h1[:2] / h1[2:]
     assert obj_path.read_bytes() == b"same content for both files"
+
+
+def test_the_direct_path_of_add_and_status_skips_no_check():
+    from av_areas.vault import area
+
+    for operation in (area.ADD, area.STATUS, area.COMMIT, area.LOG):
+        assert not operation.scope and not operation.feature and not operation.named, operation.id

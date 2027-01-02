@@ -46,7 +46,7 @@ class _FakePackRegistry:
 
 
 def _fake_client(monkeypatch, reg: _FakePackRegistry):
-    import python.av_cli.client as client_module
+    import python.av_engine.client as client_module
 
     class _FakeResponse:
         def __init__(self, status_code, body):
@@ -204,7 +204,7 @@ def test_verify_unsigned_pack_reports_unsigned(repo, fake_packs, tmp_path):
 
 
 def test_publish_gated_by_freeze(repo, fake_packs, tmp_path, monkeypatch):
-    monkeypatch.setattr("python.av_cli.cmd_freeze.project_frozen",
+    monkeypatch.setattr("av_engine.freeze.project_frozen",
                         lambda repo_root: (True, "incident"))
     doc = tmp_path / "pol.json"
     doc.write_text(json.dumps({"main": {}}), encoding="utf-8")

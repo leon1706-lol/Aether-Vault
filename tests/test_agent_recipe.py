@@ -1,10 +1,11 @@
 """C5: the full agent loop printed in docs/agents/for-agents.md runs as written against a scratch repository."""
-import os
 import shutil
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+from _isolated_env import point_at_dead_registry, subprocess_env
 
 DOC = Path(__file__).resolve().parents[1] / "docs" / "agents" / "for-agents.md"
 
@@ -16,8 +17,7 @@ def _loop_source() -> str:
 
 
 def test_the_documented_loop_runs_and_promotes_only_improvements(tmp_path):
-    env = dict(os.environ, AV_NO_DAEMON="1", NO_COLOR="1")
-    env.pop("AV_RUN_ID", None)
+    env = subprocess_env(tmp_path / "home", NO_COLOR="1")
     scripts = Path(sys.executable).parent
     # A Windows system install keeps console scripts in Scripts/, a venv next to the interpreter.
     found = [p for d in (scripts, scripts / "Scripts") for p in (d / "av.exe", d / "av") if p.is_file()]
@@ -26,6 +26,7 @@ def test_the_documented_loop_runs_and_promotes_only_improvements(tmp_path):
     init = subprocess.run([av, "init", "--mode", "local", "--yes", "--no-repl"], cwd=tmp_path, env=env,
                           capture_output=True, text=True, encoding="utf-8")
     assert init.returncode == 0, init.stderr
+    point_at_dead_registry(tmp_path)
     (tmp_path / "loop.py").write_text(_loop_source(), encoding="utf-8")
     run = subprocess.run([sys.executable, "loop.py"], cwd=tmp_path, env=env, capture_output=True, text=True,
                          encoding="utf-8", timeout=120)

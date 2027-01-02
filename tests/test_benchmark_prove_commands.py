@@ -8,7 +8,8 @@ import pytest
 from click.testing import CliRunner
 
 from benchmarks.tool_runner import BenchmarkResult, Row, ToolStatus
-from python.av_cli import cmd_devtools, formal, main as main_mod
+from python.av_areas.system.service import formal
+from python.av_cli import cmd_devtools, main as main_mod
 from python.av_cli.main import cli
 
 

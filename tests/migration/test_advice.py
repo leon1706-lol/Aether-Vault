@@ -78,7 +78,7 @@ def test_a_renamed_branch_arrives_under_its_new_name(tmp_path, monkeypatch):
 def test_a_person_is_asked_for_each_name(tmp_path, monkeypatch):
     from click.testing import CliRunner
 
-    from av_cli import cmd_migrate_run
+    from av_areas.integrations.command import migrate_run as cmd_migrate_run
     from av_cli.main import cli
 
     source = tmp_path / "source"

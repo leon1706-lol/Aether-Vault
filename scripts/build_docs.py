@@ -114,7 +114,7 @@ def readme_expected(text: str) -> str:
 
 
 def edition_line(words: list[str]) -> str:
-    from av_cli import editions
+    from av_engine import editions
 
     name = words[0]
     if not editions.is_lite_command(*words[:2]) or (len(words) > 2 and words[2] in editions.MAIN_SUBCOMMANDS.get(" ".join(words[:2]), ())):
@@ -125,7 +125,8 @@ def edition_line(words: list[str]) -> str:
 
 
 def editions_page() -> str:
-    from av_cli import editions, repoformat
+    from av_engine import repoformat
+    from av_engine import editions
 
     def commands(wanted: bool) -> str:
         rows = []
@@ -168,7 +169,9 @@ def sdk_expected(text: str) -> str:
     """The hand-written SDK page with its method-by-edition table refreshed from the SDK itself."""
     from av_sdk import repo as sdk
 
-    names = sorted(n for n, v in vars(sdk.Repo).items() if not n.startswith("_") and (callable(v) or isinstance(v, classmethod)))
+    # an area's method is a descriptor until it is first used, so it is named by the registry
+    names = sorted(n for n, v in vars(sdk.Repo).items()
+                   if not n.startswith("_") and (callable(v) or isinstance(v, classmethod) or n in sdk.SDK_METHODS))
     rows = "".join(f"| `{n}` | {'—' if n in sdk.MAIN_METHODS else 'yes'} | yes |\n" for n in names)
     start, end = text.index(SDK_MARKS[0]) + len(SDK_MARKS[0]), text.index(SDK_MARKS[1])
     return text[:start] + "| Method | AV Lite | AV Main |\n|---|---|---|\n" + rows + text[end:]

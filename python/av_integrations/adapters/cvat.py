@@ -17,8 +17,9 @@ from av_plugin_sdk.mapping import Field
 from av_plugin_sdk.testing import safe_path
 from av_plugin_sdk.types import Detection, FileItem, Inspection, Revision, Scope, Warn
 
-from ..core.http import Http, stream_of
+from ..core.http import stream_of
 from ..core.limits import load_json
+from ..core.service import Service
 
 _ADDRESS = re.compile(r"cvat://(?:(projects|tasks)/(\d+))?/?")
 _TASK = re.compile(r"task_(\d+)/task\.json")
@@ -27,7 +28,7 @@ _RATIO, _LARGE = 1000, 100 * 1024 * 1024  # a member this much larger than its p
 _WAIT = 3600
 
 
-class CvatSource(Source):
+class CvatSource(Service, Source):
     """CVAT projects and tasks with their images and annotations."""
 
     VERSION = "1.0.0"
@@ -41,7 +42,6 @@ class CvatSource(Source):
         Field("users, assignees and comments", kind="not-mapped", note="a CVAT backup does not hold them"),
     )
 
-    _http: Any = None
     _found: list[tuple[Revision, list[FileItem]]] | None = None
     target: tuple[str, str] | None = None
     archive: Path | None = None
@@ -61,16 +61,9 @@ class CvatSource(Source):
         found = self._backup(location)
         return Detection("cvat", str(found)) if found else None
 
-    def _client(self) -> Any:
-        if self._http is None:
-            connection = self.context.connection
-            if self.context.http is None and (connection is None or not connection.url):
-                raise NotFound("CVAT needs a connection with the server's address (`av connection add`)")
-            secret = connection.secret if connection else ""
-            self._http = self.context.http or Http(
-                connection.url, headers={"Authorization": f"Bearer {secret}"} if secret else {},  # type: ignore[union-attr]
-                allow_private=connection.options.get("allow_private") == "true")  # type: ignore[union-attr]
-        return self._http
+    def _new_client(self) -> Any:
+        self._need(self._server_url(), "CVAT needs a connection with the server's address (`av connection add`)")
+        return self._http_to(self._server_url(), self._bearer())
 
     def _ids(self, kind: str) -> Iterator[int]:
         seen = 0

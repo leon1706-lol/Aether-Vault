@@ -6,7 +6,7 @@ import pytest
 from click.testing import CliRunner
 from test_server import client, db, protected_token, server_module  # noqa: F401
 
-from python.av_cli import admin_http
+from av_engine import remote
 from python.av_cli.main import cli
 from python.av_server import entitlements as ent
 
@@ -70,13 +70,13 @@ def test_the_cli_shows_sets_and_clears_entitlements(tmp_path, monkeypatch):
     assert CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0
     calls, state = [], {"entitlements": None}
 
-    def fake_call(repo_root, command, method, path, *, json_body=None, params=None, missing=""):
-        calls.append((method, path, json_body))
+    def fake_call(client, method, path, *, what, json=None, params=None, missing=""):
+        calls.append((method, path, json))
         if method == "PUT":
-            state["entitlements"] = None if json_body.get("plan", 1) is None else ent.normalize(json_body)
+            state["entitlements"] = None if json.get("plan", 1) is None else ent.normalize(json)
         return {"tenant_id": "t", "slug": "acme", "entitlements": state["entitlements"]}
 
-    monkeypatch.setattr(admin_http, "call", fake_call)
+    monkeypatch.setattr(remote, "administer", fake_call)
 
     def av(*args):
         return CliRunner().invoke(cli, list(args))

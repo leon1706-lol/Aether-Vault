@@ -42,7 +42,7 @@ def test_every_exit_code_and_plan_is_documented():
     for name, code in _EXIT_CODES.items():
         assert str(code) in agents and name in agents, (name, code)
     pricing = read("docs/pricing.md")
-    for plan in json.loads(read("python/av_server/plans.json"))["plans"].values():
+    for plan in json.loads(read("python/av_core/plans.json"))["plans"].values():
         assert f"| {plan['title']} |" in pricing, plan["title"]
 
 

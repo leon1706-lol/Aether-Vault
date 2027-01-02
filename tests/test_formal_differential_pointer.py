@@ -1,10 +1,10 @@
 """`pointer.parse_pointer` against its Lean model (formal/AetherVaultFormal/Pointer.lean)."""
 from __future__ import annotations
 
-from av_cli.formal import load_cases
+from av_areas.system.service.formal import load_cases
 from pathlib import Path
 
-from av_cli.pointer import create_pointer, parse_pointer
+from av_engine.pointer import create_pointer, parse_pointer
 
 
 def test_python_matches_the_lean_model():

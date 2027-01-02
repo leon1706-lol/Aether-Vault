@@ -14,11 +14,12 @@ from click.testing import CliRunner
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_server import client, db, server_module  # noqa: E402,F401,F811
 
-from av_cli import objstore  # noqa: E402
-from av_cli.client import VaultClient  # noqa: E402
+from av_engine import objstore  # noqa: E402
+from av_engine.client import VaultClient  # noqa: E402
 from av_cli.main import cli  # noqa: E402
-from av_cli.sync import _download_and_pack  # noqa: E402
-from av_server import backends, objcodec  # noqa: E402
+from av_engine.sync import _download_and_pack  # noqa: E402
+from av_core import codec as objcodec  # noqa: E402
+from av_server import backends
 
 PACKED = {"X-AV-Accept-Object-Encoding": "avz1"}
 

@@ -1,5 +1,5 @@
 """Server-side ed25519 signing for the audit-log hash chain (v1.3.3). Deliberately
-SEPARATE from `python/av_cli/signing.py` (repo-scoped, per-checkout keys for commits) --
+SEPARATE from `python/av_core/signing.py` (repo-scoped, per-checkout keys for commits) --
 this module manages ONE keypair per registry deployment, at `AV_AUDIT_SIGNING_KEY_PATH`
 (unset by default; chain-hashing works with zero signing). Fails soft: every function
 returns `None`, never raises, when the dependency is missing or no key is configured.
@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+
+from av_core.signing import verify_hex
 
 
 def _crypto():
@@ -101,13 +103,4 @@ def verify(chain_hash: str, signature_hex: str, public_key_hex_str: str) -> bool
     """Verifies one (chain_hash, signature) pair against a given public key -- the
     shape an EXTERNAL verifier uses (they hold only the public key, from `av audit
     verify` or the public-key endpoint, never the private key)."""
-    crypto = _crypto()
-    if crypto is None:
-        return False
-    _, Ed25519PublicKey, _ = crypto
-    try:
-        public_key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex_str))
-        public_key.verify(bytes.fromhex(signature_hex), chain_hash.encode())
-        return True
-    except Exception:
-        return False
+    return _crypto() is not None and verify_hex(chain_hash, signature_hex, public_key_hex_str)

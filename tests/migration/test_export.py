@@ -12,7 +12,8 @@ import subprocess
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_migrate_out, fsutil
+from python.av_engine import fsutil
+from python.av_areas.integrations.command import migrate_out as cmd_migrate_out
 from python.av_cli.main import cli
 from python.av_integrations.migration import export
 

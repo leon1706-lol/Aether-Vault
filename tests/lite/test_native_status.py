@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import time
 
 import pytest
 from hypothesis import HealthCheck, given, settings
@@ -164,4 +165,15 @@ def test_a_double_star_in_the_middle(env, repo):
 def test_the_edition_setting_decides_who_answers(env, repo, tmp_path, setting, native):
     base = {k: v for k, v in env.items() if k not in ("AV_NO_DAEMON", "AV_DAEMON", "AV_CLIENT_EDITION")}
     write(tmp_path / "home", ".aether-vault/config.json", json.dumps({"edition": setting}))
-    assert took_native(run(base, repo, "status")[1], "status") is native
+    try:
+        assert took_native(run(base, repo, "status")[1], "status") is native
+    finally:
+        stop_daemon(base, repo, started=not native)
+
+
+def stop_daemon(env, repo, *, started):
+    """The daemon starts in the background: wait for one that is on its way, so that none outlives the test."""
+    for _ in range(150 if started else 1):
+        if '"was_running":true' in run(env, repo, "--output", "json", "daemon", "stop", code=None)[0].replace(" ", ""):
+            return
+        time.sleep(0.2)

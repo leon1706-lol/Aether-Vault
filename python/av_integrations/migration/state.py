@@ -12,8 +12,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from av_cli import fsutil
-from av_cli.exceptions import ReportedValidationError
+from av_engine import fsutil
+from av_engine.exceptions import ReportedValidationError
 
 ID = re.compile(r"mig_[0-9a-f]{8}")
 #: planned → running → (paused | incomplete) → verified → finalised; or cancelled / rolled back

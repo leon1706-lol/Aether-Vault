@@ -4,8 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TopBar } from "../TopBar";
-import { VaultsPanel } from "../VaultsPanel";
-import { useRepo } from "../repo/useRepo";
+import { VaultsPanel } from "@/areas/vault/VaultsPanel";
+import { useRepo } from "@/components/useRepo";
 import { forgetRepo, rememberRepo } from "@/lib/recent";
 import { browser, envelope, registry } from "./helpers";
 import { fakeAv } from "./fakeAv";

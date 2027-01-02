@@ -14,8 +14,9 @@ from av_plugin_sdk.mapping import Field
 from av_plugin_sdk.testing import safe_path
 from av_plugin_sdk.types import Detection, FileItem, Identity, Inspection, Revision, Scope, Warn
 
-from ..core.http import Http, stream_of
+from ..core.http import stream_of
 from ..rules.history import order_revisions
+from ..core.service import Service
 
 ENDPOINT = "https://huggingface.co"
 CHECKED_AGAINST = ("https://huggingface.co/docs/hub/api", "2026-12-28")
@@ -45,7 +46,7 @@ def _cache_folder(location: str) -> Path | None:
     return root if root.name.partition("--")[0] in KINDS and (root / "snapshots").is_dir() else None
 
 
-class HuggingFaceSource(Source):
+class HuggingFaceSource(Service, Source):
     """Hugging Face models, datasets and Spaces, with their revisions."""
 
     VERSION = "1.0.0"
@@ -64,7 +65,6 @@ class HuggingFaceSource(Source):
 
     repo: tuple[str, str, str] | None = None
     cache: Path | None = None
-    _http: Any = None
     _commits: tuple[list[str], dict[str, Revision]] | None = None
 
     def _options(self) -> tuple[str, dict[str, str], str]:
@@ -73,12 +73,8 @@ class HuggingFaceSource(Source):
             return ENDPOINT, {}, ""
         return (connection.url or ENDPOINT).rstrip("/"), dict(connection.options), connection.secret
 
-    def _client(self) -> Any:
-        if self._http is None:
-            endpoint, options, secret = self._options()
-            self._http = self.context.http or Http(endpoint, headers={"Authorization": f"Bearer {secret}"} if secret else {},
-                                                   allow_private=options.get("allow_private") == "true")
-        return self._http
+    def _new_client(self) -> Any:
+        return self._http_to(self._server_url(ENDPOINT).rstrip("/"), self._bearer())
 
     def _api(self, tail: str) -> str:
         assert self.repo

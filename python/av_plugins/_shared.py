@@ -6,12 +6,13 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from av_cli.exceptions import AetherVaultException
+from av_areas.integrations.service import backfill
+from av_engine.exceptions import AetherVaultException
 
 
 def require_main(what: str) -> None:
     """Plugins that commit by themselves belong to AV Main; `av import-*` works in both editions."""
-    from av_cli import editions
+    from av_engine import editions
 
     if editions.is_lite():
         raise AetherVaultException(editions.requirement_message(what))
@@ -38,23 +39,18 @@ def numbers(values: Any) -> dict:
 def resolve_repo_root(start: Path) -> Path:
     """Walks upward from `start` looking for a `.av` directory.
 
-    Mirrors `find_repo_root()` in av_cli/core.py, but takes an explicit start
+    Mirrors `find_repo_root()` in av_engine/repo.py, but takes an explicit start
     path so plugins work regardless of the training script's cwd.
     """
-    start = start.resolve()
-    for parent in [start] + list(start.parents):
-        if (parent / ".av").is_dir():
-            return parent
-    raise AetherVaultException(
-        f"Not an Aether-Vault repository (or any of the parent directories of {start})."
-    )
+    return backfill.repository_above(start)
 
 
 def push_pending(repo_root: Path) -> dict:
     """Drains `.av/pending_push` via `core.flush_pending_push()` -- the training-end
     flush every plugin callback calls."""
-    from av_cli.client import VaultClient
-    from av_cli.core import flush_pending_push, load_pending_push, resolve_remote
+    from av_engine.client import VaultClient
+    from av_engine.pending import flush_pending_push, load_pending_push
+    from av_engine.repo import resolve_remote
 
     client = VaultClient(*resolve_remote(repo_root))
     pending = load_pending_push(repo_root)
@@ -69,6 +65,28 @@ def filter_existing_files(paths: list[str]) -> list[str]:
     on_save_checkpoint BEFORE the checkpoint file is written, so a resolved path can
     legitimately not exist yet -- skip it here and let the next save event pick it up."""
     return [p for p in paths if Path(p).is_file()]
+
+
+class TrainingPlugin:
+    """What the training callbacks share. `_setup` instead of `__init__`, which belongs to the framework."""
+
+    tag: str | None = None
+    dataset_paths: list[str] | None = None
+
+    def _setup(self, what: str, tag: str | None = None, dataset_paths: str | list[str] | None = None) -> None:
+        require_main(what)
+        self.tag = tag
+        self.dataset_paths = [dataset_paths] if isinstance(dataset_paths, str) else dataset_paths
+
+    def _commit_datasets(self, root: Path | None = None) -> None:
+        """Called once when training starts; scoped, so unrelated staged files stay out of the tree."""
+        if self.dataset_paths:
+            root = root or resolve_repo_root(Path(self.dataset_paths[0]).parent)
+            commit_scoped(root, list(self.dataset_paths), f"datasets for {self.tag or 'run'}", tags=("dataset",))
+
+    def _commit_checkpoint(self, root: Path, paths: list, message: str, metrics: dict | None = None) -> str | None:
+        return commit_scoped(root, [str(p) for p in paths], message, tags=(self.tag,) if self.tag else (),
+                             metrics=metrics)
 
 
 class GpuSaver:
@@ -114,13 +132,10 @@ def commit_scoped(
     metrics: dict | None = None,
     run_id: str | None = None,
 ) -> str | None:
-    """Stages `paths` and commits ONLY them, leaving unrelated staged work alone. Thin
-    delegation to `av_cli.core.commit_scoped_paths()` -- see that function's docstring
-    for the scoping contract. Returns the commit hash, or None when nothing changed."""
-    from av_cli.core import commit_scoped_paths
-
-    return commit_scoped_paths(repo_root, paths, message, tags=tuple(tags),
-                               metrics=dict(metrics or {}), run_id=run_id)
+    """Stages `paths` and commits ONLY them, leaving unrelated staged work alone -- see
+    `av_engine.treecommit.commit_scoped_paths` for the scoping contract. Returns the commit
+    hash, or None when nothing changed."""
+    return backfill.commit(repo_root, paths, message, tags, metrics, run_id)
 
 
 def commit_outputs(paths: Any, message: str, *, repo: str | Path | None = None, tags: tuple = (),

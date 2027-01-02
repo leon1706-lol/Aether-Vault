@@ -8,8 +8,10 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from av_cli import core, machine, perfprofile
-from av_cli.fsutil import long_path
+from av_engine import perfprofile
+from av_engine import machine
+from av_cli import core
+from av_engine.fsutil import long_path
 from av_cli.main import cli
 
 NEW_NOW = "2026-12-07"
@@ -77,7 +79,7 @@ def test_is_secret(path, secret):
 
 @pytest.mark.parametrize("path,excluded", [
     ("venv/Lib/x.py", True), ("webui/node_modules/a/b.js", True), ("a/__pycache__/x.pyc", True),
-    ("build/lib/x", True), ("python/aether_core.cp314-win_amd64.pyd", True), ("python/av_cli/_version.py", True),
+    ("build/lib/x", True), ("python/aether_core.cp314-win_amd64.pyd", True), ("python/av_core/_version.py", True),
     ("python/aether_vault.egg-info/PKG-INFO", True), ("aether-vault-server.tar", True),
     ("webui/tsconfig.tsbuildinfo", True), (".av/HEAD", False), ("Aether-vault-Obsidian-Vault/a.md", False)])
 def test_is_excluded(path, excluded):
@@ -455,7 +457,7 @@ def test_long_path_passes_max_path_on_windows(tmp_path):
 def test_long_path_is_identity_off_windows(monkeypatch):
     import types
 
-    from av_cli import fsutil
+    from av_engine import fsutil
 
     # Patching the real os.name breaks pathlib on Python 3.10; swap only fsutil's reference.
     monkeypatch.setattr(fsutil, "os", types.SimpleNamespace(name="posix"))
