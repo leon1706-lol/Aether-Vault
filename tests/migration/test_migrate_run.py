@@ -275,7 +275,7 @@ def test_a_found_secret_stays_nowhere_in_the_repository(project, choice):
 
 
 def test_a_preview_mounts_the_result_and_moves_nothing(tmp_path, monkeypatch):
-    from av_cli import cmd_driver
+    from av_cli import driver_frame
 
     source, into = tmp_path / "source", tmp_path / "into"
     source.mkdir()
@@ -287,7 +287,7 @@ def test_a_preview_mounts_the_result_and_moves_nothing(tmp_path, monkeypatch):
             mounted.append((path, root, options))
             return {}
 
-    monkeypatch.setattr(cmd_driver, "require_driver", Api)
+    monkeypatch.setattr(driver_frame, "require_driver", Api)
     command = ["--output", "json", "migrate", "from", "folder", str(source), "--into", str(into), "--yes",
                "--preview", str(tmp_path / "look")]
     shown = CliRunner().invoke(cli, command)

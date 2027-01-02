@@ -6,9 +6,11 @@ import json
 import jsonschema
 import pytest
 
-from av_cli import cmd_driver, core
+from av_cli import core
 from av_driver import api
 from tests.driver.core.test_cmd_driver import data, run
+from av_areas.system.command.driver import base as driver_base
+from av_areas.system.service import capabilities as capabilities_service
 
 NONE, FALLBACK, FULL = 0, 1, 2
 
@@ -58,30 +60,33 @@ def test_a_reachable_registry_contributes_its_driver_block(monkeypatch, tmp_path
         def json(self):
             return self.body
 
+        def raise_for_status(self):
+            pass
+
     import requests
 
     monkeypatch.setattr(requests, "get", lambda url, timeout: Response({"driver": {"range_reads": True}}))
-    assert cmd_driver._remote_driver_block("http://x") == {"range_reads": True}
+    assert capabilities_service.remote_driver_block("http://x") == {"range_reads": True}
     monkeypatch.setattr(requests, "get", lambda url, timeout: Response({"version": "1"}))
-    assert cmd_driver._remote_driver_block("http://x") == {}
+    assert capabilities_service.remote_driver_block("http://x") == {}
     monkeypatch.setattr(requests, "get", lambda url, timeout: Response({"driver": "broken"}))
-    assert cmd_driver._remote_driver_block("http://x") == {}
+    assert capabilities_service.remote_driver_block("http://x") == {}
 
     def boom(url, timeout):
         raise requests.ConnectionError("down")
 
     monkeypatch.setattr(requests, "get", boom)
-    assert cmd_driver._remote_driver_block("http://x") == {}
+    assert capabilities_service.remote_driver_block("http://x") == {}
 
 
 def test_inside_a_repository_with_a_remote_the_layers_come_together(monkeypatch, tmp_path):
     from av_areas.system.service import capabilities as cmd_capabilities
 
     run("enable")
-    monkeypatch.setattr(cmd_driver, "find_repo_root", lambda: tmp_path)
+    monkeypatch.setattr(driver_base, "find_repo_root", lambda: tmp_path)
     monkeypatch.setattr(cmd_capabilities, "repository_layer", lambda root: {"compatible": True})
     monkeypatch.setattr(cmd_capabilities, "remote_layer", lambda root: {"status": "reachable", "url": "http://x"})
-    monkeypatch.setattr(cmd_driver, "_remote_driver_block", lambda url: {"range_reads": True, "batch_download": True})
+    monkeypatch.setattr(capabilities_service, "remote_driver_block", lambda url: {"range_reads": True, "batch_download": True})
     report = data(run("capabilities", json_mode=True))
     assert row(report, "range reads")["layers"]["remote"] == FULL and row(report, "mount")["layers"]["repository"] == FULL
     monkeypatch.setattr(cmd_capabilities, "remote_layer", lambda root: {"status": "unknown", "url": "http://x"})

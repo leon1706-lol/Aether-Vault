@@ -187,18 +187,6 @@ def _load_history(group: click.Group) -> None:
         group.add_command(cmd)
 
 
-def _load_driver(group: click.Group) -> None:
-    from .cmd_driver import driver
-
-    group.add_command(driver)
-
-
-def _load_fs(group: click.Group) -> None:
-    from .cmd_fs import fs
-
-    group.add_command(fs)
-
-
 def _load_fsck(group: click.Group) -> None:
     from .cmd_fsck import fsck
 
@@ -280,8 +268,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
     (("commit", "branch", "checkout", "switch", "restore", "log", "stash", "list-meta", "push"), _load_history),
-    (("driver",), _load_driver),
-    (("fs",), _load_fs),
     (("fsck",), _load_fsck),
     (("clone", "pull", "merge", "fetch"), _load_sync),
     (("show", "revert", "reset", "reflog", "ls-files", "ls-tree"), _load_rev),

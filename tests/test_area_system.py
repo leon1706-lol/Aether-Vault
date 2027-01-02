@@ -86,3 +86,21 @@ def test_the_backend_command_names_the_compose_file_of_this_checkout():
     from av_areas.system.command import backend
 
     assert backend._compose_file().name.startswith("docker-compose")
+
+
+def test_a_container_takes_a_folder_by_its_full_path_and_only_the_options_that_were_given():
+    from av_areas.system.command.driver import containers
+
+    assert containers._container_repo(".") == {"kind": "local", "root": str(Path.cwd())}
+    assert containers._mount_options(guarantee=None, cache_limit="2G") == {"cache_limit": "2G"}
+
+
+def test_a_driver_command_does_not_swallow_a_failure_it_has_no_code_for():
+    from av_cli import driver_frame
+    from av_engine.exceptions import AetherVaultException
+
+    def broken():
+        raise AetherVaultException("no code")
+
+    with pytest.raises(AetherVaultException, match="no code"):
+        driver_frame.guard(broken)

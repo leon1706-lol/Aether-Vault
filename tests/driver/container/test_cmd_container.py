@@ -7,10 +7,10 @@ import subprocess
 import pytest
 from click.testing import CliRunner
 
-from av_cli import cmd_driver
 from av_cli.main import cli
 from av_driver.container import runtime
 from av_driver.core import state
+from av_areas.system.command.driver import base as driver_base
 
 
 def av(*args, code=0):
@@ -95,7 +95,7 @@ def test_status_reads_the_cluster(repo, monkeypatch):
             raise answer
         return subprocess.CompletedProcess(command, *answer)
 
-    monkeypatch.setattr(cmd_driver.subprocess, "run", kubectl)
+    monkeypatch.setattr(driver_base.subprocess, "run", kubectl)
     assert "av-csi/av-csi-node-x  Running  n1" in av("driver", "kubernetes", "status", "--context", "kind-x").output
     assert "not installed" in av("driver", "kubernetes", "status").output
     assert "no such context" in av("driver", "kubernetes", "status", code=15).output

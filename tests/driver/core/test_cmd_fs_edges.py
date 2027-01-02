@@ -7,7 +7,7 @@ from click.testing import CliRunner
 
 from av_sdk import storage
 from av_sdk import driver_repo
-from av_cli import cmd_fs
+from av_areas.system.command import fs as cmd_fs
 from av_cli.main import cli
 from av_driver import api
 

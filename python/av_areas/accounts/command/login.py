@@ -21,7 +21,7 @@ def _announce_sso(address: str, code: str) -> None:
 
 
 def _forget_driver_rights() -> None:
-    from av_cli.cmd_driver import forget_cached_rights
+    from av_cli.driver_frame import forget_cached_rights
 
     forget_cached_rights()
 

@@ -6,8 +6,9 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from av_cli import cmd_driver
 from av_cli.main import cli
+from av_cli import driver_frame
+from av_areas.system.command.driver import base as driver_base
 
 
 def run(*args, json_mode=False, input=None):
@@ -20,7 +21,7 @@ def data(result):
 
 
 def test_without_the_package_status_says_so_and_everything_else_exits_28(monkeypatch):
-    monkeypatch.setattr(cmd_driver, "driver_installed", lambda: False)
+    monkeypatch.setattr(driver_frame, "driver_installed", lambda: False)
     result = run("status", json_mode=True)
     assert result.exit_code == 0 and data(result)["installed"] is False and "pip install" in data(result)["install"]
     assert "not installed" in run("status").output
@@ -102,8 +103,8 @@ class _Done:
 
 def test_install_without_the_package_runs_pip_and_reports_a_failure(monkeypatch):
     calls = []
-    monkeypatch.setattr(cmd_driver, "driver_installed", lambda: False)
-    monkeypatch.setattr(cmd_driver.subprocess, "run", lambda command, check: calls.append(command) or _Done(1))
+    monkeypatch.setattr(driver_frame, "driver_installed", lambda: False)
+    monkeypatch.setattr(driver_base.subprocess, "run", lambda command, check: calls.append(command) or _Done(1))
     out = run("install", json_mode=True)
     assert out.exit_code == 28 and calls[0][1:4] == ["-m", "pip", "install"] and "aether-vault-driver" in calls[0][-1]
 
@@ -115,44 +116,44 @@ def test_install_with_the_package_marks_it_installed_and_can_explain_the_filesys
 
 @pytest.mark.parametrize("platform,needle", [("linux", "apt"), ("darwin", "macfuse")])
 def test_filesystem_help_elsewhere_prints_the_command_instead_of_running_it(monkeypatch, platform, needle):
-    monkeypatch.setattr(cmd_driver.sys, "platform", platform)
-    monkeypatch.setattr(cmd_driver.subprocess, "run", lambda *a, **k: pytest.fail("must not run anything"))
-    assert needle in cmd_driver._filesystem_help(True)
+    monkeypatch.setattr(driver_base.sys, "platform", platform)
+    monkeypatch.setattr(driver_base.subprocess, "run", lambda *a, **k: pytest.fail("must not run anything"))
+    assert needle in driver_base._filesystem_help(True)
 
 
 def test_filesystem_help_on_windows_asks_then_runs_winget(monkeypatch):
-    monkeypatch.setattr(cmd_driver.sys, "platform", "win32")
+    monkeypatch.setattr(driver_base.sys, "platform", "win32")
     monkeypatch.setattr("av_driver.core.autostart.is_enabled", lambda: False)  # reads the registry
     ran = []
-    monkeypatch.setattr(cmd_driver.subprocess, "run", lambda command, check: ran.append(command) or _Done(0))
+    monkeypatch.setattr(driver_base.subprocess, "run", lambda command, check: ran.append(command) or _Done(0))
     out = run("install", "--filesystem", input="n\n")
     assert "Not installed. Run it yourself" in out.output and ran == []
     assert "Installed." in run("install", "--filesystem", input="y\n").output and len(ran) == 1
     ran.clear()
     out = run("install", "--filesystem", "--yes")
     assert ran == [["winget", "install", "dokan-dev.Dokany"]] and "Installed." in out.output
-    monkeypatch.setattr(cmd_driver.subprocess, "run", lambda command, check: _Done(5))
+    monkeypatch.setattr(driver_base.subprocess, "run", lambda command, check: _Done(5))
     assert "stopped (exit 5)" in run("install", "--filesystem", "--yes").output
 
 
 def test_install_runs_pip_in_text_mode_and_goes_on_when_it_works(monkeypatch):
     state = {"present": False}
-    monkeypatch.setattr(cmd_driver, "driver_installed", lambda: state["present"])
-    monkeypatch.setattr(cmd_driver, "require_driver", lambda: __import__("av_driver.api", fromlist=["api"]))
+    monkeypatch.setattr(driver_frame, "driver_installed", lambda: state["present"])
+    monkeypatch.setattr(driver_frame, "require_driver", lambda: __import__("av_driver.api", fromlist=["api"]))
 
     def fake_pip(command, check):
         state["present"] = True
         return _Done(0)
 
-    monkeypatch.setattr(cmd_driver.subprocess, "run", fake_pip)
+    monkeypatch.setattr(driver_base.subprocess, "run", fake_pip)
     out = run("install")
     assert out.exit_code == 0 and "Installing aether-vault-driver" in out.output and state["present"]
 
 
 def test_the_windows_filesystem_step_in_json_mode_only_explains(monkeypatch):
-    monkeypatch.setattr(cmd_driver.sys, "platform", "win32")
+    monkeypatch.setattr(driver_base.sys, "platform", "win32")
     monkeypatch.setattr("av_driver.core.autostart.is_enabled", lambda: False)  # reads the registry
-    monkeypatch.setattr(cmd_driver.subprocess, "run", lambda *a, **k: pytest.fail("must not run anything"))
+    monkeypatch.setattr(driver_base.subprocess, "run", lambda *a, **k: pytest.fail("must not run anything"))
     out = run("install", "--filesystem", "--yes", json_mode=True)
     assert out.exit_code == 0 and "Run this yourself: winget install dokan-dev.Dokany" in data(out)["filesystem_help"]
 

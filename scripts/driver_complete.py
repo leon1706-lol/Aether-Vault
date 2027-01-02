@@ -15,8 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import driver_ledger  # noqa: E402
 
-CODE_DIRS = ("packaging/aether-vault-driver", "tests/driver", "python/av_sdk/storage.py", "python/av_cli/cmd_driver.py",
-             "python/av_cli/cmd_fs.py")
+CODE_DIRS = ("packaging/aether-vault-driver", "tests/driver", "python/av_sdk/storage.py", "python/av_cli/driver_frame.py",
+             "python/av_areas/system/command/driver",
+             "python/av_areas/system/command/fs.py")
 UNFINISHED = re.compile(r"\b(TODO|FIXME|XXX)\b|raise NotImplementedError|pytest\.mark\.skip\(\s*\)|@pytest\.mark\.skip\s*$")
 # Built from pieces so that this file does not contain what it looks for.
 PRIVATE = ("avfs_" + "full", "kmod-" + "full", "LAWYER-" + "NOTES")

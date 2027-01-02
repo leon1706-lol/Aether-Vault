@@ -18,7 +18,7 @@ objects, so code written for 1.16 keeps working.
 - `core.py` - the command frame: the root group, the JSON envelope, `fail` and the exit codes; it re-exports the
   engine functions that commands and older code read from it.
 - This computer and the installed software - `hardware`, `edition`, `upgrade`, `capabilities`, `quiet`, `device`,
-  `storage`, `backend`, `daemon`, `watch`, `doctor`, `ask`, `docs`, `completion` and `help` live in `av_areas/system/`; `cmd_machine.py`
+  `storage`, `backend`, `daemon`, `watch`, `doctor`, `ask`, `driver`, `fs`, `docs`, `completion` and `help` live in `av_areas/system/`; `cmd_machine.py`
   keeps the 1.16 name.
 - Shared readers live in `av_engine/sci/`; the commands of experiment runs and of the research heads live in the
   areas `av_areas/runs/` and `av_areas/research/`; evaluation, canaries, policies, reviews and budgets in
@@ -39,12 +39,11 @@ objects, so code written for 1.16 keeps working.
 - `av migrate`, `av connection`, `av bridge`, `av plugin` and `av webhooks` live in `av_areas/integrations/`.
 - RSI control plane - the improver, task, plan, strategy, lessons, blackboard, critique, context, tools, freeze and
   incident commands live in `av_areas/agents/`; `sandbox`, `replay-actions` and `scheduler` in `av_areas/sandbox/`.
-- Enterprise groups - `cmd_tenant.py`/`cmd_user.py`/`cmd_role.py`/`cmd_token.py`
-  (DB-backed tenant/user/RBAC/token administration), `cmd_login.py` (SSO device-code
-  login, `av login`/`logout`/`whoami`), `cmd_idp.py` (SSO identity provider admin),
-  `cmd_scim.py` (SCIM provisioning-token admin).
-- feature modules - `repl.py`, `docker_runtime.py`, `update_check.py`, `speedcheck.py`, `enterprise.py` (enterprise/cloud login), `graph.py` (the Obsidian vault note
-  generator behind `av graph`) and `ui.py` (shared terminal rendering helpers).
+- Tenants, users, roles, tokens, sign-in, identity providers and SCIM live in `av_areas/accounts/`.
+- feature modules - `repl.py`, `docker_runtime.py`, `update_check.py`, `enterprise.py` (enterprise/cloud login),
+  `graph.py` (the Obsidian vault generator behind `av graph`), `ui.py` (shared terminal rendering helpers),
+  `driver_frame.py` (what every AV Driver command shares), `frame.py` and `output.py` (running an operation and
+  printing its answer).
 - `schemas/` - every published JSON Schema contract (`envelope-1.0`, `event-1.0`,
   `run-1.0`, `webhook-payload-1.0`, `semdiff-1.0`, `avh-2.0`), shipped in the wheel via
   `package_data` so an external validator can check against the exact schema this project

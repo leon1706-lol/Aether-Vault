@@ -145,7 +145,6 @@ ignore = ["B008", "B904", "B905", "B007", "B017"]
 # The CLI facade re-exports names for the command modules and for tests that monkeypatch `main.<name>` / `core.<name>`.
 "python/av_cli/main.py" = ["F401"]
 "python/av_cli/core.py" = ["F401", "F811"]
-"python/av_cli/cmd_maintenance.py" = ["F401"]
 # pytest fixtures are imported from the module that owns them and then named as parameters.
 "tests/lite/*" = ["F811"]
 

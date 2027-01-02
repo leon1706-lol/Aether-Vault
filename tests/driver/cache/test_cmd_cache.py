@@ -121,9 +121,9 @@ def test_a_failed_piece_fails_the_command(vault, monkeypatch):
 
 
 def test_without_the_package_the_cache_commands_exit_28(monkeypatch):
-    from av_cli import cmd_driver
+    from av_cli import driver_frame
 
-    monkeypatch.setattr(cmd_driver, "driver_installed", lambda: False)
+    monkeypatch.setattr(driver_frame, "driver_installed", lambda: False)
     assert run("cache", "status", json_mode=True).exit_code == 28
 
 
@@ -208,10 +208,10 @@ def test_quota_priority_and_timed_pin(vault):
     assert "for 2h" in run("cache", "pin", "job", digest, "--for", "2h").output
     assert run("cache", "pin", "job", digest, "--for", "soon").exit_code == 2
     for text, seconds in (("90s", 90), ("2m", 120), ("1d", 86400), ("45", 45)):
-        from av_cli.cmd_driver import _seconds
+        from av_areas.system.command.driver.cache import _seconds
 
         assert _seconds(text) == seconds
-    from av_cli.cmd_driver import _bytes
+    from av_areas.system.command.driver.cache import _bytes
 
     assert _bytes("2k") == 2048 and _bytes("1T") == 1 << 40 and _bytes("7") == 7
 

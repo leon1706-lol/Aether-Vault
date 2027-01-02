@@ -9,11 +9,12 @@ import sys
 
 import pytest
 
-from av_cli import cmd_driver, cmd_fs
+from av_areas.system.command import fs as cmd_fs
 from av_driver import api
 from av_driver.fs import mountpoint
 from tests.driver.core.test_cmd_driver import run as run_driver
 from _engine_patch import patch_engine  # noqa: E402
+from av_cli import driver_frame
 
 
 def fs(*args, json_mode=True):
@@ -76,7 +77,7 @@ def test_the_command_line_reports_a_clash_and_a_bad_label_as_validation(tmp_path
 # ---- the two new failures ---------------------------------------------------------------------------------------
 
 def test_without_the_package_mount_exits_28_with_the_install_command(tmp_path, monkeypatch):
-    monkeypatch.setattr(cmd_driver, "driver_installed", lambda: False)
+    monkeypatch.setattr(driver_frame, "driver_installed", lambda: False)
     out = fs("mount", str(tmp_path / "m"), "--repo", "remote://x")
     assert out.exit_code == 28 and error(out)["code"] == "driver_required" and "pip install" in error(out)["message"]
 

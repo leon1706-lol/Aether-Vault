@@ -596,19 +596,19 @@ def test_main_command_in_lite_exits_27(repo, monkeypatch):
 
 
 def test_mount_without_the_driver_exits_28(repo, monkeypatch):
-    from python.av_cli import cmd_driver
+    from av_cli import driver_frame
 
-    monkeypatch.setattr(cmd_driver, "driver_installed", lambda: False)
+    monkeypatch.setattr(driver_frame, "driver_installed", lambda: False)
     result = invoke_json("fs", "mount", str(repo.parent / "mnt"), "--repo", "remote://x")
     assert result.exit_code == 28, result.output
     assert json.loads(result.output)["error"]["code"] == "driver_required"
 
 
 def test_mount_on_a_folder_that_is_not_empty_exits_29(repo, tmp_path, monkeypatch):
-    from python.av_cli import cmd_driver
+    from av_cli import driver_frame
 
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / "driver"))
-    monkeypatch.setattr(cmd_driver, "driver_installed", lambda: True)
+    monkeypatch.setattr(driver_frame, "driver_installed", lambda: True)
     target = tmp_path / "mnt"
     target.mkdir()
     (target / "x").write_text("1")

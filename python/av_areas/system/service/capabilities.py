@@ -59,6 +59,12 @@ def remote_layer(repo_root) -> dict | None:
             "version": None if answer is None else answer.get("version")}
 
 
+def remote_driver_block(url: str) -> dict:
+    """The `driver` block of the registry's /api/health; empty for a registry that does not publish one."""
+    block = (remote.health(url) or {}).get("driver")
+    return block if isinstance(block, dict) else {}
+
+
 def account_layer() -> dict:
     from av_engine import accounts_store
 

@@ -7,9 +7,10 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from av_cli import cmd_driver
 from av_cli.main import cli
 from av_driver import api
+from av_areas.system.command.driver import group as driver_group
+from av_areas.system.command.driver import registry as driver_registry
 
 ISSUER = {"name": "cluster", "issuer": "https://k8s.example"}
 BINDING = {"id": "b1", "issuer": "cluster", "namespace": "ns", "service_account": "sa", "project_id": "p"}
@@ -31,7 +32,7 @@ def registry(monkeypatch):
         sent.append((method, path, body))
         return rows.get(command, [] if command.endswith(("list", "bindings")) else {"id": "b1", "policy": None})
 
-    monkeypatch.setattr(cmd_driver, "_registry", ask)
+    monkeypatch.setattr(driver_registry, "_registry", ask)
     return types.SimpleNamespace(sent=sent, rows=rows)
 
 
@@ -68,7 +69,7 @@ def test_cluster_issuers_bindings_and_profiles(registry, tmp_path):
 def test_the_status_says_off_inactive_and_safe_mode():
     base = api.status()
     for phase, safe, says in (("off", False, "switched off"), ("inactive", True, "SAFE MODE: it crashed")):
-        lines = cmd_driver._status_lines({**base, "phase": phase, "off": phase == "off",
+        lines = driver_group._status_lines({**base, "phase": phase, "off": phase == "off",
                                           "safe_mode": {"safe": safe, "reason": "it crashed"}})
         assert any(says in line for line in lines)
 

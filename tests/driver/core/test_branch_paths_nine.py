@@ -10,7 +10,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_engine import blocklist
-from av_cli import cmd_collab, cmd_driver, main
+from av_cli import cmd_collab, main
 from av_driver import addresses, api
 from av_driver.accel import control
 from av_driver.bench import workloads
@@ -36,6 +36,7 @@ from ..filesystem.test_manager import FakeAdapter, home  # noqa: F401
 from ..kernel.test_kernel_runtime import version  # noqa: F401
 from ..filesystem.test_checkpoints import folder  # noqa: F401
 from ..filesystem.test_history import repository  # noqa: F401
+from av_areas.system.command.driver import group as driver_group
 
 
 def test_closing_a_controller_twice_does_nothing_the_second_time():
@@ -254,7 +255,7 @@ def test_a_job_command_closes_the_repository_it_opened(monkeypatch):
     closed = []
     opened = types.SimpleNamespace(close=lambda: closed.append(1))
     monkeypatch.setattr(driver_repo, "open_spec", lambda _spec: (opened, "scope"))
-    assert cmd_driver._with_repository("r", lambda opened_, scope: scope) == "scope" and closed == [1]
+    assert driver_group._with_repository("r", lambda opened_, scope: scope) == "scope" and closed == [1]
 
 
 def test_a_signed_receipt_needs_a_key(monkeypatch, tmp_path):

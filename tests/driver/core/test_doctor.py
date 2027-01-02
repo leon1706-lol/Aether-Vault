@@ -116,16 +116,17 @@ def test_fix_clears_a_stale_endpoint_and_old_partial_downloads_only(driver_home)
 
 def test_the_cli_groups_the_report_by_class_and_passes_the_repository_and_remote(monkeypatch, tmp_path):
     from av_areas.system.service import capabilities as cmd_capabilities
-    from av_cli import cmd_driver
+    from av_areas.system.command.driver import base as driver_base
+    from av_areas.system.service import capabilities as capabilities_service
 
     run("enable")
     text = run("doctor").output
     for kind in api.CLASSES:
         assert f"{kind}:" in text
-    monkeypatch.setattr(cmd_driver, "find_repo_root", lambda: tmp_path)
+    monkeypatch.setattr(driver_base, "find_repo_root", lambda: tmp_path)
     monkeypatch.setattr(cmd_capabilities, "repository_layer", lambda root: {"compatible": True, "problem": None})
     monkeypatch.setattr(cmd_capabilities, "remote_layer", lambda root: {"status": "reachable", "url": "http://x", "version": "1"})
-    monkeypatch.setattr(cmd_driver, "_remote_driver_block", lambda url: {"range_reads": True})
+    monkeypatch.setattr(capabilities_service, "remote_driver_block", lambda url: {"range_reads": True})
     report = data(run("doctor", "--fix", json_mode=True))
     assert by_name(report)["registry support"]["ok"] and by_name(report)["repository"]["ok"]
     assert "fixed" in report

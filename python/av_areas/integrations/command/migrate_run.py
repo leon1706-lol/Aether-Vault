@@ -105,7 +105,7 @@ def _execute(command: str, root: str, migration_id: str, *, on_secret: str | Non
              workers: int, rate: float, push_after: bool, show_progress: bool, if_source_changed: str = "pin",
              preview: str | None = None) -> None:
     if preview:
-        from av_cli.cmd_driver import require_driver
+        from av_cli.driver_frame import require_driver
 
         api = require_driver()  # before anything is copied
 
@@ -120,7 +120,7 @@ def _execute(command: str, root: str, migration_id: str, *, on_secret: str | Non
         if answer != "stop":
             report = go(answer)
     if preview and report.get("waiting"):
-        from av_cli.cmd_driver import _guard as mounting
+        from av_cli.driver_frame import guard as mounting
 
         branches = [move for move in report["waiting"] if move[1].startswith("refs/heads/")]
         chosen = next((m for m in branches if m[1] == "refs/heads/main"), (branches or report["waiting"])[0])
