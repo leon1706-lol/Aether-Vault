@@ -54,14 +54,16 @@ def test_fetch_maps_network_and_library_errors(repo, monkeypatch):
 
 
 def test_show_maps_a_missing_commit(repo, monkeypatch):
-    from av_cli import cmd_rev
+    from av_areas.vault.service import history_view
+    from av_engine import handoff
 
     repo.add("a.txt")
-    repo.commit("c", no_upload=True)
-    monkeypatch.setattr(cmd_rev, "show_data", lambda root, rev: (_ for _ in ()).throw(SystemExit(15)))
-    with pytest.raises(SDKError, match="not stored locally"):
-        repo.show("HEAD")
-    monkeypatch.setattr(cmd_rev, "show_data", lambda root, rev: (_ for _ in ()).throw(AetherVaultException("bad rev")))
+    first = repo.commit("c", no_upload=True)["hash"]
+    with monkeypatch.context() as patched:
+        patched.setattr(handoff, "load_commit", lambda root, commit: None)
+        with pytest.raises(SDKError, match="not stored locally"):
+            repo.show(first)
+    monkeypatch.setattr(history_view, "show_data", lambda root, rev: (_ for _ in ()).throw(AetherVaultException("bad rev")))
     with pytest.raises(SDKError, match="bad rev"):
         repo.show("HEAD")
 

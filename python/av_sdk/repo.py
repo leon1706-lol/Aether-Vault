@@ -417,14 +417,12 @@ class Repo(_AreaMethods):
 
     def show(self, rev: str = "HEAD") -> dict:
         """Commit header, metrics, signature status and changed files; same payload as `av show`."""
-        from av_cli.cmd_rev import show_data
+        from av_areas.vault import area, contracts
 
         try:
-            return show_data(self.path, rev)
+            return self._operate(area.SHOW_COMMIT, contracts.Rev(rev))
         except AetherVaultException as exc:
             raise SDKError("validation", str(exc)) from None
-        except SystemExit:
-            raise SDKError("validation", f"Commit '{rev}' is not stored locally.") from None
 
     # -- log ------------------------------------------------------------------
 

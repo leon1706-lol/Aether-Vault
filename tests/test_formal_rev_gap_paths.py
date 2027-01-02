@@ -90,3 +90,18 @@ def test_revert_error_paths_and_no_commit_json(repo):
     text = av("revert", "HEAD", "--no-commit")
     assert "Reverted" in text.output or text.exit_code != 0
     assert sys is not None
+
+
+def test_a_revert_from_a_program_commits_without_printing(repo, capsys):
+    from av_areas.vault import area, contracts
+    from av_areas.vault.service import rewind
+    from av_core import operations
+
+    commit(repo, "a.txt", "1", "first")
+    commit(repo, "a.txt", "2", "second")
+    capsys.readouterr()
+    done = operations.run(area.REVERT, contracts.Revert("HEAD"), operations.Context(root=repo))
+    assert done["commit"] and (repo / "a.txt").read_text() == "1"
+    assert capsys.readouterr().out == ""
+    branch, old, new = rewind.move_branch(repo, done["reverted"], "soft", False)
+    assert (branch, old, new) == ("main", done["commit"], done["reverted"])

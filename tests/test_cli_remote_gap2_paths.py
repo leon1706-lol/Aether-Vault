@@ -5,8 +5,9 @@ import types
 import pytest
 from click.testing import CliRunner
 
+from av_areas.vault.service import history_view
+from av_core.errors import AVError
 from python.av_engine import handoff
-from python.av_cli import cmd_rev
 from python.av_cli.main import cli
 from _engine_patch import patch_engine  # noqa: E402
 from av_engine import remote
@@ -39,11 +40,11 @@ def test_blackboard_requires_a_reachable_registry(repo):
 
 
 def test_commit_of_rejects_a_revision_that_is_not_stored(repo, monkeypatch):
-    monkeypatch.setattr(cmd_rev, "resolve_rev", lambda _r, rev: rev)
+    monkeypatch.setattr(history_view, "resolve_rev", lambda _r, rev: rev)
     monkeypatch.setattr(handoff, "load_commit", lambda _r, _h: None)
-    with pytest.raises(SystemExit) as exc:
-        cmd_rev._commit_of(repo, "deadbeef")
-    assert exc.value.code == 15
+    with pytest.raises(AVError) as exc:
+        history_view.commit_of(repo, "deadbeef")
+    assert exc.value.code == "validation"
 
 
 def test_diff_rejects_an_unknown_commit(repo, monkeypatch):

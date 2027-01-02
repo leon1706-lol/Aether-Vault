@@ -3,6 +3,7 @@ the earlier policy pack and model."""
 from __future__ import annotations
 
 from av_areas.evaluation.service import packs
+from av_areas.vault.service.rewind import move_branch
 from av_core.errors import AVError
 from av_engine.callsite import repository
 
@@ -20,7 +21,6 @@ def rollback(request: contracts.Incident, context) -> dict:
         done["policy_pack"] = packs.restore_previous(context)
         done["model"] = None
         if request.model_to:
-            # the frame gives the branch move: it writes the working repository as `av reset` does
-            branch, old, new = context.extra["move_branch"](root, request.model_to)
+            branch, old, new = move_branch(root, request.model_to, "mixed", False)  # the index, never the files
             done["model"] = {"branch": branch, "from": old, "to": new}
     return done

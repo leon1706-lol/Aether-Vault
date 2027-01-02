@@ -187,23 +187,11 @@ def _load_history(group: click.Group) -> None:
         group.add_command(cmd)
 
 
-def _load_fsck(group: click.Group) -> None:
-    from .cmd_fsck import fsck
-
-    group.add_command(fsck)
-
-
 def _load_sync(group: click.Group) -> None:
     from .cmd_sync import clone, fetch, merge, pull
 
     for cmd in (clone, pull, merge, fetch):
         group.add_command(cmd)
-
-
-def _load_maintenance(group: click.Group) -> None:
-    from .cmd_maintenance import gc
-
-    group.add_command(gc)
 
 
 def _load_diff(group: click.Group) -> None:
@@ -212,35 +200,11 @@ def _load_diff(group: click.Group) -> None:
     group.add_command(diff)
 
 
-def _load_rev(group: click.Group) -> None:
-    from . import cmd_rev
-
-    for command in (cmd_rev.show, cmd_rev.revert, cmd_rev.reset, cmd_rev.reflog, cmd_rev.ls_files, cmd_rev.ls_tree):
-        group.add_command(command)
-
-
-def _load_tag(group: click.Group) -> None:
-    from .cmd_tag import tag
-
-    group.add_command(tag)
-
-
-def _load_remote(group: click.Group) -> None:
-    from .cmd_remote import remote
-
-    group.add_command(remote)
-
-
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
     (("commit", "branch", "checkout", "switch", "restore", "log", "stash", "list-meta", "push"), _load_history),
-    (("fsck",), _load_fsck),
     (("clone", "pull", "merge", "fetch"), _load_sync),
-    (("show", "revert", "reset", "reflog", "ls-files", "ls-tree"), _load_rev),
-    (("tag",), _load_tag),
-    (("remote",), _load_remote),
-    (("gc",), _load_maintenance),
     (("diff",), _load_diff),
 ]
 

@@ -109,7 +109,7 @@ def violations(path: Path, source: str) -> dict[str, set[str]]:
     if any(isinstance(node, ast.ImportFrom) and any(a.name == "*" for a in node.names) for node in ast.walk(tree)):
         add("star imports")
     if module.split(".")[0] in NEW_LAYERS:
-        if source.count("\n") > MAX_LINES:
+        if source.count("\n") > MAX_LINES and module != "av_areas.registry":  # generated from the areas
             add("too long")
         if path.stem == "service" or path.parent.name == "service":
             if "click" in imported or any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "print"

@@ -53,12 +53,6 @@ def freeze_off() -> None:
     click.secho("Project unfrozen.", fg="green")
 
 
-def _move_branch(repo_root, rev: str):
-    from av_cli.cmd_rev import move_branch_to
-
-    return move_branch_to(repo_root, rev, "mixed", False)
-
-
 @click.command("incident")
 @click.argument("action", type=click.Choice(["rollback"]))
 @click.option("--reason", default="incident rollback", show_default=True)
@@ -71,7 +65,7 @@ def incident(action: str, reason: str, everything: bool, model_to: str | None) -
 
     With `--all` the same call also re-publishes the previous policy pack and, given `--model-to`, moves the branch back
     to a known-good commit; the project stays frozen until `av freeze off`."""
-    done = _run(area.INCIDENT, contracts.Incident(reason, everything, model_to), move_branch=_move_branch)
+    done = _run(area.INCIDENT, contracts.Incident(reason, everything, model_to))
     if output.finish("incident rollback", done):
         return
     click.secho(f"Rolled back — active improver version is now {done['rollback']['active_improver_id']}", fg="green")

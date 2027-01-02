@@ -1888,6 +1888,48 @@
   "av_areas.system.service.webui": {
    "start": "excluded:io"
   },
+  "av_areas.vault.area": {
+   "_changes": "excluded:tested",
+   "_reads": "excluded:tested"
+  },
+  "av_areas.vault.service.history_view": {
+   "_ignored_files": "excluded:io",
+   "commit_of": "excluded:io",
+   "list_files": "excluded:io",
+   "list_tree": "excluded:io",
+   "reflog": "excluded:io",
+   "show": "excluded:io",
+   "show_data": "excluded:io",
+   "signature_status": "excluded:tested"
+  },
+  "av_areas.vault.service.remotes": {
+   "_apply": "excluded:io",
+   "add": "excluded:io",
+   "listing": "excluded:tested",
+   "remove": "excluded:io",
+   "rename": "excluded:io",
+   "set_url": "excluded:io",
+   "show": "excluded:io"
+  },
+  "av_areas.vault.service.rewind": {
+   "_reset_index": "excluded:tested",
+   "move_branch": "excluded:io",
+   "reset": "excluded:io",
+   "revert": "excluded:io"
+  },
+  "av_areas.vault.service.tags": {
+   "create": "excluded:io",
+   "delete": "excluded:io",
+   "listing": "excluded:io",
+   "show": "excluded:io",
+   "signature_status": "excluded:tested"
+  },
+  "av_areas.vault.service.upkeep": {
+   "check": "excluded:io",
+   "collect_local": "excluded:io",
+   "collect_registry": "excluded:io",
+   "recompress": "excluded:io"
+  },
   "av_cli.admin_http": {
    "call": "excluded:io"
   },
@@ -1960,15 +2002,10 @@
    "_find_source_root": "excluded:io",
    "_get_aether_core": "excluded:tested",
    "_load_diff": "excluded:io",
-   "_load_fsck": "excluded:io",
    "_load_history": "excluded:io",
-   "_load_maintenance": "excluded:io",
-   "_load_remote": "excluded:io",
    "_load_repo": "excluded:io",
-   "_load_rev": "excluded:io",
    "_load_staging": "excluded:io",
    "_load_sync": "excluded:io",
-   "_load_tag": "excluded:io",
    "cli": "excluded:io",
    "run": "excluded:tested"
   },
