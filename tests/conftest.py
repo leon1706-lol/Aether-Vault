@@ -1,3 +1,4 @@
+import contextlib
 import json
 import threading
 import sys
@@ -89,6 +90,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 sys.meta_path.insert(0, _OneModuleEach())
 
 from python.av_cli.main import cli
+
+# A feature's module is loaded on its first use. One first used while a test had a name replaced would keep the fake for
+# the rest of the worker (`from x import name`), so all of them are loaded before any test runs.
+_PACKAGES = Path(__file__).resolve().parents[1] / "python"
+for _file in sorted((_PACKAGES / "av_areas").rglob("*.py")):
+    _parts = _file.relative_to(_PACKAGES).with_suffix("").parts
+    if "server" not in _parts and _parts[-1] != "__init__":
+        with contextlib.suppress(ImportError):  # a part that needs an extra this environment does not have
+            importlib.import_module(".".join(_parts))
 
 try:
     from hypothesis import HealthCheck, settings
