@@ -9,10 +9,12 @@ import shutil
 import stat
 import sys
 import sysconfig
+import tokenize
 import zipfile
 from pathlib import Path
 
 from setuptools import setup
+from setuptools.command.build_py import build_py
 
 try:
     from pybind11.setup_helpers import Pybind11Extension, build_ext as _pybind11_build_ext
@@ -465,7 +467,32 @@ class WheelWithNativeLauncher(_bdist_wheel or object):
               file=sys.stderr)
 
 
-_cmdclass = {"build_ext": BuildExtWithLauncher}
+def strip_comments(source: str) -> str:
+    """The same program without `#` comments, each statement still on its line, so tracebacks match the repository."""
+    lines = io.StringIO(source, newline="").readlines()
+    for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
+        row, column = token.start
+        if token.type == tokenize.COMMENT and not (row == 1 and token.string.startswith("#!")):
+            line = lines[row - 1]
+            lines[row - 1] = line[:column].rstrip() + line[len(line.rstrip("\r\n")):]
+    return "".join(lines)
+
+
+class SmallerBuildPy(build_py):
+    """AV Lite stays a small download: its wheel carries the Python files without their comments."""
+
+    def run(self) -> None:
+        super().run()
+        if getattr(self, "editable_mode", False):  # the files are the repository's own then
+            return
+        for path in Path(self.build_lib).rglob("*.py"):
+            source = path.read_bytes().decode("utf-8")
+            smaller = strip_comments(source)
+            if smaller != source:
+                path.write_bytes(smaller.encode("utf-8"))
+
+
+_cmdclass = {"build_ext": BuildExtWithLauncher, "build_py": SmallerBuildPy}
 if _bdist_wheel is not None:
     _cmdclass["bdist_wheel"] = WheelWithNativeLauncher
 else:
