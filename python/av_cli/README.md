@@ -26,8 +26,7 @@ objects, so code written for 1.16 keeps working.
   `av_areas/evaluation/` (each area has a README).
 - `daemon.py` (V1.5.0) - the opt-in `av daemon` background command executor (`add`/`status`/`commit`
   only; its protocol and client are in `av_engine`); see `development/architecture.md`'s Daemon Contract for the full design.
-- command modules - `cmd_repo.py` (init/update), `cmd_staging.py`
-  (config/add/file/unstage/status), `cmd_history.py`
+- command modules - `cmd_repo.py` (init/update), `cmd_history.py`
   (commit/branch/checkout/log/stash/list-meta/push), `cmd_sync.py` (clone/pull/merge),
   `cmd_auth.py` (Protected-mode tokens + per-user management),
   `cmd_maintenance.py` (gc).

@@ -71,7 +71,7 @@ def registry(monkeypatch):
 
 
 def test_every_operation_of_the_area_has_a_request_and_an_effect():
-    assert area.AREA.needs == ("evaluation",)
+    assert area.AREA.needs == ("evaluation", "vault")
     for operation in area.AREA.operations:
         assert operation.id.startswith("agents.") and operation.effects
 

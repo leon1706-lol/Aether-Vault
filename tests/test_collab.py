@@ -354,3 +354,7 @@ def test_the_collaboration_operations_are_declared_by_their_areas():
     assert {"governance.add_comment", "governance.publish_page"} <= {o.id for o in governance.AREA.operations}
     assert "evaluation.set_company_rules" in {o.id for o in evaluation.AREA.operations}
     assert callable(service.publish_page) and callable(company.set_rules)
+    from av_cli import cmd_collab  # the 1.16 name of the four commands
+
+    assert {cmd_collab.comment.name, cmd_collab.alerts.name, cmd_collab.page.name, cmd_collab.company.name} == {
+        "comment", "alerts", "page", "company"}

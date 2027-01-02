@@ -107,10 +107,10 @@ def test_doctor_summary_with_fixes_and_no_warnings_left(repo, monkeypatch):
 
 
 def test_multi_file_add_releases_the_native_pool_under_the_daemon(repo, monkeypatch):
-    from python.av_cli import cmd_staging
+    from av_areas.vault.service import staging
 
     released = []
-    monkeypatch.setattr(cmd_staging, "release_native_pool", lambda: released.append(1))
+    monkeypatch.setattr(staging, "release_native_pool", lambda: released.append(1))
     monkeypatch.setenv("AV_DAEMON_SERVING", "1")
     monkeypatch.setenv("AV_THREADS", "2")
     (repo / "a.txt").write_text("a")

@@ -146,6 +146,7 @@ def test_lessons_show_with_none_published(repo, monkeypatch):
     # json_envelope() normalizes a None `data` to {} (core.py's own documented contract),
     # not to a JSON null — this pins the actual, correct shape.
     assert json.loads(result.output)["data"] == {}
+    assert "No lessons published for this project yet." in invoke("lessons", "show").output
 
 
 def test_lessons_update_and_show(repo, monkeypatch, tmp_path):
@@ -160,6 +161,8 @@ def test_lessons_update_and_show(repo, monkeypatch, tmp_path):
 
     show_result = invoke_json("lessons", "show")
     assert show_result.exit_code == 0, show_result.output
+    text = invoke("lessons", "show")
+    assert text.exit_code == 0 and text.output == "null\n"  # the stand-in registry holds no document bytes
 
 
 # ---------------------------------------------------------------------------

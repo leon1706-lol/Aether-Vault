@@ -1923,6 +1923,22 @@
    "reset": "excluded:io",
    "revert": "excluded:io"
   },
+  "av_areas.vault.service.settings": {
+   "change": "excluded:io",
+   "show": "excluded:tested",
+   "write_templates": "excluded:io"
+  },
+  "av_areas.vault.service.staging": {
+   "_chosen_files": "excluded:io",
+   "_ordered_map": "excluded:io",
+   "_repository": "excluded:io",
+   "add": "excluded:io",
+   "add_files": "excluded:io",
+   "remove": "excluded:io",
+   "status": "excluded:tested",
+   "status_of": "excluded:io",
+   "unstage": "excluded:io"
+  },
   "av_areas.vault.service.tags": {
    "create": "excluded:io",
    "delete": "excluded:io",
@@ -1993,7 +2009,6 @@
    "_get_aether_core": "excluded:tested",
    "_load_history": "excluded:io",
    "_load_repo": "excluded:io",
-   "_load_staging": "excluded:io",
    "_load_sync": "excluded:io",
    "cli": "excluded:io",
    "run": "excluded:tested"

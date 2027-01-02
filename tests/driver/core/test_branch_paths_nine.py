@@ -10,7 +10,8 @@ import pytest
 from click.testing import CliRunner
 
 from av_engine import blocklist
-from av_cli import cmd_collab, main
+from av_areas.evaluation.service import company as company_rules
+from av_cli import main
 from av_driver import addresses, api
 from av_driver.accel import control
 from av_driver.bench import workloads
@@ -243,7 +244,7 @@ def test_an_archive_with_too_many_members_gets_no_index(tmp_path, monkeypatch):
 
 def test_company_driver_rules_are_sent(monkeypatch):
     sent = []
-    monkeypatch.setattr(cmd_collab, "_call", lambda command, method, path, body=None, **k: sent.append(body) or {})
+    monkeypatch.setattr(company_rules, "_call", lambda context, what, method, path, **k: sent.append(k.get("json")) or {})
     result = CliRunner().invoke(main.cli, ["policy", "company", "set", "--driver-cache-gb", "5", "--driver-audit"])
     assert result.exit_code == 0, result.output
     assert sent[0]["rules"]["driver"] == {"audit_mounts": True, "cache_gb": 5}

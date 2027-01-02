@@ -240,7 +240,7 @@ def _compute_stage_result(
     `Index` or `click` -- safe to run on a worker thread. Returns None if nothing changed,
     else a result dict for the caller to apply to the index and print, in whatever order
     the caller chooses (V1.5.0: always the original sorted-input order, regardless of which
-    worker finished first -- see cmd_staging.py's `add`).
+    worker finished first -- see `add_files` in av_areas/vault/service/staging.py).
     """
     attr_flags = attr_flags or set()
     meta = get_file_meta_safe(str(fpath))
@@ -536,7 +536,7 @@ def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, 
 def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:
     """Applies one `_compute_stage_result()` result to the index and prints its message --
     the only part of staging that touches shared state, so callers (sequential or the
-    parallel `add` in cmd_staging.py) always run this on the main thread, one result at a
+    parallel `av add`) always run this on the main thread, one result at a
     time, in whatever order they've chosen (V1.5.0: original sorted-input order)."""
     old = idx.entries.get(result["rel_path"])
     keep_old_shape = bool(old) and old.get("hash") == result["hash"] and not old.get("blocks") \
@@ -571,7 +571,7 @@ def stage_one_file(
     Returns whether anything actually changed. Thin sequential wrapper around
     `_compute_stage_result`/`apply_stage_result` -- kept as the one entry point every
     existing caller (plugins, `av watch`, `av stash push`, tests) already uses; the
-    parallel `add` path in cmd_staging.py calls the two halves directly instead."""
+    parallel `av add` calls the two halves directly instead."""
     file_type = idx.classify_file(rel_path)
     result = _compute_stage_result(
         repo_root, threshold_bytes, fpath, rel_path, file_type, idx.get_entry(rel_path), attr_flags

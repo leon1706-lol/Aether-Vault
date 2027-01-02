@@ -496,14 +496,16 @@ def test_add_of_a_path_outside_the_repo_gives_an_envelope(repo, tmp_path_factory
     assert result.exit_code == core.EXIT_VALIDATION, result.output
     envelope = json.loads(result.output.strip().splitlines()[-1])
     assert envelope["error"]["data"]["reason"] == "path_outside_repo"
+    assert envelope["meta"]["command"] == "add"
 
 
 def test_daemon_watches_the_cli_modules_for_staleness():
     from python.av_cli.daemon import DaemonServer
 
     server = DaemonServer.__new__(DaemonServer)
-    watched = {path.name for path in server._watched_files()}
-    assert {"core.py", "cmd_history.py", "__init__.py"} <= watched
+    watched = {path.as_posix().split("python/")[-1] for path in server._watched_files()}
+    assert {"av_cli/core.py", "av_cli/cmd_history.py", "av_engine/commitpath.py",
+            "av_areas/vault/command/staging.py", "av_areas/vault/service/staging.py"} <= watched
 
 
 # --- backup restore across pg_dump versions --------------------------------------------------

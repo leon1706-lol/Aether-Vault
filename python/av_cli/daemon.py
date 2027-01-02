@@ -68,6 +68,11 @@ class _PoisonedDaemon(Exception):
     with it."""
 
 
+#: where the code of served commands lives, below the folder that holds the packages
+_WATCHED = ("av_cli/*.py", "av_core/*.py", "av_engine/*.py", "av_areas/*.py", "av_areas/*/*.py",
+            "av_areas/*/command/*.py", "av_areas/*/service/*.py")
+
+
 class DaemonServer:
     def __init__(self, repo_root: Path, cli_version: str, idle_timeout: float = IDLE_TIMEOUT_SECONDS):
         self.repo_root = Path(repo_root).resolve()
@@ -98,9 +103,7 @@ class DaemonServer:
     # -- self-check / staleness -------------------------------------------------
 
     def _current_self_check(self) -> tuple:
-        """(mtime_ns, size) of the two files whose drift means "this daemon's code is
-        stale" -- av_cli's own package marker and the compiled aether_core extension, if
-        loaded. A `pip install -e .` mid-session changes at least one of these."""
+        """(mtime_ns, size) of every watched file: a difference means this daemon's code is stale."""
         stamps = []
         for p in self._watched_files():
             try:
@@ -111,9 +114,10 @@ class DaemonServer:
         return tuple(stamps)
 
     def _watched_files(self) -> list[Path]:
-        # Every CLI module: on an editable install, an edit to any of them would otherwise be
-        # served stale until the daemon's idle timeout.
-        files = sorted(Path(__file__).resolve().parent.glob("*.py"))
+        # Every module a served command can run: on an editable install, an edit to one of them would
+        # otherwise be served stale until the daemon's idle timeout.
+        packages = Path(__file__).resolve().parent.parent
+        files = [path for pattern in _WATCHED for path in sorted(packages.glob(pattern))]
         try:
             import aether_core
 
@@ -124,7 +128,7 @@ class DaemonServer:
         return files
 
     def _version_drifted(self, min_interval: float = 2.0) -> bool:
-        """Stat-compares ~100 files, so it runs at most once per `min_interval` and a drift
+        """Stat-compares a few hundred files, so it runs at most once per `min_interval` and a drift
         verdict sticks (the daemon is stale for good once its code changed)."""
         if self._drifted:
             return True

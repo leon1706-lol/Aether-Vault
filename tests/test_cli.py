@@ -2482,3 +2482,15 @@ def test_sync_readme_perf_ratio_never_touches_other_benchmarks_rows(tmp_path, mo
     text = (tmp_path / "README.md").read_text(encoding="utf-8")
     assert "| 4 | No-Op `status`/`add` | ~2x slower than Git LFS |" in text
     assert "~3.6x faster than Git LFS, ~2.2x faster than DVC" in text
+
+
+def test_a_connection_failure_that_escapes_a_command_is_exit_13(repo, monkeypatch):
+    from av_areas.vault.service import staging
+
+    def unreachable(*args, **kwargs):
+        raise ConnectionError("no route")
+
+    monkeypatch.setattr(staging, "compute_status", unreachable)
+    result = CliRunner().invoke(cli, ["--output", "json", "status"])
+    assert result.exit_code == 13
+    assert json.loads(result.output)["error"]["code"] == "unreachable_queued"

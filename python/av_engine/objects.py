@@ -264,7 +264,7 @@ def _atomic_publish_object(obj_path: Path, write_fn) -> None:
     identical content (a common case for ML checkpoints: an unchanged encoder re-saved
     alongside a changed head) hash to the same `obj_path`, and a `Ctrl-C` mid-`shutil.copy2`
     could already leave a torn object under that name for a single-threaded `av add`.
-    Parallel staging (see cmd_staging.py) makes the *concurrent*-write version of this race
+    Parallel staging (see av_areas/vault/service/staging.py) makes the *concurrent*-write version of this race
     real too: two worker threads racing the exact same destination name.
     """
     if obj_path.exists():

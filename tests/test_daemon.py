@@ -184,7 +184,7 @@ def test_allowlisted_command_modules_never_prompt():
     from pathlib import Path
 
     command_modules = {
-        "add": "cmd_staging.py", "status": "cmd_staging.py", "unstage": "cmd_staging.py",
+        "add": "vault:staging staging", "status": "vault:staging staging", "unstage": "vault:staging staging",
         "commit": "cmd_history.py", "push": "cmd_history.py", "log": "cmd_history.py",
         "fetch": "cmd_sync.py", "diff": "vault:diff compare", "context": "cmd_context.py",
         "run": "cmd_run.py", "gc": "vault:gc upkeep",
@@ -322,13 +322,13 @@ def test_auth_failure_via_daemon_returns_clean_exit_not_a_hang(repo, monkeypatch
     protocol concept is needed -- proven end-to-end here: a `status` call that hits
     AuthenticationError deep inside must return a clean auth_failed exit, not hang the
     request or crash the daemon."""
-    import python.av_cli.cmd_staging as cmd_staging_module
+    from av_areas.vault.service import staging
     from python.av_engine.client import AuthenticationError
 
     def _raise(*a, **k):
         raise AuthenticationError("nope")
 
-    monkeypatch.setattr(cmd_staging_module, "compute_status", _raise)
+    monkeypatch.setattr(staging, "compute_status", _raise)
 
     server = daemon_module.DaemonServer(repo, "test-version")
     req = _base_request(token=server.token, argv=["status"], cwd=str(repo))

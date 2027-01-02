@@ -250,7 +250,7 @@ from av_engine.pointer import create_pointer, get_pointer_path, is_pointer_file,
 # ---------------------------------------------------------------------------
 # V1.5.0: deterministic multithreading -- `--threads`/`AV_THREADS`/`.av/config "threads"`
 # resolve to one thread count, shared by the Python-side worker pool (parallel `add`, see
-# cmd_staging.py) and the C++ core's own shared pool (aether_core.set_max_threads) so both
+# av_areas/vault/service/staging.py) and the C++ core's own shared pool (aether_core.set_max_threads) so both
 # layers agree instead of the Python pool's N workers each spawning their own C++ pool.
 # ---------------------------------------------------------------------------
 

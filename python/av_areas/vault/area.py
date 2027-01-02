@@ -42,11 +42,27 @@ RECOMPRESS = _changes("recompress", "service.upkeep:recompress", contracts.Recom
 COLLECT_REGISTRY = _changes("collect_registry", "service.upkeep:collect_registry", contracts.Nothing, "network",
                             "writes_registry", "deletes")
 DIFF = _reads("diff", "service.compare:compare", contracts.Diff)
+ADD = _changes("add", "service.staging:add", contracts.Add, "writes_vault")
+REMOVE = _changes("remove", "service.staging:remove", contracts.Remove, "writes_vault", "writes_files", "deletes",
+                  repeatable=False)
+UNSTAGE = _changes("unstage", "service.staging:unstage", contracts.Unstage, "writes_vault")
+STATUS = _reads("status", "service.staging:status", contracts.Nothing)
+SHOW_SETTINGS = _reads("show_settings", "service.settings:show", contracts.Nothing)
+CHANGE_SETTINGS = _changes("change_settings", "service.settings:change", contracts.ChangeSettings, "network",
+                           "writes_files")
+WRITE_TEMPLATES = _changes("write_templates", "service.settings:write_templates", contracts.WriteTemplates,
+                           "writes_files")
 
 AREA = Area(
     name="vault",
     edition="lite",
     commands=(
+        Command("add", "add", module="command.staging"),
+        Command("config", "config", module="command.config"),
+        Command("file", "file", module="command.config"),
+        Command("rm", "rm", module="command.staging"),
+        Command("status", "status", module="command.staging"),
+        Command("unstage", "unstage", module="command.staging"),
         Command("diff", "diff", module="command.diff"),
         Command("fsck", "fsck", module="command.fsck"),
         Command("gc", "gc", module="command.gc"),
@@ -62,6 +78,7 @@ AREA = Area(
     operations=(
         SHOW_COMMIT, REFLOG, LIST_FILES, LIST_TREE, REVERT, RESET, CREATE_TAG, LIST_TAGS, SHOW_TAG, DELETE_TAG,
         LIST_REMOTES, SHOW_REMOTE, ADD_REMOTE, REMOVE_REMOTE, RENAME_REMOTE, SET_REMOTE_URL, CHECK_VAULT,
-        COLLECT_LOCAL, RECOMPRESS, COLLECT_REGISTRY, DIFF,
+        COLLECT_LOCAL, RECOMPRESS, COLLECT_REGISTRY, DIFF, ADD,
+        REMOVE, UNSTAGE, STATUS, SHOW_SETTINGS, CHANGE_SETTINGS, WRITE_TEMPLATES,
     ),
 )

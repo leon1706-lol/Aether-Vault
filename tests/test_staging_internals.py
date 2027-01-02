@@ -257,14 +257,14 @@ def test_noop_add_never_configures_native_threads(repo, monkeypatch):
     the aether_core extension at all -- there is nothing to hash."""
     from click.testing import CliRunner
     from python.av_cli.main import cli
-    import python.av_cli.cmd_staging as cmd_staging_module
+    from av_areas.vault.service import staging
 
     (repo / "f.py").write_text("x = 1")
     assert CliRunner().invoke(cli, ["add", "f.py"]).exit_code == 0
 
     calls = []
     monkeypatch.setattr(
-        cmd_staging_module, "configure_native_threads",
+        staging, "configure_native_threads",
         lambda *a, **k: calls.append(1) or 0,
     )
     result = CliRunner().invoke(cli, ["add", "f.py"])
@@ -421,3 +421,10 @@ def test_hash_and_publish_whole_file_tolerates_concurrent_publish_race(tmp_path,
     assert h1 == h2
     obj_path = repo / ".av" / "objects" / h1[:2] / h1[2:]
     assert obj_path.read_bytes() == b"same content for both files"
+
+
+def test_the_direct_path_of_add_and_status_skips_no_check():
+    from av_areas.vault import area
+
+    for operation in (area.ADD, area.STATUS):
+        assert not operation.scope and not operation.feature and not operation.named, operation.id

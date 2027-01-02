@@ -42,6 +42,8 @@ def test_show_prints_manifest_counts(repo, fake_reg):
     text = invoke("improver", "show", registered)
     assert text.exit_code == 0 and "code files: 1" in text.output and "prompt files: 0" in text.output
     assert "tool-schema files: 0" in text.output and "signed: False" in text.output
+    shown = json.loads(invoke_json("improver", "show", registered).output)["data"]
+    assert shown["id"] == registered and shown["manifest"]
 
 
 def test_propose_failures_review_and_apply_text(repo, fake_reg, monkeypatch):

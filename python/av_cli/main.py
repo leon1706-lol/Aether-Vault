@@ -173,13 +173,6 @@ def _load_repo(group: click.Group) -> None:
     group.add_command(update)
 
 
-def _load_staging(group: click.Group) -> None:
-    from .cmd_staging import add, config, file, rm, status, unstage
-
-    for cmd in (config, add, file, rm, unstage, status):
-        group.add_command(cmd)
-
-
 def _load_history(group: click.Group) -> None:
     from .cmd_history import branch, checkout, commit, list_meta, log, push, restore, stash, switch
 
@@ -196,7 +189,6 @@ def _load_sync(group: click.Group) -> None:
 
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("init", "update"), _load_repo),
-    (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
     (("commit", "branch", "checkout", "switch", "restore", "log", "stash", "list-meta", "push"), _load_history),
     (("clone", "pull", "merge", "fetch"), _load_sync),
 ]

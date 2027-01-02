@@ -112,3 +112,37 @@ class Diff:
     atol: float = 0.0
     device: str | None = None  # None: the active profile's
     max_arrays: int = 50
+
+
+@dataclass(frozen=True)
+class Add:
+    paths: tuple
+    threads: int | None = None
+
+
+@dataclass(frozen=True)
+class Remove:
+    paths: tuple
+    cached: bool = False
+    force: bool = False
+
+
+@dataclass(frozen=True)
+class Unstage:
+    paths: tuple = ()
+
+
+@dataclass(frozen=True)
+class ChangeSettings:
+    lfs_threshold_mb: int | None = None
+    remote_url: str | None = None
+    project_name: str | None = None
+    compression: str | None = None
+    author: str | None = None
+    blocklists: str | None = None
+
+
+@dataclass(frozen=True)
+class WriteTemplates:
+    avignore: bool = False
+    avattributes: bool = False
