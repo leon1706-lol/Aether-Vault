@@ -1046,6 +1046,27 @@ jobs:
           done
 
   # Commits with checksum lists through a real AV 1.14 registry and client, both ways.
+  # AV Lite stays light: this checkout and v1.16.0, built and measured side by side (`scripts/lite_limits.py`).
+  lite-limits:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.code == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/python
+        with:
+          python-version: "3.12"
+
+      - name: Install the build tools and what AV Lite needs
+        run: pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+
+      - name: Wheel size, required packages, commands and start time against v1.16.0
+        run: python scripts/lite_limits.py
+
   compat-1-14:
     needs: [scope, engine-image]
     if: ${{ !cancelled() && needs.scope.outputs.code == 'true' }}
@@ -2760,6 +2781,7 @@ jobs:
       - lite-install
       - main-install
       - lite-upgrade
+      - lite-limits
       - contract-matrix
       - migrations-drill
       - launcher-native-posix

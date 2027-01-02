@@ -11,6 +11,7 @@ workflows:
     windows-install: 30           # memory budgets, then the installs
     driver-linux-extra: 25        # installs, benchmark, TensorFlow
     linux-small: 20               # memory gate, formal, migrations, chaos, flakes
+    lite-limits: 10               # estimated
     checks: 12                    # the eight quick checks in one environment
     scope: 2                      # reads the list of changed files
     test: 3                       # reads the parts' results

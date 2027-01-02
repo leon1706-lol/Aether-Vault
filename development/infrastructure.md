@@ -740,6 +740,7 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | The Driver suite on ARM Linux | `driver-arm` |
 | The C ABI client under AddressSanitizer and UBSan | `driver-sanitizers` |
 | Commits with checksum lists through a real 1.14 registry and client (`scripts/compat_114.sh`) | `compat-1-14` |
+| AV Lite against v1.16.0: wheel at most 10% larger, same required packages, no new command, start at most 3% slower (`scripts/lite_limits.py`) | `lite-limits` |
 | HA drill: real 2-replica compose topology, killed replica mid-load, webhook double-delivery + rate-limit proofs | `ha-drill` (`scripts/ha_drill.sh`) |
 | CI duration/budget dashboard, `.github/ci-budgets.yml`-driven, posts a PR comment | `ci-summary` |
 | `aether_core` built with ASan+UBSan (and TSan for the thread pool), native-core tests under the sanitizer | `cpp-sanitizers` |

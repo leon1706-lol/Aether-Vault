@@ -30,6 +30,7 @@ you run by hand, occasionally, while working on the codebase.
 - `driver_bench_compare.py` - fails when a Driver benchmark is clearly worse than the base commit's on the same machine.
 - `speed_baseline.py` - times `av`'s start and daily commands, their memory and the server's requests per second; run before and after a restructuring (`development/phase88-speed.json`).
 - `move_module.py OLD NEW` - moves a module or package, leaves the old name as an alias of the same module and updates imports, patches and text mentions.
+- `lite_limits.py` - builds AV Lite of the last commit and of v1.16.0 and fails when the wheel, its required packages, its commands or its start time leave the limits (CI job `lite-limits`).
 - `build_registry.py` - writes `python/av_areas/registry.py` from every area's `area.py`; `--check` fails when it is out of date.
 - `driver_game_check.py` - records the Driver's memory, graphics memory and quiet mode while a game runs.
 - `driver_apps_check.py` - asks Hugging Face, a real Ollama and ComfyUI's source whether `--layout` still reads as they expect.
