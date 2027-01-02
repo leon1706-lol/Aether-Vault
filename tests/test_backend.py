@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import backend
+from python.av_areas.system.service import backend
 from python.av_cli.main import cli
 
 
@@ -18,6 +18,14 @@ class Done:
 @pytest.fixture
 def settings(tmp_path):
     return tmp_path / "desktop.json"
+
+
+def COMPOSE():
+    """The compose file as `av backend` names it."""
+    from python.av_cli import docker_runtime
+    from python.av_cli import main as root
+
+    return docker_runtime.resolve_compose_file(root._find_source_root())[0]
 
 
 def test_autostart_defaults_on_and_survives_a_bad_file(settings):
@@ -51,9 +59,9 @@ def test_healthy_reflects_the_http_answer(monkeypatch):
         def __exit__(self, *a):
             return False
 
-    monkeypatch.setattr(backend.urllib.request, "urlopen", lambda url, timeout: Response())
+    monkeypatch.setattr("urllib.request.urlopen", lambda url, timeout: Response())
     assert backend.healthy() is True
-    monkeypatch.setattr(backend.urllib.request, "urlopen", lambda url, timeout: (_ for _ in ()).throw(urllib.error.URLError("down")))
+    monkeypatch.setattr("urllib.request.urlopen", lambda url, timeout: (_ for _ in ()).throw(urllib.error.URLError("down")))
     assert backend.healthy() is False
 
 
@@ -71,20 +79,20 @@ def test_docker_helpers_treat_missing_docker_and_timeouts_as_unavailable(monkeyp
 def test_start_paths(monkeypatch):
     monkeypatch.setattr(backend, "_wait_healthy", lambda: True)
     monkeypatch.setattr(backend, "healthy", lambda *a, **k: True)
-    assert backend.start()["already_running"] is True
+    assert backend.start(COMPOSE)["already_running"] is True
 
     monkeypatch.setattr(backend, "healthy", lambda *a, **k: False)
     monkeypatch.setattr(backend, "docker_ready", lambda: False)
-    assert "Docker" in backend.start()["message"]
+    assert "Docker" in backend.start(COMPOSE)["message"]
 
     monkeypatch.setattr(backend, "docker_ready", lambda: True)
     calls = []
     monkeypatch.setattr(backend, "_docker", lambda args, timeout: calls.append(args[0]) or Done(0))
-    assert backend.start() == {"started": True, "already_running": False, "message": "backend started"}
+    assert backend.start(COMPOSE) == {"started": True, "already_running": False, "message": "backend started"}
     assert calls == ["start"]
 
     monkeypatch.setattr(backend, "_wait_healthy", lambda: False)
-    assert backend.start()["started"] is False
+    assert backend.start(COMPOSE)["started"] is False
 
 
 def test_start_creates_the_stack_when_the_containers_do_not_exist(monkeypatch, tmp_path):
@@ -103,9 +111,9 @@ def test_start_creates_the_stack_when_the_containers_do_not_exist(monkeypatch, t
         return Done(1 if args[0] == "start" else 0)
 
     monkeypatch.setattr(backend, "_docker", fake)
-    assert backend.start()["started"] is True and seen == ["start", "compose"]
+    assert backend.start(COMPOSE)["started"] is True and seen == ["start", "compose"]
     monkeypatch.setattr(backend, "_docker", lambda args, timeout: Done(1))
-    assert "could not start" in backend.start()["message"]
+    assert "could not start" in backend.start(COMPOSE)["message"]
 
 
 def test_wait_healthy_polls_until_the_api_answers(monkeypatch):
@@ -153,9 +161,9 @@ def test_cli_status_and_autostart_in_text_and_json(monkeypatch, settings):
 
 
 def test_cli_start_and_stop_report_failures_with_the_validation_exit_code(monkeypatch):
-    monkeypatch.setattr(backend, "start", lambda: {"started": True, "already_running": False, "message": "backend started"})
+    monkeypatch.setattr(backend, "start", lambda compose_file: {"started": True, "already_running": False, "message": "backend started"})
     assert "backend started" in run("backend", "start").output
-    monkeypatch.setattr(backend, "start", lambda: {"started": False, "already_running": False, "message": "Docker is not installed or not running"})
+    monkeypatch.setattr(backend, "start", lambda compose_file: {"started": False, "already_running": False, "message": "Docker is not installed or not running"})
     failed = run("--output", "json", "backend", "start")
     assert failed.exit_code == 15 and json.loads(failed.output)["error"]["code"] == "validation"
     monkeypatch.setattr(backend, "stop", lambda: {"stopped": True, "message": "backend stopped"})
@@ -194,12 +202,12 @@ class Fake:
 
 def test_each_service_has_its_own_switch(monkeypatch):
     docker = Fake(monkeypatch)
-    assert backend.start_service("engine")["ok"]
+    assert backend.start_service("engine", COMPOSE)["ok"]
     assert docker.up == {"aether-vault-db", "aether-vault-redis", "aether-vault-engine"}
     assert backend.needed_by_engine("redis") and not backend.needed_by_engine("engine")
     assert backend.stop_service("redis")["ok"] and "aether-vault-redis" not in docker.up
     assert backend.services()["redis"] == {"container": "aether-vault-redis", "running": False}
-    assert backend.restart_service("postgres")["message"] == "postgres restarted"
+    assert backend.restart_service("postgres", COMPOSE)["message"] == "postgres restarted"
     assert backend.logs("postgres")["logs"] == {"postgres": "line of aether-vault-db"}
     assert set(backend.logs("all")["logs"]) == {"postgres", "redis", "engine"}
     assert not any(call[0] in ("rm", "down") for call in docker.calls)
@@ -211,17 +219,17 @@ def test_a_service_that_fails_is_reported(monkeypatch, tmp_path):
 
     monkeypatch.setattr(main, "_find_source_root", lambda: tmp_path)
     Fake(monkeypatch, fail=["start"])
-    assert backend.start_service("redis")["ok"]  # created from the compose file instead
+    assert backend.start_service("redis", COMPOSE)["ok"]  # created from the compose file instead
     Fake(monkeypatch, fail=["start", "compose"])
-    assert "could not start redis" in backend.start_service("redis")["message"]
+    assert "could not start redis" in backend.start_service("redis", COMPOSE)["message"]
     Fake(monkeypatch, fail=["health"])
-    assert "did not answer" in backend.start_service("engine")["message"]
+    assert "did not answer" in backend.start_service("engine", COMPOSE)["message"]
     Fake(monkeypatch, fail=["stop"])
-    assert not backend.stop_service("redis")["ok"] and not backend.restart_service("redis")["ok"]
+    assert not backend.stop_service("redis")["ok"] and not backend.restart_service("redis", COMPOSE)["ok"]
     Fake(monkeypatch, fail=["logs"])
     assert not backend.logs("engine")["ok"]
     Fake(monkeypatch, fail=["info"])
-    assert "Docker" in backend.start_service("redis")["message"]
+    assert "Docker" in backend.start_service("redis", COMPOSE)["message"]
 
 
 def test_cli_stopping_the_database_under_a_running_engine_needs_a_yes(monkeypatch, settings):

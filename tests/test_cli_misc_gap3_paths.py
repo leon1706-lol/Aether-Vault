@@ -9,7 +9,7 @@ from click.testing import CliRunner
 
 from python.av_engine import casobj
 from python.av_engine import daemon_client
-from python.av_cli import cmd_daemon
+from python.av_areas.system.service import daemon as cmd_daemon
 from python.av_cli.main import cli
 from av_engine import remote
 
@@ -120,7 +120,7 @@ def test_registry_restore_counts_rejected_object_uploads_as_failed(repo, monkeyp
 
 
 def test_watch_ignores_files_outside_the_glob(repo, monkeypatch):
-    from python.av_cli import cmd_watch
+    from python.av_areas.system.service import watch as cmd_watch
 
     monkeypatch.setattr(cmd_watch, "_try_start_watchdog", lambda repo_root, pattern: None)
     runs = repo / "runs"

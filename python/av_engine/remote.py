@@ -12,7 +12,7 @@ from av_engine.repo import resolve_remote
 if TYPE_CHECKING:
     from av_engine.client import VaultClient
 
-__all__ = ["registry", "require_online", "send", "call", "look", "administer", "health"]
+__all__ = ["registry", "require_online", "send", "call", "look", "administer", "health", "answers"]
 
 
 def registry(repo_root: Path) -> VaultClient:
@@ -126,3 +126,15 @@ def health(url: str, timeout: float = 3.0) -> dict | None:
     except (requests.RequestException, ValueError):
         return None
     return answer if isinstance(answer, dict) else None
+
+
+def answers(url: str, timeout: float = 3.0) -> bool:
+    """Whether `url` answers with 200, asked without a sign-in and without loading `requests`."""
+    import urllib.error
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
+            return response.status == 200
+    except (urllib.error.URLError, OSError, ValueError):
+        return False

@@ -9,7 +9,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_engine import session_store
-from python.av_cli import cmd_watch
+from python.av_areas.system.service import watch as cmd_watch
 from python.av_cli.main import cli
 from _engine_patch import patch_engine  # noqa: E402
 

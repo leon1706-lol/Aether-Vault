@@ -619,7 +619,7 @@ def test_watch_polling_fallback_when_watchdog_unavailable(repo, monkeypatch):
     """v1.3.0: forces the pure-stdlib os.walk() polling path even on a machine that DOES
     have watchdog installed — the optional extra must degrade cleanly, not become a hard
     dependency of the command actually working."""
-    import python.av_cli.cmd_watch as cmd_watch_module
+    import python.av_areas.system.service.watch as cmd_watch_module
 
     monkeypatch.setattr(cmd_watch_module, "_try_start_watchdog", lambda repo_root, pattern: None)
 

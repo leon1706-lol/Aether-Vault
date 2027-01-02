@@ -10,7 +10,12 @@ from av_core.sizes import size_text
 
 from .core import emit_json
 
-__all__ = ["finish", "size_text"]
+__all__ = ["finish", "machine_readable", "size_text"]
+
+
+def machine_readable() -> bool:
+    """Whether the answer is read by a program (`--output json`), so nothing else may be printed."""
+    return outputmode.current_output_mode() == "json"
 
 
 def finish(command: str, data: Any = None, text: str | None = None, **style: Any) -> bool:

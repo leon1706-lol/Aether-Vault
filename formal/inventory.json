@@ -1471,6 +1471,33 @@
    "_changes": "excluded:tested",
    "_reads": "excluded:tested"
   },
+  "av_areas.system.service.backend": {
+   "_checked": "excluded:tested",
+   "_confirm_stop": "excluded:io",
+   "_docker": "excluded:io",
+   "_wait_healthy": "excluded:io",
+   "_wanted": "excluded:tested",
+   "again": "excluded:io",
+   "autostart": "excluded:io",
+   "autostart_enabled": "excluded:io",
+   "bring_down": "excluded:io",
+   "bring_up": "excluded:io",
+   "docker_ready": "excluded:tested",
+   "healthy": "excluded:io",
+   "last_lines": "excluded:io",
+   "logs": "excluded:tested",
+   "needed_by_engine": "excluded:tested",
+   "restart_service": "excluded:tested",
+   "running": "excluded:tested",
+   "services": "excluded:tested",
+   "set_autostart": "excluded:io",
+   "show": "excluded:io",
+   "start": "excluded:tested",
+   "start_service": "excluded:tested",
+   "status": "excluded:tested",
+   "stop": "excluded:tested",
+   "stop_service": "excluded:tested"
+  },
   "av_areas.system.service.capabilities": {
    "account_layer": "excluded:tested",
    "driver_status_text": "excluded:io",
@@ -1478,6 +1505,11 @@
    "report": "excluded:tested",
    "repository_layer": "excluded:tested",
    "software_layer": "excluded:tested"
+  },
+  "av_areas.system.service.daemon": {
+   "start": "excluded:tested",
+   "status": "excluded:tested",
+   "stop": "excluded:tested"
   },
   "av_areas.system.service.device": {
    "identity": "excluded:tested"
@@ -1529,6 +1561,13 @@
    "check": "excluded:tested",
    "report": "excluded:io"
   },
+  "av_areas.system.service.watch": {
+   "_again": "excluded:io",
+   "_commit_file": "excluded:io",
+   "_scan": "excluded:io",
+   "_try_start_watchdog": "excluded:io",
+   "watch": "excluded:io"
+  },
   "av_cli.admin_http": {
    "call": "excluded:io"
   },
@@ -1559,25 +1598,6 @@
    "settings": "excluded:tested",
    "setup": "excluded:tested",
    "turn_off": "excluded:tested"
-  },
-  "av_cli.backend": {
-   "_docker": "excluded:io",
-   "_wait_healthy": "excluded:io",
-   "_wanted": "excluded:tested",
-   "autostart_enabled": "excluded:io",
-   "docker_ready": "excluded:tested",
-   "healthy": "excluded:io",
-   "logs": "excluded:tested",
-   "needed_by_engine": "excluded:tested",
-   "restart_service": "excluded:tested",
-   "running": "excluded:tested",
-   "services": "excluded:tested",
-   "set_autostart": "excluded:io",
-   "start": "excluded:tested",
-   "start_service": "excluded:tested",
-   "status": "excluded:tested",
-   "stop": "excluded:tested",
-   "stop_service": "excluded:tested"
   },
   "av_cli.core": {
    "_is_network_error": "excluded:tested",
@@ -1688,9 +1708,7 @@
    "_find_source_root": "excluded:io",
    "_get_aether_core": "excluded:tested",
    "_load_ask": "excluded:tested",
-   "_load_backend": "excluded:io",
    "_load_collab": "excluded:tested",
-   "_load_daemon": "excluded:io",
    "_load_devtools": "excluded:io",
    "_load_diff": "excluded:io",
    "_load_driver": "excluded:io",
@@ -1705,7 +1723,6 @@
    "_load_staging": "excluded:io",
    "_load_sync": "excluded:io",
    "_load_tag": "excluded:io",
-   "_load_watch": "excluded:io",
    "cli": "excluded:io",
    "run": "excluded:tested"
   },
@@ -1715,7 +1732,8 @@
    "require": "excluded:io"
   },
   "av_cli.output": {
-   "finish": "excluded:io"
+   "finish": "excluded:io",
+   "machine_readable": "excluded:tested"
   },
   "av_cli.repl": {
    "_prompt_label": "excluded:io",
@@ -3696,6 +3714,7 @@
    "_forbidden": "excluded:tested",
    "_rejected": "excluded:tested",
    "administer": "excluded:io",
+   "answers": "excluded:io",
    "call": "excluded:io",
    "health": "excluded:io",
    "look": "excluded:io",

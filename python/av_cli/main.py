@@ -249,24 +249,6 @@ def _load_diff(group: click.Group) -> None:
     group.add_command(diff)
 
 
-def _load_watch(group: click.Group) -> None:
-    from .cmd_watch import watch
-
-    group.add_command(watch)
-
-
-def _load_backend(group: click.Group) -> None:
-    from .cmd_backend import backend
-
-    group.add_command(backend)
-
-
-def _load_daemon(group: click.Group) -> None:
-    from .cmd_daemon import daemon
-
-    group.add_command(daemon)
-
-
 def _load_rev(group: click.Group) -> None:
     from . import cmd_rev
 
@@ -318,9 +300,6 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("graph", "handoff", "webui", "import-lightning", "import-transformers",
       "import-mlflow", "import-pytorch"), _load_integrations),
     (("diff",), _load_diff),
-    (("watch",), _load_watch),
-    (("daemon",), _load_daemon),
-    (("backend",), _load_backend),
 ]
 
 for _names, _loader in _LOADERS_BY_NAMES:

@@ -48,12 +48,27 @@ QUIET_AUTO = _changes("quiet_auto", "service.quiet:automatic", contracts.QuietPr
 
 SYNC_DOCS = _changes("sync_docs", "service.docs_sync:refresh", contracts.SyncDocs, "writes_files", "runs_code")
 
+BACKEND_STATUS = _reads("backend_status", "service.backend:show", contracts.Service, "network")
+START_BACKEND = _changes("start_backend", "service.backend:bring_up", contracts.Service, "network", "runs_code",
+                         cost="download")
+STOP_BACKEND = _changes("stop_backend", "service.backend:bring_down", contracts.StopService, "runs_code")
+RESTART_BACKEND = _changes("restart_backend", "service.backend:again", contracts.StopService, "network", "runs_code")
+BACKEND_LOGS = _reads("backend_logs", "service.backend:last_lines", contracts.Logs)
+BACKEND_AUTOSTART = _changes("backend_autostart", "service.backend:autostart", contracts.Autostart, "writes_files")
+
+START_DAEMON = _changes("start_daemon", "service.daemon:start", contracts.StartDaemon, "writes_files", "runs_code")
+STOP_DAEMON = _changes("stop_daemon", "service.daemon:stop", contracts.DaemonVersion, "writes_files", "runs_code")
+DAEMON_STATUS = _reads("daemon_status", "service.daemon:status", contracts.DaemonVersion)
+WATCH = _changes("watch", "service.watch:watch", contracts.Watch, "writes_vault", repeatable=False)
+
 AREA = Area(
     name="system",
     edition="lite",
     commands=(
+        Command("backend", "backend", "main", "command.backend"),
         Command("capabilities", "capabilities", module="command.capabilities"),
         Command("completion", "completion", module="command.shell"),
+        Command("daemon", "daemon", module="command.daemon"),
         Command("device", "device", "main", "command.device"),
         Command("docs", "docs", "main", "command.docs"),
         Command("edition", "edition", module="command.edition"),
@@ -62,8 +77,11 @@ AREA = Area(
         Command("quiet", "quiet", module="command.quiet"),
         Command("storage", "storage", "main", "command.storage"),
         Command("upgrade", "upgrade", module="command.upgrade"),
+        Command("watch", "watch", "main", "command.watch"),
     ),
     operations=(CONNECT_STORAGE, TEST_STORAGE, STORAGE_STATUS, MIGRATE_STORAGE, COLD_STORAGE, DISCONNECT_STORAGE,
                 DEVICE_ID, SHOW_HARDWARE, VERIFY_HARDWARE, HARDWARE_PROFILE, SHOW_EDITION, SET_EDITION, INSTALL_MAIN,
-                CHECK_UPGRADE, APPLY_UPGRADE, CAPABILITIES, QUIET_STATUS, QUIET_ON, QUIET_OFF, QUIET_AUTO, SYNC_DOCS),
+                CHECK_UPGRADE, APPLY_UPGRADE, CAPABILITIES, QUIET_STATUS, QUIET_ON, QUIET_OFF, QUIET_AUTO, SYNC_DOCS,
+                BACKEND_STATUS, START_BACKEND, STOP_BACKEND, RESTART_BACKEND, BACKEND_LOGS, BACKEND_AUTOSTART,
+                START_DAEMON, STOP_DAEMON, DAEMON_STATUS, WATCH),
 )

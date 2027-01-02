@@ -945,7 +945,7 @@ def test_cli_daemon_restart_invokes_stop_then_start(repo, monkeypatch):
     monkeypatch.setattr(daemon_client, "read_status", lambda *a, **k: None)
     monkeypatch.setattr(daemon_client, "spawn_detached", lambda args: order.append("spawn"))
 
-    import python.av_cli.cmd_daemon as cmd_daemon_module
+    import python.av_areas.system.command.daemon as cmd_daemon_module
 
     original_stop = cmd_daemon_module.daemon_stop.callback
 

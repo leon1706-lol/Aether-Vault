@@ -58,3 +58,45 @@ class QuietPrograms:
 @dataclass(frozen=True)
 class SyncDocs:
     check: bool = False
+
+
+@dataclass(frozen=True)
+class Service:
+    service: str | None = None  # None: the whole backend
+
+
+@dataclass(frozen=True)
+class StopService:
+    service: str | None = None
+    force: bool = False
+
+
+@dataclass(frozen=True)
+class Logs:
+    service: str | None = None
+    tail: int = 100
+
+
+@dataclass(frozen=True)
+class Autostart:
+    state: bool | None = None  # None only shows it
+
+
+@dataclass(frozen=True)
+class StartDaemon:
+    cli_version: str
+    idle_timeout: float | None = None
+
+
+@dataclass(frozen=True)
+class DaemonVersion:
+    cli_version: str
+
+
+@dataclass(frozen=True)
+class Watch:
+    pattern: str = "*.ckpt"
+    interval: float = 10.0
+    debounce: float = 5.0
+    max_commits: int = 0
+    silent_commits: bool = False  # keeps the commit's own messages off the output

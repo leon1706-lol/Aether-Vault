@@ -62,7 +62,7 @@ def test_sdk_commit_loads_the_index_exactly_once(repo, load_counter):
 
 
 def test_watch_loads_the_index_once_per_committed_file(repo, load_counter, monkeypatch):
-    import python.av_cli.cmd_watch as cmd_watch_module
+    import python.av_areas.system.service.watch as cmd_watch_module
 
     monkeypatch.setattr(cmd_watch_module, "_try_start_watchdog", lambda repo_root, pattern: None)
     runs = repo / "runs"
@@ -80,7 +80,7 @@ def test_watch_recommits_a_modified_tracked_file(repo, monkeypatch):
     the index entry's hash, so a checkpoint that changed after its first auto-commit was
     silently never committed again. Two `watch` sessions over the same path must produce
     two commits when the content changed in between."""
-    import python.av_cli.cmd_watch as cmd_watch_module
+    import python.av_areas.system.service.watch as cmd_watch_module
 
     monkeypatch.setattr(cmd_watch_module, "_try_start_watchdog", lambda repo_root, pattern: None)
     runs = repo / "runs"

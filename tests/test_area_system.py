@@ -59,3 +59,30 @@ def test_the_device_keys_and_help_are_printed_for_a_person(monkeypatch):
     for command in (["device", "id"], ["help", "help"]):
         envelope = CliRunner().invoke(cli, ["--output", "json", *command])
         assert envelope.exit_code == 0 and json.loads(envelope.output)["ok"]
+
+
+def test_a_backend_action_that_fails_carries_its_answer(monkeypatch):
+    from av_areas.system.service import backend
+
+    monkeypatch.setattr(backend, "logs", lambda service, tail: {"ok": False, "message": "no log for engine", "logs": {}})
+    with pytest.raises(AVError) as refusal:
+        backend.last_lines(contracts.Logs("engine"), Context())
+    assert refusal.value.data["logs"] == {} and "no log" in refusal.value.message
+
+
+def test_a_watch_ends_cleanly_when_nobody_listens(monkeypatch, tmp_path):
+    from av_areas.system.service import watch
+
+    def interrupt(_seconds):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(watch, "_try_start_watchdog", lambda root, pattern: None)
+    monkeypatch.setattr(watch.time, "sleep", interrupt)
+    done = watch.watch(contracts.Watch("*.ckpt", 0, 0), Context(root=tmp_path))
+    assert done == {"reason": "keyboard_interrupt", "commits_made": 0}
+
+
+def test_the_backend_command_names_the_compose_file_of_this_checkout():
+    from av_areas.system.command import backend
+
+    assert backend._compose_file().name.startswith("docker-compose")

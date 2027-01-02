@@ -18,23 +18,22 @@ objects, so code written for 1.16 keeps working.
 - `core.py` - the command frame: the root group, the JSON envelope, `fail` and the exit codes; it re-exports the
   engine functions that commands and older code read from it.
 - This computer and the installed software - `hardware`, `edition`, `upgrade`, `capabilities`, `quiet`, `device`,
-  `storage`, `docs`, `completion` and `help` live in `av_areas/system/`; `cmd_machine.py` keeps the 1.16 name.
+  `storage`, `backend`, `daemon`, `watch`, `docs`, `completion` and `help` live in `av_areas/system/`; `cmd_machine.py`
+  keeps the 1.16 name.
 - Shared readers live in `av_engine/sci/`; the commands of experiment runs and of the research heads live in the
   areas `av_areas/runs/` and `av_areas/research/`; evaluation, canaries, policies, reviews and budgets in
   `av_areas/evaluation/` (each area has a README).
-- `daemon_protocol.py`/`daemon_common.py`/`daemon_client.py`/`daemon.py`/`cmd_daemon.py`
-  (V1.5.0) - the opt-in `av daemon` background command executor (`add`/`status`/`commit`
-  only); see `development/architecture.md`'s Daemon Contract for the full design.
+- `daemon.py` (V1.5.0) - the opt-in `av daemon` background command executor (`add`/`status`/`commit`
+  only; its protocol and client are in `av_engine`); see `development/architecture.md`'s Daemon Contract for the full design.
 - command modules - `cmd_repo.py` (init/update), `cmd_staging.py`
   (config/add/file/unstage/status), `cmd_history.py`
   (commit/branch/checkout/log/stash/list-meta/push), `cmd_sync.py` (clone/pull/merge),
   `cmd_auth.py` (Protected-mode tokens + per-user management),
   `cmd_maintenance.py` (doctor/gc), `cmd_devtools.py` (test/benchmark/badge),
-  `cmd_integrations.py` (graph/handoff/webui/plugin imports), `cmd_daemon.py`
-  (V1.5.0, `av daemon` start/stop/status/restart).
+  `cmd_integrations.py` (graph/handoff/webui/plugin imports).
 - agent-facing groups - `cmd_diff.py`, `cmd_run.py`, `cmd_env.py`
   (snapshot/replay incl. the top-level `av replay` alias),
-  `cmd_watch.py`, `cmd_support.py` (redacted diagnostics bundle).
+  `cmd_support.py` (redacted diagnostics bundle).
 - Governance - `audit`, `compliance`, `hold`, `project`, `trash`, `admin backup`, `secrets`, `registry` and `verify`
   live in `av_areas/governance/`.
 - `av migrate`, `av connection`, `av bridge`, `av plugin` and `av webhooks` live in `av_areas/integrations/`.

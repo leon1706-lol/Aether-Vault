@@ -1,7 +1,8 @@
 # system
 
 This computer, its background parts and the installed software: edition and upgrade, hardware and device,
-quiet mode, the workspace bucket, docs maintenance, completion and help.
+quiet mode, the workspace bucket, the local backend, the daemon, `watch`, docs maintenance, completion and help.
+The daemon's own process stays in `av_cli/daemon.py`: it is the command line running commands.
 
 Example: `av hardware profile --set lowmem` lowers memory use; `av capabilities` shows what can be used here.
 
